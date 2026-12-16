@@ -1,5 +1,5 @@
-import { Dumbbell, Flower2, ShoppingBag, GraduationCap, type LucideIcon } from "lucide-react";
-import { siNetflix, siSpotify, siIcloud, siYoutube, siNubank, siDuolingo, siWhatsapp, type SimpleIcon } from "simple-icons";
+import { Dumbbell, Flower2, ShoppingBag, GraduationCap, Package, Sparkles, Tv, Bot, type LucideIcon } from "lucide-react";
+import { siNetflix, siSpotify, siIcloud, siYoutube, siNubank, siDuolingo, siWhatsapp, siApplemusic, siDeezer, siMax, siPlaystation, siGoogledrive, siIfood, siCrunchyroll, siParamountplus, siAppletv, siUber, siNotion, siDropbox, siYoutubemusic, type SimpleIcon } from "simple-icons";
 
 const MAP: Record<string, SimpleIcon> = {
   Netflix: siNetflix,
@@ -9,6 +9,20 @@ const MAP: Record<string, SimpleIcon> = {
   Nubank: siNubank,
   Duolingo: siDuolingo,
   WhatsApp: siWhatsapp,
+  "Apple Music": siApplemusic,
+  Deezer: siDeezer,
+  Max: siMax,
+  "PlayStation Plus": siPlaystation,
+  "Google One": siGoogledrive,
+  "Clube iFood": siIfood,
+  Crunchyroll: siCrunchyroll,
+  "Paramount+": siParamountplus,
+  "Apple TV+": siAppletv,
+  "Uber One": siUber,
+  Notion: siNotion,
+  Dropbox: siDropbox,
+  "YouTube Music": siYoutubemusic,
+  "Duolingo Super": siDuolingo,
 };
 
 /** Categorias sem marca: ícone em vez da inicial. */
@@ -17,6 +31,11 @@ const GENERIC: Record<string, { icon: LucideIcon; color: string }> = {
   "App de meditação": { icon: Flower2, color: "#B49CFF" },
   "Clube de delivery": { icon: ShoppingBag, color: "#FFB547" },
   "Curso que você abandonou": { icon: GraduationCap, color: "#5BC0FF" },
+  Curso: { icon: GraduationCap, color: "#5BC0FF" },
+  "Amazon Prime": { icon: Package, color: "#1A98FF" },
+  "Disney+": { icon: Sparkles, color: "#113CCF" },
+  Globoplay: { icon: Tv, color: "#FB0234" },
+  "ChatGPT Plus": { icon: Bot, color: "#10A37F" },
 };
 
 /** Logo da marca quando existe; senão, a inicial num quadradinho. */

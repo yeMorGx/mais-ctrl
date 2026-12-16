@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useOnboardingImport } from "@/hooks/useOnboardingImport";
 import { Button } from "@/components/ui/button";
 import { Plus, LayoutDashboard, TrendingUp, Calendar, Bell, User, Share2, Settings, HelpCircle, CreditCard, Menu, Headphones, Users, MessageSquare, Globe, Building2, Sparkles, Crown, HandCoins } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -165,6 +166,9 @@ const Dashboard = () => {
 
   // Fetch all subscriptions (normal + shared)
   const { data: subscriptions = [], refetch } = useAllSubscriptions();
+  // traz pro painel o que a pessoa marcou no onboarding do "Começar grátis"
+  const refetchAll = useCallback(() => { refetch(); queryClient.invalidateQueries(); }, [refetch, queryClient]);
+  useOnboardingImport(user?.id, refetchAll);
 
   // Fetch user subscription plan
   const { data: userSubscription } = useQuery({

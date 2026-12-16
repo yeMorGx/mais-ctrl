@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { brandSlugs, getBrandLogoUrl, getSubscriptionLogo } from "@/lib/subscriptionLogos";
+import { brandLogoUrl, brandSlugs, getBrandLogoUrl, getSubscriptionLogo } from "@/lib/subscriptionLogos";
 import { Check, ChevronsUpDown, ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -185,7 +185,7 @@ export const EditSubscriptionDialog = ({
                           className="flex items-center gap-2"
                         >
                           <img
-                            src={`https://cdn.simpleicons.org/${b.slug}`}
+                            src={brandLogoUrl(b.slug)}
                             alt=""
                             loading="lazy"
                             className="w-4 h-4 object-contain"

@@ -193,15 +193,20 @@ export const brandSlugs: Record<string, string> = {
 const normalize = (name: string) =>
   name.toLowerCase().trim().replace(/\s+/g, " ");
 
+// Marcas com logo preta/escura somem no painel preto: pedimos a versão clara ao CDN.
+const DARK_BRANDS = new Set(["hbo", "appletv", "notion", "tidal", "openai", "epicgames", "steam", "github", "uber", "x", "vercel", "amazon", "ea"]);
+export const brandLogoUrl = (slug: string) =>
+  `https://cdn.simpleicons.org/${slug}${DARK_BRANDS.has(slug) ? "/F4F1EA" : ""}`;
+
 /** Retorna a URL da logo oficial (SVG) via Simple Icons, ou null se não houver mapeamento. */
 export const getBrandLogoUrl = (name: string): string | null => {
   const n = normalize(name);
-  if (brandSlugs[n]) return `https://cdn.simpleicons.org/${brandSlugs[n]}`;
+  if (brandSlugs[n]) return brandLogoUrl(brandSlugs[n]);
 
   const partial = Object.keys(brandSlugs).find(
     (key) => n.includes(key) || key.includes(n)
   );
-  if (partial) return `https://cdn.simpleicons.org/${brandSlugs[partial]}`;
+  if (partial) return brandLogoUrl(brandSlugs[partial]);
   return null;
 };
 

@@ -377,3 +377,5 @@ html.app-theme, html.app-theme.dark {
     --gradient-premium: linear-gradient(135deg, hsl(42 70% 66%), hsl(40 55% 50%));
     --shadow-premium: 0 10px 40px -14px hsl(42 70% 66% / 0.35);
 }
+
+html.app-theme { color-scheme: dark; }

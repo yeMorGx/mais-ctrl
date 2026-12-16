@@ -1,3 +1,4 @@
+import { brl, premiumChargeValue, premiumMonthlyValue } from "@/lib/plans";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -61,13 +62,9 @@ export const AdminPayments = () => {
   });
 
   // Calculate metrics
-  const totalRevenue = payments
-    .filter(p => p.plan === "premium" && p.status === "active")
-    .length * 12.49;
-
-  const monthlyRecurring = payments
-    .filter(p => p.plan === "premium" && p.status === "active")
-    .length * 12.49;
+  const activePremium = payments.filter(p => p.plan === "premium" && p.status === "active");
+  const totalRevenue = activePremium.reduce((s, p) => s + premiumChargeValue(p), 0);
+  const monthlyRecurring = activePremium.reduce((s, p) => s + premiumMonthlyValue(p), 0);
 
   const activeSubscriptions = payments.filter(p => p.status === "active").length;
   const cancelledSubscriptions = payments.filter(p => p.status === "cancelled").length;
@@ -112,12 +109,12 @@ export const AdminPayments = () => {
     const csv = [
       ["Data", "Usuário", "Email", "Plano", "Status", "Valor"],
       ...filteredPayments.map(p => [
-        new Date(p.created_at).toLocaleDateString(),
+        new Date(p.created_at).toLocaleDateString("pt-BR"),
         p.profiles?.full_name || "Sem nome",
         p.profiles?.email || "",
         p.plan,
         p.status,
-        p.plan === "premium" ? "R$ 12,49" : "R$ 0,00",
+        p.plan === "premium" ? brl(premiumChargeValue(p)) : "R$ 0,00",
       ])
     ].map(row => row.join(",")).join("\n");
 
@@ -167,7 +164,7 @@ export const AdminPayments = () => {
             <DollarSign className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {totalRevenue.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{(totalRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground mt-1">
               +12.5% em relação ao mês anterior
             </p>
@@ -179,10 +176,10 @@ export const AdminPayments = () => {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Receita Recorrente
             </CardTitle>
-            <TrendingUp className="h-4 w-4 text-green-500" />
+            <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {monthlyRecurring.toFixed(2)}/mês</div>
+            <div className="text-2xl font-bold">{(monthlyRecurring).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês</div>
             <p className="text-xs text-muted-foreground mt-1">
               {activeSubscriptions} assinaturas ativas
             </p>
@@ -194,7 +191,7 @@ export const AdminPayments = () => {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Total de Transações
             </CardTitle>
-            <CreditCard className="h-4 w-4 text-blue-500" />
+            <CreditCard className="h-4 w-4 text-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{payments.length}</div>
@@ -358,7 +355,7 @@ export const AdminPayments = () => {
                   filteredPayments.map((payment) => (
                     <TableRow key={payment.id}>
                       <TableCell className="text-muted-foreground">
-                        {new Date(payment.created_at).toLocaleDateString()}
+                        {new Date(payment.created_at).toLocaleDateString("pt-BR")}
                       </TableCell>
                       <TableCell>
                         <div>
@@ -377,13 +374,13 @@ export const AdminPayments = () => {
                       </TableCell>
                       <TableCell>{getStatusBadge(payment.status)}</TableCell>
                       <TableCell className="font-medium">
-                        {payment.plan === "premium" ? "R$ 12,49" : "R$ 0,00"}
+                        {payment.plan === "premium" ? brl(premiumChargeValue(payment)) : "R$ 0,00"}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {payment.current_period_start && payment.current_period_end ? (
                           <>
-                            {new Date(payment.current_period_start).toLocaleDateString()} -{" "}
-                            {new Date(payment.current_period_end).toLocaleDateString()}
+                            {new Date(payment.current_period_start).toLocaleDateString("pt-BR")} -{" "}
+                            {new Date(payment.current_period_end).toLocaleDateString("pt-BR")}
                           </>
                         ) : (
                           "N/A"

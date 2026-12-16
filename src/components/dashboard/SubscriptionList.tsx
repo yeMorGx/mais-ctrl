@@ -9,7 +9,9 @@ import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { getSubscriptionLogo, getBrandLogoUrl } from "@/lib/subscriptionLogos";
+import { toLocalDate } from "@/lib/dates";
 import { EditSubscriptionDialog } from "./EditSubscriptionDialog";
+import { EditSharedSubscriptionDialog } from "./EditSharedSubscriptionDialog";
 
 interface Subscription {
   id: string;
@@ -41,6 +43,26 @@ interface SubscriptionListProps {
 export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, premiumPlan = null, onViewPlan }: SubscriptionListProps) => {
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingShared, setEditingShared] = useState<any | null>(null);
+
+  // Compartilhada (shared-<id>): abre a edição do +Share, que grava em shared_subscriptions e nos participantes.
+  const openEdit = async (sub: Subscription) => {
+    if (sub.id.startsWith("shared-")) {
+      const realId = sub.id.replace("shared-", "");
+      const [{ data: shared, error }, { data: partners }] = await Promise.all([
+        supabase.from("shared_subscriptions").select("*").eq("id", realId).maybeSingle(),
+        supabase.from("shared_subscription_partners").select("*").eq("shared_subscription_id", realId),
+      ]);
+      if (error || !shared) {
+        toast({ title: "Não foi possível abrir a edição", description: error?.message, variant: "destructive" });
+        return;
+      }
+      setEditingShared({ ...shared, shared_subscription_partners: partners || [] });
+      return;
+    }
+    setEditingSubscription(sub);
+    setIsEditDialogOpen(true);
+  };
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
   const handleDelete = async (id: string, name: string, isShared?: boolean) => {
     const confirmed = window.confirm(`Tem certeza que deseja excluir "${name}"?`);
@@ -106,10 +128,10 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         ? `${premiumPlan.status === "canceled" ? "Acesso até" : "Renova em"} ${format(endDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}`
         : "Plano ativo";
     return (
-      <div className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg gap-4 border-primary/40 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
+      <div className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg gap-4 border-border bg-card">
         <div className="flex items-center gap-4 flex-1">
           <div className="bg-gradient-primary w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-            <Crown className="w-6 h-6 text-white" />
+            <Crown className="w-6 h-6 text-primary-foreground" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -199,7 +221,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
       return;
     }
 
-    const currentRenewalDate = new Date(subscription.renewal_date);
+    const currentRenewalDate = toLocalDate(subscription.renewal_date);
     const nextRenewalDate = new Date(currentRenewalDate);
     
     if (subscription.frequency === 'monthly') {
@@ -212,13 +234,13 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     if (isSharedSub) {
       const result = await supabase
         .from("shared_subscriptions")
-        .update({ renewal_date: nextRenewalDate.toISOString().split('T')[0] })
+        .update({ renewal_date: format(nextRenewalDate, 'yyyy-MM-dd') })
         .eq("id", realId);
       error = result.error;
     } else {
       const result = await supabase
         .from("subscriptions")
-        .update({ renewal_date: nextRenewalDate.toISOString().split('T')[0] })
+        .update({ renewal_date: format(nextRenewalDate, 'yyyy-MM-dd') })
         .eq("id", realId);
       error = result.error;
     }
@@ -257,18 +279,18 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
             const IconComponent = logo.icon;
             const brandUrl = getBrandLogoUrl(sub.name);
             const useBrandImage = brandUrl && !failedLogos[sub.id];
-            const renewalDate = new Date(sub.renewal_date);
+            const renewalDate = toLocalDate(sub.renewal_date);
             const daysUntilRenewal = differenceInDays(renewalDate, new Date());
             const isPaymentDay = daysUntilRenewal <= 0; // Mostra botão no dia ou se atrasado
             const isPaid = daysUntilRenewal > 0;
-            const trialEnd = sub.trial_end_date ? new Date(sub.trial_end_date) : null;
+            const trialEnd = sub.trial_end_date ? toLocalDate(sub.trial_end_date) : null;
             const isOnTrial = trialEnd ? trialEnd > new Date() : false;
             const trialDaysLeft = trialEnd ? differenceInDays(trialEnd, new Date()) : 0;
 
             return (
               <div
                 key={sub.id}
-                className={`flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:shadow-md transition-all gap-4 ${isOnTrial ? 'border-amber-500/50 bg-amber-500/5' : 'border-border'}`}
+                className={`flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:shadow-md transition-all gap-4 ${isOnTrial ? 'border-warning/50 bg-warning/5' : 'border-border'}`}
               >
                 <div className="flex items-center gap-4 flex-1">
                   {useBrandImage ? (
@@ -290,7 +312,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold truncate">{sub.name}</h4>
                       {isOnTrial && (
-                        <Badge className="text-xs flex items-center gap-1 bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/20">
+                        <Badge className="text-xs flex items-center gap-1 bg-warning/15 text-warning dark:text-warning border border-warning/30 hover:bg-warning/20">
                           <FlaskConical className="w-3 h-3" />
                           Em teste{trialDaysLeft > 0 ? ` · ${trialDaysLeft}d` : ''}
                         </Badge>
@@ -316,7 +338,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                 <div className="flex items-center justify-between md:justify-end gap-4">
                   <div className="text-right">
                     <p className="text-2xl font-black bg-gradient-primary bg-clip-text text-transparent">
-                      R$ {Number(sub.value).toFixed(2)}
+                      {(Number(sub.value)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                     </p>
                     <Badge variant="secondary" className="text-xs mt-1">
                       {getFrequencyLabel(sub.frequency)}
@@ -325,7 +347,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
                   <div className="flex gap-2">
                     {isPaid ? (
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30 hover:bg-green-500/20">
+                      <Badge className="bg-primary/10 text-primary dark:text-primary border-primary/30 hover:bg-primary/20">
                         <CheckCircle2 className="h-3 w-3 mr-1" />
                         Paga
                       </Badge>
@@ -341,14 +363,11 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                       </Button>
                     ) : null}
                     
-                    {showEdit && (
+                    {showEdit && !sub.id.startsWith("partner-") && (
                       <Button 
                         variant="ghost" 
                         size="icon"
-                        onClick={() => {
-                          setEditingSubscription(sub);
-                          setIsEditDialogOpen(true);
-                        }}
+                        onClick={() => openEdit(sub)}
                       >
                         <Pencil className="w-4 h-4 text-primary" />
                       </Button>
@@ -374,6 +393,16 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         onOpenChange={setIsEditDialogOpen}
         onSuccess={onUpdate}
       />
+
+      {editingShared && (
+        <EditSharedSubscriptionDialog
+          key={editingShared.id}
+          subscription={editingShared}
+          open={!!editingShared}
+          onOpenChange={(o) => { if (!o) setEditingShared(null); }}
+          onSuccess={() => { setEditingShared(null); onUpdate(); }}
+        />
+      )}
     </Card>
   );
 };

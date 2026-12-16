@@ -27,7 +27,7 @@ interface CardBill {
   notes: string | null;
 }
 
-const brl = (v: number) => `R$ ${Number(v || 0).toFixed(2)}`;
+const brl = (v: number) => `${(Number(v || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
 const monthKey = (d: Date) => format(startOfMonth(d), "yyyy-MM-dd");
 
 const emptyForm = { card_name: "", amount: "", due_date: "", notes: "", is_paid: false };
@@ -316,7 +316,7 @@ export function CardBills() {
                         <button
                           type="button"
                           onClick={() => togglePaid(b)}
-                          className={`text-xs font-medium ${b.is_paid ? "text-emerald-500" : "text-amber-500"} hover:underline`}
+                          className={`text-xs font-medium ${b.is_paid ? "text-primary" : "text-warning"} hover:underline`}
                         >
                           {b.is_paid ? "Paga" : "Marcar como paga"}
                         </button>
@@ -353,10 +353,10 @@ function SummaryPill({
   hint?: string;
 }) {
   const toneClass = {
-    primary: "from-primary/10 to-primary/5 text-primary",
-    amber: "from-amber-500/10 to-amber-500/5 text-amber-500",
-    emerald: "from-emerald-500/10 to-emerald-500/5 text-emerald-500",
-    violet: "from-sky-500/10 to-sky-500/5 text-sky-500",
+    primary: "from-card to-card text-primary",
+    amber: "from-card to-card text-warning",
+    emerald: "from-card to-card text-primary",
+    violet: "from-card to-card text-primary",
   }[tone];
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-3 ${toneClass}`}>

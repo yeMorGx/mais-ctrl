@@ -17,35 +17,35 @@ const upcomingFeatures = [
     title: "Parcelas de Cartão",
     description: "Gerencie e acompanhe todas as parcelas do seu cartão de crédito",
     status: "Em Desenvolvimento",
-    statusColor: "bg-yellow-500"
+    statusColor: "bg-warning"
   },
   {
     icon: CheckSquare,
     title: "To Do List",
     description: "Lista de tarefas integrada com lembretes e prioridades",
     status: "Planejado",
-    statusColor: "bg-blue-500"
+    statusColor: "bg-secondary"
   },
   {
     icon: Bell,
     title: "Central de Lembretes",
     description: "Lembretes personalizados para qualquer evento ou compromisso",
     status: "Planejado",
-    statusColor: "bg-blue-500"
+    statusColor: "bg-secondary"
   },
   {
     icon: Calendar,
     title: "Agenda Financeira",
     description: "Calendário unificado com todas as suas obrigações financeiras",
     status: "Em Análise",
-    statusColor: "bg-emerald-500"
+    statusColor: "bg-primary"
   },
   {
     icon: Wallet,
     title: "Controle de Gastos",
     description: "Acompanhe seus gastos diários e categorize despesas",
     status: "Em Análise",
-    statusColor: "bg-emerald-500"
+    statusColor: "bg-primary"
   },
   {
     icon: Target,
@@ -59,7 +59,7 @@ const upcomingFeatures = [
 export function AdminPreviewSection() {
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg border border-primary/20">
+      <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-card to-card rounded-lg border border-primary/20">
         <Lock className="h-5 w-5 text-primary" />
         <div>
           <h3 className="font-semibold text-foreground">Área Exclusiva Admin</h3>
@@ -75,7 +75,6 @@ export function AdminPreviewSection() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {upcomingFeatures.map((feature, index) => (
           <Card key={index} className="relative overflow-hidden group hover:shadow-lg transition-shadow">
-            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full" />
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="p-2 bg-primary/10 rounded-lg">

@@ -44,6 +44,7 @@ import {
 } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toLocalDate } from "@/lib/dates";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Subscription {
@@ -62,13 +63,13 @@ type SourceKey = "subscription" | "installment" | "financing" | "card" | "debt";
 
 const SOURCES: { key: SourceKey; label: string; color: string }[] = [
   { key: "subscription", label: "Assinaturas", color: "hsl(var(--primary))" },
-  { key: "installment", label: "Parcelas", color: "#10b981" },
-  { key: "financing", label: "Financiamentos", color: "#38bdf8" },
-  { key: "card", label: "Faturas de cartão", color: "#f59e0b" },
-  { key: "debt", label: "Debtos", color: "#ef4444" },
+  { key: "installment", label: "Parcelas", color: "#E8C77A" },
+  { key: "financing", label: "Financiamentos", color: "#6CB4EE" },
+  { key: "card", label: "Faturas de cartão", color: "#8E9A94" },
+  { key: "debt", label: "Dívidas", color: "#FF5B3A" },
 ];
 
-const brl = (v: number) => `R$ ${Number(v || 0).toFixed(2)}`;
+const brl = (v: number) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function monthlyValue(value: number, frequency?: string) {
   const v = Number(value) || 0;
@@ -178,7 +179,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       .filter((b) => b.reference_month && isSameMonth(parseISO(b.reference_month), thisMonth))
       .reduce((t, b) => t + Number(b.amount || 0), 0);
     const debt = debts
-      .filter((d) => !d.is_paid && d.type !== "me_devem")
+      .filter((d) => !d.is_paid && d.type !== "they_owe")
       .reduce((t, d) => t + Number(d.installment_value || d.total_value || 0), 0);
     return { subscription, installment, financing, card, debt } as Record<SourceKey, number>;
   }, [subscriptions, installments, financings, cardBills, debts]);
@@ -241,7 +242,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       values.debt = debts
         .filter(
           (d) =>
-            d.type !== "me_devem" &&
+            d.type !== "they_owe" &&
             d.payment_date &&
             isSameMonth(parseISO(d.payment_date), m),
         )
@@ -296,7 +297,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
         .forEach((b) => items.push({ name: b.card_name, valor: Number(b.amount || 0), source: "card" }));
     if (isOn("debt"))
       debts
-        .filter((d) => !d.is_paid && d.type !== "me_devem")
+        .filter((d) => !d.is_paid && d.type !== "they_owe")
         .forEach((d) =>
           items.push({
             name: d.debt_name || d.person_name,
@@ -328,7 +329,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
 
   const today = new Date();
   const upcomingPayments = subscriptions.filter((sub) => {
-    const days = differenceInDays(new Date(sub.renewal_date), today);
+    const days = differenceInDays(toLocalDate(sub.renewal_date), today);
     return days <= 7 && days >= 0;
   }).length;
 
@@ -345,7 +346,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
               <Button
                 key={s.key}
                 size="sm"
-                variant={isOn(s.key) ? "default" : "outline"}
+                variant={isOn(s.key) ? "secondary" : "outline"}
                 className="h-7 rounded-full text-xs"
                 onClick={() => toggle(s.key)}
               >
@@ -394,21 +395,21 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
           title="Assinaturas"
           value={brl(totals.subscription)}
           subtitle={`${subscriptions.length} ativas`}
-          gradient="from-blue-500 to-blue-600"
+          gradient="from-foreground/5 to-foreground/5"
         />
         <StatCard
           icon={<Wallet className="w-5 h-5" />}
           title="Parcelas + Financ."
           value={brl(totals.installment + totals.financing)}
           subtitle={`${installments.length + financings.length} em andamento`}
-          gradient="from-emerald-500 to-emerald-600"
+          gradient="from-primary to-primary"
         />
         <StatCard
           icon={<Receipt className="w-5 h-5" />}
           title="Faturas do mês"
           value={brl(totals.card)}
           subtitle={`${cardBills.length} lançadas`}
-          gradient="from-amber-500 to-amber-600"
+          gradient="from-warning to-warning"
         />
       </div>
 
@@ -417,25 +418,25 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
           icon={<TrendingUp className="w-4 h-4" />}
           title="Projeção Anual"
           value={brl(filteredTotal * 12)}
-          color="text-blue-500"
+          color="text-foreground"
         />
         <MiniStatCard
           icon={<BarChart3 className="w-4 h-4" />}
           title="Média do período"
           value={brl(avgMonth)}
-          color="text-sky-500"
+          color="text-primary"
         />
         <MiniStatCard
           icon={<Flame className="w-4 h-4" />}
           title="Mês que mais gastou"
           value={maxMonth ? `${maxMonth.label} · ${brl(maxMonth.total)}` : "—"}
-          color="text-red-500"
+          color="text-destructive"
         />
         <MiniStatCard
           icon={<PiggyBank className="w-4 h-4" />}
           title="Total do período"
           value={brl(periodTotal)}
-          color="text-emerald-500"
+          color="text-primary"
         />
       </div>
 
@@ -444,25 +445,25 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
           icon={<Building2 className="w-4 h-4" />}
           title="Restante Parcelas"
           value={brl(totalRemainingInstallments)}
-          color="text-emerald-500"
+          color="text-primary"
         />
         <MiniStatCard
           icon={<Calendar className="w-4 h-4" />}
           title="Pagamentos Próximos"
           value={`${upcomingPayments}`}
-          color="text-amber-500"
+          color="text-warning"
         />
         <MiniStatCard
           icon={<CheckSquare className="w-4 h-4" />}
           title="Tarefas Pendentes"
           value={`${pendingTasks} (${highPriorityTasks} urgentes)`}
-          color="text-amber-500"
+          color="text-warning"
         />
         <MiniStatCard
           icon={<Receipt className="w-4 h-4" />}
           title="Tarefas Concluídas"
           value={`${completedTasks}/${tasks.length}`}
-          color="text-green-500"
+          color="text-primary"
         />
       </div>
 
@@ -513,7 +514,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
             Mapa de calor dos gastos
           </CardTitle>
           <CardDescription className="text-xs">
-            Quanto mais escuro, maior o gasto do mês
+            Quanto mais claro, maior o gasto do mês
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -687,7 +688,8 @@ function StatCard({
       <CardContent className="p-4">
         <div className="flex items-start justify-between mb-3">
           <div
-            className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-primary-foreground shadow-lg`}
+            className="w-10 h-10 rounded-xl bg-secondary border border-border flex items-center justify-center text-primary"
+            data-tone={gradient}
           >
             {icon}
           </div>

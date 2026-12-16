@@ -19,7 +19,7 @@ const db = supabase as any;
 type Investment = { id: string; name: string; type: string; institution: string | null; invested_amount: number; current_amount: number };
 
 const TYPES = ["reserva", "tesouro", "cdb", "etf", "fundos", "caixinha", "cripto", "outro"];
-const COLORS = ["#f43f5e", "#ec4899", "#14b8a6", "#3b82f6", "#10b981", "#f59e0b", "#0ea5e9", "#6b7280"];
+const COLORS = ["#1FD18A", "#E8C77A", "#6CB4EE", "#FF5B3A", "#8E9A94", "#B8E6D0", "#C9A27E", "#5E6B65"];
 
 interface Props { coupleId: string; }
 
@@ -58,7 +58,7 @@ export const InvestmentsSection = ({ coupleId }: Props) => {
           <CardTitle>Investimentos</CardTitle>
           <CardDescription>Nosso patrimônio investido</CardDescription>
         </div>
-        <Button onClick={() => setOpen(true)} className="bg-gradient-to-r from-rose-500 to-pink-500 text-white">
+        <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus className="mr-1 h-4 w-4" /> Adicionar
         </Button>
       </CardHeader>

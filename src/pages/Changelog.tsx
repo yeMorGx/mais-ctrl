@@ -11,17 +11,17 @@ const typeConfig = {
   feature: {
     label: "Novidade",
     icon: Sparkles,
-    className: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    className: "bg-primary/10 text-primary border-primary/20",
   },
   fix: {
     label: "Correção",
     icon: Bug,
-    className: "bg-red-500/10 text-red-500 border-red-500/20",
+    className: "bg-destructive/10 text-destructive border-destructive/20",
   },
   improvement: {
     label: "Melhoria",
     icon: Zap,
-    className: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    className: "bg-foreground/5 text-foreground border-border",
   },
 };
 

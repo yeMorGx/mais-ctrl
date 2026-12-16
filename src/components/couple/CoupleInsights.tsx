@@ -35,10 +35,10 @@ export const CoupleInsights = ({ totalIncome, totalExpenses, fixedExpenses, savi
   if (!insights.length) insights.push("Comece cadastrando receitas e despesas para ver insights personalizados.");
 
   return (
-    <Card className="animate-fade-in border-rose-500/20 bg-gradient-to-br from-card via-card to-rose-500/5">
+    <Card className="animate-fade-in border-border bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
-          <Sparkles className="h-5 w-5 text-rose-500" />
+          <Sparkles className="h-5 w-5 text-destructive" />
           Insights do casal
         </CardTitle>
       </CardHeader>
@@ -46,7 +46,7 @@ export const CoupleInsights = ({ totalIncome, totalExpenses, fixedExpenses, savi
         <ul className="space-y-2">
           {insights.map((i, k) => (
             <li key={k} className="flex items-start gap-2 text-sm">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-destructive" />
               <span>{i}</span>
             </li>
           ))}

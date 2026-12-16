@@ -315,7 +315,7 @@ export function CardInstallments() {
                 <div className="p-3 bg-primary/10 rounded-lg text-center">
                   <span className="text-sm text-muted-foreground">Valor da parcela: </span>
                   <span className="font-bold text-primary">
-                    R$ {(parseFloat(formData.total_value) / parseInt(formData.total_installments)).toFixed(2)}
+                    {((parseFloat(formData.total_value) / parseInt(formData.total_installments))).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </span>
                 </div>
               )}
@@ -396,7 +396,7 @@ export function CardInstallments() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {totalMonthlyPayment.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{(totalMonthlyPayment).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground">em parcelas ativas</p>
           </CardContent>
         </Card>
@@ -406,14 +406,14 @@ export function CardInstallments() {
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {totalRemaining.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{(totalRemaining).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground">a pagar no total</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Próximas</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-yellow-500" />
+            <AlertTriangle className="h-4 w-4 text-warning" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -453,7 +453,7 @@ export function CardInstallments() {
                   <div
                     key={installment.id}
                     className={`p-4 rounded-lg border ${
-                      overdue ? "border-destructive bg-destructive/5" : dueSoon ? "border-yellow-500 bg-yellow-500/5" : ""
+                      overdue ? "border-destructive bg-destructive/5" : dueSoon ? "border-warning bg-warning/5" : ""
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -470,7 +470,7 @@ export function CardInstallments() {
                             <Badge variant="destructive">Atrasada</Badge>
                           )}
                           {dueSoon && !overdue && (
-                            <Badge className="bg-yellow-500">Vence em breve</Badge>
+                            <Badge className="bg-warning">Vence em breve</Badge>
                           )}
                           {installment.alert_enabled && (
                             <Bell className="h-3 w-3 text-primary" />
@@ -485,7 +485,7 @@ export function CardInstallments() {
                         <div className="mt-3">
                           <div className="flex justify-between text-sm mb-1">
                             <span>Parcela {installment.current_installment} de {installment.total_installments}</span>
-                            <span className="font-medium">R$ {installment.installment_value.toFixed(2)}</span>
+                            <span className="font-medium">{(installment.installment_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                           </div>
                           <Progress value={progress} className="h-2" />
                         </div>
@@ -548,15 +548,15 @@ export function CardInstallments() {
               {completedInstallments.map((installment) => (
                 <div key={installment.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                   <div className="flex items-center gap-3">
-                    <CheckCircle className="h-5 w-5 text-green-500" />
+                    <CheckCircle className="h-5 w-5 text-primary" />
                     <div>
                       <span className="font-medium">{installment.name}</span>
                       <p className="text-sm text-muted-foreground">
-                        {installment.total_installments}x de R$ {installment.installment_value.toFixed(2)}
+                        {installment.total_installments}x de {(installment.installment_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                       </p>
                     </div>
                   </div>
-                  <span className="font-semibold text-green-600">R$ {installment.total_value.toFixed(2)}</span>
+                  <span className="font-semibold text-primary">{(installment.total_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                 </div>
               ))}
             </div>

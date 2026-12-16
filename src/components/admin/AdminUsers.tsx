@@ -181,7 +181,7 @@ export const AdminUsers = () => {
         u.email || "",
         u.subscription?.plan || "free",
         u.subscription?.status || "active",
-        new Date(u.created_at).toLocaleDateString(),
+        new Date(u.created_at).toLocaleDateString("pt-BR"),
       ])
     ].map(row => row.join(",")).join("\n");
 
@@ -351,7 +351,7 @@ export const AdminUsers = () => {
                       <TableCell>{getPlanBadge(user.subscription?.plan)}</TableCell>
                       <TableCell>{getStatusBadge(user.subscription?.status)}</TableCell>
                       <TableCell className="text-muted-foreground">
-                        {new Date(user.created_at).toLocaleDateString()}
+                        {new Date(user.created_at).toLocaleDateString("pt-BR")}
                       </TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>

@@ -20,14 +20,16 @@ interface UnifiedBill {
   kind: BillKind;
   nature: Nature;
   meta?: string;
+  /** Dinheiro que te devem: aparece na lista, mas não soma como gasto. */
+  receivable?: boolean;
 }
 
 const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
-  subscription: { label: "Assinatura", icon: <CreditCard className="w-4 h-4" />, className: "text-blue-500 bg-blue-500/10" },
-  installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-emerald-500 bg-emerald-500/10" },
-  financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-sky-500 bg-sky-500/10" },
+  subscription: { label: "Assinatura", icon: <CreditCard className="w-4 h-4" />, className: "text-foreground bg-foreground/5" },
+  installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-primary bg-primary/10" },
+  financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-primary bg-primary/10" },
   card:         { label: "Fatura de cartão", icon: <Receipt className="w-4 h-4" />, className: "text-primary bg-primary/10" },
-  debt:         { label: "Debto",      icon: <DollarSign className="w-4 h-4" />,  className: "text-amber-500 bg-amber-500/10" },
+  debt:         { label: "Dívida",      icon: <DollarSign className="w-4 h-4" />,  className: "text-warning bg-warning/10" },
 };
 
 function monthlyValue(value: number, frequency?: string) {
@@ -109,7 +111,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
         dueDate: s.renewal_date ? nextRenewal(s.renewal_date) : now,
         kind: "subscription",
         nature: "fixed",
-        meta: s.frequency,
+        meta: ({ monthly: "mensal", yearly: "anual", annual: "anual", weekly: "semanal", quarterly: "trimestral", semiannual: "semestral" } as Record<string, string>)[s.frequency ?? ""] ?? s.frequency,
       });
     });
 
@@ -144,14 +146,16 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
     });
 
     debts.forEach((d: any) => {
+      if (d.is_paid) return;
       list.push({
         id: `d-${d.id}`,
         name: d.debt_name || d.person_name,
-        value: Number(d.amount) || 0,
+        value: Number(d.is_installment && d.installment_value ? d.installment_value : d.total_value) || 0,
         dueDate: d.payment_date ? parseISO(d.payment_date) : now,
         kind: "debt",
         nature: "variable",
-        meta: d.debt_type === "i_owe" ? "Eu devo" : "Me devem",
+        meta: d.type === "i_owe" ? "Eu devo" : "Me devem",
+        receivable: d.type !== "i_owe",
       });
     });
 
@@ -178,10 +182,11 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
   const monthEnd = endOfMonth(new Date());
   const monthBills = bills.filter(b => b.dueDate >= monthStart && b.dueDate <= monthEnd);
 
+  const spend = (b: UnifiedBill) => (b.receivable ? 0 : b.value);
   const totals = {
-    fixed: bills.filter(b => b.nature === "fixed").reduce((s, b) => s + b.value, 0),
-    variable: bills.filter(b => b.nature === "variable").reduce((s, b) => s + b.value, 0),
-    month: monthBills.reduce((s, b) => s + b.value, 0),
+    fixed: bills.filter(b => b.nature === "fixed").reduce((s, b) => s + spend(b), 0),
+    variable: bills.filter(b => b.nature === "variable").reduce((s, b) => s + spend(b), 0),
+    month: monthBills.reduce((s, b) => s + spend(b), 0),
   };
 
   return (
@@ -239,8 +244,8 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-semibold">R$ {b.value.toFixed(2)}</p>
-                    <p className={`text-xs ${urgent ? "text-amber-500 font-medium" : "text-muted-foreground"}`}>{dueLabel}</p>
+                    <p className="font-semibold">{(b.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+                    <p className={`text-xs ${urgent ? "text-warning font-medium" : "text-muted-foreground"}`}>{dueLabel}</p>
                   </div>
                 </div>
               );
@@ -254,14 +259,14 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
 
 function TotalPill({ label, value, icon, tone }: { label: string; value: number; icon: React.ReactNode; tone: "primary" | "accent" | "emerald" }) {
   const toneClass = {
-    primary: "from-primary/10 to-primary/5 text-primary",
-    accent: "from-amber-500/10 to-amber-500/5 text-amber-500",
-    emerald: "from-emerald-500/10 to-emerald-500/5 text-emerald-500",
+    primary: "from-card to-card text-primary",
+    accent: "from-card to-card text-warning",
+    emerald: "from-card to-card text-primary",
   }[tone];
   return (
     <div className={`p-3 rounded-xl bg-gradient-to-br ${toneClass} border`}>
       <div className="flex items-center gap-2 text-xs opacity-80">{icon}<span>{label}</span></div>
-      <p className="text-xl font-bold mt-1">R$ {value.toFixed(2)}</p>
+      <p className="text-xl font-bold mt-1">{(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
     </div>
   );
 }

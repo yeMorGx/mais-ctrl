@@ -235,7 +235,7 @@ export const UnifiedDashboard = ({
             items={tasks.filter((t: any) => !t.completed).slice(0, 3).map((t: any) => t.title)} onClick={() => onTabChange('tasks')} emphasis="secondary" />
           <QuickSummaryCard title="Parcelas Ativas" icon={<Wallet className="h-5 w-5" />} count={installments.filter((i: any) => i.is_active).length}
             items={installments.filter((i: any) => i.is_active).slice(0, 3).map((i: any) => i.name)} onClick={() => onTabChange('installments')} emphasis="primary" />
-          <QuickSummaryCard title="Debto" icon={<DollarSign className="h-5 w-5" />} count={debts.filter((d: any) => !d.is_paid).length}
+          <QuickSummaryCard title="Dívidas" icon={<DollarSign className="h-5 w-5" />} count={debts.filter((d: any) => !d.is_paid).length}
             items={debts.filter((d: any) => !d.is_paid).slice(0, 3).map((d: any) => d.debt_name)} onClick={() => onTabChange('debts')} emphasis="accent" />
           <QuickSummaryCard title="Financiamentos" icon={<Building2 className="h-5 w-5" />} count={financings.filter((f: any) => f.status === 'active').length}
             items={financings.filter((f: any) => f.status === 'active').slice(0, 3).map((f: any) => f.name)} onClick={() => onTabChange('financings')} emphasis="secondary" />
@@ -248,7 +248,7 @@ export const UnifiedDashboard = ({
       <FinancialTips />
 
       {/* Affiliate Program Banner */}
-      <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20">
+      <Card className="bg-card">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -290,22 +290,17 @@ function QuickSummaryCard({
   onClick: () => void;
   emphasis: "primary" | "secondary" | "accent";
 }) {
-  const emphasisClass = {
-    primary: "from-primary/10 to-primary/5 text-primary",
-    secondary: "from-secondary/10 to-secondary/5 text-secondary",
-    accent: "from-accent/10 to-accent/5 text-accent",
-  }[emphasis];
 
   return (
     <Card 
-      className={`kinetic-card cursor-pointer bg-gradient-to-br ${emphasisClass}`}
+      className="kinetic-card cursor-pointer bg-card"
       onClick={onClick}
     >
       <CardContent className="p-4">
         <div className="flex items-center gap-3 mb-3">
-          <div>{icon}</div>
+          <div className="text-primary">{icon}</div>
           <div>
-            <p className="font-semibold">{title}</p>
+            <p className="font-semibold text-foreground">{title}</p>
             <p className="text-2xl font-bold">{count}</p>
           </div>
         </div>

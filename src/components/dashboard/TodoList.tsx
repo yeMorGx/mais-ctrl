@@ -47,9 +47,9 @@ interface Task {
 }
 
 const priorityConfig = {
-  low: { label: "Baixa", color: "bg-green-500", icon: Flag },
-  medium: { label: "Média", color: "bg-yellow-500", icon: Flag },
-  high: { label: "Alta", color: "bg-red-500", icon: Flag },
+  low: { label: "Baixa", color: "bg-primary", icon: Flag },
+  medium: { label: "Média", color: "bg-warning", icon: Flag },
+  high: { label: "Alta", color: "bg-destructive", icon: Flag },
 };
 
 const defaultCategories = [

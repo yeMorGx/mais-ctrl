@@ -143,7 +143,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
                 type="number"
                 step="0.01"
                 min="0"
-                placeholder="12.49"
+                placeholder="29.90"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                 required

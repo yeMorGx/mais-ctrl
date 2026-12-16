@@ -77,19 +77,6 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Theme Toggle */}
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={toggleTheme}
-            className="rounded-full"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-5 w-5" />
-            ) : (
-              <Moon className="h-5 w-5" />
-            )}
-          </Button>
 
           {/* User Avatar */}
           <div className="flex items-center gap-3 pl-3 border-l">

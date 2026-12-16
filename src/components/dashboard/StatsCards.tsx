@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { CreditCard, TrendingUp, Calendar, AlertCircle } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
+import { toLocalDate } from "@/lib/dates";
 import { ptBR } from "date-fns/locale";
 
 interface Subscription {
@@ -32,7 +33,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
     if (subscriptions.length === 0) return null;
     
     const sorted = [...subscriptions].sort((a, b) => 
-      new Date(a.renewal_date).getTime() - new Date(b.renewal_date).getTime()
+      toLocalDate(a.renewal_date).getTime() - toLocalDate(b.renewal_date).getTime()
     );
     
     return sorted[0];
@@ -41,7 +42,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
   const getPendingAlerts = () => {
     const today = new Date();
     return subscriptions.filter(sub => {
-      const renewalDate = new Date(sub.renewal_date);
+      const renewalDate = toLocalDate(sub.renewal_date);
       const daysUntil = differenceInDays(renewalDate, today);
       return daysUntil <= 3 && daysUntil >= 0;
     }).length;
@@ -56,18 +57,18 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       <StatCard
         icon={<CreditCard className="w-6 h-6" />}
         title="Total mensal"
-        value={`R$ ${monthlyTotal.toFixed(2)}`}
+        value={`${(monthlyTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
         subtitle={`${subscriptions.length} assinatura${subscriptions.length !== 1 ? 's' : ''} ativa${subscriptions.length !== 1 ? 's' : ''}`}
-        gradient="from-emerald-600 to-emerald-700"
+        gradient="from-primary to-primary/70"
       />
       
       {isPremium && (
         <StatCard
           icon={<TrendingUp className="w-6 h-6" />}
           title="Gasto anual"
-          value={`R$ ${(monthlyTotal * 12).toFixed(2)}`}
+          value={`${((monthlyTotal * 12)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
           subtitle="Projeção baseada no mês atual"
-          gradient="from-cyan-500 to-cyan-600"
+          gradient="from-foreground/5 to-foreground/5"
           onClick={() => onCardClick?.("analysis")}
           clickable
         />
@@ -76,9 +77,9 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       <StatCard
         icon={<Calendar className="w-6 h-6" />}
         title="Próximo pagamento"
-        value={nextPayment ? format(new Date(nextPayment.renewal_date), "dd/MM", { locale: ptBR }) : "--"}
+        value={nextPayment ? format(toLocalDate(nextPayment.renewal_date), "dd/MM", { locale: ptBR }) : "--"}
         subtitle={nextPayment ? nextPayment.name : "Nenhuma data próxima"}
-        gradient="from-sky-500 to-sky-600"
+        gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("calendar")}
         clickable
       />
@@ -88,7 +89,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
         title="Alertas pendentes"
         value={alertsCount.toString()}
         subtitle={alertsCount === 0 ? "Tudo em dia" : `${alertsCount} pagamento${alertsCount !== 1 ? 's' : ''} próximo${alertsCount !== 1 ? 's' : ''}`}
-        gradient="from-pink-500 to-pink-600"
+        gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("alerts")}
         clickable
       />
@@ -120,7 +121,7 @@ const StatCard = ({
     >
       <CardContent className="p-4 md:p-6">
         <div className="flex items-start justify-between mb-3 md:mb-4">
-          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-white shadow-md`}>
+          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-xl bg-secondary flex items-center justify-center text-primary`}>
             {icon}
           </div>
         </div>

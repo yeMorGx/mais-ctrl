@@ -134,7 +134,7 @@ export const ShareTab = () => {
     const totalValue = subscription.total_value || subscription.totalValue || 0;
     const message = encodeURIComponent(
       `🎉 Você foi convidado para dividir a assinatura de *${subscription.name}*!\n\n` +
-      `💰 Valor: R$ ${parseFloat(totalValue).toFixed(2)}\n` +
+      `💰 Valor: ${(parseFloat(totalValue)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\n` +
       `👥 Participe e economize junto!\n\n` +
       `Clique no link para aceitar: ${link}`
     );
@@ -291,9 +291,9 @@ export const ShareTab = () => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "paid":
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-4 w-4 text-primary" />;
       case "pending":
-        return <Clock className="h-4 w-4 text-orange-500" />;
+        return <Clock className="h-4 w-4 text-warning" />;
       case "overdue":
         return <XCircle className="h-4 w-4 text-destructive" />;
       default:
@@ -318,7 +318,7 @@ export const ShareTab = () => {
     <>
     <div className="space-y-6">
       {/* Header */}
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <Card className="bg-card">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -412,7 +412,7 @@ export const ShareTab = () => {
                     </div>
                   </div>
 
-                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+                  <div className="bg-secondary border border-border rounded-lg p-4">
                     <div className="flex items-start gap-3">
                       <Users className="h-5 w-5 text-primary mt-0.5" />
                       <div className="space-y-1">
@@ -441,18 +441,18 @@ export const ShareTab = () => {
 
       {/* Empty State */}
       {sharedSubscriptions.length === 0 && (
-        <Card className="border-dashed border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-background to-secondary/5">
+        <Card className="border-dashed border-2 border-border bg-card">
           <CardContent className="py-16 text-center">
             <div className="relative w-48 h-32 mx-auto mb-8">
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-white shadow-lg animate-pulse">
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse">
                 <Users className="h-6 w-6" />
               </div>
               
-              <div className="absolute left-1/2 top-0 -translate-x-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-secondary to-secondary-glow flex items-center justify-center text-white shadow-lg animate-pulse" style={{ animationDelay: '0.5s' }}>
+              <div className="absolute left-1/2 top-0 -translate-x-1/2 w-12 h-12 rounded-full bg-secondary flex items-center justify-center text-primary shadow-lg animate-pulse" style={{ animationDelay: '0.5s' }}>
                 <Users className="h-6 w-6" />
               </div>
               
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-white shadow-lg animate-pulse" style={{ animationDelay: '1s' }}>
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse" style={{ animationDelay: '1s' }}>
                 <Users className="h-6 w-6" />
               </div>
               
@@ -502,7 +502,7 @@ export const ShareTab = () => {
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Valor Total</p>
                 <p className="text-2xl font-bold">
-                  R$ {parseFloat(totalValue).toFixed(2)}
+                  {(parseFloat(totalValue)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                 </p>
               </div>
             </div>
@@ -510,7 +510,7 @@ export const ShareTab = () => {
           <CardContent>
             <div className="space-y-4">
               {/* Invite Links Section */}
-              <Card className="bg-primary/5 border-primary/20">
+              <Card className="bg-card">
                 <CardContent className="pt-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium flex items-center gap-2">
@@ -529,7 +529,7 @@ export const ShareTab = () => {
                       className="flex-1"
                       onClick={() => shareViaWhatsApp(subscription)}
                     >
-                      <MessageCircle className="h-4 w-4 mr-2 text-green-600" />
+                      <MessageCircle className="h-4 w-4 mr-2 text-primary" />
                       Compartilhar no WhatsApp
                     </Button>
                     <Button
@@ -577,7 +577,7 @@ export const ShareTab = () => {
                     variant={partner.status === "paid" ? "secondary" : "destructive"}
                     className="font-bold"
                   >
-                    R$ {parseFloat(partner.value || 0).toFixed(2)}
+                    {(parseFloat(partner.value || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </Badge>
                 </div>
               ))}

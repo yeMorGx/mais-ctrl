@@ -148,8 +148,8 @@ export const AdminSiteSettings = () => {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-blue-500/10">
-                <Users className="h-6 w-6 text-blue-500" />
+              <div className="p-3 rounded-full bg-foreground/5">
+                <Users className="h-6 w-6 text-foreground" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats?.users || 0}</p>
@@ -161,8 +161,8 @@ export const AdminSiteSettings = () => {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-green-500/10">
-                <CreditCard className="h-6 w-6 text-green-500" />
+              <div className="p-3 rounded-full bg-primary/10">
+                <CreditCard className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats?.subscriptions || 0}</p>
@@ -174,8 +174,8 @@ export const AdminSiteSettings = () => {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-purple-500/10">
-                <MessageSquare className="h-6 w-6 text-purple-500" />
+              <div className="p-3 rounded-full bg-primary/10">
+                <MessageSquare className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats?.messages || 0}</p>
@@ -241,8 +241,8 @@ export const AdminSiteSettings = () => {
 
               <div className="flex items-center justify-between p-4 rounded-lg border">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-full bg-amber-500/10">
-                    <AlertTriangle className="h-5 w-5 text-amber-500" />
+                  <div className="p-2 rounded-full bg-warning/10">
+                    <AlertTriangle className="h-5 w-5 text-warning" />
                   </div>
                   <div>
                     <p className="font-medium">Modo de Manutenção</p>
@@ -272,8 +272,8 @@ export const AdminSiteSettings = () => {
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between p-4 rounded-lg border">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-full bg-amber-500/10">
-                    <AlertTriangle className="h-5 w-5 text-amber-500" />
+                  <div className="p-2 rounded-full bg-warning/10">
+                    <AlertTriangle className="h-5 w-5 text-warning" />
                   </div>
                   <div>
                     <p className="font-medium">Banner de Desenvolvimento</p>
@@ -337,36 +337,36 @@ export const AdminSiteSettings = () => {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="p-4 rounded-lg border flex items-center gap-3">
-                <Shield className="h-5 w-5 text-green-500" />
+                <Shield className="h-5 w-5 text-primary" />
                 <div>
                   <p className="font-medium">Confirmação de E-mail</p>
                   <p className="text-sm text-muted-foreground">
                     Usuários precisam confirmar o e-mail ao criar conta
                   </p>
                 </div>
-                <Badge className="ml-auto bg-green-500">Ativo</Badge>
+                <Badge className="ml-auto bg-primary">Ativo</Badge>
               </div>
 
               <div className="p-4 rounded-lg border flex items-center gap-3">
-                <Shield className="h-5 w-5 text-green-500" />
+                <Shield className="h-5 w-5 text-primary" />
                 <div>
                   <p className="font-medium">Autenticação 2FA</p>
                   <p className="text-sm text-muted-foreground">
                     Usuários podem ativar autenticação em duas etapas
                   </p>
                 </div>
-                <Badge className="ml-auto bg-green-500">Disponível</Badge>
+                <Badge className="ml-auto bg-primary">Disponível</Badge>
               </div>
 
               <div className="p-4 rounded-lg border flex items-center gap-3">
-                <Shield className="h-5 w-5 text-green-500" />
+                <Shield className="h-5 w-5 text-primary" />
                 <div>
                   <p className="font-medium">RLS (Row Level Security)</p>
                   <p className="text-sm text-muted-foreground">
                     Todas as tabelas possuem políticas de segurança
                   </p>
                 </div>
-                <Badge className="ml-auto bg-green-500">Ativo</Badge>
+                <Badge className="ml-auto bg-primary">Ativo</Badge>
               </div>
             </CardContent>
           </Card>

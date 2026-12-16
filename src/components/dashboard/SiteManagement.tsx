@@ -279,7 +279,7 @@ export const SiteManagement = () => {
       </Card>
 
       {/* System Health */}
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <Card className="bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Activity className="h-5 w-5" />
@@ -290,19 +290,19 @@ export const SiteManagement = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm">Banco de Dados</span>
-              <Badge className="bg-green-500">Online</Badge>
+              <Badge className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm">Servidor</span>
-              <Badge className="bg-green-500">Online</Badge>
+              <Badge className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm">Stripe Integration</span>
-              <Badge className="bg-green-500">Conectado</Badge>
+              <Badge className="bg-primary">Conectado</Badge>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm">Email Service</span>
-              <Badge className="bg-yellow-500">Limitado</Badge>
+              <Badge className="bg-warning">Limitado</Badge>
             </div>
           </div>
         </CardContent>

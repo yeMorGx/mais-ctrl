@@ -21,16 +21,32 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
   });
 
-  // Fetch premium users
-  const { data: premiumUsers = 0 } = useQuery({
+  // Assinantes premium ativos, com o período de cobrança de cada um
+  const { data: premiumRows = [] } = useQuery({
     queryKey: ["admin-premium-users"],
     queryFn: async () => {
-      const { count } = await supabase
+      const { data } = await supabase
         .from("user_subscriptions")
-        .select("*", { count: "exact", head: true })
+        .select("created_at, current_period_start, current_period_end")
         .eq("plan", "premium")
         .eq("status", "active");
-      return count || 0;
+      return data || [];
+    },
+  });
+  const premiumUsers = premiumRows.length;
+
+  // Cadastros nos últimos 30 dias e nos 30 anteriores (para a variação real)
+  const { data: signupTrend = { last: 0, prev: 0 } } = useQuery({
+    queryKey: ["admin-signup-trend"],
+    queryFn: async () => {
+      const now = Date.now();
+      const d30 = new Date(now - 30 * 864e5).toISOString();
+      const d60 = new Date(now - 60 * 864e5).toISOString();
+      const [{ count: last }, { count: prev }] = await Promise.all([
+        supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", d30),
+        supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", d60).lt("created_at", d30),
+      ]);
+      return { last: last || 0, prev: prev || 0 };
     },
   });
 
@@ -46,9 +62,21 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
   });
 
-  // Calculate metrics
-  const monthlyRevenue = premiumUsers * 12.49; // R$ 12,49 per premium user
+  // Receita mensal recorrente com os preços reais (Pricing.tsx):
+  // mensal R$ 29,90; anual R$ 179,90 = R$ 14,99/mês. O plano é deduzido pelo tamanho do período.
+  const MONTHLY = 29.9;
+  const ANNUAL_PER_MONTH = 179.9 / 12;
+  const isAnnual = (r: { current_period_start: string | null; current_period_end: string | null }) =>
+    !!r.current_period_start && !!r.current_period_end &&
+    new Date(r.current_period_end).getTime() - new Date(r.current_period_start).getTime() > 45 * 864e5;
+  const monthlyRevenue = premiumRows.reduce((sum, r) => sum + (isAnnual(r) ? ANNUAL_PER_MONTH : MONTHLY), 0);
   const conversionRate = totalUsers > 0 ? ((premiumUsers / totalUsers) * 100).toFixed(1) : "0.0";
+
+  const d30 = Date.now() - 30 * 864e5;
+  const newPremium30 = premiumRows.filter((r) => r.created_at && new Date(r.created_at).getTime() >= d30).length;
+  const pct = (cur: number, prev: number) =>
+    prev > 0 ? `${cur >= prev ? "+" : ""}${Math.round(((cur - prev) / prev) * 100)}%` : null;
+  const signupPct = pct(signupTrend.last, signupTrend.prev);
 
   const statsCards = [
     {
@@ -56,23 +84,23 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       value: totalUsers,
       icon: Users,
       description: "Usuários registrados",
-      trend: "+12%",
-      trendUp: true,
+      trend: signupPct ? `${signupPct} cadastros em 30 dias` : `+${signupTrend.last} em 30 dias`,
+      trendUp: signupTrend.last >= signupTrend.prev,
     },
     {
       title: "Usuários Premium",
       value: premiumUsers,
       icon: CreditCard,
       description: "Assinaturas ativas",
-      trend: "+8%",
+      trend: `+${newPremium30} em 30 dias`,
       trendUp: true,
     },
     {
       title: "Receita Mensal",
-      value: `R$ ${monthlyRevenue.toFixed(2)}`,
+      value: `${(monthlyRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
       icon: DollarSign,
-      description: "Faturamento estimado",
-      trend: "+15%",
+      description: "Mensal R$ 29,90 · anual R$ 14,99/mês",
+      trend: null as string | null,
       trendUp: true,
     },
     {
@@ -80,7 +108,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       value: `${conversionRate}%`,
       icon: TrendingUp,
       description: "Free → Premium",
-      trend: "+3%",
+      trend: null as string | null,
       trendUp: true,
     },
   ];
@@ -105,8 +133,8 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
   ];
 
   const planDistribution = [
-    { name: "Free", value: totalUsers - premiumUsers, color: "#8B5CF6" },
-    { name: "Premium", value: premiumUsers, color: "#EC4899" },
+    { name: "Free", value: totalUsers - premiumUsers, color: "#1FD18A" },
+    { name: "Premium", value: premiumUsers, color: "#E8C77A" },
   ];
 
   return (
@@ -127,9 +155,11 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
                 <p className="text-xs text-muted-foreground">
                   {stat.description}
                 </p>
-                <Badge variant={stat.trendUp ? "default" : "secondary"} className="text-xs">
-                  {stat.trend}
-                </Badge>
+                {stat.trend && (
+                  <Badge variant={stat.trendUp ? "default" : "secondary"} className="text-xs">
+                    {stat.trend}
+                  </Badge>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -223,28 +253,28 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-green-500" />
+                <Activity className="h-4 w-4 text-primary" />
                 <span className="text-sm">Servidor</span>
               </div>
-              <Badge variant="default" className="bg-green-500">Online</Badge>
+              <Badge variant="default" className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-green-500" />
+                <Activity className="h-4 w-4 text-primary" />
                 <span className="text-sm">Banco de Dados</span>
               </div>
-              <Badge variant="default" className="bg-green-500">Online</Badge>
+              <Badge variant="default" className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-green-500" />
+                <Activity className="h-4 w-4 text-primary" />
                 <span className="text-sm">Pagamentos (Stripe)</span>
               </div>
-              <Badge variant="default" className="bg-green-500">Online</Badge>
+              <Badge variant="default" className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-yellow-500" />
+                <AlertCircle className="h-4 w-4 text-warning" />
                 <span className="text-sm">Tickets Pendentes</span>
               </div>
               <Badge variant="secondary">3</Badge>

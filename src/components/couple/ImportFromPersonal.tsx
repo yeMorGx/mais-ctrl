@@ -95,7 +95,7 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
           <>
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">{subs.length} assinatura(s) encontradas</span>
-              <button type="button" onClick={toggleAll} className="font-medium text-rose-500 hover:underline">
+              <button type="button" onClick={toggleAll} className="font-medium text-destructive hover:underline">
                 {subs.every((s) => selected[s.id]) ? "Desmarcar todas" : "Selecionar todas"}
               </button>
             </div>
@@ -115,7 +115,7 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={importSelected} disabled={saving || count === 0} className="bg-gradient-to-r from-rose-500 to-pink-500 text-white">
+          <Button onClick={importSelected} disabled={saving || count === 0} className="bg-primary text-primary-foreground hover:bg-primary/90">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : `Importar ${count > 0 ? `(${count})` : ""}`}
           </Button>
         </DialogFooter>

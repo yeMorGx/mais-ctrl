@@ -134,7 +134,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
           </div>
           {income > 0 && (
             <div className="text-sm text-muted-foreground">
-              Você já tem <span className="font-semibold text-foreground">R$ {fixedSpend.toFixed(2)}</span> em gastos fixos
+              Você já tem <span className="font-semibold text-foreground">{(fixedSpend).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span> em gastos fixos
             </div>
           )}
         </div>
@@ -168,7 +168,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
               <Input type="number" value={custom.savings} onChange={(e) => setCustom({ ...custom, savings: Number(e.target.value) || 0 })} />
             </div>
             {totalPct !== 100 && (
-              <p className="col-span-3 text-xs text-amber-500 flex items-center gap-1">
+              <p className="col-span-3 text-xs text-warning flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3" /> Os percentuais somam {totalPct}%. O ideal é 100%.
               </p>
             )}
@@ -209,18 +209,18 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
                 <Target className="w-4 h-4 text-primary" />
                 Gastos fixos vs orçamento de essenciais
               </span>
-              <span className={overNeeds ? "text-destructive font-semibold" : "text-emerald-500 font-semibold"}>
-                R$ {fixedSpend.toFixed(2)} / R$ {budget.needs.toFixed(2)}
+              <span className={overNeeds ? "text-destructive font-semibold" : "text-primary font-semibold"}>
+                {(fixedSpend).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} / {(budget.needs).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </span>
             </div>
             <Progress value={needsUsedPct} className={overNeeds ? "[&>div]:bg-destructive" : ""} />
             {overNeeds ? (
               <p className="text-xs text-destructive flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Seus fixos ultrapassam o orçamento de essenciais em R$ {(fixedSpend - budget.needs).toFixed(2)}. Reveja assinaturas e parcelas.
+                <AlertTriangle className="w-3 h-3" /> Seus fixos ultrapassam o orçamento de essenciais em {((fixedSpend - budget.needs)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}. Reveja assinaturas e parcelas.
               </p>
             ) : (
-              <p className="text-xs text-emerald-500 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Sobram R$ {(budget.needs - fixedSpend).toFixed(2)} dentro dos essenciais.
+              <p className="text-xs text-primary flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" /> Sobram {((budget.needs - fixedSpend)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} dentro dos essenciais.
               </p>
             )}
           </div>
@@ -253,9 +253,9 @@ function BudgetBlock({
   tone: "primary" | "accent" | "emerald";
 }) {
   const toneClass = {
-    primary: "from-primary/10 to-primary/5 border-primary/20",
-    accent: "from-amber-500/10 to-amber-500/5 border-amber-500/20",
-    emerald: "from-emerald-500/10 to-emerald-500/5 border-emerald-500/20",
+    primary: "from-card to-card border-primary/20",
+    accent: "from-card to-card border-warning/20",
+    emerald: "from-card to-card border-primary/20",
   }[tone];
   return (
     <div className={`p-4 rounded-xl border bg-gradient-to-br ${toneClass}`}>
@@ -264,9 +264,9 @@ function BudgetBlock({
         <span className="text-xs opacity-70">{percent}%</span>
       </div>
       <p className="text-xs text-muted-foreground mb-2">{subtitle}</p>
-      <p className="text-2xl font-bold">R$ {amount.toFixed(2)}</p>
+      <p className="text-2xl font-bold">{(amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
       {typeof used === "number" && (
-        <p className="text-xs text-muted-foreground mt-1">Uso atual: R$ {used.toFixed(2)}</p>
+        <p className="text-xs text-muted-foreground mt-1">Uso atual: {(used).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
       )}
     </div>
   );

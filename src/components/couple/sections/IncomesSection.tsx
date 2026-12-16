@@ -73,7 +73,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
           <CardTitle>Receitas do casal</CardTitle>
           <CardDescription>Cadastre as receitas de cada um</CardDescription>
         </div>
-        <Button onClick={() => setOpen(true)} className="bg-gradient-to-r from-rose-500 to-pink-500 text-white">
+        <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus className="mr-1 h-4 w-4" /> Adicionar
         </Button>
       </CardHeader>
@@ -99,7 +99,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold text-green-600 dark:text-green-400">{brl(Number(i.amount))}</span>
+                    <span className="font-semibold text-primary dark:text-primary">{brl(Number(i.amount))}</span>
                     <Button size="icon" variant="ghost" onClick={() => remove(i.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>

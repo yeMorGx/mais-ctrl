@@ -39,7 +39,26 @@ export const EditSharedSubscriptionDialog = ({
   const [frequency, setFrequency] = useState(subscription?.frequency || "monthly");
   const [partners, setPartners] = useState<Partner[]>(subscription?.shared_subscription_partners || []);
 
+  const isOwnerRow = (p: Partner) => !!p.user_id && p.user_id === subscription?.user_id;
+
+  // Soma das partes em centavos x total: só salva quando bate.
+  const totalCents = Math.round((parseFloat(String(totalValue)) || 0) * 100);
+  const sumCents = partners.reduce((s, p) => s + Math.round((Number(p.value) || 0) * 100), 0);
+  const diffCents = totalCents - sumCents;
+  const fmt = (c: number) => (Math.abs(c) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const hasNegative = partners.some(p => (Number(p.value) || 0) < 0);
+  const canSave = totalCents > 0 && diffCents === 0 && !hasNegative;
+
   const handleRemovePartner = (partnerId: string) => {
+    const target = partners.find(p => p.id === partnerId);
+    if (target && isOwnerRow(target)) {
+      toast({
+        title: "Ação não permitida",
+        description: "Você é o dono e não pode sair da própria divisão.",
+        variant: "destructive"
+      });
+      return;
+    }
     if (partners.length <= 1) {
       toast({
         title: "Ação não permitida",
@@ -58,6 +77,14 @@ export const EditSharedSubscriptionDialog = ({
   };
 
   const handleSave = async () => {
+    if (!canSave) {
+      toast({
+        title: "A divisão não fecha",
+        description: hasNegative ? "Nenhuma parte pode ser negativa." : totalCents <= 0 ? "Informe o valor total." : diffCents > 0 ? `Faltam ${fmt(diffCents)} para chegar ao total.` : `As partes passam do total em ${fmt(diffCents)}.`,
+        variant: "destructive"
+      });
+      return;
+    }
     setIsLoading(true);
     
     try {
@@ -66,7 +93,7 @@ export const EditSharedSubscriptionDialog = ({
         .from('shared_subscriptions')
         .update({
           name,
-          total_value: parseFloat(totalValue),
+          total_value: totalCents / 100,
           renewal_date: renewalDate,
           payment_method: paymentMethod,
           frequency
@@ -79,7 +106,7 @@ export const EditSharedSubscriptionDialog = ({
       for (const partner of partners) {
         const { error: partnerError } = await supabase
           .from('shared_subscription_partners')
-          .update({ value: partner.value })
+          .update({ value: Math.round((Number(partner.value) || 0) * 100) / 100 })
           .eq('id', partner.id);
 
         if (partnerError) throw partnerError;
@@ -209,6 +236,7 @@ export const EditSharedSubscriptionDialog = ({
                       <Input
                         type="number"
                         step="0.01"
+                        min="0"
                         value={partner.value}
                         onChange={(e) => handleUpdatePartnerValue(partner.id, e.target.value)}
                         className="text-right"
@@ -219,7 +247,8 @@ export const EditSharedSubscriptionDialog = ({
                       variant="ghost"
                       size="icon"
                       onClick={() => handleRemovePartner(partner.id)}
-                      disabled={partners.length <= 1}
+                      disabled={partners.length <= 1 || isOwnerRow(partner)}
+                      title={isOwnerRow(partner) ? "O dono não sai da própria divisão" : undefined}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
@@ -227,6 +256,12 @@ export const EditSharedSubscriptionDialog = ({
                 </Card>
               ))}
             </div>
+
+            <p className={`text-sm ${diffCents === 0 ? "text-muted-foreground" : "text-destructive"}`}>
+              Soma das partes: {fmt(sumCents)} de {fmt(totalCents)}
+              {diffCents > 0 && ` · faltam ${fmt(diffCents)}`}
+              {diffCents < 0 && ` · passou ${fmt(diffCents)}`}
+            </p>
           </div>
 
           <div className="flex gap-3 pt-4">
@@ -244,7 +279,7 @@ export const EditSharedSubscriptionDialog = ({
               variant="gradient"
               className="flex-1"
               onClick={handleSave}
-              disabled={isLoading}
+              disabled={isLoading || !canSave}
             >
               {isLoading ? "Salvando..." : "Salvar Alterações"}
             </Button>

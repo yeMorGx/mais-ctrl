@@ -88,23 +88,32 @@ export const useAllSubscriptions = () => {
         })));
       }
 
-      // Adicionar assinaturas compartilhadas onde é dono (valor = 0, pois dono não paga)
+      // Assinaturas compartilhadas onde é dono: uma linha só, com a parte do dono.
+      // O app grava o dono como participante ao criar; sem essa linha, usa o valor total.
       if (ownedShared) {
-        combined.push(...ownedShared.map(sub => ({
-          id: `shared-${sub.id}`,
-          name: sub.name,
-          value: 0, // Dono não paga
-          frequency: sub.frequency,
-          payment_method: sub.payment_method,
-          renewal_date: sub.renewal_date,
-          is_shared: true,
-          total_value: Number(sub.total_value)
-        })));
+        combined.push(...ownedShared.map(sub => {
+          const ownRow = (partners || []).find(
+            p => p.shared_subscription_id === sub.id && p.user_id === user.id
+          );
+          return {
+            id: `shared-${sub.id}`,
+            name: sub.name,
+            value: ownRow ? Number(ownRow.value) || 0 : Number(sub.total_value) || 0,
+            frequency: sub.frequency,
+            payment_method: sub.payment_method,
+            renewal_date: sub.renewal_date,
+            is_shared: true,
+            total_value: Number(sub.total_value)
+          };
+        }));
       }
 
       // Adicionar assinaturas compartilhadas onde é parceiro (valor = o que ele paga)
       if (partnerLinks && partnerSharedSubs) {
-        combined.push(...partnerLinks.map(partner => {
+        const ownedIds = new Set((ownedShared || []).map(s => s.id));
+        combined.push(...partnerLinks
+          .filter(partner => !ownedIds.has(partner.shared_subscription_id)) // a linha do dono já entrou acima
+          .map(partner => {
           const sharedSub = partnerSharedSubs.find(s => s.id === partner.shared_subscription_id);
           if (!sharedSub) return null;
           

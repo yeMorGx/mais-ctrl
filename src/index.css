@@ -319,3 +319,63 @@ All colors MUST be HSL.
   position: relative;
   z-index: 2;
 }
+
+/* Paleta 60-30-10 só dentro da plataforma (painel/admin). A classe app-theme é posta no <html> por AppThemeScope. */
+html.app-theme, html.app-theme.dark {
+    /* 60-30-10: 60% fundo preto neutro, 30% superfícies e textos de apoio, 10% verde de destaque */
+    /* 60 — fundo */
+    --background: 0 0% 4%;
+    --foreground: 40 20% 95%;
+    /* 30 — superfícies, bordas e texto secundário */
+    --card: 0 0% 7%;
+    --card-foreground: 40 20% 95%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 40 20% 95%;
+    --secondary: 0 0% 11%;
+    --secondary-foreground: 40 20% 95%;
+    --secondary-glow: 0 0% 25%;
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 62%;
+    --border: 0 0% 15%;
+    --input: 0 0% 17%;
+    /* 10 — destaque (botões principais, seleção, números importantes) */
+    --primary: 156 74% 47%;
+    --primary-foreground: 0 0% 4%;
+    --primary-glow: 156 74% 58%;
+    --accent: 156 74% 47%;
+    --accent-foreground: 0 0% 4%;
+    --ring: 156 74% 47%;
+    --destructive: 10 100% 61%;
+    --destructive-foreground: 0 0% 4%;
+    --warning: 42 70% 68%;
+    --warning-foreground: 0 0% 4%;
+
+    --radius: 0.875rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-hero: linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
+    --gradient-surface: linear-gradient(180deg, hsl(var(--card)), hsl(var(--card)));
+    --shadow-elegant: 0 24px 70px -34px hsl(0 0% 0% / 0.7);
+    --shadow-glow: 0 0 60px hsl(var(--primary) / 0.18);
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.4), 0 18px 50px -30px hsl(0 0% 0% / 0.7);
+
+    --sidebar-background: 0 0% 4%;
+    --sidebar-foreground: 0 0% 70%;
+    --sidebar-primary: 156 74% 47%;
+    --sidebar-primary-foreground: 0 0% 4%;
+    --sidebar-accent: 0 0% 11%;
+    --sidebar-accent-foreground: 40 20% 95%;
+    --sidebar-border: 0 0% 15%;
+    --sidebar-ring: 156 74% 47%;
+
+    --premium-gold: 42 70% 66%;
+    --premium-gold-light: 42 70% 76%;
+    --premium-gold-dark: 40 55% 50%;
+    --premium-background: 0 0% 7%;
+    --premium-card: 0 0% 11%;
+    --premium-border: 0 0% 18%;
+    --gradient-premium: linear-gradient(135deg, hsl(42 70% 66%), hsl(40 55% 50%));
+    --shadow-premium: 0 10px 40px -14px hsl(42 70% 66% / 0.35);
+}
+
+html.app-theme { color-scheme: dark; }

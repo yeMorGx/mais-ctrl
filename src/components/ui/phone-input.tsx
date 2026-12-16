@@ -163,11 +163,11 @@ export function PhoneInput({
           disabled={disabled}
           className={cn(
             "pr-10",
-            isVerified && "border-green-500 focus-visible:ring-green-500"
+            isVerified && "border-primary focus-visible:ring-primary"
           )}
         />
         {isVerified && (
-          <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-green-500" />
+          <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
         )}
       </div>
     </div>

@@ -344,17 +344,17 @@ export const AdminAffiliates = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
-        return <Badge className="bg-green-500/10 text-green-500">Ativo</Badge>;
+        return <Badge className="bg-primary/10 text-primary">Ativo</Badge>;
       case "blocked":
         return <Badge variant="destructive">Bloqueado</Badge>;
       case "pending":
         return <Badge variant="secondary">Pendente</Badge>;
       case "approved":
-        return <Badge className="bg-green-500/10 text-green-500">Aprovado</Badge>;
+        return <Badge className="bg-primary/10 text-primary">Aprovado</Badge>;
       case "available":
-        return <Badge className="bg-blue-500/10 text-blue-500">Disponível</Badge>;
+        return <Badge className="bg-foreground/5 text-foreground">Disponível</Badge>;
       case "paid":
-        return <Badge className="bg-green-500/10 text-green-500">Pago</Badge>;
+        return <Badge className="bg-primary/10 text-primary">Pago</Badge>;
       case "requested":
         return <Badge variant="secondary">Solicitado</Badge>;
       case "rejected":
@@ -395,8 +395,8 @@ export const AdminAffiliates = () => {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-green-500/10">
-                <UserCheck className="h-6 w-6 text-green-500" />
+              <div className="p-3 rounded-full bg-primary/10">
+                <UserCheck className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Indicações Aprovadas</p>
@@ -410,8 +410,8 @@ export const AdminAffiliates = () => {
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-amber-500/10">
-                <Clock className="h-6 w-6 text-amber-500" />
+              <div className="p-3 rounded-full bg-warning/10">
+                <Clock className="h-6 w-6 text-warning" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Comissões Pendentes</p>
@@ -422,11 +422,11 @@ export const AdminAffiliates = () => {
           </CardContent>
         </Card>
 
-        <Card className={stats.pendingPayouts > 0 ? "border-amber-500/50" : ""}>
+        <Card className={stats.pendingPayouts > 0 ? "border-warning/50" : ""}>
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-blue-500/10">
-                <Wallet className="h-6 w-6 text-blue-500" />
+              <div className="p-3 rounded-full bg-foreground/5">
+                <Wallet className="h-6 w-6 text-foreground" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Saques Pendentes</p>
@@ -441,16 +441,16 @@ export const AdminAffiliates = () => {
       </div>
 
       {/* Total Paid */}
-      <Card className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/20">
+      <Card className="bg-card">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-full bg-green-500/20">
-                <TrendingUp className="h-6 w-6 text-green-500" />
+              <div className="p-3 rounded-full bg-primary/20">
+                <TrendingUp className="h-6 w-6 text-primary" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Pago em Comissões</p>
-                <p className="text-3xl font-bold text-green-600">{formatCurrency(stats.paidCommissions)}</p>
+                <p className="text-3xl font-bold text-primary">{formatCurrency(stats.paidCommissions)}</p>
               </div>
             </div>
             <Button
@@ -555,7 +555,7 @@ export const AdminAffiliates = () => {
                             <div className="flex gap-2 justify-end">
                               <Button
                                 size="sm"
-                                className="bg-green-500 hover:bg-green-600"
+                                className="bg-primary hover:bg-primary"
                                 onClick={() => setSelectedPayout({ ...payout, action: "approve" })}
                               >
                                 <Check className="h-4 w-4" />
@@ -684,7 +684,7 @@ export const AdminAffiliates = () => {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="text-green-500 hover:text-green-600"
+                              className="text-primary hover:text-primary"
                               onClick={() => updateAffiliateMutation.mutate({ 
                                 id: affiliate.id, 
                                 status: "active" 
@@ -884,7 +884,7 @@ export const AdminAffiliates = () => {
               Cancelar
             </Button>
             <Button
-              className={selectedPayout?.action === "approve" ? "bg-green-500 hover:bg-green-600" : ""}
+              className={selectedPayout?.action === "approve" ? "bg-primary hover:bg-primary" : ""}
               variant={selectedPayout?.action === "reject" ? "destructive" : "default"}
               disabled={processPayoutMutation.isPending || (selectedPayout?.action === "reject" && !payoutNotes)}
               onClick={() => {

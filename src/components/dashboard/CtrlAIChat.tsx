@@ -318,7 +318,7 @@ export const CtrlAIChat = () => {
 
       {/* Recommendations */}
       {recommendations.length > 0 && (
-        <Card className="p-4 border-primary/30 bg-gradient-to-br from-primary/5 to-transparent">
+        <Card className="p-4 bg-card">
           <div className="flex items-center gap-2 mb-3">
             <Lightbulb className="h-4 w-4 text-primary" />
             <h3 className="font-semibold">Recomendações automáticas</h3>
@@ -336,7 +336,7 @@ export const CtrlAIChat = () => {
                   className="flex items-start gap-3 p-3 rounded-lg bg-background/70 border"
                 >
                   <div className={`mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    r.type === "duplicate" ? "bg-amber-500/15 text-amber-600" : "bg-blue-500/15 text-blue-600"
+                    r.type === "duplicate" ? "bg-warning/15 text-warning" : "bg-foreground/5 text-foreground"
                   }`}>
                     {r.type === "duplicate" ? <Copy className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
                   </div>
@@ -368,7 +368,7 @@ export const CtrlAIChat = () => {
             <ShieldCheck className="h-4 w-4 text-primary" />
             Status da conexão Open Finance
           </h3>
-          <Badge variant="outline" className="gap-1 border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
+          <Badge variant="outline" className="gap-1 border-primary/40 text-primary dark:text-primary">
             <ShieldCheck className="h-3 w-3" /> Conexão real (bancos oficiais)
           </Badge>
         </div>
@@ -385,7 +385,7 @@ export const CtrlAIChat = () => {
           )}
           {scriptStatus === "ready" && !connectionError && (
             <>
-              <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div className="flex-1">
                 <p className="text-sm font-medium">Pronto para conectar seu banco</p>
                 <p className="text-xs text-muted-foreground">
@@ -515,7 +515,7 @@ export const CtrlAIChat = () => {
                   </div>
                   {m.limitReached && (
                     <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-2">
-                      <Button onClick={() => navigate("/pricing")} className="bg-gradient-to-r from-amber-500 to-yellow-600 hover:opacity-90 text-white shadow-glow">
+                      <Button onClick={() => navigate("/pricing")} className="bg-gradient-to-r from-warning to-warning hover:opacity-90 text-warning-foreground shadow-glow">
                         <Crown className="h-4 w-4 mr-2" /> Fazer upgrade para Premium
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => navigate("/pricing")}>

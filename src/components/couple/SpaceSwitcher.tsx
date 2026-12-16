@@ -28,7 +28,7 @@ export const SpaceSwitcher = ({ space, onChange }: Props) => {
         className={cn(
           "flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-all",
           space === "couple"
-            ? "bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-sm"
+            ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
             : "text-muted-foreground hover:text-foreground",
         )}
       >

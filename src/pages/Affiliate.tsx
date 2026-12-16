@@ -281,8 +281,8 @@ const Affiliate = () => {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-full bg-yellow-500/10">
-                  <Clock className="w-6 h-6 text-yellow-500" />
+                <div className="p-3 rounded-full bg-warning/10">
+                  <Clock className="w-6 h-6 text-warning" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">
@@ -297,8 +297,8 @@ const Affiliate = () => {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-full bg-green-500/10">
-                  <CheckCircle2 className="w-6 h-6 text-green-500" />
+                <div className="p-3 rounded-full bg-primary/10">
+                  <CheckCircle2 className="w-6 h-6 text-primary" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold">

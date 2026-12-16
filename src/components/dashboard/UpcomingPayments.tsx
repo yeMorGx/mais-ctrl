@@ -139,7 +139,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
                       </div>
                     </div>
                     <Badge variant="secondary" className="font-bold">
-                      R$ {sub.value.toFixed(2)}
+                      {(sub.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                     </Badge>
                   </div>
                 );

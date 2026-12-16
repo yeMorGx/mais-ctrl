@@ -1,3 +1,4 @@
+import { toLocalDate } from "@/lib/dates";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -100,7 +101,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
             </p>
             <p className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
               <Calendar className="h-3 w-3" />
-              Cadastrado em {new Date(user.created_at).toLocaleDateString()}
+              Cadastrado em {new Date(user.created_at).toLocaleDateString("pt-BR")}
             </p>
           </div>
         </div>
@@ -136,7 +137,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                       <div className="flex justify-between">
                         <span className="text-sm text-muted-foreground">Renovação:</span>
                         <span className="text-sm">
-                          {new Date(user.subscription.current_period_end).toLocaleDateString()}
+                          {new Date(user.subscription.current_period_end).toLocaleDateString("pt-BR")}
                         </span>
                       </div>
                     )}
@@ -158,7 +159,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Valor Total:</span>
-                      <span className="font-medium">R$ {totalSubscriptionValue.toFixed(2)}</span>
+                      <span className="font-medium">{(totalSubscriptionValue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Total Cadastradas:</span>
@@ -187,11 +188,11 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                         <div className="flex-1">
                           <p className="font-medium">{sub.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {sub.frequency} • Renovação: {new Date(sub.renewal_date).toLocaleDateString()}
+                            {sub.frequency} • Renovação: {toLocalDate(sub.renewal_date).toLocaleDateString("pt-BR")}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold">R$ {Number(sub.value).toFixed(2)}</p>
+                          <p className="font-semibold">{(Number(sub.value)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
                           <Badge variant={sub.is_active ? "default" : "secondary"} className="text-xs">
                             {sub.is_active ? "Ativa" : "Inativa"}
                           </Badge>

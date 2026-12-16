@@ -251,13 +251,13 @@ export const DebtoList = () => {
   };
 
   const getPaymentStatus = (debt: Debt) => {
-    if (debt.is_paid) return { label: "Pago", color: "bg-green-500/10 text-green-500", icon: CheckCircle2 };
+    if (debt.is_paid) return { label: "Pago", color: "bg-primary/10 text-primary", icon: CheckCircle2 };
     const daysUntil = differenceInDays(parseISO(debt.payment_date), new Date());
     if (isPast(parseISO(debt.payment_date)) && !isToday(parseISO(debt.payment_date))) {
-      return { label: "Atrasado", color: "bg-red-500/10 text-red-500", icon: AlertCircle };
+      return { label: "Atrasado", color: "bg-destructive/10 text-destructive", icon: AlertCircle };
     }
-    if (daysUntil <= 3) return { label: `${daysUntil}d`, color: "bg-amber-500/10 text-amber-500", icon: Clock };
-    return { label: "Pendente", color: "bg-blue-500/10 text-blue-500", icon: Clock };
+    if (daysUntil <= 3) return { label: `${daysUntil}d`, color: "bg-warning/10 text-warning", icon: Clock };
+    return { label: "Pendente", color: "bg-foreground/5 text-foreground", icon: Clock };
   };
 
   const filteredDebts = debts.filter((debt) => {
@@ -285,43 +285,43 @@ export const DebtoList = () => {
     <div className="space-y-6">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-red-500/10 to-red-600/10 border-red-500/20">
+        <Card className="bg-card">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-full bg-red-500/20">
-                <ArrowUpRight className="h-5 w-5 text-red-500" />
+              <div className="p-3 rounded-full bg-destructive/20">
+                <ArrowUpRight className="h-5 w-5 text-destructive" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Eu devo</p>
-                <p className="text-2xl font-bold text-red-500">{formatCurrency(totalIOwe)}</p>
+                <p className="text-2xl font-bold text-destructive">{formatCurrency(totalIOwe)}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-500/20">
+        <Card className="bg-card">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-full bg-green-500/20">
-                <ArrowDownLeft className="h-5 w-5 text-green-500" />
+              <div className="p-3 rounded-full bg-primary/20">
+                <ArrowDownLeft className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Me devem</p>
-                <p className="text-2xl font-bold text-green-500">{formatCurrency(totalTheyOwe)}</p>
+                <p className="text-2xl font-bold text-primary">{formatCurrency(totalTheyOwe)}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className={`bg-gradient-to-br ${overdueCount > 0 ? 'from-amber-500/10 to-amber-600/10 border-amber-500/20' : 'from-muted/50 to-muted/30'}`}>
+        <Card className={`bg-gradient-to-br ${overdueCount > 0 ? 'from-warning/10 to-warning/10 border-warning/20' : 'from-muted/50 to-muted/30'}`}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className={`p-3 rounded-full ${overdueCount > 0 ? 'bg-amber-500/20' : 'bg-muted'}`}>
-                <AlertCircle className={`h-5 w-5 ${overdueCount > 0 ? 'text-amber-500' : 'text-muted-foreground'}`} />
+              <div className={`p-3 rounded-full ${overdueCount > 0 ? 'bg-warning/20' : 'bg-muted'}`}>
+                <AlertCircle className={`h-5 w-5 ${overdueCount > 0 ? 'text-warning' : 'text-muted-foreground'}`} />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Atrasadas</p>
-                <p className={`text-2xl font-bold ${overdueCount > 0 ? 'text-amber-500' : 'text-muted-foreground'}`}>{overdueCount}</p>
+                <p className={`text-2xl font-bold ${overdueCount > 0 ? 'text-warning' : 'text-muted-foreground'}`}>{overdueCount}</p>
               </div>
             </div>
           </CardContent>
@@ -344,8 +344,8 @@ export const DebtoList = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="all">Todas ({debts.length})</TabsTrigger>
-          <TabsTrigger value="i_owe" className="text-red-500">Eu devo</TabsTrigger>
-          <TabsTrigger value="they_owe" className="text-green-500">Me devem</TabsTrigger>
+          <TabsTrigger value="i_owe" className="text-destructive">Eu devo</TabsTrigger>
+          <TabsTrigger value="they_owe" className="text-primary">Me devem</TabsTrigger>
           <TabsTrigger value="paid">Pagas</TabsTrigger>
         </TabsList>
 
@@ -384,11 +384,11 @@ export const DebtoList = () => {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-start gap-4 flex-1">
                           {/* Type Icon */}
-                          <div className={`p-3 rounded-full ${debt.type === "i_owe" ? "bg-red-500/10" : "bg-green-500/10"}`}>
+                          <div className={`p-3 rounded-full ${debt.type === "i_owe" ? "bg-destructive/10" : "bg-primary/10"}`}>
                             {debt.type === "i_owe" ? (
-                              <ArrowUpRight className="h-5 w-5 text-red-500" />
+                              <ArrowUpRight className="h-5 w-5 text-destructive" />
                             ) : (
-                              <ArrowDownLeft className="h-5 w-5 text-green-500" />
+                              <ArrowDownLeft className="h-5 w-5 text-primary" />
                             )}
                           </div>
 
@@ -436,7 +436,7 @@ export const DebtoList = () => {
                         {/* Value and Actions */}
                         <div className="text-right flex flex-col items-end gap-2">
                           <div>
-                            <p className={`text-xl font-bold ${debt.type === "i_owe" ? "text-red-500" : "text-green-500"}`}>
+                            <p className={`text-xl font-bold ${debt.type === "i_owe" ? "text-destructive" : "text-primary"}`}>
                               {formatCurrency(debt.is_installment && debt.installment_value ? debt.installment_value : debt.total_value)}
                             </p>
                             {debt.is_installment && (
@@ -450,7 +450,7 @@ export const DebtoList = () => {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="text-green-500 hover:text-green-600 hover:bg-green-500/10"
+                                className="text-primary hover:text-primary hover:bg-primary/10"
                                 onClick={() => markAsPaidMutation.mutate(debt)}
                                 disabled={markAsPaidMutation.isPending}
                               >
@@ -501,7 +501,7 @@ export const DebtoList = () => {
               <Button
                 type="button"
                 variant={formData.type === "i_owe" ? "default" : "outline"}
-                className={formData.type === "i_owe" ? "bg-red-500 hover:bg-red-600" : ""}
+                className={formData.type === "i_owe" ? "bg-destructive hover:bg-destructive" : ""}
                 onClick={() => setFormData({ ...formData, type: "i_owe" })}
               >
                 <ArrowUpRight className="h-4 w-4 mr-2" />
@@ -510,7 +510,7 @@ export const DebtoList = () => {
               <Button
                 type="button"
                 variant={formData.type === "they_owe" ? "default" : "outline"}
-                className={formData.type === "they_owe" ? "bg-green-500 hover:bg-green-600" : ""}
+                className={formData.type === "they_owe" ? "bg-primary hover:bg-primary" : ""}
                 onClick={() => setFormData({ ...formData, type: "they_owe" })}
               >
                 <ArrowDownLeft className="h-4 w-4 mr-2" />

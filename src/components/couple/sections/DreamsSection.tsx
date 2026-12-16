@@ -74,7 +74,7 @@ export const DreamsSection = ({ coupleId }: Props) => {
           <CardTitle>Nossos sonhos</CardTitle>
           <CardDescription>O que estamos construindo juntos</CardDescription>
         </div>
-        <Button onClick={() => setOpen(true)} className="bg-gradient-to-r from-rose-500 to-pink-500 text-white">
+        <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus className="mr-1 h-4 w-4" /> Novo sonho
         </Button>
       </CardHeader>
@@ -89,8 +89,8 @@ export const DreamsSection = ({ coupleId }: Props) => {
                   {d.image_url ? (
                     <img src={d.image_url} alt={d.name} className="h-32 w-full object-cover" />
                   ) : (
-                    <div className="flex h-32 items-center justify-center bg-gradient-to-br from-rose-500/20 to-pink-500/20">
-                      <Sparkles className="h-8 w-8 text-rose-500" />
+                    <div className="flex h-32 items-center justify-center bg-secondary">
+                      <Sparkles className="h-8 w-8 text-destructive" />
                     </div>
                   )}
                   <div className="space-y-2 p-4">

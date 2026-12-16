@@ -69,16 +69,16 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                 <TabsContent key={p.id} value={p.id} className="mt-4 space-y-4">
                   <div className="grid grid-cols-3 gap-3">
                     <Card><CardContent className="space-y-1 p-3">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingUp className="h-3 w-3 text-green-500" /> Receita mensal</div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingUp className="h-3 w-3 text-primary" /> Receita mensal</div>
                       <p className="text-lg font-semibold">{brl(s.monthly)}</p>
                     </CardContent></Card>
                     <Card><CardContent className="space-y-1 p-3">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingDown className="h-3 w-3 text-red-500" /> Gastos do mês</div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingDown className="h-3 w-3 text-destructive" /> Gastos do mês</div>
                       <p className="text-lg font-semibold">{brl(s.totalExp)}</p>
                     </CardContent></Card>
                     <Card><CardContent className="space-y-1 p-3">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground"><Wallet className="h-3 w-3" /> Saldo</div>
-                      <p className={cn("text-lg font-semibold", s.balance >= 0 ? "text-green-500" : "text-red-500")}>{brl(s.balance)}</p>
+                      <p className={cn("text-lg font-semibold", s.balance >= 0 ? "text-primary" : "text-destructive")}>{brl(s.balance)}</p>
                     </CardContent></Card>
                   </div>
 
@@ -91,7 +91,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                         {s.mIncomes.map((i) => (
                           <div key={i.id} className="flex items-center justify-between rounded-lg border bg-card/50 p-2.5 text-sm">
                             <span>{i.name} <Badge variant="outline" className="ml-1 text-[10px]">{i.recurrence}</Badge></span>
-                            <span className="font-medium text-green-500">{brl(Number(i.amount))}</span>
+                            <span className="font-medium text-primary">{brl(Number(i.amount))}</span>
                           </div>
                         ))}
                       </div>

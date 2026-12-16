@@ -41,7 +41,7 @@ export const AssetsSection = ({ coupleId }: Props) => {
     <Card className="animate-fade-in">
       <CardHeader className="flex flex-row items-center justify-between">
         <div><CardTitle>Nosso patrimônio</CardTitle><CardDescription>Tudo que possuímos como casal</CardDescription></div>
-        <Button onClick={() => setOpen(true)} className="bg-gradient-to-r from-rose-500 to-pink-500 text-white">
+        <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus className="mr-1 h-4 w-4" /> Adicionar
         </Button>
       </CardHeader>

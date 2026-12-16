@@ -47,7 +47,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
       case "critical":
         return "bg-destructive/10 border-destructive text-destructive";
       case "warning":
-        return "bg-orange-500/10 border-orange-500 text-orange-500";
+        return "bg-warning/10 border-warning text-warning";
       default:
         return "bg-muted border-muted-foreground/20";
     }
@@ -87,7 +87,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                   className={cn(
                     "flex items-center justify-between p-4 rounded-lg border-2 transition-all",
                     getAlertColor(alert.urgency),
-                    alert.urgency === "critical" && "animate-pulse"
+                    alert.urgency === "critical" && "ring-1 ring-destructive/40"
                   )}
                 >
                   <div className="flex items-center gap-3">
@@ -113,7 +113,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                     variant={alert.urgency === "critical" ? "destructive" : "secondary"}
                     className="font-bold"
                   >
-                    R$ {alert.value.toFixed(2)}
+                    {(alert.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </Badge>
                 </div>
               );

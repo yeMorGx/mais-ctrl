@@ -3,7 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Globe, Bell, Download, Trash2, Crown, Clock, Sun, Loader2, Phone, MessageCircle, Mail, Save, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { toLocalDate } from "@/lib/dates";
 import { PhoneInput } from "@/components/ui/phone-input";
 
 interface NotificationPreferences {
@@ -317,7 +317,7 @@ export const SettingsTab = () => {
       ├─ Valor: ${formatCurrency(sub.value)}
       ├─ Frequência: ${translateFrequency(sub.frequency)}
       ├─ Método de pagamento: ${sub.payment_method}
-      ├─ Data de renovação: ${new Date(sub.renewal_date).toLocaleDateString('pt-BR')}
+      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('pt-BR')}
       └─ Status: ${sub.is_active ? '✅ Ativa' : '❌ Inativa'}
 `;
         });
@@ -341,7 +341,7 @@ export const SettingsTab = () => {
       ├─ Valor total: ${formatCurrency(sub.total_value)}
       ├─ Frequência: ${translateFrequency(sub.frequency)}
       ├─ Método de pagamento: ${sub.payment_method}
-      ├─ Data de renovação: ${new Date(sub.renewal_date).toLocaleDateString('pt-BR')}
+      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('pt-BR')}
       └─ Status: ${sub.is_active ? '✅ Ativa' : '❌ Inativa'}
 `;
         });
@@ -504,21 +504,12 @@ Em caso de dúvidas, entre em contato com nosso suporte.
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>Tema</Label>
-              <p className="text-sm text-muted-foreground">
-                Alternar entre modo claro e escuro
-              </p>
-            </div>
-            <ThemeToggle />
-          </div>
-          <div className="flex items-center justify-between">
             <div className="space-y-0.5 flex items-center gap-2">
-              <Crown className="h-4 w-4 text-yellow-500" />
+              <Crown className="h-4 w-4 text-warning" />
               <div>
                 <Label className="flex items-center gap-2">
                   Tema Premium Dourado
-                  <Crown className="h-3 w-3 text-yellow-500" />
+                  <Crown className="h-3 w-3 text-warning" />
                 </Label>
                 <p className="text-sm text-muted-foreground">
                   Ative o tema luxuoso exclusivo
@@ -666,7 +657,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
                     {getChannelIcon(result.channel)}
                     <span>{getChannelName(result.channel)}:</span>
                     {result.success ? (
-                      <span className="flex items-center gap-1 text-green-600">
+                      <span className="flex items-center gap-1 text-primary">
                         <CheckCircle2 className="h-4 w-4" />
                         Enviado
                       </span>

@@ -215,7 +215,11 @@ const APP_ICONS: Record<string, string> = {
 };
 export const getAppIconUrl = (name: string): string | null => {
   const n = normalize(name);
-  return APP_ICONS[n] ? `/brands/app/${APP_ICONS[n]}.png` : null;
+  // Exato primeiro; senão o nome mais longo contido (ex.: "playstation plus" → "playstation", "uber one" → "uber").
+  const key = APP_ICONS[n] ? n : Object.keys(APP_ICONS)
+    .filter((k) => k.length > 2 && n.startsWith(k + " "))
+    .sort((x, y) => y.length - x.length)[0];
+  return key ? `/brands/app/${APP_ICONS[key]}.png` : null;
 };
 
 /** Retorna a URL da logo oficial: ícone local do app, senão Simple Icons; null se não houver mapeamento. */

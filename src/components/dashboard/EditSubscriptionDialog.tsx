@@ -191,7 +191,10 @@ export const EditSubscriptionDialog = ({
                               loading="lazy"
                               className="w-4 h-4 object-contain rounded-[3px]"
                               onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+                                // CDN sem a marca: troca por um cartão genérico (mesmo traço do lucide CreditCard)
+                                const img = e.currentTarget as HTMLImageElement;
+                                img.onerror = null;
+                                img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9e9e9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>');
                               }}
                             />
                           ) : (

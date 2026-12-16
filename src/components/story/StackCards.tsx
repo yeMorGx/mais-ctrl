@@ -46,7 +46,7 @@ export const StackCards = () => {
       cards.forEach((c, i) => {
         if (i === cards.length - 1) return;
         gsap.to(c, {
-          scale: 0.9 + i * 0.02, filter: "brightness(.9)", ease: "none",
+          scale: 0.94 + i * 0.015, ease: "none",
           scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 18%", scrub: true },
         });
       });
@@ -55,7 +55,7 @@ export const StackCards = () => {
   }, []);
 
   return (
-    <section ref={root} className="px-10 pb-40" style={{ background: PAPER, color: INK, ...sans }}>
+    <section ref={root} id="recursos" className="px-10 pb-40" style={{ background: PAPER, color: INK, ...sans }}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-14 flex items-center gap-3 pt-32 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}>
           <span style={{ color: DEEP }}>05</span><span className="h-px w-10 bg-current opacity-40" /><span>No dia a dia</span>

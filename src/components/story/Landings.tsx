@@ -1,17 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import {
-  Finale, Hero, INK, MINT, Month, Nav, PAPER, Pricing, Scare, Turn, DEEP, sans, serif, useSmoothScroll, Reveal,
-} from "./chapters";
+import { INK, MINT, Month, PAPER, Pricing, DEEP, sans, serif, useSmoothScroll, Reveal } from "./chapters";
 import { BrandMarquee } from "./BrandMarquee";
-import { PhoneScroll, PhoneFrame, STEPS } from "./PhoneScroll";
 import { CursorSwarm } from "./CursorSwarm";
 import { MonthHorizontal } from "./MonthHorizontal";
 import { StackCards, FEATURE_CARDS } from "./StackCards";
 import { WordReveal } from "./WordReveal";
-
-const Banknotes = lazy(() => import("./Banknotes"));
+import { NavPill } from "./NavPill";
+import { HeroProduct } from "./HeroProduct";
+import { ScareNotifications } from "./ScareNotifications";
+import { TurnFade } from "./TurnFade";
+import { ScreensShowcase, ScreensCarousel } from "./ScreensShowcase";
+import { FooterBig } from "./FooterBig";
 
 const Brands = ({ dark = false }: { dark?: boolean }) => (
   <section className="py-28 md:py-40" style={{ background: dark ? INK : PAPER, color: dark ? PAPER : INK, ...sans }}>
@@ -56,49 +57,24 @@ export const DesktopLanding = () => {
   useMagnetic();
   return (
     <main className="overflow-x-clip" style={{ background: INK }}>
-      <Nav />
-      <Hero bg={<Suspense fallback={null}><Banknotes count={22} /></Suspense>} />
+      <NavPill />
+      <HeroProduct />
       <MonthHorizontal />
-      <Scare />
-      <Turn />
+      <ScareNotifications />
+      <TurnFade />
       <Brands />
-      <PhoneScroll />
+      <ScreensShowcase />
       <CursorSwarm />
       <StackCards />
       <WordReveal />
       <Pricing />
-      <Finale />
+      <FooterBig />
     </main>
   );
 };
 
-const MobileScreens = () => (
-  <section className="py-24" style={{ background: INK, color: PAPER, ...sans }}>
-    <div className="px-5">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(244,241,234,.55)" }}>04 · O app, de verdade</p>
-      <h2 className="text-[2.6rem] leading-[1] tracking-[-0.02em]" style={serif}>
-        Arrasta pro lado. <span style={{ color: MINT, fontStyle: "italic" }}>É assim no seu celular.</span>
-      </h2>
-    </div>
-    <div className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 [scrollbar-width:none]">
-      {STEPS.map((s) => (
-        <figure key={s.img} className="w-[78vw] max-w-[320px] shrink-0 snap-center">
-          <PhoneFrame className="aspect-[9/19] w-full">
-            <img src={s.img} alt={`Tela do app: ${s.k}`} className="absolute inset-0 h-full w-full object-cover object-top" draggable={false} loading="lazy" />
-          </PhoneFrame>
-          <figcaption className="mt-5">
-            <p className="text-sm font-medium" style={{ color: MINT }}>{s.k}</p>
-            <p className="mt-1 text-2xl leading-tight" style={serif}>{s.t}</p>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
-    <p className="px-5 text-xs" style={{ color: "rgba(244,241,234,.4)" }}>Prints reais do app, com dados de exemplo.</p>
-  </section>
-);
-
 const MobileFeatures = () => (
-  <section className="px-5 pb-24" style={{ background: PAPER, color: INK, ...sans }}>
+  <section id="recursos" className="px-5 pb-24" style={{ background: PAPER, color: INK, ...sans }}>
     <p className="mb-6 pt-20 text-xs uppercase tracking-[0.22em] opacity-50">05 · No dia a dia</p>
     <div className="space-y-4">
       {FEATURE_CARDS.map((f) => (
@@ -136,17 +112,17 @@ const StickyCta = () => {
 
 export const MobileLanding = () => (
   <main className="overflow-x-clip" style={{ background: INK }}>
-    <Nav />
-    <Hero bg={<Suspense fallback={null}><Banknotes count={12} /></Suspense>} />
+    <NavPill />
+    <HeroProduct mobile />
     <Month />
-    <Scare />
-    <Turn />
-    <MobileScreens />
+    <ScareNotifications pin={false} />
+    <TurnFade />
+    <ScreensCarousel />
     <Brands />
     <MobileFeatures />
     <WordReveal />
     <Pricing />
-    <Finale />
+    <FooterBig />
     <StickyCta />
   </main>
 );

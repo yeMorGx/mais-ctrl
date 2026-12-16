@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CORAL, INK, PAPER, SUBS, brl, sans, serif } from "./chapters";
+import { CORAL, INK, MINT, PAPER, SUBS, brl, sans, serif } from "./chapters";
+import { BrandBadge } from "./brands";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,6 +25,7 @@ export const MonthHorizontal = () => {
       });
       tl.to(track, { x: () => -dist(), ease: "none", duration: SUBS.length }, 0);
       cards.forEach((c, i) => {
+        tl.to(`.mh-day[data-day="${Number(SUBS[i].day)}"]`, { backgroundColor: CORAL, color: INK, duration: 0.3 }, i * 0.8);
         tl.fromTo(c, { rotate: 6, y: 80, opacity: 0.2 }, { rotate: 0, y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, i * 0.8)
           .to(counter, {
             v: sums[i], duration: 0.6, ease: "power1.out",
@@ -32,7 +34,7 @@ export const MonthHorizontal = () => {
             },
           }, i * 0.8);
       });
-      tl.to(".mh-total", { color: CORAL, duration: 0.3 }, ">-0.3").to(".mh-end", { autoAlpha: 1, duration: 0.3 }, "<");
+      tl.to(".mh-day:not(.mh-hit)", { backgroundColor: "rgba(31,209,138,.12)", duration: 0.3 }, ">").to(".mh-total", { color: CORAL, duration: 0.3 }, ">-0.3").to(".mh-end", { autoAlpha: 1, duration: 0.3 }, "<");
     }, el);
     return () => ctx.revert();
   }, []);
@@ -61,16 +63,26 @@ export const MonthHorizontal = () => {
             </p>
           </div>
         </div>
+        <div className="mx-auto mb-8 flex w-full max-w-7xl gap-1.5 px-10">
+          {Array.from({ length: 31 }, (_, d) => {
+            const hit = SUBS.some((x) => Number(x.day) === d + 1);
+            return (
+              <span key={d} className={`mh-day flex h-9 flex-1 items-center justify-center rounded-md text-[11px] tabular-nums ${hit ? "mh-hit" : ""}`}
+                data-day={d + 1} style={{ background: "rgba(244,241,234,.05)", color: "rgba(244,241,234,.4)" }}>{d + 1}</span>
+            );
+          })}
+        </div>
         <div className="mh-track flex w-max gap-5 pl-10 pr-[30vw]">
           {SUBS.map((s, i) => (
             <article key={s.name} className="mh-card flex h-[300px] w-[260px] shrink-0 flex-col justify-between rounded-[1.75rem] border p-7"
               style={{ borderColor: "rgba(244,241,234,.14)", background: i % 3 === 1 ? "rgba(255,91,58,.08)" : "rgba(244,241,234,.04)" }}>
               <div className="flex items-start justify-between">
                 <span className="text-[4.5rem] leading-none tabular-nums" style={{ ...serif, color: "rgba(244,241,234,.9)" }}>{s.day}</span>
-                <span className="mt-2 text-xs uppercase tracking-[0.2em]" style={{ color: CORAL }}>dia</span>
+                <BrandBadge name={s.name} size={44} />
               </div>
               <div>
-                <p className="text-lg">{s.name}</p>
+                <p className="text-xs uppercase tracking-[0.2em]" style={{ color: CORAL }}>cobrado dia {s.day}</p>
+                <p className="mt-1 text-lg">{s.name}</p>
                 <p className="mt-1 text-2xl tabular-nums" style={serif}>{brl(s.value)}</p>
               </div>
             </article>

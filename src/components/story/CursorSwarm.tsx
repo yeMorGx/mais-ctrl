@@ -66,18 +66,25 @@ export const CursorSwarm = () => {
           tl.to(cur, { x: () => (pt[0] / 100) * W(), y: () => (pt[1] / 100) * H(), duration: 1.3 }, 0.6 + k * 1.6 + i * 0.4);
         });
       });
+      tl.addLabel("exit", ">+0.1");
       tl.to(".cs-done", { autoAlpha: 1, y: 0, duration: 0.4 }, ">-0.2");
+      // no fim, cada cursor sai da tela por um lado
+      const all = [...PIECES.map((p) => `.cs-c-${p.id}`), ...EXTRA.map((_, i) => `.cs-e-${i}`)];
+      all.forEach((sel, i) => {
+        const left = i % 2 === 0;
+        tl.to(sel, { x: () => (left ? -0.35 : 1.35) * W(), y: () => (0.1 + (i % 3) * 0.4) * H(), duration: 1.1, ease: "power2.in" }, `exit+=${i * 0.08}`);
+      });
     }, el);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={root} style={{ background: PAPER, color: INK, ...sans }}>
+    <section ref={root} className="overflow-hidden" style={{ background: PAPER, color: INK, ...sans }}>
       <div className="cs-pin flex h-screen flex-col justify-center overflow-hidden px-10">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-8 flex items-end justify-between gap-8">
             <h2 className="max-w-2xl text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1] tracking-[-0.02em]" style={serif}>
-              Cada um no seu ritmo. <span style={{ color: DEEP, fontStyle: "italic" }}>Todo mundo no controle.</span>
+              Cada cadastro <span style={{ color: DEEP, fontStyle: "italic" }}>vira painel.</span>
             </h2>
             <p className="cs-done invisible max-w-xs translate-y-4 text-[15px] leading-relaxed" style={{ color: "rgba(11,16,14,.65)" }}>
               Painel montado. Esses são prints reais do +Ctrl, com dados de exemplo. Os nomes também são ilustrativos.

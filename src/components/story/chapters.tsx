@@ -15,6 +15,7 @@ import {
 } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Bell, Check, Download, Heart, Sparkles, Users } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
+import { BrandBadge } from "./brands";
 
 /* ------------------------------------------------------------------ */
 /*  Tokens (escopo só desta página, não mexem no tema do app)          */
@@ -253,7 +254,8 @@ export const Month = () => {
                       background: on ? "rgba(244,241,234,.05)" : "transparent",
                     }}
                   >
-                    <span className="flex items-center gap-4">
+                    <span className="flex items-center gap-3">
+                      <BrandBadge name={s.name} size={30} />
                       <span className="w-8 text-xs tabular-nums" style={{ color: CORAL }}>
                         dia {s.day}
                       </span>
@@ -544,7 +546,7 @@ export const Pricing = () => {
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <h2 className="max-w-2xl text-[clamp(2.2rem,5vw,4.6rem)] leading-[1] tracking-[-0.02em]" style={serif}>
-            Começa de graça. Paga só quando fizer sentido.
+            Grátis pra começar. Premium quando precisar de mais.
           </h2>
         </Reveal>
         <div className="mt-14 grid gap-4 md:grid-cols-3">

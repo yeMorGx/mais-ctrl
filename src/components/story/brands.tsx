@@ -1,4 +1,4 @@
-import { siNetflix, siSpotify, siIcloud, siYoutube, siNubank, siDuolingo, type SimpleIcon } from "simple-icons";
+import { siNetflix, siSpotify, siIcloud, siYoutube, siNubank, siDuolingo, siWhatsapp, type SimpleIcon } from "simple-icons";
 
 const MAP: Record<string, SimpleIcon> = {
   Netflix: siNetflix,
@@ -7,6 +7,7 @@ const MAP: Record<string, SimpleIcon> = {
   "YouTube Premium": siYoutube,
   Nubank: siNubank,
   Duolingo: siDuolingo,
+  WhatsApp: siWhatsapp,
 };
 
 /** Logo da marca quando existe; senão, a inicial num quadradinho. */

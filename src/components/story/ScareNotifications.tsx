@@ -8,9 +8,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 const NOTES = [
   { app: "Nubank", title: "Compra aprovada", body: "Curso Online · R$ 1.078,80 (renovação anual)", time: "agora" },
+  { app: "WhatsApp", title: "Lucas", body: "e o dinheiro do show, vai me pagar quando? 😅", time: "agora" },
   { app: "Nubank", title: "Sua fatura fechou", body: "Valor total: R$ 2.184,37. Vence dia 22.", time: "2 min" },
   { app: "Netflix", title: "Pagamento recusado", body: "Atualize seu cartão para continuar assistindo.", time: "1 h" },
-  { app: "Banco", title: "Saldo baixo", body: "Sua conta está com R$ 37,12.", time: "ontem" },
 ];
 
 /** O susto: notificações empilhando na tela de bloqueio enquanto você rola. */
@@ -28,7 +28,7 @@ export const ScareNotifications = ({ pin = true }: { pin?: boolean }) => {
       });
       items.forEach((it, i) => {
         tl.fromTo(it, { y: -60, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 1, ease: "back.out(1.4)" }, i);
-        if (i > 0) tl.to(items.slice(0, i), { y: (k) => (i - k) * 98, opacity: (k) => 1 - (i - k) * 0.14, duration: 1, ease: "power2.inOut" }, i);
+        if (i > 0) tl.to(items.slice(0, i), { y: (k) => (i - k) * 92, opacity: (k) => 1 - (i - k) * 0.14, duration: 1, ease: "power2.inOut" }, i);
       });
     }, el);
     return () => ctx.revert();
@@ -47,26 +47,30 @@ export const ScareNotifications = ({ pin = true }: { pin?: boolean }) => {
               <span style={{ color: "rgba(244,241,234,.45)" }}>Você descobre pela notificação.</span>
             </h2>
           </div>
-          <div className="relative mx-auto h-[520px] w-full max-w-[380px]">
-            <div className="absolute inset-0 rounded-[2.5rem] opacity-60" style={{ background: "radial-gradient(circle at 50% 30%, rgba(255,91,58,.18), transparent 70%)" }} />
-            <p className="relative text-center text-6xl font-light tracking-tight" style={{ color: "rgba(244,241,234,.9)" }}>09:41</p>
-            <p className="relative mb-6 text-center text-sm" style={{ color: "rgba(244,241,234,.5)" }}>segunda-feira, 22 de dezembro</p>
-            <div className="relative">
+          <div className="relative mx-auto h-[560px] w-[300px] overflow-hidden rounded-[2.75rem] border sm:w-[320px]"
+            style={{ borderColor: "rgba(244,241,234,.14)", background: "linear-gradient(160deg,#1d3a30 0%,#0f1d18 45%,#2a1612 100%)", boxShadow: "0 50px 100px -40px rgba(0,0,0,.8)" }}>
+            <div aria-hidden className="absolute -left-16 top-40 h-64 w-64 rounded-full blur-3xl" style={{ background: "rgba(31,209,138,.22)" }} />
+            <div aria-hidden className="absolute -right-16 bottom-0 h-64 w-64 rounded-full blur-3xl" style={{ background: "rgba(255,91,58,.18)" }} />
+            <div className="relative flex justify-between px-7 pt-4 text-[12px] font-medium"><span>09:41</span><span>5G ▮▮▮</span></div>
+            <p className="relative mt-6 text-center text-[13px]" style={{ color: "rgba(244,241,234,.7)" }}>segunda-feira, 22 de dezembro</p>
+            <p className="relative text-center text-[64px] font-light leading-none tracking-tight">09:41</p>
+            <div className="relative mx-3 mt-6">
               {NOTES.map((n, i) => (
-                <div key={i} className="sn-item absolute inset-x-0 top-0 flex gap-3 rounded-3xl p-4"
-                  style={{ zIndex: 10 + i, background: "rgba(40,44,42,.82)", backdropFilter: "blur(20px)", border: "1px solid rgba(244,241,234,.08)", transformOrigin: "50% 0%" }}>
-                  <BrandBadge name={n.app} size={38} />
+                <div key={i} className="sn-item absolute inset-x-0 top-0 flex gap-3 rounded-[1.4rem] p-3.5"
+                  style={{ zIndex: 10 + i, background: "rgba(30,34,32,.72)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", border: "1px solid rgba(244,241,234,.08)" }}>
+                  <BrandBadge name={n.app} size={36} />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <span className="font-semibold">{n.app}</span>
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-semibold">{n.app === "WhatsApp" ? "WhatsApp" : n.app}</span>
                       <span style={{ color: "rgba(244,241,234,.45)" }}>{n.time}</span>
                     </div>
-                    <p className="text-[14px] font-medium">{n.title}</p>
-                    <p className="text-[13px] leading-snug" style={{ color: "rgba(244,241,234,.7)" }}>{n.body}</p>
+                    <p className="text-[13px] font-medium">{n.title}</p>
+                    <p className="text-[12.5px] leading-snug" style={{ color: "rgba(244,241,234,.72)" }}>{n.body}</p>
                   </div>
                 </div>
               ))}
             </div>
+            <div className="absolute bottom-2 left-1/2 h-1 w-28 -translate-x-1/2 rounded-full" style={{ background: "rgba(244,241,234,.5)" }} />
           </div>
         </div>
       </div>

@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { INK, MINT, Month, PAPER, Pricing, DEEP, sans, serif, useSmoothScroll, Reveal } from "./chapters";
+import { INK, MINT, Nav, PAPER, Pricing, DEEP, sans, serif, useSmoothScroll, Reveal } from "./chapters";
 import { BrandMarquee } from "./BrandMarquee";
 import { CursorSwarm } from "./CursorSwarm";
-import { MonthHorizontal } from "./MonthHorizontal";
 import { StackCards, FEATURE_CARDS } from "./StackCards";
 import { WordReveal } from "./WordReveal";
-import { NavPill } from "./NavPill";
 import { HeroProduct } from "./HeroProduct";
 import { ScareNotifications } from "./ScareNotifications";
-import { TurnFade } from "./TurnFade";
 import { ScreensShowcase, ScreensCarousel } from "./ScreensShowcase";
 import { FooterBig } from "./FooterBig";
+import { MonthCalendar } from "./MonthCalendar";
+import { LightSheet } from "./LightSheet";
 
 const Brands = ({ dark = false }: { dark?: boolean }) => (
   <section className="py-28 md:py-40" style={{ background: dark ? INK : PAPER, color: dark ? PAPER : INK, ...sans }}>
@@ -57,15 +56,16 @@ export const DesktopLanding = () => {
   useMagnetic();
   return (
     <main className="overflow-x-clip" style={{ background: INK }}>
-      <NavPill />
+      <Nav />
       <HeroProduct />
-      <MonthHorizontal />
+      <MonthCalendar />
       <ScareNotifications />
-      <TurnFade />
-      <Brands />
-      <ScreensShowcase />
-      <CursorSwarm />
-      <StackCards />
+      <LightSheet>
+        <Brands />
+        <ScreensShowcase />
+        <CursorSwarm />
+        <StackCards />
+      </LightSheet>
       <WordReveal />
       <Pricing />
       <FooterBig />
@@ -75,7 +75,7 @@ export const DesktopLanding = () => {
 
 const MobileFeatures = () => (
   <section id="recursos" className="px-5 pb-24" style={{ background: PAPER, color: INK, ...sans }}>
-    <p className="mb-6 pt-20 text-xs uppercase tracking-[0.22em] opacity-50">05 · No dia a dia</p>
+    <p className="mb-6 pt-20 text-xs uppercase tracking-[0.22em] opacity-50">04 · No dia a dia</p>
     <div className="space-y-4">
       {FEATURE_CARDS.map((f) => (
         <Reveal key={f.title}>
@@ -112,14 +112,15 @@ const StickyCta = () => {
 
 export const MobileLanding = () => (
   <main className="overflow-x-clip" style={{ background: INK }}>
-    <NavPill />
+    <Nav />
     <HeroProduct mobile />
-    <Month />
+    <MonthCalendar compact />
     <ScareNotifications pin={false} />
-    <TurnFade />
-    <ScreensCarousel />
-    <Brands />
-    <MobileFeatures />
+    <LightSheet>
+      <Brands />
+      <ScreensCarousel />
+      <MobileFeatures />
+    </LightSheet>
     <WordReveal />
     <Pricing />
     <FooterBig />

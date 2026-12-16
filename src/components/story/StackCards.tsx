@@ -58,7 +58,7 @@ export const StackCards = () => {
     <section ref={root} id="recursos" className="px-10 pb-40" style={{ background: PAPER, color: INK, ...sans }}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-14 flex items-center gap-3 pt-32 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}>
-          <span style={{ color: DEEP }}>05</span><span className="h-px w-10 bg-current opacity-40" /><span>No dia a dia</span>
+          <span style={{ color: DEEP }}>04</span><span className="h-px w-10 bg-current opacity-40" /><span>No dia a dia</span>
         </div>
         {FEATURE_CARDS.map((f, i) => (
           <div key={f.title} className="sc-card sticky mb-10 flex min-h-[420px] origin-top flex-col justify-between rounded-[2.5rem] border p-12 shadow-[0_40px_80px_-40px_rgba(11,16,14,.35)]"

@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Download } from "lucide-react";
 import { CORAL, DEEP, INK, MINT, PAPER, sans, serif } from "./chapters";
 import { BrandBadge } from "./brands";
-import Aurora from "@/components/reactbits/Aurora";
+import Silk from "@/components/reactbits/Silk";
 import ShinyText from "@/components/reactbits/ShinyText";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -45,10 +45,10 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
     <section ref={root} className="relative overflow-hidden px-5 pb-20 pt-32 md:px-10 md:pb-32 md:pt-40" style={{ background: INK, color: PAPER, ...sans }}>
       {/* fundo: aurora + grade */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-x-0 top-0 h-[42rem] opacity-90">
-          <Aurora colorStops={[DEEP, MINT, "#0E5C43"]} amplitude={1.1} blend={0.55} speed={0.6} />
+        <div className="absolute inset-0 opacity-80">
+          <Silk color="#0C3B2C" sheenColor={MINT} speed={0.6} scale={1.1} rotation={-0.35} />
         </div>
-        <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "64px 64px", maskImage: "radial-gradient(ellipse at 50% 30%, black, transparent 70%)" }} />
+        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 45% at 50% 32%, ${INK}e6, ${INK}66 60%, transparent), linear-gradient(180deg, transparent 55%, ${INK} 92%)` }} />
       </div>
 
       <div className="relative mx-auto max-w-5xl text-center">
@@ -110,7 +110,7 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
           </div>
         </Chip>
       </div>
-      <p className="relative mx-auto mt-6 max-w-6xl text-center text-xs" style={{ color: "rgba(244,241,234,.35)" }}>Print real do app com dados de exemplo.</p>
+      <p className="relative mx-auto mt-6 mb-12 max-w-6xl text-center text-xs" style={{ color: "rgba(244,241,234,.35)" }}>Print real do app com dados de exemplo.</p>
     </section>
   );
 };

@@ -5,6 +5,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Download } from "lucide-react";
 import { CORAL, DEEP, INK, MINT, PAPER, sans, serif } from "./chapters";
 import { BrandBadge } from "./brands";
+import Aurora from "@/components/reactbits/Aurora";
+import ShinyText from "@/components/reactbits/ShinyText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +25,6 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
     const el = root.current;
     if (!el) return;
     const ctx = gsap.context(() => {
-      gsap.to(".hp-aurora", { x: 160, rotate: 10, scaleY: 1.2, duration: 9, yoyo: true, repeat: -1, ease: "sine.inOut" });
       gsap.from(".hp-in", { y: 40, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08, delay: 0.1 });
       gsap.from(".hp-shot", { y: 120, opacity: 0, rotateX: 30, duration: 1.4, ease: "power3.out", delay: 0.35 });
       gsap.from(".hp-chip", { scale: 0.8, opacity: 0, duration: 0.8, ease: "back.out(1.6)", stagger: 0.15, delay: 1.1 });
@@ -44,14 +45,16 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
     <section ref={root} className="relative overflow-hidden px-5 pb-20 pt-32 md:px-10 md:pb-32 md:pt-40" style={{ background: INK, color: PAPER, ...sans }}>
       {/* fundo: aurora + grade */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="hp-aurora absolute -top-40 h-[46rem] w-[80rem] rounded-[50%] blur-3xl"
-          style={{ left: "calc(50% - 40rem)", background: `radial-gradient(closest-side, ${MINT}55, transparent), radial-gradient(closest-side at 70% 60%, ${DEEP}, transparent)` }} />
+        <div className="absolute inset-x-0 top-0 h-[42rem] opacity-90">
+          <Aurora colorStops={[DEEP, MINT, "#0E5C43"]} amplitude={1.1} blend={0.55} speed={0.6} />
+        </div>
         <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "64px 64px", maskImage: "radial-gradient(ellipse at 50% 30%, black, transparent 70%)" }} />
       </div>
 
       <div className="relative mx-auto max-w-5xl text-center">
         <p className="hp-in mx-auto inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: "rgba(244,241,234,.16)", color: "rgba(244,241,234,.75)" }}>
-          <span className="h-1.5 w-1.5 rounded-full" style={{ background: MINT }} /> Web e Android · grátis até 5 assinaturas
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: MINT }} />
+          <ShinyText text="Web e Android · grátis até 5 assinaturas" color="rgba(244,241,234,.7)" shineColor="#ffffff" speed={3} />
         </p>
         <h1 className="hp-in mt-6 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.95] tracking-[-0.03em]" style={serif}>
           Assinaturas, cartões e parcelas

@@ -16,6 +16,7 @@ import {
 import { ArrowRight, ArrowUpRight, Bell, Check, Download, Heart, Sparkles, Users } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { BrandBadge } from "./brands";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
 /* ------------------------------------------------------------------ */
 /*  Tokens (escopo só desta página, não mexem no tema do app)          */
@@ -552,7 +553,9 @@ export const Pricing = () => {
         <div className="mt-14 grid gap-4 md:grid-cols-3">
           {plans.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.07}>
-              <div
+              <SpotlightCard
+                theme={p.hot ? "dark" : "light"}
+                spotlightColor={p.hot ? "rgba(31,209,138,.35)" : "rgba(12,59,44,.18)"}
                 className="flex h-full flex-col rounded-3xl p-8"
                 style={{
                   background: p.hot ? INK : "transparent",
@@ -593,7 +596,7 @@ export const Pricing = () => {
                 >
                   {p.cta} <ArrowRight className="h-4 w-4" />
                 </Link>
-              </div>
+              </SpotlightCard>
             </Reveal>
           ))}
         </div>

@@ -378,4 +378,4 @@ html.app-theme, html.app-theme.dark {
     --shadow-premium: 0 10px 40px -14px hsl(42 70% 66% / 0.35);
 }
 
-html.app-theme { color-scheme: dark; }
+html.app-theme { color-scheme: dark !important; }

@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { PENDING_KEY, incomeMid, nextDate, type OnboardingAnswers } from "@/components/onboarding/data";
 
 /**
  * Depois do cadastro, leva pro banco o que a pessoa respondeu no onboarding:
- * as assinaturas marcadas e com quantos dias de antecedência quer o aviso.
+ * as assinaturas marcadas, com quantos dias de antecedência quer o aviso e as respostas
+ * (renda, guardar, dividir) em user_dashboard_prefs, pra personalizar o painel.
  * Só importa se a conta ainda não tem assinaturas, pra nunca duplicar.
  */
 export const useOnboardingImport = (userId: string | undefined, onDone?: () => void) => {
@@ -24,8 +26,14 @@ export const useOnboardingImport = (userId: string | undefined, onDone?: () => v
         // só importa na conta criada com este onboarding
         if (a.email && auth.user?.email && a.email.toLowerCase() !== auth.user.email.toLowerCase()) return;
 
-        // guarda as respostas neste aparelho (também ficam no perfil de login) pra personalizar o painel
-        localStorage.setItem(`maisctrl_onboarding_answers_${userId}`, JSON.stringify(a));
+        // respostas vão pra user_dashboard_prefs (RLS: só a própria pessoa lê) e ficam neste aparelho como cópia
+        const { email: _email, ...answers } = a;
+        localStorage.setItem(`maisctrl_onboarding_answers_${userId}`, JSON.stringify(answers));
+        const { error: prefsError } = await supabase
+          .from("user_dashboard_prefs")
+          .upsert({ user_id: userId, answers: { ...answers, at: new Date().toISOString() } as unknown as Json }, { onConflict: "user_id" });
+        // se a tabela ainda não existir no banco, segue só com a cópia local
+        if (prefsError) console.warn("user_dashboard_prefs:", prefsError.message);
 
         // renda informada vira o ponto de partida do Planejador (sem sobrescrever o que já existe)
         const mid = incomeMid(a.income);

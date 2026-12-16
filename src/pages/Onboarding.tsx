@@ -424,7 +424,7 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
     // guarda as respostas; o painel importa assim que a conta entrar (mesmo depois de confirmar o e-mail)
     if (!fromInvite) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...a, email }));
     setLoading(true);
-    // renda e investimento ficam só no aparelho (não vão pro perfil da conta)
+    // renda e investimento não vão pro perfil de login (que viaja no token): vão pra user_dashboard_prefs depois do login
     const { subs: _subs, income: _income, invest: _invest, ...answers } = a;
     const res = (await signUp(email, pass, data.get("name") as string, redirect, fromInvite ? {} : { onboarding: { ...answers, subs: a.subs.map((x) => x.name), at: new Date().toISOString() } })) as { error?: unknown } | undefined;
     setLoading(false);
@@ -570,7 +570,7 @@ const ResultReply = ({ a }: { a: OnboardingAnswers }) => {
 
 const IncomeStep = ({ value, onPick }: { value: Income | null; onPick: (v: Income) => void }) => (
   <>
-    <Q kicker="5 de 8" title="Quanto entra por mês, mais ou menos?" sub="Renda líquida, já com descontos. Serve pra montar seu orçamento. Fica salva só neste aparelho, não vai pra sua conta." />
+    <Q kicker="5 de 8" title="Quanto entra por mês, mais ou menos?" sub="Renda líquida, já com descontos. Serve só pra montar o seu painel. Se preferir, pode não dizer." />
     <div className="grid grid-cols-2 gap-2 sm:gap-3">
       {INCOME.map((x) => (
         <Option key={x.id} selected={value === x.id} onClick={() => onPick(x.id)} icon={<Banknote className="h-5 w-5" />} title={x.label} compact />

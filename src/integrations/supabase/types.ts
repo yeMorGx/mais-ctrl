@@ -1840,6 +1840,30 @@ export type Database = {
         }
         Relationships: []
       }
+      user_dashboard_prefs: {
+        Row: {
+          answers: Json
+          created_at: string
+          layout: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          layout?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          layout?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_notification_preferences: {
         Row: {
           created_at: string | null

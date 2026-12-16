@@ -9,7 +9,7 @@ export const CATALOG: Catalog[] = [
   { name: "YouTube Premium", price: 24.9 },
   { name: "Amazon Prime", price: 19.9 },
   { name: "Disney+", price: 46.9 },
-  { name: "Max", price: 29.9 },
+  { name: "HBO Max", price: 29.9 },
   { name: "Globoplay", price: 22.9 },
   { name: "Apple TV+", price: 21.9 },
   { name: "Paramount+", price: 18.9 },
@@ -53,4 +53,26 @@ export const nextDate = (day: number, from = new Date()) => {
   if (d < new Date(y, m, from.getDate())) d = new Date(y, m + 1, clamp(y, m + 1));
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+/* ---------- números de pesquisa usados nas comparações (sempre com fonte na tela) ---------- */
+
+/** Bango, "A Guerra das Assinaturas", abr–mai 2024: R$ 1.416/ano em assinaturas digitais (~R$ 118/mês). */
+export const AVG_MONTH = 118;
+export const AVG_SOURCE = "Média de assinaturas digitais no Brasil: Bango, 2024";
+/** Mesma pesquisa: 32% pagavam ao menos uma assinatura que não usavam. */
+export const UNUSED_PCT = 32;
+/** Vindi e Opinion Box, Relatório Assinaturas 2026 (1.040 pessoas): como pagam as assinaturas. */
+export const PAY_SPLIT: Record<Payment, number> = { credit: 65, pix: 16, debit: 9, boleto: 5 };
+export const PAY_SOURCE = "Vindi e Opinion Box, Relatório Assinaturas 2026";
+
+/** Assinaturas digitais (academia fica de fora da comparação com a média, que é só de digitais). */
+export const NON_DIGITAL = new Set(["Academia"]);
+
+/** Aceita 44,90 · 44.90 · 1.234,56 · 1234.5 */
+export const parseBRL = (raw: string) => {
+  const t = raw.replace(/[^\d.,]/g, "");
+  if (t.includes(",")) return Number(t.replace(/\./g, "").replace(",", ".")) || 0;
+  if (/^\d+\.\d{1,2}$/.test(t)) return Number(t) || 0;
+  return Number(t.replace(/\./g, "")) || 0;
 };

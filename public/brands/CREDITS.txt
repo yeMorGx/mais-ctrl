@@ -1,0 +1,2 @@
+Logos de marcas: pacote thesvg (@thesvg/icons 4.1.4, MIT), marcas pertencem aos donos.
+Usadas só pra identificar a assinatura que a pessoa paga.

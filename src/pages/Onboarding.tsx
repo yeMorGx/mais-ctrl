@@ -13,13 +13,16 @@ import { Field, PasswordInput, PrimaryButton, TextInput, safeRedirect } from "@/
 import { StrengthHint } from "@/components/auth/ResetPasswordDialog";
 import { passwordStrength } from "@/components/auth/password";
 import {
-  CATALOG, FREE_LIMIT, PENDING_KEY, nextDate, type Focus, type OnboardingAnswers, type Payment, type PickedSub, type Sharing,
+  AVG_MONTH, AVG_SOURCE, CATALOG, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, PENDING_KEY, UNUSED_PCT, nextDate, parseBRL,
+  type Focus, type OnboardingAnswers, type Payment, type PickedSub, type Sharing,
 } from "@/components/onboarding/data";
+import { Coach, MonthStrip, PaySplit, People, ReminderLine, SplitBars, VersusBars } from "@/components/onboarding/Coach";
 
 const STEPS = ["intro", "focus", "subs", "adjust", "payment", "sharing", "remind", "result", "account"] as const;
 type Step = (typeof STEPS)[number];
 
 const today = new Date().getDate();
+const STATE_KEY = "maisctrl_onboarding_state";
 
 /** "Começar grátis": perguntas uma por tela e, no fim, a conta já nasce com o painel montado. */
 const Onboarding = () => {
@@ -29,10 +32,18 @@ const Onboarding = () => {
   const redirect = safeRedirect(params.get("redirect"));
   const fromInvite = !!params.get("redirect");
 
-  const [i, setI] = useState(fromInvite ? STEPS.indexOf("account") : 0);
+  // as respostas sobrevivem a um recarregar da página
+  const saved = useMemo(() => {
+    try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null") as { i: number; a: OnboardingAnswers } | null; } catch { return null; }
+  }, []);
+  const [i, setI] = useState(fromInvite ? STEPS.indexOf("account") : saved?.i ?? 0);
   const [dir, setDir] = useState(1);
-  const [a, setA] = useState<OnboardingAnswers>({ focus: null, subs: [], payment: null, sharing: null, remindDays: null });
+  const [a, setA] = useState<OnboardingAnswers>(saved?.a ?? { focus: null, subs: [], payment: null, sharing: null, remindDays: null });
   const step: Step = STEPS[i];
+
+  useEffect(() => {
+    if (!fromInvite) sessionStorage.setItem(STATE_KEY, JSON.stringify({ i, a }));
+  }, [i, a, fromInvite]);
 
   useEffect(() => {
     if (user) navigate(redirect, { replace: true });
@@ -62,8 +73,9 @@ const Onboarding = () => {
   // Enter avança
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || step === "account" || !canGo[step]) return;
-      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      if (e.key !== "Enter" || e.defaultPrevented || step === "account" || !canGo[step]) return;
+      // botão focado já dispara o próprio clique no Enter; campo de texto também não avança
+      if ((e.target as HTMLElement)?.closest("button, a, input, textarea")) return;
       next();
     };
     window.addEventListener("keydown", onKey);
@@ -76,7 +88,7 @@ const Onboarding = () => {
     <div className="flex min-h-[100svh] flex-col" style={{ background: INK, color: PAPER, ...sans }}>
       {/* topo: voltar, progresso, sair */}
       <header className="sticky top-0 z-20 px-4 pt-4 sm:px-8 sm:pt-6" style={{ background: INK }}>
-        <div className="mx-auto flex max-w-3xl items-center gap-4">
+        <div className="mx-auto flex max-w-6xl items-center gap-4">
           {i > 0 && !(fromInvite && step === "account") ? (
             <button onClick={back} aria-label="Voltar" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10"><ArrowLeft className="h-5 w-5" /></button>
           ) : (
@@ -98,15 +110,15 @@ const Onboarding = () => {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: dir * -60, opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-36 pt-10 sm:px-8 sm:pt-14"
+            className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-36 pt-10 sm:px-8 sm:pt-14"
           >
             {step === "intro" && <Intro />}
-            {step === "focus" && <FocusStep value={a.focus} onPick={(focus) => setA({ ...a, focus })} />}
+            {step === "focus" && <Two side={<FocusReply a={a} />}><FocusStep value={a.focus} onPick={(focus) => setA({ ...a, focus })} /></Two>}
             {step === "subs" && <SubsStep subs={a.subs} onChange={(subs) => setA({ ...a, subs })} />}
-            {step === "adjust" && <AdjustStep subs={a.subs} onChange={(subs) => setA({ ...a, subs })} />}
-            {step === "payment" && <PaymentStep value={a.payment} onPick={(payment) => setA({ ...a, payment })} />}
-            {step === "sharing" && <SharingStep value={a.sharing} onPick={(sharing) => setA({ ...a, sharing })} />}
-            {step === "remind" && <RemindStep value={a.remindDays} onPick={(remindDays) => setA({ ...a, remindDays })} />}
+            {step === "adjust" && <Two side={<AdjustReply a={a} />}><AdjustStep subs={a.subs} onChange={(subs) => setA({ ...a, subs })} /></Two>}
+            {step === "payment" && <Two side={<PaymentReply a={a} />}><PaymentStep value={a.payment} onPick={(payment) => setA({ ...a, payment })} /></Two>}
+            {step === "sharing" && <Two side={<SharingReply a={a} />}><SharingStep value={a.sharing} onPick={(sharing) => setA({ ...a, sharing })} /></Two>}
+            {step === "remind" && <Two side={<RemindReply a={a} />}><RemindStep value={a.remindDays} onPick={(remindDays) => setA({ ...a, remindDays })} /></Two>}
             {step === "result" && <Result a={a} />}
             {step === "account" && <Account a={a} redirect={redirect} signUp={signUp} fromInvite={fromInvite} />}
           </motion.div>
@@ -116,7 +128,7 @@ const Onboarding = () => {
       {/* rodapé fixo com o botão de continuar */}
       {step !== "account" && (
         <footer className="fixed inset-x-0 bottom-0 z-20 border-t px-5 py-4 sm:px-8 sm:py-5" style={{ background: "rgba(11,16,14,.92)", borderColor: "rgba(244,241,234,.08)", backdropFilter: "blur(12px)" }}>
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
             <p className="hidden text-sm sm:block" style={{ color: "rgba(244,241,234,.45)" }}>
               {step === "subs" ? (a.subs.length ? `${a.subs.length} de ${FREE_LIMIT} no plano grátis` : "Pode pular se preferir cadastrar depois") : step === "intro" ? "Leva cerca de 1 minuto" : "Enter também avança"}
             </p>
@@ -206,12 +218,15 @@ const FocusStep = ({ value, onPick }: { value: Focus | null; onPick: (v: Focus) 
 
 const SubsStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: PickedSub[]) => void }) => {
   const [shake, setShake] = useState<string | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
   const toggle = (name: string, price: number) => {
+    setLimitHit(false);
     if (subs.some((s) => s.name === name)) return onChange(subs.filter((s) => s.name !== name));
     if (subs.length >= FREE_LIMIT) {
       setShake(name);
+      setLimitHit(true);
       setTimeout(() => setShake(null), 400);
-      return toast(`O plano grátis guarda até ${FREE_LIMIT} assinaturas. Dá pra cadastrar mais no Premium.`);
+      return;
     }
     // dias diferentes por padrão (5, 10, 15...), pra ninguém começar com tudo caindo no mesmo dia
     const used = new Set(subs.map((s) => s.day));
@@ -219,7 +234,7 @@ const SubsStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: PickedS
     onChange([...subs, { name, value: price, day }]);
   };
   return (
-    <>
+    <Two side={<SubsReply subs={subs} limitHit={limitHit} />}>
       <Q kicker="2 de 6" title="Quais destas você paga?" sub={`Marque até ${FREE_LIMIT}. Os valores são sugestões e você ajusta no próximo passo.`} />
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {CATALOG.map((c) => {
@@ -245,7 +260,7 @@ const SubsStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: PickedS
           );
         })}
       </div>
-    </>
+    </Two>
   );
 };
 
@@ -265,7 +280,7 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
                 inputMode="decimal"
                 aria-label={`Valor de ${s.name}`}
                 defaultValue={s.value.toFixed(2).replace(".", ",")}
-                onChange={(e) => set(s.name, { value: Number(e.target.value.replace(/\./g, "").replace(",", ".")) || 0 })}
+                onChange={(e) => set(s.name, { value: parseBRL(e.target.value) })}
                 className="h-11 w-20 bg-transparent text-base tabular-nums outline-none"
               />
             </label>
@@ -307,7 +322,7 @@ const SharingStep = ({ value, onPick }: { value: Sharing | null; onPick: (v: Sha
 const RemindStep = ({ value, onPick }: { value: number | null; onPick: (v: number) => void }) => (
   <>
     <Q kicker="6 de 6" title="Quando quer ser avisado antes de uma cobrança?" sub="O aviso chega por e-mail. Você muda isso quando quiser." />
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3">
       {[[1, "1 dia antes", "Em cima da hora"], [3, "3 dias antes", "Dá tempo de cancelar"], [7, "7 dias antes", "Com folga"]].map(([d, t, s]) => (
         <Option key={d} selected={value === d} onClick={() => onPick(d as number)} icon={<span className="text-lg font-semibold tabular-nums">{d}</span>} title={t as string} desc={s as string} />
       ))}
@@ -337,7 +352,7 @@ const Result = ({ a }: { a: OnboardingAnswers }) => {
             </p>
             {first && a.remindDays && (
               <p className="mt-5 rounded-xl px-3 py-2 text-sm" style={{ background: "rgba(11,16,14,.35)" }}>
-                Próxima cobrança: <b>{first.name}</b> em {fmt(first.date)}. Você será avisado {a.remindDays} dia{a.remindDays > 1 ? "s" : ""} antes.
+                Próxima cobrança: <b>{first.name}</b> em {fmt(first.date)}. {a.remindDays === 1 ? "Você será avisado na véspera." : `Você será avisado ${a.remindDays} dias antes e de novo na véspera.`}
               </p>
             )}
           </div>
@@ -353,6 +368,7 @@ const Result = ({ a }: { a: OnboardingAnswers }) => {
           </div>
         </div>
       )}
+      {a.subs.length > 0 && <div className="mt-6 max-w-2xl"><ResultReply a={a} /></div>}
       <ul className="mt-6 space-y-2 text-[15px]" style={{ color: "rgba(244,241,234,.8)" }}>
         {a.sharing === "casal" && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: MINT }} />Depois de entrar, convide quem divide as contas com você pelo +Couple.</li>}
         {a.sharing === "grupo" && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: MINT }} />Depois de entrar, divida as assinaturas pelo +Share.</li>}
@@ -407,6 +423,129 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
         Ao criar a conta, você concorda com os <Link to="/terms" className="underline underline-offset-2">Termos de Serviço</Link> e a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>.
       </p>
     </div>
+  );
+};
+
+/* ---------- respostas do MaisCtrl (calculadas só com o que a pessoa respondeu + pesquisas citadas) ---------- */
+
+const Two = ({ children, side }: { children: ReactNode; side: ReactNode }) => (
+  <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
+    <div>{children}</div>
+    <div className="lg:sticky lg:top-28 lg:self-start lg:pt-24">{side}</div>
+  </div>
+);
+
+const digitalTotal = (subs: PickedSub[]) => subs.filter((s) => !NON_DIGITAL.has(s.name)).reduce((t, s) => t + s.value, 0);
+const year = (v: number) => brl(v * 12);
+
+const FocusReply = ({ a }: { a: OnboardingAnswers }) => {
+  if (!a.focus) return <Coach id="focus-0" text="Escolha uma opção. Eu te conto o que costuma acontecer com quem está no mesmo lugar." />;
+  const map: Record<Focus, { text: ReactNode; viz?: ReactNode; source?: string }> = {
+    assinaturas: {
+      text: <>Boa, é onde mais dinheiro escapa sem ninguém perceber. <b>{UNUSED_PCT}% dos brasileiros</b> pagam por pelo menos uma assinatura que nem usam.</>,
+      viz: <><People highlight={3} /><p className="mt-2 text-xs" style={{ color: "rgba(244,241,234,.6)" }}>Cerca de 3 em cada 10 pessoas</p></>,
+      source: "Bango, 2024",
+    },
+    fatura: {
+      text: <>Faz sentido. A maior parte das assinaturas cai justamente no cartão: <b>{PAY_SPLIT.credit}%</b> das pessoas pagam assim. Por isso a fatura vira uma caixa-preta.</>,
+      viz: <PaySplit split={PAY_SPLIT} mine="credit" />,
+      source: PAY_SOURCE,
+    },
+    parcelas: { text: <>Parcela pequena engana, porque some no meio da fatura. No painel, cada uma mostra quantas faltam e o mês em que acaba. Daqui a pouco você vê o resumo.</> },
+    dividas: { text: <>Sem julgamento. Colocar tudo num lugar só já é o passo mais difícil, e você acabou de dar. Depois a gente organiza o que vence primeiro.</> },
+    tudo: { text: <>Então vamos montar o mês inteiro: assinaturas, fatura, parcelas e dívidas na mesma tela. Começando pelas assinaturas, que são as mais fáceis de esquecer.</> },
+  };
+  const r = map[a.focus];
+  return <Coach id={`focus-${a.focus}`} text={r.text} source={r.source}>{r.viz}</Coach>;
+};
+
+const SubsReply = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean }) => {
+  const you = digitalTotal(subs);
+  const hasGym = subs.some((s) => NON_DIGITAL.has(s.name));
+  if (limitHit) {
+    return <Coach id="limit" text={<>O plano grátis guarda até <b>{FREE_LIMIT} assinaturas</b>. Tire uma pra trocar, ou cadastre as outras depois no Premium.</>} />;
+  }
+  if (!subs.length) return <Coach id="subs-0" text="Vai marcando o que você paga. Eu vou somando aqui e comparando com a média do brasileiro." />;
+  const diff = you - AVG_MONTH;
+  const text = you === 0
+    ? <>Academia não entra na comparação, porque a média que eu uso é só de assinaturas digitais. Marque também as de streaming, música, nuvem...</>
+    : diff < -AVG_MONTH * 0.15
+      ? <>Você está <b style={{ color: MINT }}>{brl(-diff)} abaixo da média</b> do brasileiro. Mesmo assim, isso dá <b>{year(you)} por ano</b>.</>
+      : diff > AVG_MONTH * 0.15
+        ? <>Você já está <b style={{ color: CORAL }}>{brl(diff)} acima da média</b>. Em um ano são <b>{year(you)}</b>. No painel dá pra ver qual delas pesa mais.</>
+        : <>Você está bem na média do brasileiro: <b>{brl(you)} por mês</b>, ou {year(you)} por ano.</>;
+  return (
+    <Coach id={`subs-${subs.length}-${Math.round(you)}`} text={<>{text}{hasGym && you > 0 && <span className="mt-2 block text-sm" style={{ color: "rgba(244,241,234,.6)" }}>A academia fica de fora dessa comparação, que é só de assinaturas digitais.</span>}</>} source={you > 0 ? AVG_SOURCE : undefined}>
+      {you > 0 && <VersusBars you={you} avg={AVG_MONTH} />}
+    </Coach>
+  );
+};
+
+const AdjustReply = ({ a }: { a: OnboardingAnswers }) => {
+  const sorted = [...a.subs].sort((x, y) => x.day - y.day);
+  const close = new Set<string>();
+  let pair: [PickedSub, PickedSub] | null = null;
+  for (let k = 1; k < sorted.length; k++) {
+    if (sorted[k].day - sorted[k - 1].day <= 3) {
+      close.add(sorted[k].name); close.add(sorted[k - 1].name);
+      pair ??= [sorted[k - 1], sorted[k]];
+    }
+  }
+  const total = a.subs.reduce((t, s) => t + s.value, 0);
+  const text = pair
+    ? <><b>{pair[0].name}</b> (dia {pair[0].day}) e <b>{pair[1].name}</b> (dia {pair[1].day}) caem quase juntas. Nesses dias saem <b>{brl(pair[0].value + pair[1].value)}</b> de uma vez. Vou te avisar antes das duas.</>
+    : <>As cobranças estão espalhadas pelo mês, o que ajuda a não levar susto. No total são <b>{brl(total)}</b> por mês.</>;
+  return <Coach id={`adj-${sorted.map((s) => s.day).join("-")}`} text={text}><MonthStrip subs={a.subs} close={close} /></Coach>;
+};
+
+const PaymentReply = ({ a }: { a: OnboardingAnswers }) => {
+  if (!a.payment) return <Coach id="pay-0" text="Escolha uma. Te mostro como as outras pessoas pagam." />;
+  const t: Record<Payment, ReactNode> = {
+    credit: <>Você está com a maioria: <b>{PAY_SPLIT.credit}%</b> pagam assinatura no cartão. O lado ruim é que tudo se mistura na fatura, e é isso que o painel separa pra você.</>,
+    pix: <>Só <b>{PAY_SPLIT.pix}%</b> pagam no Pix. Como não tem cobrança automática, o aviso antes do vencimento vai fazer diferença.</>,
+    debit: <><b>{PAY_SPLIT.debit}%</b> pagam no débito. O dinheiro sai sozinho da conta, então vale saber o dia exato de cada uma.</>,
+    boleto: <>Só <b>{PAY_SPLIT.boleto}%</b> ainda usam boleto. Boleto esquecido vira multa e juros, então os avisos vão trabalhar por você.</>,
+  };
+  return <Coach id={`pay-${a.payment}`} text={t[a.payment]} source={PAY_SOURCE}><PaySplit split={PAY_SPLIT} mine={a.payment} /></Coach>;
+};
+
+const SharingReply = ({ a }: { a: OnboardingAnswers }) => {
+  if (!a.sharing) return <Coach id="share-0" text="Dividir assinatura é a economia mais rápida que existe. Você já faz isso?" />;
+  const top = [...a.subs].filter((s) => !NON_DIGITAL.has(s.name)).sort((x, y) => y.value - x.value)[0];
+  if (a.sharing === "sozinho") {
+    return <Coach id="share-solo" text={<>Tudo bem. Se um dia dividir alguma, o +Share faz a conta de quanto cada um paga e mostra quem já mandou o Pix.</>} />;
+  }
+  const people = a.sharing === "casal" ? 2 : 4;
+  if (!top) return <Coach id={`share-${a.sharing}`} text={<>Boa. Quando você cadastrar uma assinatura, dá pra dividir em {people} e cada um vê a parte dele.</>} />;
+  const saved = top.value - top.value / people;
+  return (
+    <Coach id={`share-${a.sharing}`} text={<>Olha só: dividindo a <b>{top.name}</b> em {people}, você paga <b style={{ color: MINT }}>{brl(top.value / people)}</b>. São <b>{year(saved)} por ano</b> que voltam pro seu bolso.</>}>
+      <SplitBars price={top.value} people={people} />
+    </Coach>
+  );
+};
+
+const RemindReply = ({ a }: { a: OnboardingAnswers }) => {
+  if (!a.remindDays) return <Coach id="rem-0" text="Pensa assim: quanto tempo você precisa pra decidir se cancela antes de renovar?" />;
+  const t: Record<number, ReactNode> = {
+    1: <>Em cima da hora. Dá pra se preparar pro débito, mas às vezes não dá tempo de cancelar uma renovação. Você muda isso quando quiser.</>,
+    3: <>Três dias é tempo de cancelar antes de renovar, se quiser. E na véspera chega mais um lembrete.</>,
+    7: <>Uma semana de folga pra decidir com calma. E na véspera chega mais um lembrete.</>,
+  };
+  return <Coach id={`rem-${a.remindDays}`} text={t[a.remindDays]}><ReminderLine days={a.remindDays} /></Coach>;
+};
+
+const ResultReply = ({ a }: { a: OnboardingAnswers }) => {
+  const you = digitalTotal(a.subs);
+  if (!you) return null;
+  const cheapest = [...a.subs].sort((x, y) => x.value - y.value)[0];
+  return (
+    <Coach id="result" source={AVG_SOURCE} text={<>
+      {you > AVG_MONTH ? <>Você está <b style={{ color: CORAL }}>{brl(you - AVG_MONTH)} acima</b> da média em assinaturas digitais.</> : <>Você está <b style={{ color: MINT }}>{brl(AVG_MONTH - you)} abaixo</b> da média em assinaturas digitais.</>}
+      {" "}Se só uma delas for daquelas que ninguém usa, cortar a mais barata ({cheapest.name}) já devolve <b>{year(cheapest.value)} por ano</b>.
+    </>}>
+      <VersusBars you={you} avg={AVG_MONTH} />
+    </Coach>
   );
 };
 

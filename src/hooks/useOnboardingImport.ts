@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { PENDING_KEY, nextDate, type OnboardingAnswers } from "@/components/onboarding/data";
+import { PENDING_KEY, incomeMid, nextDate, type OnboardingAnswers } from "@/components/onboarding/data";
 
 /**
  * Depois do cadastro, leva pro banco o que a pessoa respondeu no onboarding:
@@ -23,6 +23,16 @@ export const useOnboardingImport = (userId: string | undefined, onDone?: () => v
         const { data: auth } = await supabase.auth.getUser();
         // só importa na conta criada com este onboarding
         if (a.email && auth.user?.email && a.email.toLowerCase() !== auth.user.email.toLowerCase()) return;
+
+        // guarda as respostas neste aparelho (também ficam no perfil de login) pra personalizar o painel
+        localStorage.setItem(`maisctrl_onboarding_answers_${userId}`, JSON.stringify(a));
+
+        // renda informada vira o ponto de partida do Planejador (sem sobrescrever o que já existe)
+        const mid = incomeMid(a.income);
+        const budgetKey = `budgetPlanner_${userId}`;
+        if (mid && !localStorage.getItem(budgetKey)) {
+          localStorage.setItem(budgetKey, JSON.stringify({ income: mid, method: "50_30_20", custom: { needs: 60, wants: 20, savings: 20 } }));
+        }
 
         if (a.remindDays) {
           await supabase.from("user_notification_preferences").upsert(

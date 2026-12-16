@@ -31,7 +31,7 @@ export const useAuth = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, fullName: string, next = "/dashboard") => {
+  const signUp = async (email: string, password: string, fullName: string, next = "/dashboard", extra: Record<string, unknown> = {}) => {
     try {
       // o link de confirmação do e-mail volta pra onde a pessoa ia (ex.: um convite)
       const redirectUrl = getAuthRedirectUrl(next);
@@ -43,6 +43,8 @@ export const useAuth = () => {
           emailRedirectTo: redirectUrl,
           data: {
             full_name: fullName,
+            // respostas do onboarding ficam no perfil de login, pra personalizar o painel depois
+            ...extra,
           }
         }
       });

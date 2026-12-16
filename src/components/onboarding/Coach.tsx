@@ -155,3 +155,68 @@ export const ReminderLine = ({ days }: { days: number }) => {
     </div>
   );
 };
+
+/** Tela inteira de resposta, entre uma pergunta e outra. */
+export const Moment = ({ kicker, title, children, source }: { kicker?: string; title: ReactNode; children?: ReactNode; source?: string }) => (
+  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center">
+    <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 220, damping: 16 }}
+      className="mb-6 grid h-14 w-14 place-items-center rounded-full" style={{ background: MINT }}>
+      <LogoMark className="h-7 w-7 invert" />
+    </motion.div>
+    {kicker && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="mb-3 text-xs uppercase tracking-[0.22em]" style={{ color: MINT }}>{kicker}</motion.p>}
+    <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="text-[2.1rem] leading-[1.05] tracking-[-0.02em] sm:text-[2.9rem]" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>
+      {title}
+    </motion.h1>
+    {children && (
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.5 }} className="mt-7 space-y-5 text-[15px] leading-relaxed" style={{ color: "rgba(244,241,234,.8)" }}>
+        {children}
+      </motion.div>
+    )}
+    {source && <p className="mt-6 text-[11px]" style={{ color: "rgba(244,241,234,.4)" }}>Fonte: {source}</p>}
+  </div>
+);
+
+/** Renda dividida pela regra 50/30/20, com a fatia das assinaturas dentro de "desejos". */
+export const BudgetBars = ({ income, subs }: { income: number; subs: number }) => {
+  const parts: [string, number, string][] = [["Necessidades", 0.5, "rgba(244,241,234,.35)"], ["Desejos", 0.3, "#FFB547"], ["Guardar", 0.2, MINT]];
+  const subsInWants = Math.min(1, subs / (income * 0.3));
+  return (
+    <div>
+      <div className="flex h-12 overflow-hidden rounded-2xl">
+        {parts.map(([label, f, color], k) => (
+          <motion.div key={label} className="relative h-full" style={{ background: color, width: `${f * 100}%` }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.4 + k * 0.1 }}>
+            {label === "Desejos" && subs > 0 && (
+              <motion.div className="absolute inset-y-0 left-0" style={{ background: CORAL }} initial={{ width: 0 }} animate={{ width: `${subsInWants * 100}%` }} transition={{ delay: 0.9, duration: 0.8 }} />
+            )}
+          </motion.div>
+        ))}
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+        {parts.map(([label, f, color]) => (
+          <div key={label}>
+            <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: color }} />
+            <span style={{ color: "rgba(244,241,234,.7)" }}>{label} {Math.round(f * 100)}%</span>
+            <p className="mt-0.5 tabular-nums" style={{ color: PAPER }}>{brl(income * f)}</p>
+          </div>
+        ))}
+      </div>
+      {subs > 0 && <p className="mt-3 text-xs"><span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: CORAL }} />Suas assinaturas: {brl(subs)}</p>}
+    </div>
+  );
+};
+
+/** 12 barrinhas crescendo: um valor guardado todo mês durante um ano (sem rendimento). */
+export const SavingsGrow = ({ monthly }: { monthly: number }) => (
+  <div>
+    <div className="flex h-28 items-end gap-1.5">
+      {Array.from({ length: 12 }, (_, k) => (
+        <motion.div key={k} className="flex-1 rounded-t-md" style={{ background: k === 11 ? MINT : "rgba(31,209,138,.35)" }}
+          initial={{ height: 0 }} animate={{ height: `${((k + 1) / 12) * 100}%` }} transition={{ delay: 0.4 + k * 0.05, type: "spring", stiffness: 120, damping: 18 }} />
+      ))}
+    </div>
+    <div className="mt-2 flex justify-between text-xs" style={{ color: "rgba(244,241,234,.55)" }}>
+      <span>mês 1: {brl(monthly)}</span><span style={{ color: MINT }}>mês 12: {brl(monthly * 12)}</span>
+    </div>
+  </div>
+);

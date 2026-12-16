@@ -31,6 +31,19 @@ export const FREE_LIMIT = 5;
 export type Focus = "assinaturas" | "fatura" | "parcelas" | "dividas" | "tudo";
 export type Payment = "credit" | "debit" | "pix" | "boleto";
 export type Sharing = "sozinho" | "casal" | "grupo";
+export type Income = "ate2" | "2a4" | "4a7" | "7a12" | "12mais" | "nao";
+export type Invest = "regular" | "asvezes" | "nao" | "quero";
+
+/** Faixas de renda mensal líquida. mid é o meio da faixa, usado só pra contas aproximadas. */
+export const INCOME: { id: Income; label: string; mid: number | null }[] = [
+  { id: "ate2", label: "Até R$ 2.000", mid: 1500 },
+  { id: "2a4", label: "De R$ 2.000 a R$ 4.000", mid: 3000 },
+  { id: "4a7", label: "De R$ 4.000 a R$ 7.000", mid: 5500 },
+  { id: "7a12", label: "De R$ 7.000 a R$ 12.000", mid: 9500 },
+  { id: "12mais", label: "Mais de R$ 12.000", mid: 15000 },
+  { id: "nao", label: "Prefiro não dizer", mid: null },
+];
+export const incomeMid = (id: Income | null | undefined) => INCOME.find((x) => x.id === id)?.mid ?? null;
 
 export type PickedSub = { name: string; value: number; day: number };
 
@@ -40,6 +53,8 @@ export type OnboardingAnswers = {
   payment: Payment | null;
   sharing: Sharing | null;
   remindDays: number | null;
+  income?: Income | null;
+  invest?: Invest | null;
 };
 
 export const PENDING_KEY = "maisctrl_onboarding_pending";

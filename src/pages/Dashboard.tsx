@@ -16,7 +16,10 @@ import { TeamManagement } from "@/components/dashboard/TeamManagement";
 import { PlanManagement } from "@/components/dashboard/PlanManagement";
 import { LiveChatTab } from "@/components/dashboard/LiveChatTab";
 import { SiteManagement } from "@/components/dashboard/SiteManagement";
-import { UnifiedDashboard } from "@/components/dashboard/UnifiedDashboard";
+import { OverviewHome } from "@/components/dashboard/OverviewHome";
+import { FinancialOverview } from "@/components/dashboard/FinancialOverview";
+import { BudgetPlanner } from "@/components/dashboard/BudgetPlanner";
+import { useUnifiedBills, KIND_META } from "@/components/dashboard/UnifiedBills";
 import { FinancingControl } from "@/components/dashboard/FinancingControl";
 import { LoansControl } from "@/components/dashboard/LoansControl";
 import { CtrlAIChat } from "@/components/dashboard/CtrlAIChat";
@@ -183,6 +186,7 @@ const Dashboard = () => {
 
   // Fetch all subscriptions (normal + shared)
   const { data: subscriptions = [], refetch } = useAllSubscriptions();
+  const bills = useUnifiedBills(subscriptions);
   // traz pro painel o que a pessoa marcou no onboarding do "Começar grátis"
   const refetchAll = useCallback(() => { refetch(); queryClient.invalidateQueries(); }, [refetch, queryClient]);
   useOnboardingImport(user?.id, refetchAll);
@@ -280,6 +284,12 @@ const Dashboard = () => {
     );
   }
 
+  const in7 = new Date(); in7.setHours(23, 59, 59, 999); in7.setDate(in7.getDate() + 7);
+  const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
+  const dueSoon = bills
+    .filter((b) => !b.receivable && b.dueDate >= startToday && b.dueDate <= in7)
+    .map((b) => ({ id: b.id, name: b.name, value: b.value, dueDate: b.dueDate, kindLabel: KIND_META[b.kind].label, isSubscription: b.kind === "subscription" }));
+
   const shellUser = {
     name: dashProfile?.full_name || user.email?.split("@")[0] || "Você",
     email: user.email || "",
@@ -327,18 +337,12 @@ const Dashboard = () => {
     switch (section) {
       case "overview":
         return (
-          <>
-            {header({ actions: addButton })}
-            <UnifiedDashboard
-              subscriptions={subscriptions}
-              onAddSubscription={() => setIsAddDialogOpen(true)}
-              onRefetch={refetch}
-              isPremium={isPremium}
-              hasReachedLimit={hasReachedLimit}
-              onTabChange={(t) => { const r = resolveTab(t, null); goTo(r.section, r.sub); }}
-              premiumPlan={premiumPlanCard}
-            />
-          </>
+          <OverviewHome
+            bills={bills}
+            subscriptionCount={subscriptions.length}
+            onGo={(t, sb) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub); }}
+            onAddSubscription={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
+          />
         );
       case "subscriptions":
         return (
@@ -366,15 +370,19 @@ const Dashboard = () => {
         return (
           <>
             {header()}
-            {isPremium ? <FinancialAnalysis subscriptions={subscriptions} /> : (
-              <div className="max-w-xl rounded-2xl border border-border p-6">
-                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Análise faz parte do Premium</p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Mostra o total mensal das suas assinaturas e quanto cada uma representa nesse total.
-                </p>
-                <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
-              </div>
-            )}
+            <div className="space-y-8">
+              <FinancialOverview subscriptions={subscriptions} />
+              <BudgetPlanner subscriptions={subscriptions} />
+              {isPremium ? <FinancialAnalysis subscriptions={subscriptions} /> : (
+                <div className="max-w-xl rounded-2xl border border-border p-6">
+                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do Premium</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Mostra o total mensal das suas assinaturas e quanto cada uma representa nesse total.
+                  </p>
+                  <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
+                </div>
+              )}
+            </div>
           </>
         );
       case "share":
@@ -423,7 +431,16 @@ const Dashboard = () => {
         space={space}
         user={shellUser}
         access={access}
-        onNavigate={(s) => goTo(s)}
+        counts={{ subscriptions: subscriptions.length, bills: dueSoon.length || undefined, tasks: undefined }}
+        dueSoon={dueSoon}
+        searchItems={subscriptions.map((x: { id: string; name: string }) => ({ id: x.id, name: x.name }))}
+        onNew={(w) => {
+          if (w === "subscription") return hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true);
+          if (w === "installment") return goTo("cards", "installments");
+          if (w === "debt") return goTo("debts", "debto");
+          goTo("tasks");
+        }}
+        onNavigate={(s, sb) => goTo(s, sb)}
         onSpaceChange={changeSpace}
         onSignOut={signOut}
       >

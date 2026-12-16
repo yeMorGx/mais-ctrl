@@ -21,6 +21,11 @@ export const PhoneStories = ({ onIndex }: { onIndex?: (i: number) => void }) => 
   const [progress, setProgress] = useState(0);
   const start = useRef(performance.now());
   const elapsed = useRef(0);
+  const pressedAt = useRef(0);
+  // segurar pausa; soltar depois de segurar não troca de tela
+  const press = () => { pressedAt.current = performance.now(); setPaused(true); };
+  const release = () => setPaused(false);
+  const tap = (n: number) => { if (performance.now() - pressedAt.current < 250) go(n); };
 
   useEffect(() => { onIndex?.(i); }, [i, onIndex]);
 
@@ -81,9 +86,9 @@ export const PhoneStories = ({ onIndex }: { onIndex?: (i: number) => void }) => 
           </div>
           {/* toques: esquerda volta, direita avança, segurar pausa */}
           <button type="button" aria-label="Tela anterior" className="absolute inset-y-0 left-0 w-1/3"
-            onClick={() => go(i - 1)} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)} />
+            onClick={() => tap(i - 1)} onPointerDown={press} onPointerUp={release} onPointerLeave={release} />
           <button type="button" aria-label="Próxima tela" className="absolute inset-y-0 right-0 w-2/3"
-            onClick={() => go(i + 1)} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)} />
+            onClick={() => tap(i + 1)} onPointerDown={press} onPointerUp={release} onPointerLeave={release} />
         </div>
       </div>
     </div>

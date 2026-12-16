@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "android:sync": "vite build && cap sync android"
+    "android:sync": "vite build && node -e \"require('fs').rmSync('dist/downloads',{recursive:true,force:true})\" && cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",

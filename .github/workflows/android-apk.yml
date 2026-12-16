@@ -1,0 +1,33 @@
+name: APK Android (teste)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-efdf22]
+    paths: ["android/**", "src/**", "public/**", "index.html", "capacitor.config.ts", "package.json", ".github/workflows/android-apk.yml"]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Gerar APK (assinatura de teste)
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maisctrl-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

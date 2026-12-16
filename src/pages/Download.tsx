@@ -7,7 +7,6 @@ import { CORAL, DEEP, INK, MINT, Nav, PAPER, sans, serif } from "@/components/st
 import { FooterBig } from "@/components/story/FooterBig";
 import { PhoneStories, STORIES } from "@/components/download/PhoneStories";
 import Silk from "@/components/reactbits/Silk";
-import { androidRelease } from "@/content/androidRelease";
 import { publicOrigin } from "@/lib/native";
 
 const APK_URL = "/downloads/maisctrl.apk";
@@ -23,16 +22,6 @@ const detect = (): Platform => {
 
 const muted = "rgba(244,241,234,.6)";
 const line = "rgba(244,241,234,.1)";
-
-const releaseDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" })
-  .format(new Date(`${androidRelease.releasedAt}T12:00:00`));
-
-/** Texto das novidades vem com **negrito** e `código` em markdown simples. */
-const rich = (t: string) =>
-  t.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, k) =>
-    p.startsWith("**") ? <b key={k} style={{ color: PAPER }}>{p.slice(2, -2)}</b>
-      : p.startsWith("`") ? <span key={k} className="rounded px-1 text-[0.92em]" style={{ background: "rgba(244,241,234,.08)" }}>{p.slice(1, -1)}</span>
-        : p);
 
 const ApkButton = ({ full = false }: { full?: boolean }) => (
   <a href={APK_URL} download="maisctrl.apk"
@@ -97,8 +86,6 @@ const Accordion = ({ q, a }: { q: string; a: string }) => {
 const Download = () => {
   const platform = useMemo(detect, []);
   const [story, setStory] = useState(0);
-  const [allChanges, setAllChanges] = useState(false);
-  const changes = allChanges ? androidRelease.changes : androidRelease.changes.slice(0, 5);
 
   useEffect(() => { document.title = "Baixar o MaisCtrl para Android"; }, []);
   // no celular, a barra de baixar só aparece depois que o botão do topo sai da tela
@@ -113,6 +100,8 @@ const Download = () => {
   return (
     <div className="min-h-screen overflow-x-hidden" style={{ background: INK, color: PAPER, ...sans }}>
       <Nav />
+      {/* celular: fundo atrás do menu pra o texto não passar por baixo dele */}
+      <div aria-hidden className="fixed inset-x-0 top-0 z-40 h-[72px] md:hidden" style={{ background: "rgba(11,16,14,.88)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${line}` }} />
 
       {/* topo: texto + apresentação no aparelho */}
       <section className="relative overflow-hidden px-5 pb-16 pt-28 md:px-10 md:pb-28 md:pt-36">
@@ -124,7 +113,7 @@ const Download = () => {
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_.9fr]">
           <div>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: "rgba(244,241,234,.16)", color: "rgba(244,241,234,.75)" }}>
-              <Smartphone className="h-3.5 w-3.5" style={{ color: MINT }} /> Android · versão {androidRelease.version}
+              <Smartphone className="h-3.5 w-3.5" style={{ color: MINT }} /> App para Android
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
               className="mt-6 text-[clamp(2.7rem,6.4vw,5.6rem)] leading-[0.95] tracking-[-0.03em]" style={serif}>
@@ -153,7 +142,6 @@ const Download = () => {
                       <Globe className="h-4 w-4" /> Usar no navegador
                     </Link>
                   </div>
-                  <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Versão {androidRelease.version} · {releaseDate}</p>
                   {platform === "desktop" && <div className="mt-4 hidden md:block"><Qr /></div>}
                 </div>
               )}
@@ -209,33 +197,13 @@ const Download = () => {
         </section>
       )}
 
-      {/* novidades + perguntas */}
+      {/* perguntas */}
       <section className="px-5 py-16 md:px-10 md:py-24">
-        <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-2">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: MINT }}>Novidades</p>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] leading-[1]" style={serif}>Versão {androidRelease.version}</h2>
-            <p className="mt-2 text-sm" style={{ color: muted }}>Lançada em {releaseDate}</p>
-            <ul className="mt-8 space-y-4">
-              {changes.map((c, k) => (
-                <li key={k} className="flex gap-3 text-[15px] leading-relaxed" style={{ color: "rgba(244,241,234,.75)" }}>
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c.type === "fix" ? CORAL : c.type === "feature" ? MINT : "rgba(244,241,234,.4)" }} />
-                  <span>{rich(c.text)}</span>
-                </li>
-              ))}
-            </ul>
-            {androidRelease.changes.length > 5 && (
-              <button type="button" onClick={() => setAllChanges(!allChanges)} className="mt-6 text-sm font-medium underline underline-offset-4" style={{ color: MINT }}>
-                {allChanges ? "Mostrar menos" : `Ver todas as ${androidRelease.changes.length} mudanças`}
-              </button>
-            )}
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: MINT }}>Dúvidas</p>
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] leading-[1]" style={serif}>Antes de baixar</h2>
-            <div className="mt-6 border-t" style={{ borderColor: line }}>
-              {FAQ.map((f) => <Accordion key={f.q} {...f} />)}
-            </div>
+        <div className="mx-auto max-w-3xl">
+          <p className="text-xs uppercase tracking-[0.2em]" style={{ color: MINT }}>Dúvidas</p>
+          <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] leading-[1]" style={serif}>Antes de baixar</h2>
+          <div className="mt-6 border-t" style={{ borderColor: line }}>
+            {FAQ.map((f) => <Accordion key={f.q} {...f} />)}
           </div>
         </div>
       </section>

@@ -257,11 +257,14 @@ export const EditSharedSubscriptionDialog = ({
               ))}
             </div>
 
-            <p className={`text-sm ${diffCents === 0 ? "text-muted-foreground" : "text-destructive"}`}>
+            <p className={`text-sm ${diffCents === 0 && !hasNegative ? "text-muted-foreground" : "text-destructive"}`}>
               Soma das partes: {fmt(sumCents)} de {fmt(totalCents)}
               {diffCents > 0 && ` · faltam ${fmt(diffCents)}`}
               {diffCents < 0 && ` · passou ${fmt(diffCents)}`}
             </p>
+            {hasNegative && (
+              <p className="text-sm text-destructive">Nenhuma parte pode ser negativa.</p>
+            )}
           </div>
 
           <div className="flex gap-3 pt-4">

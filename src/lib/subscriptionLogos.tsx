@@ -96,6 +96,11 @@ export const brandSlugs: Record<string, string> = {
   "deezer": "deezer",
   "tidal": "tidal",
   "amazon music": "amazonmusic",
+  "amazon": "amazon",
+  "kindle": "amazon",
+  "kindle unlimited": "amazon",
+  "99": "99",
+  "99app": "99",
   "soundcloud": "soundcloud",
 
   // Games
@@ -134,8 +139,6 @@ export const brandSlugs: Record<string, string> = {
   "coursera": "coursera",
   "udemy": "udemy",
   "audible": "audible",
-  "kindle": "amazon",
-  "kindle unlimited": "amazon",
 
   // Dev
   "github": "github",
@@ -155,15 +158,12 @@ export const brandSlugs: Record<string, string> = {
   "mercado livre": "mercadolibre",
   "meli+": "mercadolibre",
   "meli mais": "mercadolibre",
-  "amazon": "amazon",
   "magalu": "magazineluiza",
   "magazine luiza": "magazineluiza",
   "ifood": "ifood",
   "uber": "uber",
   "uber eats": "ubereats",
   "uber one": "uber",
-  "99": "99",
-  "99app": "99",
   "rappi": "rappi",
   "shopee": "shopee",
   "aliexpress": "aliexpress",
@@ -194,19 +194,41 @@ const normalize = (name: string) =>
   name.toLowerCase().trim().replace(/\s+/g, " ");
 
 // Marcas com logo preta/escura somem no painel preto: pedimos a versão clara ao CDN.
-const DARK_BRANDS = new Set(["hbo", "appletv", "notion", "tidal", "openai", "epicgames", "steam", "github", "uber", "x", "vercel", "amazon", "ea"]);
+const DARK_BRANDS = new Set(["apple", "hbo", "appletv", "notion", "tidal", "openai", "epicgames", "steam", "github", "uber", "x", "vercel", "amazon", "ea"]);
+// Slugs que o CDN não serve (marca retirada do Simple Icons): usam o ícone genérico.
+export const NO_CDN_LOGO = new Set(["amazon", "amazonmusic", "99"]);
 export const brandLogoUrl = (slug: string) =>
   `https://cdn.simpleicons.org/${slug}${DARK_BRANDS.has(slug) ? "/F4F1EA" : ""}`;
 
-/** Retorna a URL da logo oficial (SVG) via Simple Icons, ou null se não houver mapeamento. */
+// Ícones oficiais dos apps (App Store) já baixados em public/brands/app. Têm prioridade sobre o CDN.
+const APP_ICONS: Record<string, string> = {
+  "amazon prime": "amazon-prime", "prime video": "amazon-prime", "prime": "amazon-prime",
+  "apple music": "apple-music", "apple tv": "apple-tv", "apple tv+": "apple-tv",
+  "chatgpt": "chatgpt", "chatgpt plus": "chatgpt", "openai": "chatgpt",
+  "crunchyroll": "crunchyroll", "deezer": "deezer",
+  "disney+": "disney-plus", "disney plus": "disney-plus", "disney": "disney-plus", "star+": "disney-plus",
+  "duolingo": "duolingo", "globoplay": "globoplay", "globo": "globoplay", "google one": "google-one",
+  "hbo": "hbo-max", "hbo max": "hbo-max", "max": "hbo-max", "ifood": "ifood", "netflix": "netflix",
+  "paramount": "paramount-plus", "paramount+": "paramount-plus", "paramount plus": "paramount-plus",
+  "playstation": "playstation", "ps plus": "playstation", "ps+": "playstation", "spotify": "spotify", "uber": "uber",
+  "xbox": "xbox", "xbox game pass": "xbox", "game pass": "xbox", "youtube": "youtube", "youtube premium": "youtube",
+};
+export const getAppIconUrl = (name: string): string | null => {
+  const n = normalize(name);
+  return APP_ICONS[n] ? `/brands/app/${APP_ICONS[n]}.png` : null;
+};
+
+/** Retorna a URL da logo oficial: ícone local do app, senão Simple Icons; null se não houver mapeamento. */
 export const getBrandLogoUrl = (name: string): string | null => {
   const n = normalize(name);
-  if (brandSlugs[n]) return brandLogoUrl(brandSlugs[n]);
+  const local = getAppIconUrl(n);
+  if (local) return local;
+  if (brandSlugs[n]) return NO_CDN_LOGO.has(brandSlugs[n]) ? null : brandLogoUrl(brandSlugs[n]);
 
   const partial = Object.keys(brandSlugs).find(
     (key) => n.includes(key) || key.includes(n)
   );
-  if (partial) return brandLogoUrl(brandSlugs[partial]);
+  if (partial) return NO_CDN_LOGO.has(brandSlugs[partial]) ? null : brandLogoUrl(brandSlugs[partial]);
   return null;
 };
 

@@ -21,12 +21,10 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard";
 /* ------------------------------------------------------------------ */
 /*  Tokens (escopo só desta página, não mexem no tema do app)          */
 /* ------------------------------------------------------------------ */
-export const INK = "#0A0A0A";
+export const INK = "#0B100E";
 export const PAPER = "#F4F1EA";
 export const MINT = "#1FD18A";
 export const DEEP = "#0C3B2C";
-/** Superfície neutra (30%): faixas e cartões escuros, sem fundo colorido. */
-export const SURFACE = "#141414";
 export const CORAL = "#FF5B3A";
 
 export const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
@@ -77,7 +75,7 @@ export const Reveal = ({
 export const Chapter = ({ n, label, dark = false }: { n: string; label: string; dark?: boolean }) => (
   <div
     className="mb-8 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em]"
-    style={{ color: dark ? "rgba(244,241,234,.55)" : "rgba(10,10,10,.5)", ...sans }}
+    style={{ color: dark ? "rgba(244,241,234,.55)" : "rgba(11,16,14,.5)", ...sans }}
   >
     <span style={{ color: dark ? CORAL : DEEP }}>{n}</span>
     <span className="h-px w-10" style={{ background: "currentColor", opacity: 0.4 }} />
@@ -134,7 +132,7 @@ export const Hero = ({ bg }: { bg?: React.ReactNode }) => {
       <div
         aria-hidden
         className="pointer-events-none absolute -right-40 top-1/3 h-[46rem] w-[46rem] rounded-full blur-3xl"
-        style={{ background: `radial-gradient(circle, #1c1c1c 0%, transparent 65%)`, opacity: 0.9 }}
+        style={{ background: `radial-gradient(circle, ${DEEP} 0%, transparent 65%)`, opacity: 0.9 }}
       />
       <motion.div style={{ y, opacity }} className="relative mx-auto w-full max-w-7xl pt-24">
         <motion.p
@@ -467,7 +465,7 @@ export const Features = () => (
       <Reveal>
         <Chapter n="05" label="No dia a dia" />
       </Reveal>
-      <div className="grid gap-px overflow-hidden rounded-3xl md:grid-cols-2" style={{ background: "rgba(10,10,10,.12)" }}>
+      <div className="grid gap-px overflow-hidden rounded-3xl md:grid-cols-2" style={{ background: "rgba(11,16,14,.12)" }}>
         {FEATURES.map((f, i) => (
           <Reveal key={f.title} delay={i * 0.06} className="group" >
             <div className="h-full p-8 transition-colors duration-500 md:p-12" style={{ background: PAPER }}>
@@ -475,7 +473,7 @@ export const Features = () => (
               <h3 className="mt-10 text-3xl tracking-[-0.02em] md:text-4xl" style={serif}>
                 {f.title}
               </h3>
-              <p className="mt-3 max-w-sm text-base leading-relaxed" style={{ color: "rgba(10,10,10,.68)" }}>
+              <p className="mt-3 max-w-sm text-base leading-relaxed" style={{ color: "rgba(11,16,14,.68)" }}>
                 {f.text}
               </p>
             </div>
@@ -490,7 +488,7 @@ export const Features = () => (
 /*  Capítulo 6: o mês seguinte                                         */
 /* ------------------------------------------------------------------ */
 export const After = () => (
-  <section className="px-5 py-32 md:px-10 md:py-48" style={{ background: SURFACE, color: PAPER, ...sans }}>
+  <section className="px-5 py-32 md:px-10 md:py-48" style={{ background: DEEP, color: PAPER, ...sans }}>
     <div className="mx-auto max-w-5xl">
       <Reveal>
         <Chapter n="06" label="O mês seguinte" dark />
@@ -562,7 +560,7 @@ export const Pricing = () => {
                 style={{
                   background: p.hot ? INK : "transparent",
                   color: p.hot ? PAPER : INK,
-                  border: p.hot ? "none" : "1px solid rgba(10,10,10,.16)",
+                  border: p.hot ? "none" : "1px solid rgba(11,16,14,.16)",
                 }}
               >
                 <div className="flex items-center justify-between">
@@ -593,7 +591,7 @@ export const Pricing = () => {
                   style={
                     p.hot
                       ? { background: MINT, color: INK }
-                      : { border: "1px solid rgba(10,10,10,.25)" }
+                      : { border: "1px solid rgba(11,16,14,.25)" }
                   }
                 >
                   {p.cta} <ArrowRight className="h-4 w-4" />

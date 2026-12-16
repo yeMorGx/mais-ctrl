@@ -19,7 +19,7 @@ const EXTRA = [
 
 const Arrow = ({ color }: { color: string }) => (
   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-    <path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill={color} stroke="#0A0A0A" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill={color} stroke="#0B100E" strokeWidth="1.4" strokeLinejoin="round" />
   </svg>
 );
 
@@ -86,14 +86,14 @@ export const CursorSwarm = () => {
             <h2 className="max-w-2xl text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1] tracking-[-0.02em]" style={serif}>
               Cada cadastro <span style={{ color: DEEP, fontStyle: "italic" }}>vira painel.</span>
             </h2>
-            <p className="cs-done invisible max-w-xs translate-y-4 text-[15px] leading-relaxed" style={{ color: "rgba(10,10,10,.65)" }}>
+            <p className="cs-done invisible max-w-xs translate-y-4 text-[15px] leading-relaxed" style={{ color: "rgba(11,16,14,.65)" }}>
               Painel montado. Esses são prints reais do +Ctrl, com dados de exemplo. Os nomes também são ilustrativos.
             </p>
           </div>
           <div className="relative">
             <div className="flex items-center gap-2 rounded-t-2xl px-4 py-3" style={{ background: "#1a1d1c" }}>
               {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}
-              <span className="mx-auto rounded-md px-24 py-1 text-xs" style={{ background: "#0D0D0D", color: "rgba(244,241,234,.5)" }}>maisctrl.com/dashboard</span>
+              <span className="mx-auto rounded-md px-24 py-1 text-xs" style={{ background: "#0e100f", color: "rgba(244,241,234,.5)" }}>maisctrl.com/dashboard</span>
             </div>
             <div className="cs-board relative w-full overflow-visible rounded-b-2xl" style={{ aspectRatio: "2.4 / 1", background: "#0f1110" }}>
               {PIECES.map((p) => (

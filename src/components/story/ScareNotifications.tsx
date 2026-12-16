@@ -48,7 +48,7 @@ export const ScareNotifications = ({ pin = true }: { pin?: boolean }) => {
             </h2>
           </div>
           <div className="relative mx-auto h-[560px] w-[300px] overflow-hidden rounded-[2.75rem] border sm:w-[320px]"
-            style={{ borderColor: "rgba(244,241,234,.14)", background: "linear-gradient(160deg,#1c1c1c 0%,#111111 50%,#161616 100%)", boxShadow: "0 50px 100px -40px rgba(0,0,0,.8)" }}>
+            style={{ borderColor: "rgba(244,241,234,.14)", background: "linear-gradient(160deg,#1d3a30 0%,#0f1d18 45%,#2a1612 100%)", boxShadow: "0 50px 100px -40px rgba(0,0,0,.8)" }}>
             <div aria-hidden className="absolute -left-16 top-40 h-64 w-64 rounded-full blur-3xl" style={{ background: "rgba(31,209,138,.22)" }} />
             <div aria-hidden className="absolute -right-16 bottom-0 h-64 w-64 rounded-full blur-3xl" style={{ background: "rgba(255,91,58,.18)" }} />
             <div className="relative flex justify-between px-7 pt-4 text-[12px] font-medium"><span>09:41</span><span>5G ▮▮▮</span></div>

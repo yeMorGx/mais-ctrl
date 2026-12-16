@@ -66,7 +66,7 @@ export const BrandBadge = ({ name, size = 40, dark = true }: { name: string; siz
   const box = { width: size, height: size };
   if (icon) {
     return (
-      <span className="grid shrink-0 place-items-center rounded-xl" style={{ ...box, background: dark ? "#fff" : "#0A0A0A0d" }}>
+      <span className="grid shrink-0 place-items-center rounded-xl" style={{ ...box, background: dark ? "#fff" : "#0B100E0d" }}>
         <svg viewBox="0 0 24 24" style={{ width: size * 0.56, height: size * 0.56 }} fill={`#${icon.hex}`} aria-hidden>
           <path d={icon.path} />
         </svg>
@@ -76,7 +76,7 @@ export const BrandBadge = ({ name, size = 40, dark = true }: { name: string; siz
   const img = IMG[name];
   if (img) {
     return (
-      <span className="grid shrink-0 place-items-center overflow-hidden rounded-xl" style={{ ...box, background: dark ? "#fff" : "#0A0A0A0d" }}>
+      <span className="grid shrink-0 place-items-center overflow-hidden rounded-xl" style={{ ...box, background: dark ? "#fff" : "#0B100E0d" }}>
         <img src={img} alt="" draggable={false} style={{ width: size * 0.74, height: size * 0.6, objectFit: "contain" }} />
       </span>
     );
@@ -85,13 +85,13 @@ export const BrandBadge = ({ name, size = 40, dark = true }: { name: string; siz
   if (g) {
     const Icon = g.icon;
     return (
-      <span className="grid shrink-0 place-items-center rounded-xl" style={{ ...box, background: dark ? "#fff" : "#0A0A0A0d" }}>
+      <span className="grid shrink-0 place-items-center rounded-xl" style={{ ...box, background: dark ? "#fff" : "#0B100E0d" }}>
         <Icon style={{ width: size * 0.56, height: size * 0.56, color: g.color }} strokeWidth={2.2} aria-hidden />
       </span>
     );
   }
   return (
-    <span className="grid shrink-0 place-items-center rounded-xl text-sm font-semibold" style={{ ...box, background: dark ? "rgba(244,241,234,.1)" : "rgba(10,10,10,.06)" }}>
+    <span className="grid shrink-0 place-items-center rounded-xl text-sm font-semibold" style={{ ...box, background: dark ? "rgba(244,241,234,.1)" : "rgba(11,16,14,.06)" }}>
       {name[0]}
     </span>
   );

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { DEEP, SURFACE, INK, PAPER, sans, serif } from "./chapters";
+import { DEEP, INK, PAPER, sans, serif } from "./chapters";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,23 +42,23 @@ export const ScreensShowcase = () => {
       <div className="ss-pin flex h-screen items-center px-10">
         <div className="mx-auto grid w-full max-w-7xl grid-cols-[0.8fr_1.6fr] items-center gap-14">
           <div>
-            <div className="mb-8 flex items-center gap-3 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(10,10,10,.5)" }}>
+            <div className="mb-8 flex items-center gap-3 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}>
               <span style={{ color: DEEP }}>03</span><span className="h-px w-10 bg-current opacity-40" /><span>O app, de verdade</span>
             </div>
             <div className="space-y-7">
               {SCREENS.map((s) => (
                 <div key={s.k} className="ss-tab relative pl-6">
-                  <span className="absolute left-0 top-0 h-full w-[2px] rounded-full" style={{ background: "rgba(10,10,10,.12)" }} />
-                  <span className="ss-bar absolute left-0 top-0 h-full w-[2px] origin-top rounded-full" style={{ background: SURFACE }} />
+                  <span className="absolute left-0 top-0 h-full w-[2px] rounded-full" style={{ background: "rgba(11,16,14,.12)" }} />
+                  <span className="ss-bar absolute left-0 top-0 h-full w-[2px] origin-top rounded-full" style={{ background: DEEP }} />
                   <p className="text-sm font-medium" style={{ color: DEEP }}>{s.k}</p>
                   <h3 className="mt-1 text-3xl leading-tight tracking-[-0.01em]" style={serif}>{s.t}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed" style={{ color: "rgba(10,10,10,.6)" }}>{s.d}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed" style={{ color: "rgba(11,16,14,.6)" }}>{s.d}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-[1.4rem] border" style={{ borderColor: "rgba(10,10,10,.12)", boxShadow: "0 60px 120px -50px rgba(12,59,44,.55)" }}>
-            <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#161616" }}>
+          <div className="relative overflow-hidden rounded-[1.4rem] border" style={{ borderColor: "rgba(11,16,14,.12)", boxShadow: "0 60px 120px -50px rgba(12,59,44,.55)" }}>
+            <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#171a19" }}>
               {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}
             </div>
             <div className="relative aspect-[16/10]" style={{ background: "#0f1110" }}>
@@ -79,7 +79,7 @@ export const ScreensShowcase = () => {
 export const ScreensCarousel = () => (
   <section className="py-20" style={{ background: PAPER, color: INK, ...sans }}>
     <div className="px-5">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(10,10,10,.5)" }}><span style={{ color: DEEP }}>03</span> · O app, de verdade</p>
+      <p className="mb-4 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}><span style={{ color: DEEP }}>03</span> · O app, de verdade</p>
       <h2 className="text-[2.5rem] leading-[1] tracking-[-0.02em]" style={serif}>
         Arrasta pro lado <span style={{ color: DEEP, fontStyle: "italic" }}>e veja as telas.</span>
       </h2>
@@ -87,17 +87,17 @@ export const ScreensCarousel = () => (
     <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 [scrollbar-width:none]">
       {SCREENS.map((s) => (
         <figure key={s.mob} className="w-[74vw] max-w-[300px] shrink-0 snap-center">
-          <div className="overflow-hidden rounded-[1.75rem] border" style={{ borderColor: "rgba(10,10,10,.12)" }}>
+          <div className="overflow-hidden rounded-[1.75rem] border" style={{ borderColor: "rgba(11,16,14,.12)" }}>
             <img src={s.mob} alt={`Tela do app: ${s.k}`} className="block aspect-[9/17] w-full object-cover object-top" loading="lazy" draggable={false} />
           </div>
           <figcaption className="mt-4">
             <p className="text-sm font-medium" style={{ color: DEEP }}>{s.k}</p>
             <p className="mt-1 text-2xl leading-tight" style={serif}>{s.t}</p>
-            <p className="mt-1 text-sm" style={{ color: "rgba(10,10,10,.6)" }}>{s.d}</p>
+            <p className="mt-1 text-sm" style={{ color: "rgba(11,16,14,.6)" }}>{s.d}</p>
           </figcaption>
         </figure>
       ))}
     </div>
-    <p className="px-5 text-xs" style={{ color: "rgba(10,10,10,.45)" }}>Prints reais do app, com dados de exemplo.</p>
+    <p className="px-5 text-xs" style={{ color: "rgba(11,16,14,.45)" }}>Prints reais do app, com dados de exemplo.</p>
   </section>
 );

@@ -12,7 +12,7 @@ export const Screen = ({ children, glow = MINT, className = "" }: { children: Re
   <div className={`relative mx-auto w-full max-w-[400px] lg:max-w-[440px] ${className}`}>
     <div aria-hidden className="absolute -inset-10 rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${glow}40, transparent 65%)` }} />
     <div className="relative overflow-hidden rounded-[2rem] pb-5"
-      style={{ background: "#111111", border: "1px solid rgba(244,241,234,.12)", boxShadow: "0 60px 120px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06)" }}>
+      style={{ background: "#0E1412", border: "1px solid rgba(244,241,234,.12)", boxShadow: "0 60px 120px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06)" }}>
       {children}
     </div>
   </div>
@@ -42,7 +42,7 @@ export const MonthScreen = () => (
       <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: dim }}>Sai em dezembro</p>
       <p className="mt-1 text-[46px] leading-none tracking-tight" style={{ ...serif, color: PAPER }}>{brl(TOTAL)}</p>
       <div className="mt-4 flex h-2 overflow-hidden rounded-full">
-        {SUBS.map((s, k) => <span key={s.n} style={{ width: `${(s.v / TOTAL) * 100}%`, background: [MINT, "#F4F1EA99", CORAL, "#F4F1EA66", "#F4F1EA33"][k] }} />)}
+        {SUBS.map((s, k) => <span key={s.n} style={{ width: `${(s.v / TOTAL) * 100}%`, background: [MINT, "#1aa673", CORAL, "#F4F1EA66", "#F4F1EA33"][k] }} />)}
       </div>
       <p className="mt-2 text-[11px]" style={{ color: dim }}>5 assinaturas · {brl(TOTAL * 12)} por ano</p>
     </div>
@@ -68,7 +68,7 @@ const NOTES = [
 
 /** 02: tela de bloqueio com os avisos do MaisCtrl. */
 export const NoticeScreen = ({ play = true }: { play?: boolean }) => (
-  <div className="relative -mb-5 pb-5" style={{ background: "linear-gradient(170deg,#1A1A1A 0%,#111111 60%,#141414 100%)" }}>
+  <div className="relative -mb-5 pb-5" style={{ background: "linear-gradient(170deg,#163428 0%,#0E1412 55%,#1d1210 100%)" }}>
     <div className="flex items-baseline justify-between px-5 pt-6">
       <p className="text-[34px] font-light leading-none tracking-tight" style={{ color: PAPER }}>09:41</p>
       <p className="text-[12px]" style={{ color: "rgba(244,241,234,.7)" }}>sábado, 5 de dezembro</p>

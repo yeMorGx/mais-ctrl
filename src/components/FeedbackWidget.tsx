@@ -106,11 +106,11 @@ export const FeedbackWidget = () => {
           <button
             type="button"
             aria-label="Dar feedback"
-            className="group flex h-11 items-center gap-0 rounded-full border border-white/10 bg-[#0A0A0A]/85 pl-3 pr-3 text-[#F4F1EA] shadow-[0_10px_30px_-10px_rgba(0,0,0,.6)] backdrop-blur-md transition-all duration-300 hover:gap-2 hover:border-[#1FD18A]/40 hover:pr-4 data-[state=open]:gap-2 data-[state=open]:pr-4"
+            className="group flex h-11 items-center gap-0 rounded-full border border-white/10 bg-[#0B100E]/85 pl-3 pr-3 text-[#F4F1EA] shadow-[0_10px_30px_-10px_rgba(0,0,0,.6)] backdrop-blur-md transition-all duration-300 hover:gap-2 hover:border-[#1FD18A]/40 hover:pr-4 data-[state=open]:gap-2 data-[state=open]:pr-4"
           >
             <span className="relative grid h-5 w-5 place-items-center">
               <MessageCircleHeart className="h-[18px] w-[18px] text-[#1FD18A]" />
-              <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#1FD18A] ring-2 ring-[#0A0A0A]" />
+              <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#1FD18A] ring-2 ring-[#0B100E]" />
             </span>
             <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium opacity-0 transition-all duration-300 group-hover:max-w-[90px] group-hover:opacity-100 group-data-[state=open]:max-w-[90px] group-data-[state=open]:opacity-100">
               Feedback
@@ -118,7 +118,7 @@ export const FeedbackWidget = () => {
           </button>
         </PopoverTrigger>
         <PopoverContent 
-          className="w-[340px] overflow-hidden rounded-2xl border-white/10 bg-[#0A0A0A] p-0 text-[#F4F1EA] shadow-[0_24px_60px_-20px_rgba(0,0,0,.7)]" sideOffset={10} 
+          className="w-[340px] overflow-hidden rounded-2xl border-white/10 bg-[#0B100E] p-0 text-[#F4F1EA] shadow-[0_24px_60px_-20px_rgba(0,0,0,.7)]" sideOffset={10} 
           side="top" 
           align="end"
         >
@@ -186,7 +186,7 @@ export const FeedbackWidget = () => {
                     <Button
                       onClick={handleSubmit}
                       disabled={isSubmitting}
-                      className="w-full rounded-full bg-[#1FD18A] font-medium text-[#0A0A0A] hover:bg-[#1FD18A]/90"
+                      className="w-full rounded-full bg-[#1FD18A] font-medium text-[#0B100E] hover:bg-[#1FD18A]/90"
                     >
                       {isSubmitting ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />

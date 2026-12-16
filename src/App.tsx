@@ -24,15 +24,17 @@ import Affiliate from "./pages/Affiliate";
 import NotFound from "./pages/NotFound";
 import Download from "./pages/Download";
 import { NativeBridge } from "./components/NativeBridge";
+import { AppThemeScope } from "./components/AppThemeScope";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <TooltipProvider>
         <BrowserRouter>
           <NativeBridge />
+          <AppThemeScope />
           <DevelopmentBanner />
           <Toaster />
           <Sonner />

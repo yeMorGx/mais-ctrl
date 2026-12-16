@@ -49,7 +49,7 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
       {/* fundo: aurora + grade */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 opacity-80">
-          <Silk color="#161616" sheenColor="#3A3A3A" speed={0.6} scale={1.1} rotation={-0.35} />
+          <Silk color="#0C3B2C" sheenColor={MINT} speed={0.6} scale={1.1} rotation={-0.35} />
         </div>
         <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 45% at 50% 32%, ${INK}e6, ${INK}66 60%, transparent), linear-gradient(180deg, transparent 55%, ${INK} 92%)` }} />
       </div>
@@ -82,9 +82,9 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
             <img src="/landing/m-1.webp" alt="Painel do +Ctrl no celular" width={600} height={1298} className="block h-auto w-full" />
           ) : (
             <>
-              <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#161616" }}>
+              <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#171a19" }}>
                 {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}
-                <span className="mx-auto rounded-md px-20 py-1 text-xs" style={{ background: "#0D0D0D", color: "rgba(244,241,234,.45)" }}>maisctrl.com/dashboard</span>
+                <span className="mx-auto rounded-md px-20 py-1 text-xs" style={{ background: "#0e100f", color: "rgba(244,241,234,.45)" }}>maisctrl.com/dashboard</span>
               </div>
               <img src="/landing/d-overview.webp" alt="Painel do +Ctrl" width={1600} height={900} className="block h-auto w-full" />
             </>

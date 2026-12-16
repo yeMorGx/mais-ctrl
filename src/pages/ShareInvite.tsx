@@ -187,7 +187,7 @@ export default function ShareInvite() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Valor Total</p>
-                    <p className="text-lg font-semibold">{(parseFloat(subscription.total_value)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+                    <p className="text-lg font-semibold">R$ {parseFloat(subscription.total_value).toFixed(2)}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Seu Valor</p>
@@ -203,7 +203,7 @@ export default function ShareInvite() {
                   <div className="flex flex-wrap gap-2">
                     {partners.map((partner, index) => (
                       <div key={index} className="flex items-center gap-1 bg-background px-3 py-1 rounded-full text-sm">
-                        <CheckCircle className="h-3 w-3 text-primary" />
+                        <CheckCircle className="h-3 w-3 text-green-500" />
                         {partner.name}
                       </div>
                     ))}

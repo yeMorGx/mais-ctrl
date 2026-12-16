@@ -79,7 +79,7 @@ const MobileFeatures = () => (
     <div className="space-y-4">
       {FEATURE_CARDS.map((f) => (
         <Reveal key={f.title}>
-          <div className="rounded-[2rem] border p-7" style={{ background: f.bg, color: f.fg, borderColor: "rgba(10,10,10,.1)" }}>
+          <div className="rounded-[2rem] border p-7" style={{ background: f.bg, color: f.fg, borderColor: "rgba(11,16,14,.1)" }}>
             <span className="block [&_svg]:h-12 [&_svg]:w-12">{f.icon}</span>
             <h3 className="mt-8 text-4xl tracking-[-0.02em]" style={serif}>{f.title}</h3>
             <p className="mt-2 text-[15px] leading-relaxed opacity-70">{f.text}</p>

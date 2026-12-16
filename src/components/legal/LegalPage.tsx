@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
-import { CORAL, DEEP, SURFACE, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
+import { CORAL, DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
@@ -51,11 +51,11 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
 
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 md:py-20 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav className="hidden lg:block" aria-label="Seções">
-          <ol className="sticky top-8 space-y-1 border-l" style={{ borderColor: "rgba(10,10,10,.1)" }}>
+          <ol className="sticky top-8 space-y-1 border-l" style={{ borderColor: "rgba(11,16,14,.1)" }}>
             {sections.map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} className="-ml-px block border-l-2 py-1.5 pl-4 text-sm transition-colors"
-                  style={{ borderColor: active === s.id ? DEEP : "transparent", color: active === s.id ? INK : "rgba(10,10,10,.5)", fontWeight: active === s.id ? 600 : 400 }}>
+                  style={{ borderColor: active === s.id ? DEEP : "transparent", color: active === s.id ? INK : "rgba(11,16,14,.5)", fontWeight: active === s.id ? 600 : 400 }}>
                   <span className="mr-2 tabular-nums opacity-50">{String(i + 1).padStart(2, "0")}</span>{s.title}
                 </a>
               </li>
@@ -64,7 +64,7 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
         </nav>
 
         <article className="max-w-[68ch]">
-          <section className="rounded-3xl p-7 md:p-8" style={{ background: SURFACE, color: PAPER }}>
+          <section className="rounded-3xl p-7 md:p-8" style={{ background: DEEP, color: PAPER }}>
             <h2 className="text-2xl" style={serif}>Resumo rápido</h2>
             <ul className="mt-4 space-y-2.5 text-[15px] leading-relaxed" style={{ color: "rgba(244,241,234,.85)" }}>
               {summary.map((t) => (
@@ -75,16 +75,16 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
           </section>
 
           {sections.map((s, i) => (
-            <section key={s.id} id={s.id} className="scroll-mt-8 border-b py-10 last:border-0" style={{ borderColor: "rgba(10,10,10,.08)" }}>
-              <p className="text-xs tabular-nums tracking-[0.2em]" style={{ color: "rgba(10,10,10,.4)" }}>{String(i + 1).padStart(2, "0")}</p>
+            <section key={s.id} id={s.id} className="scroll-mt-8 border-b py-10 last:border-0" style={{ borderColor: "rgba(11,16,14,.08)" }}>
+              <p className="text-xs tabular-nums tracking-[0.2em]" style={{ color: "rgba(11,16,14,.4)" }}>{String(i + 1).padStart(2, "0")}</p>
               <h2 className="mt-2 text-[2rem] leading-tight tracking-[-0.01em]" style={serif}>{s.title}</h2>
-              <div className="legal-body mt-4 space-y-4 text-[16px] leading-[1.7]" style={{ color: "rgba(10,10,10,.78)" }}>{s.body}</div>
+              <div className="legal-body mt-4 space-y-4 text-[16px] leading-[1.7]" style={{ color: "rgba(11,16,14,.78)" }}>{s.body}</div>
             </section>
           ))}
 
           <div className="mt-10 flex flex-wrap gap-3 text-sm">
-            <Link to={other.to} className="rounded-full border px-5 py-2.5 font-medium transition-colors hover:bg-black/5" style={{ borderColor: "rgba(10,10,10,.15)" }}>{other.label}</Link>
-            <Link to="/support" className="rounded-full border px-5 py-2.5 font-medium transition-colors hover:bg-black/5" style={{ borderColor: "rgba(10,10,10,.15)" }}>Falar com o suporte</Link>
+            <Link to={other.to} className="rounded-full border px-5 py-2.5 font-medium transition-colors hover:bg-black/5" style={{ borderColor: "rgba(11,16,14,.15)" }}>{other.label}</Link>
+            <Link to="/support" className="rounded-full border px-5 py-2.5 font-medium transition-colors hover:bg-black/5" style={{ borderColor: "rgba(11,16,14,.15)" }}>Falar com o suporte</Link>
           </div>
         </article>
       </div>

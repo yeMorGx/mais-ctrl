@@ -237,7 +237,7 @@ export default function Invite() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CheckCircle className="h-12 w-12 text-primary mx-auto mb-4" />
+            <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
             <CardTitle>Convite já aceito</CardTitle>
             <CardDescription>
               Você já aceitou este convite anteriormente
@@ -280,7 +280,7 @@ export default function Invite() {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Valor total:</span>
                 <span className="font-medium">
-                  {(parseFloat(subscription.total_value || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                  R$ {parseFloat(subscription.total_value || 0).toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">

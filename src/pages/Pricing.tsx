@@ -93,7 +93,7 @@ const Pricing = () => {
             <Label htmlFor="billing-toggle" className={`text-lg font-medium transition-colors flex items-center gap-2 ${isAnnual ? 'text-foreground' : 'text-muted-foreground'}`}>
               Anual
               {isAnnual && (
-                <Badge className="bg-primary text-white border-0 ml-1">
+                <Badge className="bg-green-500 text-white border-0 ml-1">
                   Economize {savings}%
                 </Badge>
               )}
@@ -141,27 +141,27 @@ const Pricing = () => {
                 {isAnnual && (
                   <div className="mb-3">
                     <span className="text-2xl text-muted-foreground line-through">
-                      {(originalAnnualTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      R$ {originalAnnualTotal.toFixed(2)}
                     </span>
                   </div>
                 )}
                 <div className="flex items-baseline justify-center gap-2 mb-2">
                   <span className={`text-6xl font-bold ${isAnnual ? 'bg-gradient-primary bg-clip-text text-transparent' : ''}`}>
-                    {(isAnnual ? annualPrice.toFixed(2) : monthlyPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                    R$ {isAnnual ? annualPrice.toFixed(2) : monthlyPrice.toFixed(2)}
                   </span>
                   <span className="text-muted-foreground text-lg">/mês</span>
                 </div>
                 {isAnnual && (
                   <p className="text-sm text-muted-foreground">
-                    Equivale a <span className="font-semibold text-primary dark:text-primary">{(annualTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/ano</span>
+                    Equivale a <span className="font-semibold text-green-600 dark:text-green-400">R$ {annualTotal.toFixed(2)}/ano</span>
                   </p>
                 )}
               </div>
 
               {/* Destaque de economia (apenas anual) */}
               {isAnnual && (
-                <div className="bg-gradient-to-r from-primary/10 to-primary/10 border-2 border-primary/30 rounded-xl p-4">
-                  <p className="text-center font-bold text-primary dark:text-primary flex items-center justify-center gap-2">
+                <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-2 border-green-500/30 rounded-xl p-4">
+                  <p className="text-center font-bold text-green-600 dark:text-green-400 flex items-center justify-center gap-2">
                     💰 Economize {savings}% com a promoção!
                   </p>
                 </div>

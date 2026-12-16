@@ -76,3 +76,9 @@ export const parseBRL = (raw: string) => {
   if (/^\d+\.\d{1,2}$/.test(t)) return Number(t) || 0;
   return Number(t.replace(/\./g, "")) || 0;
 };
+
+/** Serviços com plano família, duo ou perfis pra dividir. Fora daqui (ChatGPT, academia...) não sugerimos dividir. */
+export const SHAREABLE = new Set([
+  "Netflix", "Spotify", "YouTube Premium", "Amazon Prime", "Disney+", "HBO Max", "Globoplay", "Apple TV+", "Paramount+",
+  "Crunchyroll", "Apple Music", "Deezer", "iCloud+", "Google One", "Duolingo Super",
+]);

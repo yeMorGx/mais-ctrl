@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
@@ -7,16 +7,23 @@ import { CORAL, INK, MINT, PAPER, brl } from "@/components/story/chapters";
 import type { Payment, PickedSub } from "./data";
 
 /** A "voz" do MaisCtrl no onboarding: bolha de conversa que reage a cada resposta. */
-export const Coach = ({ id, text, children, source }: { id: string; text: ReactNode; children?: ReactNode; source?: string }) => {
+export const Coach = ({ id, text, children, source, autoScroll = true }: { id: string; text: ReactNode; children?: ReactNode; source?: string; autoScroll?: boolean }) => {
   const [typing, setTyping] = useState(true);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setTyping(true);
-    const t = setTimeout(() => setTyping(false), 550);
+    const t = setTimeout(() => {
+      setTyping(false);
+      // no celular a resposta fica embaixo das opções: rola até ela quando a pessoa responde
+      if (autoScroll && !id.endsWith("-0") && window.innerWidth < 1024) {
+        setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+      }
+    }, 550);
     return () => clearTimeout(t);
-  }, [id]);
+  }, [id, autoScroll]);
 
   return (
-    <div className="flex gap-3" aria-live="polite">
+    <div ref={ref} className="flex gap-3" aria-live="polite">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: MINT }}>
         <LogoMark className="h-5 w-5 invert" />
       </span>
@@ -68,9 +75,9 @@ export const VersusBars = ({ you, avg, youLabel = "Você", avgLabel = "Média no
 
 /** 10 pessoas, n destacadas. */
 export const People = ({ highlight, total = 10 }: { highlight: number; total?: number }) => (
-  <div className="flex gap-1.5">
+  <div className="flex flex-wrap gap-1">
     {Array.from({ length: total }, (_, k) => (
-      <motion.svg key={k} viewBox="0 0 20 28" className="h-8 w-6" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.05 }}>
+      <motion.svg key={k} viewBox="0 0 20 28" className="h-7 w-5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.05 }}>
         <circle cx="10" cy="6" r="5" fill={k < highlight ? CORAL : "rgba(244,241,234,.2)"} />
         <path d="M1 27c0-6 4-11 9-11s9 5 9 11z" fill={k < highlight ? CORAL : "rgba(244,241,234,.2)"} />
       </motion.svg>
@@ -136,7 +143,7 @@ export const ReminderLine = ({ days }: { days: number }) => {
     <div className="relative h-14">
       <div className="absolute inset-x-0 top-6 h-px" style={{ background: "rgba(244,241,234,.15)" }} />
       {marks.map((d) => (
-        <motion.div key={d} className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${88 - (d / 8) * 80}%` }} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+        <motion.div key={d} className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${({ 7: 12, 3: 42, 1: 66 } as Record<number, number>)[d]}%` }} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
           <span className="grid h-7 w-7 place-items-center rounded-full" style={{ background: MINT, color: INK }}><Bell className="h-3.5 w-3.5" /></span>
           <span className="mt-1 text-[10px]" style={{ color: "rgba(244,241,234,.6)" }}>{d === 1 ? "véspera" : `${d} dias antes`}</span>
         </motion.div>

@@ -13,7 +13,7 @@ import { Field, PasswordInput, PrimaryButton, TextInput, safeRedirect } from "@/
 import { StrengthHint } from "@/components/auth/ResetPasswordDialog";
 import { passwordStrength } from "@/components/auth/password";
 import {
-  AVG_MONTH, AVG_SOURCE, CATALOG, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, PENDING_KEY, UNUSED_PCT, nextDate, parseBRL,
+  AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, PENDING_KEY, UNUSED_PCT, nextDate, parseBRL,
   type Focus, type OnboardingAnswers, type Payment, type PickedSub, type Sharing,
 } from "@/components/onboarding/data";
 import { Coach, MonthStrip, PaySplit, People, ReminderLine, SplitBars, VersusBars } from "@/components/onboarding/Coach";
@@ -260,7 +260,24 @@ const SubsStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: PickedS
           );
         })}
       </div>
+      {/* celular: resumo fixo acima do botão, pra ver a soma sem rolar */}
+      {subs.length > 0 && <SubsMiniBar subs={subs} limitHit={limitHit} />}
     </Two>
+  );
+};
+
+const SubsMiniBar = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean }) => {
+  const you = digitalTotal(subs);
+  const diff = you - AVG_MONTH;
+  return (
+    <div className="fixed inset-x-3 bottom-[84px] z-20 rounded-2xl border px-4 py-3 text-sm shadow-2xl lg:hidden" style={{ background: "#151B18", borderColor: "rgba(244,241,234,.12)" }}>
+      {limitHit ? <span>O plano grátis guarda até {FREE_LIMIT}. Tire uma pra trocar.</span> : (
+        <div className="flex items-center justify-between gap-3">
+          <span><b className="tabular-nums">{brl(subs.reduce((t, s) => t + s.value, 0))}</b>/mês</span>
+          {you > 0 && <span className="text-xs" style={{ color: diff > 0 ? CORAL : MINT }}>{diff > 0 ? `${brl(diff)} acima da média` : `${brl(-diff)} abaixo da média`}</span>}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -396,8 +413,9 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
     // guarda as respostas; o painel importa assim que a conta entrar (mesmo depois de confirmar o e-mail)
     if (!fromInvite) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...a, email }));
     setLoading(true);
-    await signUp(email, pass, data.get("name") as string, redirect);
+    const res = (await signUp(email, pass, data.get("name") as string, redirect)) as { error?: unknown } | undefined;
     setLoading(false);
+    if (!res?.error) sessionStorage.removeItem(STATE_KEY);
   };
 
   return (
@@ -429,7 +447,7 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
 /* ---------- respostas do MaisCtrl (calculadas só com o que a pessoa respondeu + pesquisas citadas) ---------- */
 
 const Two = ({ children, side }: { children: ReactNode; side: ReactNode }) => (
-  <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
+  <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
     <div>{children}</div>
     <div className="lg:sticky lg:top-28 lg:self-start lg:pt-24">{side}</div>
   </div>
@@ -463,7 +481,7 @@ const SubsReply = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean })
   const you = digitalTotal(subs);
   const hasGym = subs.some((s) => NON_DIGITAL.has(s.name));
   if (limitHit) {
-    return <Coach id="limit" text={<>O plano grátis guarda até <b>{FREE_LIMIT} assinaturas</b>. Tire uma pra trocar, ou cadastre as outras depois no Premium.</>} />;
+    return <Coach autoScroll={false} id="limit" text={<>O plano grátis guarda até <b>{FREE_LIMIT} assinaturas</b>. Tire uma pra trocar, ou cadastre as outras depois no Premium.</>} />;
   }
   if (!subs.length) return <Coach id="subs-0" text="Vai marcando o que você paga. Eu vou somando aqui e comparando com a média do brasileiro." />;
   const diff = you - AVG_MONTH;
@@ -475,7 +493,7 @@ const SubsReply = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean })
         ? <>Você já está <b style={{ color: CORAL }}>{brl(diff)} acima da média</b>. Em um ano são <b>{year(you)}</b>. No painel dá pra ver qual delas pesa mais.</>
         : <>Você está bem na média do brasileiro: <b>{brl(you)} por mês</b>, ou {year(you)} por ano.</>;
   return (
-    <Coach id={`subs-${subs.length}-${Math.round(you)}`} text={<>{text}{hasGym && you > 0 && <span className="mt-2 block text-sm" style={{ color: "rgba(244,241,234,.6)" }}>A academia fica de fora dessa comparação, que é só de assinaturas digitais.</span>}</>} source={you > 0 ? AVG_SOURCE : undefined}>
+    <Coach autoScroll={false} id={`subs-${subs.length}-${Math.round(you)}`} text={<>{text}{hasGym && you > 0 && <span className="mt-2 block text-sm" style={{ color: "rgba(244,241,234,.6)" }}>A academia fica de fora dessa comparação, que é só de assinaturas digitais.</span>}</>} source={you > 0 ? AVG_SOURCE : undefined}>
       {you > 0 && <VersusBars you={you} avg={AVG_MONTH} />}
     </Coach>
   );
@@ -492,7 +510,9 @@ const AdjustReply = ({ a }: { a: OnboardingAnswers }) => {
     }
   }
   const total = a.subs.reduce((t, s) => t + s.value, 0);
-  const text = pair
+  const text = sorted.length === 1
+    ? <>Uma cobrança só, todo dia <b>{sorted[0].day}</b>: <b>{brl(total)}</b> por mês. Vou te avisar antes dela.</>
+    : pair
     ? <><b>{pair[0].name}</b> (dia {pair[0].day}) e <b>{pair[1].name}</b> (dia {pair[1].day}) caem quase juntas. Nesses dias saem <b>{brl(pair[0].value + pair[1].value)}</b> de uma vez. Vou te avisar antes das duas.</>
     : <>As cobranças estão espalhadas pelo mês, o que ajuda a não levar susto. No total são <b>{brl(total)}</b> por mês.</>;
   return <Coach id={`adj-${sorted.map((s) => s.day).join("-")}`} text={text}><MonthStrip subs={a.subs} close={close} /></Coach>;
@@ -502,7 +522,7 @@ const PaymentReply = ({ a }: { a: OnboardingAnswers }) => {
   if (!a.payment) return <Coach id="pay-0" text="Escolha uma. Te mostro como as outras pessoas pagam." />;
   const t: Record<Payment, ReactNode> = {
     credit: <>Você está com a maioria: <b>{PAY_SPLIT.credit}%</b> pagam assinatura no cartão. O lado ruim é que tudo se mistura na fatura, e é isso que o painel separa pra você.</>,
-    pix: <>Só <b>{PAY_SPLIT.pix}%</b> pagam no Pix. Como não tem cobrança automática, o aviso antes do vencimento vai fazer diferença.</>,
+    pix: <>Só <b>{PAY_SPLIT.pix}%</b> pagam no Pix. Seja Pix na mão ou Pix Automático, o aviso antes do vencimento ajuda a ter o dinheiro na conta no dia.</>,
     debit: <><b>{PAY_SPLIT.debit}%</b> pagam no débito. O dinheiro sai sozinho da conta, então vale saber o dia exato de cada uma.</>,
     boleto: <>Só <b>{PAY_SPLIT.boleto}%</b> ainda usam boleto. Boleto esquecido vira multa e juros, então os avisos vão trabalhar por você.</>,
   };
@@ -511,15 +531,15 @@ const PaymentReply = ({ a }: { a: OnboardingAnswers }) => {
 
 const SharingReply = ({ a }: { a: OnboardingAnswers }) => {
   if (!a.sharing) return <Coach id="share-0" text="Dividir assinatura é a economia mais rápida que existe. Você já faz isso?" />;
-  const top = [...a.subs].filter((s) => !NON_DIGITAL.has(s.name)).sort((x, y) => y.value - x.value)[0];
+  const top = [...a.subs].filter((s) => SHAREABLE.has(s.name)).sort((x, y) => y.value - x.value)[0];
   if (a.sharing === "sozinho") {
     return <Coach id="share-solo" text={<>Tudo bem. Se um dia dividir alguma, o +Share faz a conta de quanto cada um paga e mostra quem já mandou o Pix.</>} />;
   }
   const people = a.sharing === "casal" ? 2 : 4;
-  if (!top) return <Coach id={`share-${a.sharing}`} text={<>Boa. Quando você cadastrar uma assinatura, dá pra dividir em {people} e cada um vê a parte dele.</>} />;
+  if (!top) return <Coach id={`share-${a.sharing}`} text={<>Boa. Quando você cadastrar uma assinatura com plano família ou duo, dá pra dividir em {people} e cada um vê a parte dele.</>} />;
   const saved = top.value - top.value / people;
   return (
-    <Coach id={`share-${a.sharing}`} text={<>Olha só: dividindo a <b>{top.name}</b> em {people}, você paga <b style={{ color: MINT }}>{brl(top.value / people)}</b>. São <b>{year(saved)} por ano</b> que voltam pro seu bolso.</>}>
+    <Coach id={`share-${a.sharing}`} text={<>Olha só: a <b>{top.name}</b> tem plano pra mais de uma pessoa. Dividindo o que você paga hoje em {people}{people > 2 ? ", onde o serviço permitir" : ""}, sua parte cai pra <b style={{ color: MINT }}>{brl(top.value / people)}</b>, uns <b>{year(saved)} por ano</b> de volta.<span className="mt-2 block text-xs" style={{ color: "rgba(244,241,234,.5)" }}>O plano família costuma custar mais que o individual. No painel a conta é feita com o valor real.</span></>}>
       <SplitBars price={top.value} people={people} />
     </Coach>
   );
@@ -538,7 +558,7 @@ const RemindReply = ({ a }: { a: OnboardingAnswers }) => {
 const ResultReply = ({ a }: { a: OnboardingAnswers }) => {
   const you = digitalTotal(a.subs);
   if (!you) return null;
-  const cheapest = [...a.subs].sort((x, y) => x.value - y.value)[0];
+  const cheapest = [...a.subs].filter((s) => !NON_DIGITAL.has(s.name)).sort((x, y) => x.value - y.value)[0];
   return (
     <Coach id="result" source={AVG_SOURCE} text={<>
       {you > AVG_MONTH ? <>Você está <b style={{ color: CORAL }}>{brl(you - AVG_MONTH)} acima</b> da média em assinaturas digitais.</> : <>Você está <b style={{ color: MINT }}>{brl(AVG_MONTH - you)} abaixo</b> da média em assinaturas digitais.</>}

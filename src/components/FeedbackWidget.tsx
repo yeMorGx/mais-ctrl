@@ -57,7 +57,7 @@ export const FeedbackWidget = () => {
   const { toast } = useToast();
   const location = useLocation();
 
-  if (location.pathname === "/download") return null;
+  if (["/download", "/auth", "/comecar"].includes(location.pathname)) return null;
 
   const handleSubmit = async () => {
     if (!selectedEmoji) return;

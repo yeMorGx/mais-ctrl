@@ -74,7 +74,7 @@ const Download = () => {
                   </Button>
                 )}
                 <Button asChild variant="outline" size="xl" className="w-full sm:w-auto">
-                  <Link to="/auth">
+                  <Link to="/comecar">
                     {t("download.webCta")}
                   </Link>
                 </Button>

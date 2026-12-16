@@ -26,7 +26,7 @@ export const DevelopmentBanner = () => {
   });
 
   // Don't show on landing page (/) or if setting is disabled
-  const isLandingPage = location.pathname === '/';
+  const isLandingPage = ['/', '/auth', '/comecar'].includes(location.pathname);
   const isEnabled = bannerSetting?.enabled !== false;
   const shouldRender = isVisible && !isLandingPage && isEnabled;
 

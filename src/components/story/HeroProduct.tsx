@@ -67,7 +67,7 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
           Cadastre o que você paga todo mês. O +Ctrl soma tudo, avisa antes de cada cobrança e mostra onde dá pra cortar.
         </p>
         <div className="hp-in mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link to="/auth" className="mag inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-semibold" style={{ background: MINT, color: INK }}>
+          <Link to="/comecar" className="mag inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-semibold" style={{ background: MINT, color: INK }}>
             Criar conta grátis <ArrowRight className="h-4 w-4" />
           </Link>
           <Link to="/download" className="inline-flex items-center justify-center gap-2 rounded-full border px-7 py-3.5 text-[15px]" style={{ borderColor: "rgba(244,241,234,.2)" }}>

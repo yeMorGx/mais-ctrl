@@ -92,14 +92,10 @@ export const useAuth = () => {
         description: "Bem-vindo de volta ao +Ctrl",
       });
 
-      navigate("/dashboard");
+      // quem chamou decide pra onde ir (o /auth respeita ?redirect=)
       return { data, error: null };
     } catch (error: any) {
-      toast({
-        title: "Erro ao fazer login",
-        description: error.message,
-        variant: "destructive",
-      });
+      // a tela de login mostra o erro no próprio formulário
       return { data: null, error };
     }
   };

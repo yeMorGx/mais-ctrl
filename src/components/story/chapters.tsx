@@ -104,7 +104,7 @@ export const Nav = () => (
       Entrar
     </Link>
     <Link
-      to="/auth"
+      to="/comecar"
       className="fixed right-5 top-4 z-50 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:scale-[1.03] md:right-10"
       style={{ background: MINT, color: INK, ...sans }}
     >
@@ -586,7 +586,7 @@ export const Pricing = () => {
                   ))}
                 </ul>
                 <Link
-                  to="/auth"
+                  to="/comecar"
                   className="mt-10 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-transform hover:scale-[1.02]"
                   style={
                     p.hot
@@ -620,7 +620,7 @@ export const Finale = () => (
       </Reveal>
       <Reveal delay={0.1} className="mt-12 flex flex-col gap-3 sm:flex-row">
         <Link
-          to="/auth"
+          to="/comecar"
           className="mag inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-base font-semibold"
           style={{ background: MINT, color: INK }}
         >

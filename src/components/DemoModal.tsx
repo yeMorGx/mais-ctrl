@@ -153,7 +153,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
 
           {/* CTA */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            <Link to="/auth" className="flex-1">
+            <Link to="/comecar" className="flex-1">
               <Button 
                 variant="gradient" 
                 size="lg" 

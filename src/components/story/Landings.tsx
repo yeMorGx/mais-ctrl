@@ -100,7 +100,7 @@ const StickyCta = () => {
   }, []);
   return (
     <div className="fixed inset-x-3 bottom-3 z-50 transition-all duration-500" style={{ transform: show ? "translateY(0)" : "translateY(140%)", ...sans }}>
-      <Link to="/auth" className="flex items-center justify-between rounded-full py-2 pl-6 pr-2 shadow-2xl" style={{ background: INK, color: PAPER, border: "1px solid rgba(244,241,234,.15)" }}>
+      <Link to="/comecar" className="flex items-center justify-between rounded-full py-2 pl-6 pr-2 shadow-2xl" style={{ background: INK, color: PAPER, border: "1px solid rgba(244,241,234,.15)" }}>
         <span className="text-sm"><b>Grátis</b> até 5 assinaturas</span>
         <span className="flex items-center gap-1 rounded-full px-4 py-2.5 text-sm font-semibold" style={{ background: MINT, color: INK }}>
           Começar <ArrowRight className="h-4 w-4" />

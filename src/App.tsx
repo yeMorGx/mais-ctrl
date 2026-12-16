@@ -9,6 +9,7 @@ import { FeedbackWidget } from "@/components/FeedbackWidget";
 import { ChangelogNotification } from "@/components/dashboard/ChangelogNotification";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import SignUp from "./pages/SignUp";
 import Dashboard from "./pages/Dashboard";
 import Pricing from "./pages/Pricing";
 import Support from "./pages/Support";
@@ -38,6 +39,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/comecar" element={<SignUp />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/support" element={<Support />} />

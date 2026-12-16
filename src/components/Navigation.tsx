@@ -79,7 +79,7 @@ export const Navigation = () => {
               <Link to="/auth">{t("nav.login")}</Link>
             </Button>
             <Button asChild variant="gradient">
-              <Link to="/auth">{t("nav.signup")}</Link>
+              <Link to="/comecar">{t("nav.signup")}</Link>
             </Button>
           </div>
 
@@ -115,7 +115,7 @@ export const Navigation = () => {
                   </Link>
                 </Button>
                 <Button asChild variant="gradient" className="w-full">
-                  <Link to="/auth" onClick={() => setIsOpen(false)}>
+                  <Link to="/comecar" onClick={() => setIsOpen(false)}>
                     {t("nav.signup")}
                   </Link>
                 </Button>

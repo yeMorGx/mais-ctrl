@@ -180,14 +180,14 @@ export const Moment = ({ kicker, title, children, source }: { kicker?: string; t
 /** Renda dividida pela regra 50/30/20, com a fatia das assinaturas dentro de "desejos". */
 export const BudgetBars = ({ income, subs }: { income: number; subs: number }) => {
   const parts: [string, number, string][] = [["Necessidades", 0.5, "rgba(244,241,234,.35)"], ["Desejos", 0.3, "#FFB547"], ["Guardar", 0.2, MINT]];
-  const subsInWants = Math.min(1, subs / (income * 0.3));
+  const subsInNeeds = Math.min(1, subs / (income * 0.5));
   return (
     <div>
       <div className="flex h-12 overflow-hidden rounded-2xl">
         {parts.map(([label, f, color], k) => (
           <motion.div key={label} className="relative h-full" style={{ background: color, width: `${f * 100}%` }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.4 + k * 0.1 }}>
-            {label === "Desejos" && subs > 0 && (
-              <motion.div className="absolute inset-y-0 left-0" style={{ background: CORAL }} initial={{ width: 0 }} animate={{ width: `${subsInWants * 100}%` }} transition={{ delay: 0.9, duration: 0.8 }} />
+            {label === "Necessidades" && subs > 0 && (
+              <motion.div className="absolute inset-y-0 left-0" style={{ background: CORAL }} initial={{ width: 0 }} animate={{ width: `${subsInNeeds * 100}%` }} transition={{ delay: 0.9, duration: 0.8 }} />
             )}
           </motion.div>
         ))}

@@ -169,22 +169,22 @@ const Q = ({ kicker, title, sub }: { kicker?: string; title: ReactNode; sub?: st
   </div>
 );
 
-const Option = ({ selected, onClick, icon, title, desc }: { selected: boolean; onClick: () => void; icon: ReactNode; title: string; desc?: string }) => (
+const Option = ({ selected, onClick, icon, title, desc, compact }: { selected: boolean; onClick: () => void; icon: ReactNode; title: string; desc?: string; compact?: boolean }) => (
   <motion.button
     type="button"
     onClick={onClick}
     whileTap={{ scale: 0.98 }}
     aria-pressed={selected}
-    className="flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-colors sm:p-5"
+    className={`flex w-full items-center rounded-2xl border-2 text-left transition-colors sm:gap-4 sm:p-5 ${compact ? "gap-2 p-3" : "gap-4 p-4"}`}
     style={{
       borderColor: selected ? MINT : "rgba(244,241,234,.1)",
       background: selected ? "rgba(31,209,138,.08)" : "rgba(244,241,234,.03)",
       boxShadow: selected ? "none" : "0 3px 0 rgba(244,241,234,.06)",
     }}
   >
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ background: selected ? MINT : "rgba(244,241,234,.07)", color: selected ? INK : PAPER }}>{icon}</span>
+    <span className={`${compact ? "hidden sm:grid" : "grid"} h-11 w-11 shrink-0 place-items-center rounded-xl`} style={{ background: selected ? MINT : "rgba(244,241,234,.07)", color: selected ? INK : PAPER }}>{icon}</span>
     <span className="min-w-0 flex-1">
-      <span className="block text-[16px] font-semibold">{title}</span>
+      <span className={`block font-semibold ${compact ? "text-[14px] leading-snug sm:text-[16px]" : "text-[16px]"}`}>{title}</span>
       {desc && <span className="mt-0.5 block text-sm" style={{ color: "rgba(244,241,234,.55)" }}>{desc}</span>}
     </span>
     <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors" style={{ borderColor: selected ? MINT : "rgba(244,241,234,.2)", background: selected ? MINT : "transparent" }}>
@@ -424,7 +424,8 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
     // guarda as respostas; o painel importa assim que a conta entrar (mesmo depois de confirmar o e-mail)
     if (!fromInvite) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...a, email }));
     setLoading(true);
-    const { subs: _subs, ...answers } = a;
+    // renda e investimento ficam só no aparelho (não vão pro perfil da conta)
+    const { subs: _subs, income: _income, invest: _invest, ...answers } = a;
     const res = (await signUp(email, pass, data.get("name") as string, redirect, fromInvite ? {} : { onboarding: { ...answers, subs: a.subs.map((x) => x.name), at: new Date().toISOString() } })) as { error?: unknown } | undefined;
     setLoading(false);
     if (!res?.error) sessionStorage.removeItem(STATE_KEY);
@@ -556,7 +557,7 @@ const ResultReply = ({ a }: { a: OnboardingAnswers }) => {
   if (!you) return null;
   const cheapest = [...a.subs].filter((s) => !NON_DIGITAL.has(s.name)).sort((x, y) => x.value - y.value)[0];
   return (
-    <Coach id="result" source={AVG_SOURCE} text={<>
+    <Coach autoScroll={false} id="result" source={AVG_SOURCE} text={<>
       {you > AVG_MONTH ? <>Você está <b style={{ color: CORAL }}>{brl(you - AVG_MONTH)} acima</b> da média em assinaturas digitais.</> : <>Você está <b style={{ color: MINT }}>{brl(AVG_MONTH - you)} abaixo</b> da média em assinaturas digitais.</>}
       {" "}Se só uma delas for daquelas que ninguém usa, cortar a mais barata ({cheapest.name}) já devolve <b>{year(cheapest.value)} por ano</b>.
     </>}>
@@ -569,10 +570,10 @@ const ResultReply = ({ a }: { a: OnboardingAnswers }) => {
 
 const IncomeStep = ({ value, onPick }: { value: Income | null; onPick: (v: Income) => void }) => (
   <>
-    <Q kicker="5 de 8" title="Quanto entra por mês, mais ou menos?" sub="Renda líquida, já com descontos. Serve pra montar seu orçamento e fica só com você." />
-    <div className="grid gap-3 sm:grid-cols-2">
+    <Q kicker="5 de 8" title="Quanto entra por mês, mais ou menos?" sub="Renda líquida, já com descontos. Serve pra montar seu orçamento. Fica salva só neste aparelho, não vai pra sua conta." />
+    <div className="grid grid-cols-2 gap-2 sm:gap-3">
       {INCOME.map((x) => (
-        <Option key={x.id} selected={value === x.id} onClick={() => onPick(x.id)} icon={<Banknote className="h-5 w-5" />} title={x.label} />
+        <Option key={x.id} selected={value === x.id} onClick={() => onPick(x.id)} icon={<Banknote className="h-5 w-5" />} title={x.label} compact />
       ))}
     </div>
   </>
@@ -599,14 +600,14 @@ const IncomeMoment = ({ a }: { a: OnboardingAnswers }) => {
     </Moment>;
   }
   const pct = subs ? Math.round((subs / mid) * 100) : 0;
-  const ofWants = subs ? Math.round((subs / (mid * 0.3)) * 100) : 0;
+  const ofWants = subs ? Math.round((subs / (mid * 0.5)) * 100) : 0;
   return (
     <Moment kicker="Seu orçamento" title={subs
       ? <>Suas assinaturas levam <span style={{ color: pct >= 10 ? CORAL : MINT }}>{pct}%</span> do que entra por mês.</>
       : <>Com essa renda, seu mês fica assim.</>}>
       <p>
         Pela regra 50/30/20, que o painel usa como ponto de partida, metade vai pro essencial, 30% pros desejos e 20% pra guardar.
-        {subs > 0 && <> As assinaturas entram em desejos e já ocupam <b style={{ color: PAPER }}>{ofWants}%</b> desse espaço.</>}
+        {subs > 0 && <> No painel, as assinaturas contam como gasto fixo, junto com o essencial, e já ocupam <b style={{ color: PAPER }}>{ofWants}%</b> dessa parte.</>}
       </p>
       <BudgetBars income={mid} subs={subs} />
       <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Conta feita com o meio da faixa que você escolheu. No painel você coloca o valor exato.</p>
@@ -618,23 +619,23 @@ const InvestMoment = ({ a }: { a: OnboardingAnswers }) => {
   const mid = incomeMid(a.income);
   const cheapest = [...a.subs].sort((x, y) => x.value - y.value)[0];
   if (a.invest === "regular") {
-    return <Moment kicker="Guardar" title="Você já guarda todo mês. O painel mostra quanto sobra pra isso.">
-      <p>O painel vai mostrar quanto sobra depois das contas fixas, pra você saber quanto dá pra guardar em cada mês sem aperto.</p>
+    return <Moment kicker="Guardar" title="Você já guarda todo mês.">
+      <p>O Planejador do painel já começa com a divisão 50/30/20 e mostra quanto dos seus gastos fixos cabe na parte do essencial.</p>
       {mid && <p>Na regra 50/30/20, a parte de guardar com a sua renda seria por volta de <b style={{ color: MINT }}>{brl(mid * 0.2)}</b> por mês.</p>}
     </Moment>;
   }
   if (a.invest === "asvezes") {
-    return <Moment kicker="Guardar" title="O painel te avisa quando o mês estiver sobrando.">
+    return <Moment kicker="Guardar" title="Seu Planejador já começa com a parte de guardar separada.">
       {mid ? <>
         <p>Com a sua renda, os 20% de guardar seriam uns <b style={{ color: MINT }}>{brl(mid * 0.2)}</b> por mês. Mantendo isso, em um ano:</p>
         <SavingsGrow monthly={mid * 0.2} />
         <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Só o valor guardado, sem contar rendimento. Não é recomendação de investimento.</p>
-      </> : <p>Ele compara o que entrou com as contas fixas e mostra a sobra de cada mês.</p>}
+      </> : <p>Quando quiser, coloque a sua renda no Planejador e ele separa 20% pra guardar.</p>}
     </Moment>;
   }
   if (a.invest === "nao") {
     return <Moment kicker="Sem pressa" title="Primeiro, saber pra onde vai o dinheiro.">
-      <p>Organizar as contas já é o passo que vem antes de guardar. Quando sobrar, o painel te mostra.</p>
+      <p>Organizar as contas vem antes. O painel mostra tudo o que sai no mês, e o Planejador mostra quanto disso é gasto fixo.</p>
     </Moment>;
   }
   // quero começar

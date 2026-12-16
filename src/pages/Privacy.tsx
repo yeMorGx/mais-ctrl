@@ -20,7 +20,7 @@ const sections: LegalSection[] = [
         <p><B>Que você informa:</B></p>
         <UL>
           <li>cadastro: nome, e-mail e senha (guardada de forma criptografada);</li>
-          <li>perguntas do cadastro: o que você quer organizar, as assinaturas que marcou, a forma de pagamento, se divide contas, quando quer ser avisado e, se você responder, a <B>faixa de renda</B> e se costuma guardar ou investir. Essas respostas ficam no seu perfil e servem só para montar o seu painel. Você pode escolher "Prefiro não dizer" na renda;</li>
+          <li>perguntas do cadastro: o que você quer organizar, as assinaturas que marcou, a forma de pagamento, se divide contas e quando quer ser avisado. Essas respostas ficam no seu perfil e servem para montar o seu painel. A <B>faixa de renda</B> e se você costuma guardar ou investir ficam salvas só no seu aparelho, não são enviadas para a sua conta, e você pode escolher "Prefiro não dizer";</li>
           <li>o que você cadastra no painel: assinaturas, cartões e faturas, parcelas, financiamentos, empréstimos, dívidas, categorias e datas de vencimento;</li>
           <li>+Share e +Couple: e-mail das pessoas que você convida e os dados que vocês compartilham;</li>
           <li>conversas com a Ctrl AI, mensagens ao suporte e respostas da pesquisa de feedback;</li>

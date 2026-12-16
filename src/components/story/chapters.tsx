@@ -660,6 +660,10 @@ export const afterPreloader = (cb: () => void) => {
 export const useSmoothScroll = () => {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // recarregar no meio da página deixava o navegador restaurar a rolagem antes das seções fixadas
+    // calcularem a posição: a landing sempre começa do topo
+    ScrollTrigger.clearScrollMemory("manual");
+    window.scrollTo(0, 0);
     const lenis = new Lenis({ lerp: 0.1 });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     if (document.getElementById("pl")) {
@@ -667,12 +671,32 @@ export const useSmoothScroll = () => {
       afterPreloader(() => lenis.start());
     }
     lenis.on("scroll", ScrollTrigger.update);
+    // as seções fixadas (pin) calculam a posição na montagem; se imagens ou fontes mudam a altura
+    // da página depois disso, recalcula pra uma seção não grudar por cima da anterior
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh);
+    window.addEventListener("preloader:done", refresh);
+    document.fonts?.ready.then(refresh);
+    let last = document.body.scrollHeight;
+    let rt: ReturnType<typeof setTimeout>;
+    const ro = new ResizeObserver(() => {
+      const h = document.body.scrollHeight;
+      if (Math.abs(h - last) < 2) return;
+      last = h;
+      clearTimeout(rt);
+      rt = setTimeout(refresh, 150);
+    });
+    ro.observe(document.body);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      window.removeEventListener("load", refresh);
+      window.removeEventListener("preloader:done", refresh);
+      ro.disconnect();
+      clearTimeout(rt);
     };
   }, []);
 };

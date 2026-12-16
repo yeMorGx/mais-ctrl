@@ -79,14 +79,14 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
       <div className="relative mx-auto mt-16 max-w-6xl md:mt-20" style={{ perspective: 1800 }}>
         <div className="hp-shot relative origin-top overflow-hidden rounded-2xl border md:rounded-[1.4rem]" style={{ borderColor: "rgba(244,241,234,.14)", boxShadow: `0 80px 140px -50px ${MINT}55, 0 40px 80px -40px rgba(0,0,0,.9)` }}>
           {mobile ? (
-            <img src="/landing/m-1.webp" alt="Painel do +Ctrl no celular" className="block w-full" />
+            <img src="/landing/m-1.webp" alt="Painel do +Ctrl no celular" width={600} height={1298} className="block h-auto w-full" />
           ) : (
             <>
               <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#171a19" }}>
                 {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}
                 <span className="mx-auto rounded-md px-20 py-1 text-xs" style={{ background: "#0e100f", color: "rgba(244,241,234,.45)" }}>maisctrl.com/dashboard</span>
               </div>
-              <img src="/landing/d-overview.webp" alt="Painel do +Ctrl" className="block w-full" />
+              <img src="/landing/d-overview.webp" alt="Painel do +Ctrl" width={1600} height={900} fetchPriority="high" className="block h-auto w-full" />
             </>
           )}
         </div>

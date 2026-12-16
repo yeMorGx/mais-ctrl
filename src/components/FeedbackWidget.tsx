@@ -89,51 +89,51 @@ export const FeedbackWidget = () => {
           </button>
         </PopoverTrigger>
         <PopoverContent 
-          className="w-80 p-0 mr-4" 
+          className="w-[340px] overflow-hidden rounded-2xl border-white/10 bg-[#0B100E] p-0 text-[#F4F1EA] shadow-[0_24px_60px_-20px_rgba(0,0,0,.7)]" sideOffset={10} 
           side="top" 
           align="end"
         >
           {submitted ? (
             <div className="p-6 text-center">
               <div className="text-5xl mb-3">🎉</div>
-              <h3 className="font-semibold text-lg">Obrigado!</h3>
-              <p className="text-muted-foreground text-sm">
+              <h3 className="text-2xl" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>Obrigado!</h3>
+              <p className="text-sm text-white/55">
                 Seu feedback foi enviado com sucesso.
               </p>
             </div>
           ) : (
             <>
-              <div className="p-4 border-b border-border">
+              <div className="border-b border-white/10 p-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold">Como está sua experiência?</h3>
+                  <h3 className="text-xl leading-tight" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>Como está sua experiência?</h3>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6"
+                    className="h-7 w-7 rounded-full text-white/60 hover:bg-white/10 hover:text-white"
                     onClick={() => setIsOpen(false)}
                   >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="mt-1 text-sm text-white/55">
                   Seu feedback nos ajuda a melhorar!
                 </p>
               </div>
 
               <div className="p-4 space-y-4">
-                <div className="flex justify-between gap-2">
+                <div className="grid grid-cols-5 gap-1.5">
                   {emojis.map(({ emoji, label, value }) => (
                     <button
                       key={value}
                       onClick={() => setSelectedEmoji(value)}
-                      className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-all hover:scale-110 ${
+                      className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border px-1 py-2 transition-all hover:-translate-y-0.5 ${
                         selectedEmoji === value
-                          ? "bg-primary/10 ring-2 ring-primary"
-                          : "hover:bg-muted"
+                          ? "border-[#1FD18A]/60 bg-[#1FD18A]/10"
+                          : "border-white/5 bg-white/[.03] hover:bg-white/[.07]"
                       }`}
                     >
                       <span className="text-2xl">{emoji}</span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="w-full truncate text-center text-[10px] text-white/60">
                         {label}
                       </span>
                     </button>
@@ -146,13 +146,13 @@ export const FeedbackWidget = () => {
                       placeholder="Quer adicionar mais detalhes? (opcional)"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      className="resize-none"
+                      className="resize-none border-white/10 bg-white/[.04] text-[#F4F1EA] placeholder:text-white/35 focus-visible:ring-[#1FD18A]/50"
                       rows={3}
                     />
                     <Button
                       onClick={handleSubmit}
                       disabled={isSubmitting}
-                      className="w-full"
+                      className="w-full rounded-full bg-[#1FD18A] font-medium text-[#0B100E] hover:bg-[#1FD18A]/90"
                     >
                       {isSubmitting ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />

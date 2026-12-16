@@ -316,7 +316,7 @@ export function CardBills() {
                         <button
                           type="button"
                           onClick={() => togglePaid(b)}
-                          className={`text-xs font-medium ${b.is_paid ? "text-emerald-500" : "text-amber-500"} hover:underline`}
+                          className={`text-xs font-medium ${b.is_paid ? "text-primary" : "text-warning"} hover:underline`}
                         >
                           {b.is_paid ? "Paga" : "Marcar como paga"}
                         </button>
@@ -354,9 +354,9 @@ function SummaryPill({
 }) {
   const toneClass = {
     primary: "from-primary/10 to-primary/5 text-primary",
-    amber: "from-amber-500/10 to-amber-500/5 text-amber-500",
-    emerald: "from-emerald-500/10 to-emerald-500/5 text-emerald-500",
-    violet: "from-violet-500/10 to-violet-500/5 text-violet-500",
+    amber: "from-warning/10 to-warning/5 text-warning",
+    emerald: "from-primary/10 to-primary/5 text-primary",
+    violet: "from-primary/10 to-primary/5 text-primary",
   }[tone];
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-3 ${toneClass}`}>

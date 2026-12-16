@@ -168,7 +168,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
               <Input type="number" value={custom.savings} onChange={(e) => setCustom({ ...custom, savings: Number(e.target.value) || 0 })} />
             </div>
             {totalPct !== 100 && (
-              <p className="col-span-3 text-xs text-amber-500 flex items-center gap-1">
+              <p className="col-span-3 text-xs text-warning flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3" /> Os percentuais somam {totalPct}%. O ideal é 100%.
               </p>
             )}
@@ -209,7 +209,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
                 <Target className="w-4 h-4 text-primary" />
                 Gastos fixos vs orçamento de essenciais
               </span>
-              <span className={overNeeds ? "text-destructive font-semibold" : "text-emerald-500 font-semibold"}>
+              <span className={overNeeds ? "text-destructive font-semibold" : "text-primary font-semibold"}>
                 R$ {fixedSpend.toFixed(2)} / R$ {budget.needs.toFixed(2)}
               </span>
             </div>
@@ -219,7 +219,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
                 <AlertTriangle className="w-3 h-3" /> Seus fixos ultrapassam o orçamento de essenciais em R$ {(fixedSpend - budget.needs).toFixed(2)}. Reveja assinaturas e parcelas.
               </p>
             ) : (
-              <p className="text-xs text-emerald-500 flex items-center gap-1">
+              <p className="text-xs text-primary flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" /> Sobram R$ {(budget.needs - fixedSpend).toFixed(2)} dentro dos essenciais.
               </p>
             )}
@@ -254,8 +254,8 @@ function BudgetBlock({
 }) {
   const toneClass = {
     primary: "from-primary/10 to-primary/5 border-primary/20",
-    accent: "from-amber-500/10 to-amber-500/5 border-amber-500/20",
-    emerald: "from-emerald-500/10 to-emerald-500/5 border-emerald-500/20",
+    accent: "from-warning/10 to-warning/5 border-warning/20",
+    emerald: "from-primary/10 to-primary/5 border-primary/20",
   }[tone];
   return (
     <div className={`p-4 rounded-xl border bg-gradient-to-br ${toneClass}`}>

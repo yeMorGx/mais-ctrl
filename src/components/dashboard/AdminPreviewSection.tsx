@@ -17,35 +17,35 @@ const upcomingFeatures = [
     title: "Parcelas de Cartão",
     description: "Gerencie e acompanhe todas as parcelas do seu cartão de crédito",
     status: "Em Desenvolvimento",
-    statusColor: "bg-yellow-500"
+    statusColor: "bg-warning"
   },
   {
     icon: CheckSquare,
     title: "To Do List",
     description: "Lista de tarefas integrada com lembretes e prioridades",
     status: "Planejado",
-    statusColor: "bg-blue-500"
+    statusColor: "bg-secondary"
   },
   {
     icon: Bell,
     title: "Central de Lembretes",
     description: "Lembretes personalizados para qualquer evento ou compromisso",
     status: "Planejado",
-    statusColor: "bg-blue-500"
+    statusColor: "bg-secondary"
   },
   {
     icon: Calendar,
     title: "Agenda Financeira",
     description: "Calendário unificado com todas as suas obrigações financeiras",
     status: "Em Análise",
-    statusColor: "bg-purple-500"
+    statusColor: "bg-primary"
   },
   {
     icon: Wallet,
     title: "Controle de Gastos",
     description: "Acompanhe seus gastos diários e categorize despesas",
     status: "Em Análise",
-    statusColor: "bg-purple-500"
+    statusColor: "bg-primary"
   },
   {
     icon: Target,

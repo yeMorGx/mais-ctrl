@@ -58,7 +58,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
         title="Total mensal"
         value={`R$ ${monthlyTotal.toFixed(2)}`}
         subtitle={`${subscriptions.length} assinatura${subscriptions.length !== 1 ? 's' : ''} ativa${subscriptions.length !== 1 ? 's' : ''}`}
-        gradient="from-purple-500 to-purple-600"
+        gradient="from-primary to-primary/70"
       />
       
       {isPremium && (
@@ -67,7 +67,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
           title="Gasto anual"
           value={`R$ ${(monthlyTotal * 12).toFixed(2)}`}
           subtitle="Projeção baseada no mês atual"
-          gradient="from-cyan-500 to-cyan-600"
+          gradient="from-foreground/5 to-foreground/5"
           onClick={() => onCardClick?.("analysis")}
           clickable
         />
@@ -78,7 +78,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
         title="Próximo pagamento"
         value={nextPayment ? format(new Date(nextPayment.renewal_date), "dd/MM", { locale: ptBR }) : "--"}
         subtitle={nextPayment ? nextPayment.name : "Nenhuma data próxima"}
-        gradient="from-indigo-500 to-indigo-600"
+        gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("calendar")}
         clickable
       />
@@ -88,7 +88,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
         title="Alertas pendentes"
         value={alertsCount.toString()}
         subtitle={alertsCount === 0 ? "Tudo em dia" : `${alertsCount} pagamento${alertsCount !== 1 ? 's' : ''} próximo${alertsCount !== 1 ? 's' : ''}`}
-        gradient="from-pink-500 to-pink-600"
+        gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("alerts")}
         clickable
       />

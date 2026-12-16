@@ -188,7 +188,7 @@ export const DashboardHeader = () => {
                           onClick={() => navigate("/dashboard?tab=live-chat")}
                           className="cursor-pointer hover:bg-primary/10"
                         >
-                          <MessageSquare className="h-4 w-4 mr-2 text-blue-500" />
+                          <MessageSquare className="h-4 w-4 mr-2 text-foreground" />
                           Chat ao Vivo
                         </DropdownMenuItem>
                         
@@ -196,7 +196,7 @@ export const DashboardHeader = () => {
                           onClick={() => navigate("/dashboard?tab=support-admin")}
                           className="cursor-pointer hover:bg-primary/10"
                         >
-                          <Activity className="h-4 w-4 mr-2 text-green-500" />
+                          <Activity className="h-4 w-4 mr-2 text-primary" />
                           Suporte Admin
                         </DropdownMenuItem>
                       </DropdownMenuGroup>

@@ -29,7 +29,7 @@ type Expense = {
 
 interface Props { coupleId: string; ownerId: string; partnerId: string | null; }
 
-const STATUSES = { paid: { label: "Pago", icon: CheckCircle2, cls: "text-green-500" }, pending: { label: "Pendente", icon: Clock, cls: "text-amber-500" }, overdue: { label: "Atrasado", icon: AlertCircle, cls: "text-red-500" } };
+const STATUSES = { paid: { label: "Pago", icon: CheckCircle2, cls: "text-primary" }, pending: { label: "Pendente", icon: Clock, cls: "text-warning" }, overdue: { label: "Atrasado", icon: AlertCircle, cls: "text-destructive" } };
 
 const isFixed = (r: string) => r !== "one_time";
 
@@ -110,7 +110,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
           <Button size="sm" variant="outline" onClick={openOneTime}>
             <Zap className="mr-1 h-4 w-4" /> Avulso
           </Button>
-          <Button size="sm" onClick={openFixed} className="bg-gradient-to-r from-rose-500 to-pink-500 text-white">
+          <Button size="sm" onClick={openFixed} className="bg-gradient-to-r from-destructive to-primary/70 text-white">
             <Repeat className="mr-1 h-4 w-4" /> Fixa
           </Button>
         </div>

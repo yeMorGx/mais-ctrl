@@ -318,9 +318,9 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                     />
                   </div>
                   {hasTrial && (
-                    <div className="flex items-start gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/30">
-                      <FlaskConical className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
-                      <p className="text-xs text-amber-700 dark:text-amber-300">
+                    <div className="flex items-start gap-2 p-3 rounded-md bg-warning/10 border border-warning/30">
+                      <FlaskConical className="h-4 w-4 text-warning mt-0.5 shrink-0" />
+                      <p className="text-xs text-warning dark:text-warning">
                         Esta assinatura ficará marcada como <strong>Em teste</strong> no dashboard até {new Date(trialEndDate).toLocaleDateString('pt-BR')}.
                       </p>
                     </div>

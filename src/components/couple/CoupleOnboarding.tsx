@@ -105,9 +105,9 @@ export const CoupleOnboarding = ({ couple }: Props) => {
 
   if (!couple) {
     return (
-      <Card className="mx-auto max-w-xl animate-fade-in border-rose-500/20 bg-gradient-to-br from-card via-card to-rose-500/5">
+      <Card className="mx-auto max-w-xl animate-fade-in border-destructive/20 bg-gradient-to-br from-card via-card to-destructive/5">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-500 shadow-lg">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-destructive to-primary/70 shadow-lg">
             <Heart className="h-7 w-7 fill-white text-white" />
           </div>
           <CardTitle className="text-2xl">Crie seu espaço +2</CardTitle>
@@ -123,7 +123,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
             />
           </div>
           <Button
-            className="w-full bg-gradient-to-r from-rose-500 to-pink-500 text-white hover:opacity-90"
+            className="w-full bg-gradient-to-r from-destructive to-primary/70 text-white hover:opacity-90"
             disabled={!coupleName.trim() || create.isPending}
             onClick={() => create.mutate(coupleName.trim())}
           >
@@ -137,10 +137,10 @@ export const CoupleOnboarding = ({ couple }: Props) => {
   // Couple exists, but pending partner
   if (couple.status === "pending") {
     return (
-      <Card className="mx-auto max-w-xl animate-fade-in border-rose-500/20">
+      <Card className="mx-auto max-w-xl animate-fade-in border-destructive/20">
         <CardHeader>
           <div className="mb-2 flex items-center gap-2">
-            <Heart className="h-5 w-5 fill-rose-500 text-rose-500" />
+            <Heart className="h-5 w-5 fill-destructive text-destructive" />
             <CardTitle>Convide seu par</CardTitle>
           </div>
           <CardDescription>
@@ -157,7 +157,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
                 value={inviteeEmail}
                 onChange={(e) => setInviteeEmail(e.target.value)}
               />
-              <Button onClick={sendInvite} disabled={sending} className="bg-gradient-to-r from-rose-500 to-pink-500 text-white">
+              <Button onClick={sendInvite} disabled={sending} className="bg-gradient-to-r from-destructive to-primary/70 text-white">
                 {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
               </Button>
             </div>
@@ -168,7 +168,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
               <div className="flex gap-2">
                 <Input value={inviteLink} readOnly className="text-xs" />
                 <Button variant="outline" size="icon" onClick={copyLink}>
-                  {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                  {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </div>
             </div>

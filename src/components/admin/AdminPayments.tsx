@@ -179,7 +179,7 @@ export const AdminPayments = () => {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Receita Recorrente
             </CardTitle>
-            <TrendingUp className="h-4 w-4 text-green-500" />
+            <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">R$ {monthlyRecurring.toFixed(2)}/mês</div>
@@ -194,7 +194,7 @@ export const AdminPayments = () => {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Total de Transações
             </CardTitle>
-            <CreditCard className="h-4 w-4 text-blue-500" />
+            <CreditCard className="h-4 w-4 text-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{payments.length}</div>

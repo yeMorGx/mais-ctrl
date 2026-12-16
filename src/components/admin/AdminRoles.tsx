@@ -320,7 +320,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
               key={role} 
               className={`relative transition-all duration-300 hover:shadow-lg hover:-translate-y-1 animate-fade-in ${
                 role === 'owner' 
-                  ? 'border-2 border-yellow-500/50 bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-950/20 dark:to-amber-950/20 shadow-yellow-500/20' 
+                  ? 'border-2 border-warning/50 bg-gradient-to-br from-warning to-warning dark:from-warning/20 dark:to-warning/20 shadow-warning/20' 
                   : 'hover:border-primary/50'
               }`}
             >
@@ -329,7 +329,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg transition-all duration-300 ${
                       role === 'owner' 
-                        ? 'bg-gradient-to-br from-yellow-400 to-amber-500 shadow-lg shadow-yellow-500/50 animate-pulse' 
+                        ? 'bg-gradient-to-br from-warning to-warning shadow-lg shadow-warning/50 animate-pulse' 
                         : 'bg-primary/10 hover:bg-primary/20'
                     }`}>
                       {role === 'owner' ? (
@@ -340,11 +340,11 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                     </div>
                     <div>
                       <CardTitle className={`text-base flex items-center gap-2 ${
-                        role === 'owner' ? 'text-yellow-700 dark:text-yellow-400' : ''
+                        role === 'owner' ? 'text-warning dark:text-warning' : ''
                       }`}>
                         {roleLabels[role] || role}
                         {role === 'owner' && (
-                          <Badge className="bg-gradient-to-r from-yellow-400 to-amber-500 text-white border-0">
+                          <Badge className="bg-gradient-to-r from-warning to-warning text-white border-0">
                             Rei
                           </Badge>
                         )}
@@ -379,7 +379,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
               </CardHeader>
               <CardContent>
                 <Badge variant="outline" className={`w-full justify-center ${
-                  role === 'owner' ? 'border-yellow-500 text-yellow-700 dark:text-yellow-400' : ''
+                  role === 'owner' ? 'border-warning text-warning dark:text-warning' : ''
                 }`}>
                   {role === 'owner' ? 'Controle Total do Sistema' : 'Função do sistema'}
                 </Badge>
@@ -396,7 +396,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            • <strong className="text-yellow-700 dark:text-yellow-400">Owner (Rei):</strong> Controle absoluto do sistema. Pode criar/remover funções e gerenciar todos os aspectos.
+            • <strong className="text-warning dark:text-warning">Owner (Rei):</strong> Controle absoluto do sistema. Pode criar/remover funções e gerenciar todos os aspectos.
           </p>
           <p>
             • <strong>Admin:</strong> Acesso total ao painel administrativo, pode gerenciar usuários, planos e configurações.

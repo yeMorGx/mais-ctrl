@@ -18,6 +18,7 @@ export default {
         display: ["Outfit", "Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
+        warning: { DEFAULT: "hsl(var(--warning))", foreground: "hsl(var(--warning-foreground))" },
 
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

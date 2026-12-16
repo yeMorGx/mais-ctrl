@@ -23,11 +23,11 @@ interface UnifiedBill {
 }
 
 const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
-  subscription: { label: "Assinatura", icon: <CreditCard className="w-4 h-4" />, className: "text-blue-500 bg-blue-500/10" },
-  installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-emerald-500 bg-emerald-500/10" },
-  financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-violet-500 bg-violet-500/10" },
+  subscription: { label: "Assinatura", icon: <CreditCard className="w-4 h-4" />, className: "text-foreground bg-foreground/5" },
+  installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-primary bg-primary/10" },
+  financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-primary bg-primary/10" },
   card:         { label: "Fatura de cartão", icon: <Receipt className="w-4 h-4" />, className: "text-primary bg-primary/10" },
-  debt:         { label: "Debto",      icon: <DollarSign className="w-4 h-4" />,  className: "text-amber-500 bg-amber-500/10" },
+  debt:         { label: "Debto",      icon: <DollarSign className="w-4 h-4" />,  className: "text-warning bg-warning/10" },
 };
 
 function monthlyValue(value: number, frequency?: string) {
@@ -240,7 +240,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
                   </div>
                   <div className="text-right shrink-0">
                     <p className="font-semibold">R$ {b.value.toFixed(2)}</p>
-                    <p className={`text-xs ${urgent ? "text-amber-500 font-medium" : "text-muted-foreground"}`}>{dueLabel}</p>
+                    <p className={`text-xs ${urgent ? "text-warning font-medium" : "text-muted-foreground"}`}>{dueLabel}</p>
                   </div>
                 </div>
               );
@@ -255,8 +255,8 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
 function TotalPill({ label, value, icon, tone }: { label: string; value: number; icon: React.ReactNode; tone: "primary" | "accent" | "emerald" }) {
   const toneClass = {
     primary: "from-primary/10 to-primary/5 text-primary",
-    accent: "from-amber-500/10 to-amber-500/5 text-amber-500",
-    emerald: "from-emerald-500/10 to-emerald-500/5 text-emerald-500",
+    accent: "from-warning/10 to-warning/5 text-warning",
+    emerald: "from-primary/10 to-primary/5 text-primary",
   }[tone];
   return (
     <div className={`p-3 rounded-xl bg-gradient-to-br ${toneClass} border`}>

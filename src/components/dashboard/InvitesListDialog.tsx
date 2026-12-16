@@ -79,7 +79,7 @@ export const InvitesListDialog = ({
     switch (status) {
       case "accepted":
         return (
-          <Badge variant="default" className="bg-green-500">
+          <Badge variant="default" className="bg-primary">
             <CheckCircle className="h-3 w-3 mr-1" />
             Aceito
           </Badge>

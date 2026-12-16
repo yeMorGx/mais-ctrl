@@ -82,7 +82,7 @@ export const AchievementsSection = ({ coupleId, totalInvested, monthsSaving, dre
             const unlocked = state?.unlocked;
             const progress = Number(state?.progress || 0);
             return (
-              <div key={c.code} className={`rounded-xl border p-4 transition ${unlocked ? "bg-gradient-to-br from-rose-500/10 to-pink-500/5 border-rose-500/30" : "bg-card/50 opacity-70"}`}>
+              <div key={c.code} className={`rounded-xl border p-4 transition ${unlocked ? "bg-gradient-to-br from-destructive/10 to-primary/5 border-destructive/30" : "bg-card/50 opacity-70"}`}>
                 <div className="mb-2 flex items-center gap-2">
                   <span className="text-2xl">{c.icon}</span>
                   <p className="font-semibold">{c.title}</p>
@@ -90,7 +90,7 @@ export const AchievementsSection = ({ coupleId, totalInvested, monthsSaving, dre
                 <p className="mb-2 text-xs text-muted-foreground">{c.desc}</p>
                 <Progress value={progress} className="h-1.5" />
                 {unlocked && state?.unlocked_at && (
-                  <p className="mt-2 text-xs text-rose-500">Desbloqueada em {new Date(state.unlocked_at).toLocaleDateString("pt-BR")}</p>
+                  <p className="mt-2 text-xs text-destructive">Desbloqueada em {new Date(state.unlocked_at).toLocaleDateString("pt-BR")}</p>
                 )}
               </div>
             );

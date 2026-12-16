@@ -24,11 +24,11 @@ interface Feedback {
 }
 
 const emojiLabels: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  "😍": { label: "Adorei", icon: ThumbsUp, color: "text-green-500" },
-  "😊": { label: "Bom", icon: Smile, color: "text-emerald-500" },
-  "😐": { label: "Ok", icon: Meh, color: "text-yellow-500" },
-  "😕": { label: "Não gostei", icon: Frown, color: "text-orange-500" },
-  "😢": { label: "Muito ruim", icon: ThumbsDown, color: "text-red-500" },
+  "😍": { label: "Adorei", icon: ThumbsUp, color: "text-primary" },
+  "😊": { label: "Bom", icon: Smile, color: "text-primary" },
+  "😐": { label: "Ok", icon: Meh, color: "text-warning" },
+  "😕": { label: "Não gostei", icon: Frown, color: "text-warning" },
+  "😢": { label: "Muito ruim", icon: ThumbsDown, color: "text-destructive" },
 };
 
 export const AdminFeedbacks = () => {
@@ -135,19 +135,19 @@ export const AdminFeedbacks = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Positivos</CardTitle>
-            <ThumbsUp className="h-4 w-4 text-green-500" />
+            <ThumbsUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-500">{positiveCount}</div>
+            <div className="text-2xl font-bold text-primary">{positiveCount}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Negativos</CardTitle>
-            <ThumbsDown className="h-4 w-4 text-red-500" />
+            <ThumbsDown className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-500">{negativeCount}</div>
+            <div className="text-2xl font-bold text-destructive">{negativeCount}</div>
           </CardContent>
         </Card>
         <Card>
@@ -162,10 +162,10 @@ export const AdminFeedbacks = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Na Landing</CardTitle>
-            <Globe className="h-4 w-4 text-blue-500" />
+            <Globe className="h-4 w-4 text-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-500">{landingCount}</div>
+            <div className="text-2xl font-bold text-foreground">{landingCount}</div>
           </CardContent>
         </Card>
       </div>
@@ -262,7 +262,7 @@ export const AdminFeedbacks = () => {
                           {emojiInfo.label}
                         </span>
                         {feedback.show_on_landing && (
-                          <Badge className="bg-blue-500 gap-1">
+                          <Badge className="bg-secondary gap-1">
                             <Globe className="h-3 w-3" />
                             Landing Page
                           </Badge>

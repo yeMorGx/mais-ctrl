@@ -12,7 +12,7 @@ export const subscriptionLogos: Record<string, { icon: any; color: string; bgCol
   "netflix": { icon: Tv, color: "#E50914", bgColor: "bg-red-600/10" },
   "prime video": { icon: Tv, color: "#00A8E1", bgColor: "bg-blue-500/10" },
   "disney+": { icon: Film, color: "#113CCF", bgColor: "bg-blue-700/10" },
-  "hbo max": { icon: Tv, color: "#B200ED", bgColor: "bg-purple-600/10" },
+  "hbo max": { icon: Tv, color: "#B200ED", bgColor: "bg-primary/10" },
   "paramount+": { icon: Tv, color: "#0064FF", bgColor: "bg-blue-600/10" },
   "star+": { icon: Film, color: "#FFEB3B", bgColor: "bg-yellow-400/10" },
   "globoplay": { icon: Tv, color: "#FF6600", bgColor: "bg-orange-500/10" },
@@ -43,7 +43,7 @@ export const subscriptionLogos: Record<string, { icon: any; color: string; bgCol
   // Educação
   "duolingo": { icon: Book, color: "#58CC02", bgColor: "bg-green-500/10" },
   "coursera": { icon: Book, color: "#0056D2", bgColor: "bg-blue-600/10" },
-  "udemy": { icon: Book, color: "#A435F0", bgColor: "bg-purple-500/10" },
+  "udemy": { icon: Book, color: "#A435F0", bgColor: "bg-primary/10" },
 
   // Desenvolvimento
   "github": { icon: Code, color: "#181717", bgColor: "bg-gray-900/10" },
@@ -57,7 +57,7 @@ export const subscriptionLogos: Record<string, { icon: any; color: string; bgCol
   "mercado livre": { icon: ShoppingBag, color: "#FFE600", bgColor: "bg-yellow-400/10" },
 
   // Default
-  "default": { icon: CreditCard, color: "#8B5CF6", bgColor: "bg-purple-500/10" }
+  "default": { icon: CreditCard, color: "#1FD18A", bgColor: "bg-primary/10" }
 };
 
 /**

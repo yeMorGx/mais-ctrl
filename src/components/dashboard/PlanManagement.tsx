@@ -84,9 +84,9 @@ export const PlanManagement = ({
     <div className="space-y-6">
       {/* Alerta de Cancelamento */}
       {isCancelled && isPremium && !isExpired && (
-        <Alert variant="destructive" className="border-orange-500 bg-orange-500/10">
-          <AlertTriangle className="h-4 w-4 text-orange-500" />
-          <AlertDescription className="text-orange-600 dark:text-orange-400">
+        <Alert variant="destructive" className="border-warning bg-warning/10">
+          <AlertTriangle className="h-4 w-4 text-warning" />
+          <AlertDescription className="text-warning dark:text-warning">
             <strong>Assinatura cancelada</strong> - Você ainda tem acesso aos recursos premium até{' '}
             <strong>{formattedEndDate}</strong>
             {daysRemaining > 0 && (
@@ -148,7 +148,7 @@ export const PlanManagement = ({
                 <p className="text-2xl font-bold">R$ 149,90/ano</p>
               </div>
               {formattedEndDate && (
-                <div className={`flex items-center gap-2 text-sm ${isCancelled ? 'text-orange-600 dark:text-orange-400 font-medium' : 'text-muted-foreground'}`}>
+                <div className={`flex items-center gap-2 text-sm ${isCancelled ? 'text-warning dark:text-warning font-medium' : 'text-muted-foreground'}`}>
                   <Calendar className="h-4 w-4" />
                   <span>
                     {isCancelled 

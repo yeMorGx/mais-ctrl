@@ -203,7 +203,7 @@ export default function ShareInvite() {
                   <div className="flex flex-wrap gap-2">
                     {partners.map((partner, index) => (
                       <div key={index} className="flex items-center gap-1 bg-background px-3 py-1 rounded-full text-sm">
-                        <CheckCircle className="h-3 w-3 text-green-500" />
+                        <CheckCircle className="h-3 w-3 text-primary" />
                         {partner.name}
                       </div>
                     ))}

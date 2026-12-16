@@ -514,11 +514,11 @@ Em caso de dúvidas, entre em contato com nosso suporte.
           </div>
           <div className="flex items-center justify-between">
             <div className="space-y-0.5 flex items-center gap-2">
-              <Crown className="h-4 w-4 text-yellow-500" />
+              <Crown className="h-4 w-4 text-warning" />
               <div>
                 <Label className="flex items-center gap-2">
                   Tema Premium Dourado
-                  <Crown className="h-3 w-3 text-yellow-500" />
+                  <Crown className="h-3 w-3 text-warning" />
                 </Label>
                 <p className="text-sm text-muted-foreground">
                   Ative o tema luxuoso exclusivo
@@ -666,7 +666,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
                     {getChannelIcon(result.channel)}
                     <span>{getChannelName(result.channel)}:</span>
                     {result.success ? (
-                      <span className="flex items-center gap-1 text-green-600">
+                      <span className="flex items-center gap-1 text-primary">
                         <CheckCircle2 className="h-4 w-4" />
                         Enviado
                       </span>

@@ -258,7 +258,7 @@ export const AdminSettings = () => {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100 px-2 py-1 rounded">
+                    <div className="text-xs bg-primary text-primary dark:bg-primary dark:text-primary px-2 py-1 rounded">
                       Conectado
                     </div>
                   </div>

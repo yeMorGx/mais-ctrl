@@ -96,30 +96,30 @@ export const CoupleDashboard = ({ couple }: Props) => {
   return (
     <div className="space-y-6">
       {/* Couple header */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-rose-500/20 bg-gradient-to-br from-card via-card to-rose-500/5 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-destructive/20 bg-gradient-to-br from-card via-card to-destructive/5 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => setMembersOpen(true)}
             title="Ver visão individual de cada um"
-            className="group flex -space-x-3 rounded-full outline-none ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="group flex -space-x-3 rounded-full outline-none ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-destructive"
           >
             {memberProfiles.slice(0, 2).map((p) => (
-              <Avatar key={p.id} className="h-12 w-12 border-2 border-background transition group-hover:border-rose-500/40">
+              <Avatar key={p.id} className="h-12 w-12 border-2 border-background transition group-hover:border-destructive/40">
                 <AvatarImage src={p.avatar_url || undefined} />
                 <AvatarFallback>{p.full_name?.[0] || "?"}</AvatarFallback>
               </Avatar>
             ))}
             {memberProfiles.length < 2 && (
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-rose-500/40 bg-background text-rose-500">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-destructive/40 bg-background text-destructive">
                 <Heart className="h-5 w-5" />
               </div>
             )}
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
-              <span className="text-xs font-medium uppercase tracking-wide text-rose-500">+2 · Espaço do casal</span>
+              <Heart className="h-4 w-4 fill-destructive text-destructive" />
+              <span className="text-xs font-medium uppercase tracking-wide text-destructive">+2 · Espaço do casal</span>
             </div>
             <h1 className="text-2xl font-bold">{couple.couple_name}</h1>
             <p className="text-sm text-muted-foreground">
@@ -130,7 +130,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
             <button
               type="button"
               onClick={() => setMembersOpen(true)}
-              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-rose-500 hover:underline"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-destructive hover:underline"
             >
               <Users className="h-3 w-3" /> Ver individual de cada um
             </button>
@@ -139,7 +139,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
         <div className="flex items-center gap-3">
           <div className="text-right">
             <p className="text-xs text-muted-foreground">Saldo do mês</p>
-            <p className={cn("text-3xl font-bold tracking-tight", stats.savings >= 0 ? "text-green-500" : "text-red-500")}>
+            <p className={cn("text-3xl font-bold tracking-tight", stats.savings >= 0 ? "text-primary" : "text-destructive")}>
               {brl(stats.savings)}
             </p>
           </div>
@@ -154,21 +154,21 @@ export const CoupleDashboard = ({ couple }: Props) => {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-28" />)}</div>
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-          <StatCard icon={TrendingUp} label="Receita do casal" value={brl(stats.monthlyIncome)} accent="bg-green-500/10 text-green-500" />
-          <StatCard icon={TrendingDown} label="Despesas do mês" value={brl(stats.totalExpenses)} accent="bg-red-500/10 text-red-500" />
-          <StatCard icon={Wallet} label="Saldo atual" value={brl(stats.savings)} accent="bg-blue-500/10 text-blue-500" />
-          <StatCard icon={PiggyBank} label="Economia do mês" value={brl(Math.max(0, stats.savings))} accent="bg-emerald-500/10 text-emerald-500" />
-          <StatCard icon={Target} label="Sonhos" value={`${stats.dreamsAchieved}/${dreams.length}`} hint="conquistados" accent="bg-amber-500/10 text-amber-500" />
-          <StatCard icon={Landmark} label="Patrimônio" value={brl(stats.assetTotal)} accent="bg-purple-500/10 text-purple-500" />
-          <StatCard icon={LineChart} label="Investimentos" value={brl(stats.investmentTotal)} accent="bg-indigo-500/10 text-indigo-500" />
+          <StatCard icon={TrendingUp} label="Receita do casal" value={brl(stats.monthlyIncome)} accent="bg-primary/10 text-primary" />
+          <StatCard icon={TrendingDown} label="Despesas do mês" value={brl(stats.totalExpenses)} accent="bg-destructive/10 text-destructive" />
+          <StatCard icon={Wallet} label="Saldo atual" value={brl(stats.savings)} accent="bg-foreground/5 text-foreground" />
+          <StatCard icon={PiggyBank} label="Economia do mês" value={brl(Math.max(0, stats.savings))} accent="bg-primary/10 text-primary" />
+          <StatCard icon={Target} label="Sonhos" value={`${stats.dreamsAchieved}/${dreams.length}`} hint="conquistados" accent="bg-warning/10 text-warning" />
+          <StatCard icon={Landmark} label="Patrimônio" value={brl(stats.assetTotal)} accent="bg-primary/10 text-primary" />
+          <StatCard icon={LineChart} label="Investimentos" value={brl(stats.investmentTotal)} accent="bg-primary/10 text-primary" />
           <StatCard
             icon={CalendarClock}
             label="Próximo vencimento"
             value={stats.upcoming ? new Date(stats.upcoming.expense_date).toLocaleDateString("pt-BR") : "—"}
             hint={stats.upcoming ? brl(Number(stats.upcoming.amount)) : "nenhum"}
-            accent="bg-orange-500/10 text-orange-500"
+            accent="bg-warning/10 text-warning"
           />
-          <StatCard icon={HeartPulse} label="Saúde financeira" value={`${stats.health}/100`} accent="bg-rose-500/10 text-rose-500" />
+          <StatCard icon={HeartPulse} label="Saúde financeira" value={`${stats.health}/100`} accent="bg-destructive/10 text-destructive" />
         </div>
       )}
 

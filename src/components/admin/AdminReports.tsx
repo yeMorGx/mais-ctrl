@@ -117,7 +117,7 @@ export const AdminReports = () => {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Usuários Premium
             </CardTitle>
-            <CreditCard className="h-4 w-4 text-green-500" />
+            <CreditCard className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{premiumUsers}</div>
@@ -149,7 +149,7 @@ export const AdminReports = () => {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Taxa de Conversão
             </CardTitle>
-            <TrendingUp className="h-4 w-4 text-green-500" />
+            <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{conversionRate}%</div>

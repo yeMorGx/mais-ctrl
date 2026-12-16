@@ -35,9 +35,9 @@ interface ChangelogEntry {
 }
 
 const typeConfig: Record<string, { label: string; icon: any; color: string }> = {
-  feature: { label: "Novidade", icon: Sparkles, color: "bg-blue-500" },
-  fix: { label: "Correção", icon: Bug, color: "bg-red-500" },
-  improvement: { label: "Melhoria", icon: TrendingUp, color: "bg-green-500" },
+  feature: { label: "Novidade", icon: Sparkles, color: "bg-secondary" },
+  fix: { label: "Correção", icon: Bug, color: "bg-destructive" },
+  improvement: { label: "Melhoria", icon: TrendingUp, color: "bg-primary" },
 };
 
 export const AdminChangelog = () => {

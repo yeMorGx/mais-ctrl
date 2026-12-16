@@ -291,9 +291,9 @@ export const ShareTab = () => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "paid":
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-4 w-4 text-primary" />;
       case "pending":
-        return <Clock className="h-4 w-4 text-orange-500" />;
+        return <Clock className="h-4 w-4 text-warning" />;
       case "overdue":
         return <XCircle className="h-4 w-4 text-destructive" />;
       default:
@@ -529,7 +529,7 @@ export const ShareTab = () => {
                       className="flex-1"
                       onClick={() => shareViaWhatsApp(subscription)}
                     >
-                      <MessageCircle className="h-4 w-4 mr-2 text-green-600" />
+                      <MessageCircle className="h-4 w-4 mr-2 text-primary" />
                       Compartilhar no WhatsApp
                     </Button>
                     <Button

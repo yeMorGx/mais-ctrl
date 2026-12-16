@@ -105,7 +105,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
   ];
 
   const planDistribution = [
-    { name: "Free", value: totalUsers - premiumUsers, color: "#8B5CF6" },
+    { name: "Free", value: totalUsers - premiumUsers, color: "#1FD18A" },
     { name: "Premium", value: premiumUsers, color: "#EC4899" },
   ];
 
@@ -223,28 +223,28 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-green-500" />
+                <Activity className="h-4 w-4 text-primary" />
                 <span className="text-sm">Servidor</span>
               </div>
-              <Badge variant="default" className="bg-green-500">Online</Badge>
+              <Badge variant="default" className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-green-500" />
+                <Activity className="h-4 w-4 text-primary" />
                 <span className="text-sm">Banco de Dados</span>
               </div>
-              <Badge variant="default" className="bg-green-500">Online</Badge>
+              <Badge variant="default" className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-green-500" />
+                <Activity className="h-4 w-4 text-primary" />
                 <span className="text-sm">Pagamentos (Stripe)</span>
               </div>
-              <Badge variant="default" className="bg-green-500">Online</Badge>
+              <Badge variant="default" className="bg-primary">Online</Badge>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-yellow-500" />
+                <AlertCircle className="h-4 w-4 text-warning" />
                 <span className="text-sm">Tickets Pendentes</span>
               </div>
               <Badge variant="secondary">3</Badge>

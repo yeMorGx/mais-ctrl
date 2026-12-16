@@ -47,7 +47,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
       case "critical":
         return "bg-destructive/10 border-destructive text-destructive";
       case "warning":
-        return "bg-orange-500/10 border-orange-500 text-orange-500";
+        return "bg-warning/10 border-warning text-warning";
       default:
         return "bg-muted border-muted-foreground/20";
     }

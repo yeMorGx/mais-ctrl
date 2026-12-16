@@ -413,7 +413,7 @@ export function CardInstallments() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Próximas</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-yellow-500" />
+            <AlertTriangle className="h-4 w-4 text-warning" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -453,7 +453,7 @@ export function CardInstallments() {
                   <div
                     key={installment.id}
                     className={`p-4 rounded-lg border ${
-                      overdue ? "border-destructive bg-destructive/5" : dueSoon ? "border-yellow-500 bg-yellow-500/5" : ""
+                      overdue ? "border-destructive bg-destructive/5" : dueSoon ? "border-warning bg-warning/5" : ""
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -470,7 +470,7 @@ export function CardInstallments() {
                             <Badge variant="destructive">Atrasada</Badge>
                           )}
                           {dueSoon && !overdue && (
-                            <Badge className="bg-yellow-500">Vence em breve</Badge>
+                            <Badge className="bg-warning">Vence em breve</Badge>
                           )}
                           {installment.alert_enabled && (
                             <Bell className="h-3 w-3 text-primary" />
@@ -548,7 +548,7 @@ export function CardInstallments() {
               {completedInstallments.map((installment) => (
                 <div key={installment.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                   <div className="flex items-center gap-3">
-                    <CheckCircle className="h-5 w-5 text-green-500" />
+                    <CheckCircle className="h-5 w-5 text-primary" />
                     <div>
                       <span className="font-medium">{installment.name}</span>
                       <p className="text-sm text-muted-foreground">
@@ -556,7 +556,7 @@ export function CardInstallments() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-semibold text-green-600">R$ {installment.total_value.toFixed(2)}</span>
+                  <span className="font-semibold text-primary">R$ {installment.total_value.toFixed(2)}</span>
                 </div>
               ))}
             </div>

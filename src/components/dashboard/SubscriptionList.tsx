@@ -268,7 +268,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
             return (
               <div
                 key={sub.id}
-                className={`flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:shadow-md transition-all gap-4 ${isOnTrial ? 'border-amber-500/50 bg-amber-500/5' : 'border-border'}`}
+                className={`flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:shadow-md transition-all gap-4 ${isOnTrial ? 'border-warning/50 bg-warning/5' : 'border-border'}`}
               >
                 <div className="flex items-center gap-4 flex-1">
                   {useBrandImage ? (
@@ -290,7 +290,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold truncate">{sub.name}</h4>
                       {isOnTrial && (
-                        <Badge className="text-xs flex items-center gap-1 bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/20">
+                        <Badge className="text-xs flex items-center gap-1 bg-warning/15 text-warning dark:text-warning border border-warning/30 hover:bg-warning/20">
                           <FlaskConical className="w-3 h-3" />
                           Em teste{trialDaysLeft > 0 ? ` · ${trialDaysLeft}d` : ''}
                         </Badge>
@@ -325,7 +325,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
                   <div className="flex gap-2">
                     {isPaid ? (
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30 hover:bg-green-500/20">
+                      <Badge className="bg-primary/10 text-primary dark:text-primary border-primary/30 hover:bg-primary/20">
                         <CheckCircle2 className="h-3 w-3 mr-1" />
                         Paga
                       </Badge>

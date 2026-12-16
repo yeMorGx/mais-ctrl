@@ -74,12 +74,19 @@ export const FeedbackWidget = () => {
     <div className="fixed bottom-6 right-6 z-50 hidden sm:block">
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <Button
-            size="lg"
-            className="rounded-full h-14 w-14 shadow-lg bg-gradient-to-r from-primary to-primary/80 hover:scale-110 transition-transform"
+          <button
+            type="button"
+            aria-label="Dar feedback"
+            className="group flex h-11 items-center gap-0 rounded-full border border-white/10 bg-[#0B100E]/85 pl-3 pr-3 text-[#F4F1EA] shadow-[0_10px_30px_-10px_rgba(0,0,0,.6)] backdrop-blur-md transition-all duration-300 hover:gap-2 hover:border-[#1FD18A]/40 hover:pr-4 data-[state=open]:gap-2 data-[state=open]:pr-4"
           >
-            <MessageCircleHeart className="h-6 w-6" />
-          </Button>
+            <span className="relative grid h-5 w-5 place-items-center">
+              <MessageCircleHeart className="h-[18px] w-[18px] text-[#1FD18A]" />
+              <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#1FD18A] ring-2 ring-[#0B100E]" />
+            </span>
+            <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium opacity-0 transition-all duration-300 group-hover:max-w-[90px] group-hover:opacity-100 group-data-[state=open]:max-w-[90px] group-data-[state=open]:opacity-100">
+              Feedback
+            </span>
+          </button>
         </PopoverTrigger>
         <PopoverContent 
           className="w-80 p-0 mr-4" 

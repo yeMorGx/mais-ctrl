@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { publicOrigin } from "@/lib/native";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, Plus, Share2, CheckCircle, XCircle, Clock, UserPlus, CreditCard, Eye, Sparkles, Link2, Copy, MessageCircle, Settings, X, RotateCcw, Mail } from "lucide-react";
@@ -112,7 +113,7 @@ export const ShareTab = () => {
       return "";
     }
 
-    return `${window.location.origin}/invite?assinatura=${subscriptionId}&de=${user.id}&token=${token}`;
+    return `${publicOrigin()}/invite?assinatura=${subscriptionId}&de=${user.id}&token=${token}`;
   };
 
   const copyInviteLink = async (subscriptionId: string) => {

@@ -23,6 +23,7 @@ import Affiliates from "./pages/Affiliates";
 import Affiliate from "./pages/Affiliate";
 import NotFound from "./pages/NotFound";
 import Download from "./pages/Download";
+import { NativeBridge } from "./components/NativeBridge";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <TooltipProvider>
         <BrowserRouter>
+          <NativeBridge />
           <DevelopmentBanner />
           <Toaster />
           <Sonner />

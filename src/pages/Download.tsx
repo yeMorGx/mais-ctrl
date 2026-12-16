@@ -8,6 +8,7 @@ import { FooterBig } from "@/components/story/FooterBig";
 import { PhoneStories, STORIES } from "@/components/download/PhoneStories";
 import Silk from "@/components/reactbits/Silk";
 import { androidRelease } from "@/content/androidRelease";
+import { publicOrigin } from "@/lib/native";
 
 const APK_URL = "/downloads/maisctrl.apk";
 const APK_SIZE = "8,1 MB";
@@ -45,7 +46,7 @@ const ApkButton = ({ full = false }: { full?: boolean }) => (
 const Qr = () => {
   const [src, setSrc] = useState<string>();
   useEffect(() => {
-    QRCode.toDataURL(`${window.location.origin}/download`, { margin: 1, width: 360, color: { dark: "#0B100E", light: "#F4F1EA" } })
+    QRCode.toDataURL(`${publicOrigin()}/download`, { margin: 1, width: 360, color: { dark: "#0B100E", light: "#F4F1EA" } })
       .then(setSrc).catch(() => setSrc(undefined));
   }, []);
   return (

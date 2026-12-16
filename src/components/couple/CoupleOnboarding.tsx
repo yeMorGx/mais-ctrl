@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Heart, Copy, Mail, Loader2, Check } from "lucide-react";
+import { publicOrigin } from "@/lib/native";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +64,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
         .single();
       if (error) throw error;
       // Fire-and-forget e-mail via existing function (best-effort)
-      const link = `${window.location.origin}/dashboard?space=couple&couple_token=${data.token}`;
+      const link = `${publicOrigin()}/dashboard?space=couple&couple_token=${data.token}`;
       try {
         const { error: fnError } = await supabase.functions.invoke("send-couple-invite", {
           body: {
@@ -93,7 +94,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
   };
 
   const inviteLink = invite
-    ? `${window.location.origin}/dashboard?space=couple&couple_token=${invite.token}`
+    ? `${publicOrigin()}/dashboard?space=couple&couple_token=${invite.token}`
     : "";
 
   const copyLink = async () => {

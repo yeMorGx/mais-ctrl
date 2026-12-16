@@ -82,6 +82,8 @@
         // Só na landing. Nas outras rotas o app já tem os próprios estados de carregamento.
         var p = location.pathname.replace(/\/index\.html$/, "/");
         if (p !== "/" && !/\/$/.test(p)) { el.remove(); return; }
+        // dentro do app Android abre direto no painel, sem a tela de abertura
+        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) { el.remove(); return; }
         var shown = sessionStorage.getItem("pl-seen");
         var count = el.querySelector(".pl-count"), fill = el.querySelector(".pl-fill"), words = el.querySelectorAll(".pl-words span");
         var v = 0, loaded = false, start = Date.now(), minTime = shown ? 500 : 1800;

@@ -31,9 +31,10 @@ export const useAuth = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, fullName: string) => {
+  const signUp = async (email: string, password: string, fullName: string, next = "/dashboard") => {
     try {
-      const redirectUrl = getAuthRedirectUrl("/dashboard");
+      // o link de confirmação do e-mail volta pra onde a pessoa ia (ex.: um convite)
+      const redirectUrl = getAuthRedirectUrl(next);
       
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -66,7 +67,7 @@ export const useAuth = () => {
         description: "Você já pode começar a usar o +Ctrl",
       });
 
-      navigate("/dashboard");
+      navigate(next);
       return { data, error: null };
     } catch (error: any) {
       toast({

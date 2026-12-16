@@ -60,7 +60,7 @@ export default function ShareInvite() {
         description: "Você precisa estar logado para participar",
         variant: "destructive"
       });
-      navigate(`/auth?redirect=/share/invite/${subscriptionId}`);
+      navigate(`/auth?redirect=${encodeURIComponent(`/share/invite/${subscriptionId}`)}`);
       return;
     }
 
@@ -236,7 +236,7 @@ export default function ShareInvite() {
                 <Button
                   className="w-full bg-gradient-primary"
                   size="lg"
-                  onClick={() => navigate(`/auth?redirect=/share/invite/${subscriptionId}`)}
+                  onClick={() => navigate(`/auth?redirect=${encodeURIComponent(`/share/invite/${subscriptionId}`)}`)}
                 >
                   Fazer Login para Participar
                 </Button>

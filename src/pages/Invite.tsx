@@ -80,7 +80,7 @@ export default function Invite() {
   const handleAcceptInvite = async () => {
     if (!user) {
       toast.error("Você precisa estar logado para aceitar o convite");
-      navigate("/auth?redirect=/invite?" + searchParams.toString());
+      navigate("/auth?redirect=" + encodeURIComponent("/invite?" + searchParams.toString()));
       return;
     }
 

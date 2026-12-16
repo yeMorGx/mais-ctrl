@@ -26,7 +26,8 @@ export const DevelopmentBanner = () => {
   });
 
   // Don't show on landing page (/) or if setting is disabled
-  const isLandingPage = ['/', '/auth', '/comecar'].includes(location.pathname);
+  // a faixa é só pra quem está dentro do app (painel), nunca no site público
+  const isLandingPage = !location.pathname.startsWith('/dashboard');
   const isEnabled = bannerSetting?.enabled !== false;
   const shouldRender = isVisible && !isLandingPage && isEnabled;
 

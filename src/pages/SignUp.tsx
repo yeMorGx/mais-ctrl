@@ -29,7 +29,7 @@ const SignUp = () => {
     if (pass !== confirm) return toast.error("As senhas não são iguais");
     const data = new FormData(e.currentTarget);
     setLoading(true);
-    await signUp(data.get("email") as string, pass, data.get("name") as string);
+    await signUp(data.get("email") as string, pass, data.get("name") as string, redirect);
     setLoading(false);
   };
 
@@ -37,7 +37,7 @@ const SignUp = () => {
     <AuthShell
       title="Criar conta"
       subtitle="Grátis até 5 assinaturas. Sem cartão de crédito."
-      footer={<>Já tem conta? <Link to="/auth" className="font-medium hover:underline" style={{ color: MINT }}>Entrar</Link></>}
+      footer={<>Já tem conta? <Link to={params.get("redirect") ? `/auth?redirect=${encodeURIComponent(redirect)}` : "/auth"} className="font-medium hover:underline" style={{ color: MINT }}>Entrar</Link></>}
     >
       <form onSubmit={onSubmit} className="space-y-5">
         <Field label="Nome" htmlFor="name">

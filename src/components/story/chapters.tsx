@@ -650,11 +650,22 @@ export const Finale = () => (
   </section>
 );
 
+/** Roda cb quando a tela de carregamento do index.html começa a subir (ou já, se ela não existe). */
+export const afterPreloader = (cb: () => void) => {
+  const pl = document.getElementById("pl");
+  if (!pl || pl.classList.contains("pl-out")) return cb();
+  window.addEventListener("preloader:done", () => setTimeout(cb, 250), { once: true });
+};
+
 export const useSmoothScroll = () => {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({ lerp: 0.1 });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    if (document.getElementById("pl")) {
+      lenis.stop();
+      afterPreloader(() => lenis.start());
+    }
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);

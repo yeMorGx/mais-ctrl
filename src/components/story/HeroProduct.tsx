@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Download } from "lucide-react";
-import { CORAL, DEEP, INK, MINT, PAPER, sans, serif } from "./chapters";
+import { CORAL, DEEP, INK, MINT, PAPER, afterPreloader, sans, serif } from "./chapters";
 import { BrandBadge } from "./brands";
 import Silk from "@/components/reactbits/Silk";
 import ShinyText from "@/components/reactbits/ShinyText";
@@ -25,9 +25,12 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
     const el = root.current;
     if (!el) return;
     const ctx = gsap.context(() => {
-      gsap.from(".hp-in", { y: 40, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08, delay: 0.1 });
-      gsap.from(".hp-shot", { y: 120, opacity: 0, rotateX: 30, duration: 1.4, ease: "power3.out", delay: 0.35 });
-      gsap.from(".hp-chip", { scale: 0.8, opacity: 0, duration: 0.8, ease: "back.out(1.6)", stagger: 0.15, delay: 1.1 });
+      // a entrada espera a tela de carregamento subir
+      const intro = gsap.timeline({ paused: true })
+        .from(".hp-in", { y: 40, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08 }, 0.1)
+        .from(".hp-shot", { y: 120, opacity: 0, rotateX: 30, duration: 1.4, ease: "power3.out" }, 0.35)
+        .from(".hp-chip", { scale: 0.8, opacity: 0, duration: 0.8, ease: "back.out(1.6)", stagger: 0.15 }, 1.1);
+      afterPreloader(() => intro.play());
       if (!mobile) {
         gsap.fromTo(".hp-shot", { rotateX: 24, scale: 0.92 }, {
           rotateX: 0, scale: 1, ease: "none",

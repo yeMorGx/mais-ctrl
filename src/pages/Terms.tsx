@@ -1,136 +1,157 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import { B, LegalPage, Pending, UL, type LegalSection } from "@/components/legal/LegalPage";
 
-const Terms = () => {
-  return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link to="/auth" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
-          <ArrowLeft className="w-4 h-4" />
-          Voltar
-        </Link>
+const sections: LegalSection[] = [
+  {
+    id: "quem-somos",
+    title: "Quem oferece o serviço",
+    body: (
+      <>
+        <p>O MaisCtrl (também escrito +Ctrl) é oferecido por <Pending>nome completo ou razão social e CPF/CNPJ do responsável</Pending>, aqui chamado de "nós".</p>
+        <p>Ao criar uma conta ou usar o MaisCtrl pelo site ou pelo app Android, você concorda com estes termos e com a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>. Se não concordar, não use o serviço.</p>
+      </>
+    ),
+  },
+  {
+    id: "o-servico",
+    title: "O que o MaisCtrl faz",
+    body: (
+      <>
+        <p>O MaisCtrl é uma ferramenta de organização financeira pessoal. Com ele você pode:</p>
+        <UL>
+          <li>cadastrar assinaturas, cartões, faturas, parcelas, financiamentos, empréstimos e dívidas;</li>
+          <li>receber avisos antes dos vencimentos;</li>
+          <li>ver gráficos e totais do mês e do ano;</li>
+          <li>dividir uma assinatura com outras pessoas (+Share) e organizar as finanças a dois (+Couple);</li>
+          <li>conectar contas bancárias pelo Open Finance, se quiser;</li>
+          <li>conversar com a Ctrl AI sobre os seus números.</li>
+        </UL>
+        <p><B>O MaisCtrl não é banco, não movimenta dinheiro e não faz pagamentos por você.</B> Ele mostra e organiza informações. Pagar, cancelar ou contratar continua sendo feito por você, direto com cada empresa.</p>
+      </>
+    ),
+  },
+  {
+    id: "conta",
+    title: "Sua conta",
+    body: (
+      <UL>
+        <li>Você precisa ter 18 anos ou mais.</li>
+        <li>Use dados verdadeiros no cadastro e mantenha o e-mail atualizado, porque é por ele que recuperamos o acesso.</li>
+        <li>A senha é pessoal. Se desconfiar que alguém entrou na sua conta, troque a senha e fale com o suporte.</li>
+        <li>Você é responsável pelo que for feito na sua conta.</li>
+      </UL>
+    ),
+  },
+  {
+    id: "planos",
+    title: "Planos, cobrança e cancelamento",
+    body: (
+      <>
+        <UL>
+          <li><B>Grátis:</B> até 5 assinaturas cadastradas, sem cobrança e sem pedir cartão.</li>
+          <li><B>Premium mensal:</B> R$ 29,90 por mês.</li>
+          <li><B>Premium anual:</B> R$ 179,90 por ano, com 3 dias de teste grátis.</li>
+        </UL>
+        <p>Os pagamentos são processados pela Stripe. Nós não vemos nem guardamos o número do seu cartão.</p>
+        <p><B>Renovação.</B> O Premium renova sozinho no fim de cada período (mês ou ano), no mesmo valor, até você cancelar. Se o preço mudar, avisamos por e-mail antes da renovação seguinte.</p>
+        <p><B>Teste grátis.</B> No plano anual, a cobrança acontece no fim dos 3 dias. Se cancelar antes disso, não é cobrado nada.</p>
+        <p><B>Cancelamento.</B> Você pode cancelar quando quiser, na área de assinatura do painel. O Premium continua ativo até o fim do período já pago e depois a conta volta para o plano grátis, sem apagar seus dados.</p>
+      </>
+    ),
+  },
+  {
+    id: "reembolso",
+    title: "Direito de arrependimento e reembolso",
+    body: (
+      <>
+        <p>Como a compra é feita pela internet, você pode desistir em até <B>7 dias</B> depois do pagamento e receber o valor de volta por inteiro, sem precisar explicar o motivo (art. 49 do Código de Defesa do Consumidor).</p>
+        <p>Para isso, fale com a gente pela <Link to="/support" className="underline underline-offset-2">página de suporte</Link>. O estorno é feito no mesmo meio de pagamento usado na compra. O prazo para aparecer na fatura depende do banco ou da operadora do cartão.</p>
+        <p>Depois dos 7 dias, o cancelamento vale para as próximas cobranças, sem devolução do período em andamento.</p>
+      </>
+    ),
+  },
+  {
+    id: "informacoes",
+    title: "Sobre os números e a Ctrl AI",
+    body: (
+      <UL>
+        <li>Os valores mostrados vêm do que você cadastra e, se você conectar, dos dados enviados pelos bancos via Open Finance. Se algo estiver errado na origem, vai aparecer errado aqui também.</li>
+        <li>Avisos de vencimento dependem de datas corretas e de o seu aparelho ou e-mail receber a mensagem. Não deixe de acompanhar suas contas por outros meios.</li>
+        <li>A Ctrl AI responde com base nos seus dados e pode errar. As respostas são informativas e <B>não são recomendação de investimento</B> nem consultoria financeira.</li>
+      </UL>
+    ),
+  },
+  {
+    id: "uso",
+    title: "O que não é permitido",
+    body: (
+      <UL>
+        <li>usar o MaisCtrl para algo ilegal ou para enganar outras pessoas;</li>
+        <li>tentar acessar contas ou dados de outras pessoas;</li>
+        <li>atrapalhar o funcionamento do serviço, sobrecarregar os servidores ou explorar falhas;</li>
+        <li>usar convites do +Share ou do +Couple para enviar mensagens a quem não pediu;</li>
+        <li>copiar ou revender o serviço.</li>
+      </UL>
+    ),
+  },
+  {
+    id: "afiliados",
+    title: "Programa de afiliados",
+    body: (
+      <p>Se você participa do programa de afiliados, as comissões seguem as regras mostradas na área de afiliados do painel. Podemos recusar ou cancelar comissões de indicações falsas, autoindicações ou compras estornadas.</p>
+    ),
+  },
+  {
+    id: "disponibilidade",
+    title: "Disponibilidade e responsabilidade",
+    body: (
+      <>
+        <p>Trabalhamos para manter o MaisCtrl no ar e seus dados seguros, mas o serviço pode ficar fora do ar por manutenção ou por falhas de fornecedores (hospedagem, bancos, Open Finance).</p>
+        <p>Nada nestes termos limita direitos que a lei garante a você como consumidor.</p>
+      </>
+    ),
+  },
+  {
+    id: "encerramento",
+    title: "Encerramento da conta",
+    body: (
+      <p>Você pode parar de usar e pedir a exclusão da conta a qualquer momento (veja como na <Link to="/privacy#direitos" className="underline underline-offset-2">Política de Privacidade</Link>). Podemos suspender contas que descumpram estes termos, avisando por e-mail sempre que possível.</p>
+    ),
+  },
+  {
+    id: "mudancas",
+    title: "Mudanças nestes termos",
+    body: (
+      <p>Se mudarmos algo importante, avisamos por e-mail ou no painel antes de a mudança valer. A data no topo desta página mostra a última atualização.</p>
+    ),
+  },
+  {
+    id: "lei",
+    title: "Lei e contato",
+    body: (
+      <>
+        <p>Estes termos seguem as leis do Brasil. Qualquer disputa pode ser levada ao foro da cidade onde você mora.</p>
+        <p>Dúvidas: <Link to="/support" className="underline underline-offset-2">página de suporte</Link> ou <Pending>e-mail de contato</Pending>.</p>
+      </>
+    ),
+  },
+];
 
-        <div className="flex justify-center mb-8">
-          <Logo size="lg" />
-        </div>
-
-        <h1 className="text-4xl font-bold mb-8 text-center">Termos de Serviço</h1>
-
-        <div className="prose dark:prose-invert max-w-none space-y-6">
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">1. Aceitação dos Termos</h2>
-            <p className="text-muted-foreground">
-              Ao acessar e usar o +Ctrl, você concorda em cumprir e estar vinculado a estes Termos de Serviço. 
-              Se você não concordar com qualquer parte destes termos, não poderá acessar o serviço.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">2. Descrição do Serviço</h2>
-            <p className="text-muted-foreground">
-              O +Ctrl é uma plataforma de gerenciamento de assinaturas que permite aos usuários:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li>Acompanhar e gerenciar suas assinaturas mensais e anuais</li>
-              <li>Receber alertas sobre pagamentos pendentes</li>
-              <li>Visualizar análises financeiras de seus gastos com assinaturas</li>
-              <li>Acessar recursos premium mediante pagamento</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">3. Contas de Usuário</h2>
-            <p className="text-muted-foreground mb-4">
-              Para utilizar nossos serviços, você deve:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li>Fornecer informações precisas e completas durante o registro</li>
-              <li>Manter a segurança de sua senha e conta</li>
-              <li>Notificar-nos imediatamente sobre qualquer uso não autorizado de sua conta</li>
-              <li>Ser responsável por todas as atividades que ocorrem em sua conta</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">4. Planos e Pagamentos</h2>
-            <p className="text-muted-foreground mb-4">
-              Oferecemos planos gratuitos e premium:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li><strong>Plano Gratuito:</strong> Permite gerenciar até 5 assinaturas</li>
-              <li><strong>Plano Premium:</strong> Acesso ilimitado a assinaturas e recursos avançados</li>
-              <li>Os pagamentos são processados de forma segura através do Stripe</li>
-              <li>Assinaturas são cobradas mensalmente ou anualmente, conforme escolhido</li>
-              <li>Você pode cancelar sua assinatura premium a qualquer momento</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">5. Política de Reembolso</h2>
-            <p className="text-muted-foreground">
-              Reembolsos podem ser solicitados dentro de 7 dias após a compra, mediante análise. 
-              Entre em contato com nosso suporte para solicitar um reembolso.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">6. Uso Aceitável</h2>
-            <p className="text-muted-foreground mb-4">
-              Você concorda em não:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li>Usar o serviço para qualquer finalidade ilegal</li>
-              <li>Tentar acessar áreas não autorizadas do sistema</li>
-              <li>Interferir ou interromper o serviço</li>
-              <li>Compartilhar suas credenciais de acesso com terceiros</li>
-              <li>Realizar engenharia reversa ou tentar extrair código-fonte</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">7. Propriedade Intelectual</h2>
-            <p className="text-muted-foreground">
-              Todo o conteúdo, recursos e funcionalidades do +Ctrl são de propriedade exclusiva da empresa 
-              e são protegidos por leis de direitos autorais, marcas registradas e outras leis de propriedade intelectual.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">8. Limitação de Responsabilidade</h2>
-            <p className="text-muted-foreground">
-              O +Ctrl não se responsabiliza por:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li>Danos indiretos, incidentais ou consequenciais</li>
-              <li>Perda de dados ou lucros</li>
-              <li>Interrupções no serviço</li>
-              <li>Erros ou omissões no conteúdo</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">9. Modificações dos Termos</h2>
-            <p className="text-muted-foreground">
-              Reservamo-nos o direito de modificar estes termos a qualquer momento. 
-              Notificaremos os usuários sobre mudanças significativas por e-mail ou através da plataforma.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">10. Contato</h2>
-            <p className="text-muted-foreground">
-              Para questões sobre estes Termos de Serviço, entre em contato conosco através da página de Suporte.
-            </p>
-          </section>
-
-          <p className="text-sm text-muted-foreground mt-8 pt-8 border-t">
-            Última atualização: {new Date().toLocaleDateString('pt-BR')}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
+const Terms = () => (
+  <LegalPage
+    kicker="Termos de Serviço"
+    title="As regras de uso do MaisCtrl"
+    updated="16 de dezembro de 2026"
+    summary={[
+      "O plano grátis cobre até 5 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano.",
+      "O Premium renova sozinho e você cancela quando quiser, no próprio painel.",
+      "Desistiu em até 7 dias depois de pagar? Devolvemos o valor inteiro.",
+      "O MaisCtrl organiza informações. Ele não é banco e não paga contas por você.",
+      "A Ctrl AI pode errar e não dá recomendação de investimento.",
+    ]}
+    sections={sections}
+    other={{ to: "/privacy", label: "Política de Privacidade" }}
+  />
+);
 
 export default Terms;

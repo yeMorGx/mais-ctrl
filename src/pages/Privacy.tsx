@@ -1,166 +1,150 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import { B, LegalPage, Pending, UL, type LegalSection } from "@/components/legal/LegalPage";
 
-const Privacy = () => {
-  return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <Link to="/auth" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
-          <ArrowLeft className="w-4 h-4" />
-          Voltar
-        </Link>
+const sections: LegalSection[] = [
+  {
+    id: "controlador",
+    title: "Quem cuida dos seus dados",
+    body: (
+      <>
+        <p>O responsável pelos dados tratados no MaisCtrl (o "controlador", na LGPD) é <Pending>nome completo ou razão social e CPF/CNPJ</Pending>.</p>
+        <p>Para qualquer assunto de privacidade, fale com <Pending>e-mail de privacidade que alguém lê</Pending> ou use a <Link to="/support" className="underline underline-offset-2">página de suporte</Link>.</p>
+      </>
+    ),
+  },
+  {
+    id: "dados",
+    title: "Quais dados coletamos",
+    body: (
+      <>
+        <p><B>Que você informa:</B></p>
+        <UL>
+          <li>cadastro: nome, e-mail e senha (guardada de forma criptografada);</li>
+          <li>o que você cadastra no painel: assinaturas, cartões e faturas, parcelas, financiamentos, empréstimos, dívidas, categorias e datas de vencimento;</li>
+          <li>+Share e +Couple: e-mail das pessoas que você convida e os dados que vocês compartilham;</li>
+          <li>conversas com a Ctrl AI, mensagens ao suporte e respostas da pesquisa de feedback;</li>
+          <li>afiliados: dados para pagamento das comissões, como a chave Pix.</li>
+        </UL>
+        <p><B>Se você conectar um banco pelo Open Finance:</B> nome da instituição, contas, saldos e transações que o banco enviar. A conexão só acontece se você autorizar, e você pode desconectar quando quiser.</p>
+        <p><B>Pagamentos:</B> o Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
+        <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura, e a página em que você estava ao enviar um feedback.</p>
+      </>
+    ),
+  },
+  {
+    id: "uso",
+    title: "Para que usamos",
+    body: (
+      <UL>
+        <li><B>Fazer o app funcionar:</B> mostrar seu painel, somar valores, gerar gráficos e mandar avisos de vencimento (execução do contrato com você).</li>
+        <li><B>Ctrl AI:</B> quando você faz uma pergunta, enviamos ao provedor de IA o necessário para responder, como saldos, até 50 transações recentes, assinaturas e financiamentos (execução do contrato).</li>
+        <li><B>Cobrança do Premium</B> e cumprimento de obrigações legais e fiscais.</li>
+        <li><B>Segurança:</B> evitar fraude e acesso indevido (legítimo interesse).</li>
+        <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha e avisos de cobrança. E-mails de novidades só com a sua permissão, e você pode sair quando quiser.</li>
+        <li><B>Melhorar o produto</B> com base em feedback e em erros reportados (legítimo interesse).</li>
+      </UL>
+    ),
+  },
+  {
+    id: "compartilhamento",
+    title: "Com quem compartilhamos",
+    body: (
+      <>
+        <p><B>Não vendemos seus dados.</B> Compartilhamos só com os fornecedores que fazem o serviço funcionar, e só o necessário:</p>
+        <UL>
+          <li><B>Supabase:</B> banco de dados, login e funções do servidor;</li>
+          <li><B>Vercel:</B> hospedagem do site;</li>
+          <li><B>Stripe:</B> pagamentos do Premium;</li>
+          <li><B>Pluggy:</B> conexão com bancos pelo Open Finance, se você usar;</li>
+          <li><B>Resend:</B> envio de e-mails;</li>
+          <li><B>Twilio:</B> envio de notificações por mensagem;</li>
+          <li><B>Provedor de IA da Ctrl AI:</B> <Pending>nome da empresa de IA</Pending>;</li>
+          <li><B>Google Fonts e Simple Icons:</B> carregam fontes e logos de marcas no seu navegador. Eles recebem dados técnicos de acesso, como o IP, mas não os seus dados financeiros.</li>
+        </UL>
+        <p>Com as pessoas que você convida para o +Share ou o +Couple, compartilhamos apenas o que você escolher dividir. Também podemos entregar dados a autoridades quando a lei exigir.</p>
+      </>
+    ),
+  },
+  {
+    id: "internacional",
+    title: "Dados fora do Brasil",
+    body: (
+      <p>Parte desses fornecedores guarda ou processa dados em servidores fora do Brasil, como nos Estados Unidos. Nesses casos, usamos fornecedores que oferecem garantias de proteção de dados compatíveis com a LGPD.</p>
+    ),
+  },
+  {
+    id: "cookies",
+    title: "Cookies e armazenamento no navegador",
+    body: (
+      <>
+        <UL>
+          <li><B>Sessão:</B> guardamos no seu navegador o acesso à conta, para você não precisar entrar toda vez.</li>
+          <li><B>Preferências:</B> coisas como tema e avisos que você já fechou.</li>
+          <li><B>Indicação de afiliado:</B> se você chegou pelo link de um afiliado, guardamos o código <code>maisctrl_ref</code> por 30 dias, para creditar a indicação.</li>
+        </UL>
+        <p>Hoje não usamos cookies de publicidade nem de rastreamento de terceiros.</p>
+      </>
+    ),
+  },
+  {
+    id: "seguranca",
+    title: "Segurança",
+    body: (
+      <p>Usamos conexão criptografada (HTTPS), senhas criptografadas e regras no banco de dados para que cada pessoa só acesse os próprios dados. Nenhum sistema é 100% imune a falhas. Se acontecer um incidente que possa causar risco ou dano relevante a você, avisamos você e a ANPD, como manda a LGPD.</p>
+    ),
+  },
+  {
+    id: "retencao",
+    title: "Por quanto tempo guardamos",
+    body: (
+      <p>Guardamos seus dados enquanto a conta existir. Quando você pede a exclusão, apagamos os dados da conta, exceto o que a lei nos obriga a manter por mais tempo, como registros de pagamento para fins fiscais e registros de acesso por 6 meses (Marco Civil da Internet).</p>
+    ),
+  },
+  {
+    id: "direitos",
+    title: "Seus direitos",
+    body: (
+      <>
+        <p>Pela LGPD, você pode a qualquer momento:</p>
+        <UL>
+          <li>confirmar se tratamos seus dados e pedir uma cópia deles;</li>
+          <li>corrigir dados errados ou desatualizados;</li>
+          <li>pedir a exclusão da conta e dos dados;</li>
+          <li>desconectar bancos do Open Finance e revogar permissões;</li>
+          <li>saber com quem compartilhamos seus dados;</li>
+          <li>reclamar na ANPD (Autoridade Nacional de Proteção de Dados).</li>
+        </UL>
+        <p>Para isso, fale com a gente pela <Link to="/support" className="underline underline-offset-2">página de suporte</Link>. Respondemos em até 15 dias.</p>
+      </>
+    ),
+  },
+  {
+    id: "menores",
+    title: "Menores de idade",
+    body: <p>O MaisCtrl é para maiores de 18 anos. Se soubermos que uma conta é de menor de idade, ela será encerrada.</p>,
+  },
+  {
+    id: "mudancas",
+    title: "Mudanças nesta política",
+    body: <p>Se mudarmos algo importante, avisamos por e-mail ou no painel antes de a mudança valer. A data no topo mostra a última atualização.</p>,
+  },
+];
 
-        <div className="flex justify-center mb-8">
-          <Logo size="lg" />
-        </div>
-
-        <h1 className="text-4xl font-bold mb-8 text-center">Política de Privacidade</h1>
-
-        <div className="prose dark:prose-invert max-w-none space-y-6">
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">1. Informações que Coletamos</h2>
-            <p className="text-muted-foreground mb-4">
-              Coletamos as seguintes informações quando você usa o +Ctrl:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li><strong>Informações de Conta:</strong> Nome, e-mail, senha (criptografada)</li>
-              <li><strong>Informações de Assinaturas:</strong> Nome das assinaturas, valores, datas de renovação</li>
-              <li><strong>Informações de Pagamento:</strong> Processadas e armazenadas de forma segura pelo Stripe</li>
-              <li><strong>Dados de Uso:</strong> Como você interage com nossa plataforma</li>
-              <li><strong>Informações Técnicas:</strong> Endereço IP, tipo de navegador, sistema operacional</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">2. Como Usamos Suas Informações</h2>
-            <p className="text-muted-foreground mb-4">
-              Utilizamos suas informações para:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li>Fornecer e manter nossos serviços</li>
-              <li>Processar pagamentos e gerenciar assinaturas</li>
-              <li>Enviar notificações sobre pagamentos pendentes</li>
-              <li>Melhorar e personalizar sua experiência</li>
-              <li>Comunicar atualizações e novos recursos</li>
-              <li>Detectar e prevenir fraudes</li>
-              <li>Cumprir obrigações legais</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">3. Compartilhamento de Informações</h2>
-            <p className="text-muted-foreground mb-4">
-              Não vendemos suas informações pessoais. Compartilhamos dados apenas com:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li><strong>Processadores de Pagamento:</strong> Stripe para processar transações</li>
-              <li><strong>Provedores de Serviços:</strong> Supabase para infraestrutura e banco de dados</li>
-              <li><strong>Autoridades Legais:</strong> Quando exigido por lei</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">4. Segurança dos Dados</h2>
-            <p className="text-muted-foreground mb-4">
-              Implementamos medidas de segurança para proteger suas informações:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li>Criptografia SSL/TLS para todas as comunicações</li>
-              <li>Senhas armazenadas com hash seguro (bcrypt)</li>
-              <li>Autenticação de dois fatores (2FA) disponível</li>
-              <li>Acesso restrito aos dados por nossa equipe</li>
-              <li>Monitoramento contínuo de segurança</li>
-              <li>Backups regulares e seguros</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">5. Seus Direitos (LGPD/GDPR)</h2>
-            <p className="text-muted-foreground mb-4">
-              Você tem direito a:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li><strong>Acessar:</strong> Solicitar cópia de seus dados pessoais</li>
-              <li><strong>Corrigir:</strong> Atualizar informações imprecisas</li>
-              <li><strong>Excluir:</strong> Solicitar exclusão de sua conta e dados</li>
-              <li><strong>Portabilidade:</strong> Receber seus dados em formato estruturado</li>
-              <li><strong>Revogar Consentimento:</strong> Retirar permissões concedidas</li>
-              <li><strong>Opor-se:</strong> Contestar o processamento de seus dados</li>
-            </ul>
-            <p className="text-muted-foreground mt-4">
-              Para exercer esses direitos, entre em contato através da página de Suporte.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">6. Cookies e Tecnologias Similares</h2>
-            <p className="text-muted-foreground">
-              Utilizamos cookies essenciais para:
-            </p>
-            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-              <li>Manter você conectado</li>
-              <li>Lembrar suas preferências</li>
-              <li>Melhorar o desempenho da plataforma</li>
-              <li>Analisar o uso do serviço</li>
-            </ul>
-            <p className="text-muted-foreground mt-4">
-              Você pode controlar cookies através das configurações do navegador.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">7. Retenção de Dados</h2>
-            <p className="text-muted-foreground">
-              Mantemos seus dados enquanto sua conta estiver ativa ou conforme necessário para fornecer serviços. 
-              Após a exclusão da conta, seus dados são removidos permanentemente dentro de 30 dias, 
-              exceto quando a retenção for exigida por lei.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">8. Transferência Internacional de Dados</h2>
-            <p className="text-muted-foreground">
-              Seus dados podem ser processados em servidores localizados fora do Brasil. 
-              Garantimos que todas as transferências cumpram as leis de proteção de dados aplicáveis, 
-              incluindo LGPD e GDPR.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">9. Privacidade de Menores</h2>
-            <p className="text-muted-foreground">
-              Nosso serviço não é destinado a menores de 18 anos. 
-              Não coletamos intencionalmente informações de menores sem o consentimento dos pais ou responsáveis.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">10. Atualizações desta Política</h2>
-            <p className="text-muted-foreground">
-              Podemos atualizar esta Política de Privacidade periodicamente. 
-              Notificaremos você sobre mudanças significativas por e-mail ou através de um aviso em nossa plataforma.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-semibold mb-4">11. Contato</h2>
-            <p className="text-muted-foreground">
-              Para questões sobre privacidade ou para exercer seus direitos, entre em contato:
-            </p>
-            <ul className="list-none pl-0 text-muted-foreground space-y-2 mt-4">
-              <li><strong>E-mail:</strong> privacidade@maisctrl.com</li>
-              <li><strong>Página de Suporte:</strong> Através da plataforma</li>
-            </ul>
-          </section>
-
-          <p className="text-sm text-muted-foreground mt-8 pt-8 border-t">
-            Última atualização: {new Date().toLocaleDateString('pt-BR')}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
+const Privacy = () => (
+  <LegalPage
+    kicker="Política de Privacidade"
+    title="O que fazemos com os seus dados"
+    updated="16 de dezembro de 2026"
+    summary={[
+      "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
+      "Não vendemos seus dados e não usamos cookies de publicidade.",
+      "Não recebemos o número do seu cartão. O pagamento do Premium é feito pela Stripe.",
+      "Só conectamos seu banco pelo Open Finance se você autorizar, e você pode desconectar quando quiser.",
+      "Você pode pedir uma cópia dos seus dados ou a exclusão da conta a qualquer momento.",
+    ]}
+    sections={sections}
+    other={{ to: "/terms", label: "Termos de Serviço" }}
+  />
+);
 
 export default Privacy;

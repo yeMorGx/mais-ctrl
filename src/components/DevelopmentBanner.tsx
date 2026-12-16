@@ -18,7 +18,7 @@ export const DevelopmentBanner = () => {
         .from('site_settings')
         .select('value')
         .eq('key', 'development_banner')
-        .single();
+        .maybeSingle();
       
       if (error) return { enabled: true }; // Default to showing banner
       return data?.value as { enabled: boolean };

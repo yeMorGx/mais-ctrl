@@ -20,6 +20,8 @@ interface UnifiedBill {
   kind: BillKind;
   nature: Nature;
   meta?: string;
+  /** Dinheiro que te devem: aparece na lista, mas não soma como gasto. */
+  receivable?: boolean;
 }
 
 const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
@@ -153,6 +155,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
         kind: "debt",
         nature: "variable",
         meta: d.type === "i_owe" ? "Eu devo" : "Me devem",
+        receivable: d.type !== "i_owe",
       });
     });
 
@@ -179,10 +182,11 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
   const monthEnd = endOfMonth(new Date());
   const monthBills = bills.filter(b => b.dueDate >= monthStart && b.dueDate <= monthEnd);
 
+  const spend = (b: UnifiedBill) => (b.receivable ? 0 : b.value);
   const totals = {
-    fixed: bills.filter(b => b.nature === "fixed").reduce((s, b) => s + b.value, 0),
-    variable: bills.filter(b => b.nature === "variable").reduce((s, b) => s + b.value, 0),
-    month: monthBills.reduce((s, b) => s + b.value, 0),
+    fixed: bills.filter(b => b.nature === "fixed").reduce((s, b) => s + spend(b), 0),
+    variable: bills.filter(b => b.nature === "variable").reduce((s, b) => s + spend(b), 0),
+    month: monthBills.reduce((s, b) => s + spend(b), 0),
   };
 
   return (

@@ -39,8 +39,8 @@ export const FinancialTips = () => {
     <Card className="mt-8 border-primary/20">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-warning to-warning flex items-center justify-center">
-            <Lightbulb className="h-5 w-5 text-white" />
+          <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
+            <Lightbulb className="h-5 w-5 text-primary" />
           </div>
           Dicas Financeiras
         </CardTitle>
@@ -53,7 +53,7 @@ export const FinancialTips = () => {
               className="p-4 rounded-lg border border-border hover:shadow-md transition-shadow bg-card"
             >
               <div className="flex items-start gap-3">
-                <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${tip.color} flex items-center justify-center text-white flex-shrink-0`}>
+                <div className={`w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-primary flex-shrink-0`}>
                   {tip.icon}
                 </div>
                 <div className="flex-1">

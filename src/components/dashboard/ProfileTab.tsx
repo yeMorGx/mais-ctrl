@@ -272,7 +272,7 @@ export const ProfileTab = () => {
               </Avatar>
               {isPremium && (
                 <div className="absolute -top-1 -right-1 bg-gradient-premium rounded-full p-1.5 shadow-lg z-10">
-                  <Crown className="h-4 w-4 text-white" />
+                  <Crown className="h-4 w-4 text-primary-foreground" />
                 </div>
               )}
             </div>

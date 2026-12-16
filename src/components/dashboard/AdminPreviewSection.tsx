@@ -75,7 +75,6 @@ export function AdminPreviewSection() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {upcomingFeatures.map((feature, index) => (
           <Card key={index} className="relative overflow-hidden group hover:shadow-lg transition-shadow">
-            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full" />
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="p-2 bg-primary/10 rounded-lg">

@@ -121,7 +121,7 @@ const StatCard = ({
     >
       <CardContent className="p-4 md:p-6">
         <div className="flex items-start justify-between mb-3 md:mb-4">
-          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-white shadow-md`}>
+          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-xl bg-secondary flex items-center justify-center text-primary`}>
             {icon}
           </div>
         </div>

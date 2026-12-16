@@ -1,3 +1,4 @@
+import { toLocalDate } from "@/lib/dates";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -187,7 +188,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                         <div className="flex-1">
                           <p className="font-medium">{sub.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {sub.frequency} • Renovação: {new Date(sub.renewal_date).toLocaleDateString()}
+                            {sub.frequency} • Renovação: {toLocalDate(sub.renewal_date).toLocaleDateString()}
                           </p>
                         </div>
                         <div className="text-right">

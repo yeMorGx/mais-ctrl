@@ -279,7 +279,7 @@ export const SiteManagement = () => {
       </Card>
 
       {/* System Health */}
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <Card className="bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Activity className="h-5 w-5" />

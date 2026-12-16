@@ -179,7 +179,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       .filter((b) => b.reference_month && isSameMonth(parseISO(b.reference_month), thisMonth))
       .reduce((t, b) => t + Number(b.amount || 0), 0);
     const debt = debts
-      .filter((d) => !d.is_paid && d.type !== "me_devem")
+      .filter((d) => !d.is_paid && d.type !== "they_owe")
       .reduce((t, d) => t + Number(d.installment_value || d.total_value || 0), 0);
     return { subscription, installment, financing, card, debt } as Record<SourceKey, number>;
   }, [subscriptions, installments, financings, cardBills, debts]);
@@ -242,7 +242,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       values.debt = debts
         .filter(
           (d) =>
-            d.type !== "me_devem" &&
+            d.type !== "they_owe" &&
             d.payment_date &&
             isSameMonth(parseISO(d.payment_date), m),
         )
@@ -297,7 +297,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
         .forEach((b) => items.push({ name: b.card_name, valor: Number(b.amount || 0), source: "card" }));
     if (isOn("debt"))
       debts
-        .filter((d) => !d.is_paid && d.type !== "me_devem")
+        .filter((d) => !d.is_paid && d.type !== "they_owe")
         .forEach((d) =>
           items.push({
             name: d.debt_name || d.person_name,
@@ -514,7 +514,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
             Mapa de calor dos gastos
           </CardTitle>
           <CardDescription className="text-xs">
-            Quanto mais escuro, maior o gasto do mês
+            Quanto mais claro, maior o gasto do mês
           </CardDescription>
         </CardHeader>
         <CardContent>

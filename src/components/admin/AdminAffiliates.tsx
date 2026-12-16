@@ -441,7 +441,7 @@ export const AdminAffiliates = () => {
       </div>
 
       {/* Total Paid */}
-      <Card className="bg-gradient-to-r from-primary/10 to-primary/10 border-primary/20">
+      <Card className="bg-card">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">

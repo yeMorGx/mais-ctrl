@@ -329,11 +329,11 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg transition-all duration-300 ${
                       role === 'owner' 
-                        ? 'bg-gradient-to-br from-warning to-warning shadow-lg shadow-warning/50 animate-pulse' 
+                        ? 'bg-gradient-to-br from-warning to-warning' 
                         : 'bg-primary/10 hover:bg-primary/20'
                     }`}>
                       {role === 'owner' ? (
-                        <Crown className="h-5 w-5 text-white" />
+                        <Crown className="h-5 w-5 text-primary-foreground" />
                       ) : (
                         <span className="text-primary">{getRoleIcon(role)}</span>
                       )}

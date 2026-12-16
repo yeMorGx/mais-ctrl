@@ -285,7 +285,7 @@ export const DebtoList = () => {
     <div className="space-y-6">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-destructive/10 to-destructive/10 border-destructive/20">
+        <Card className="bg-card">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-full bg-destructive/20">
@@ -299,7 +299,7 @@ export const DebtoList = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-primary/10 to-primary/10 border-primary/20">
+        <Card className="bg-card">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-full bg-primary/20">

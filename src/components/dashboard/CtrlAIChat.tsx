@@ -318,7 +318,7 @@ export const CtrlAIChat = () => {
 
       {/* Recommendations */}
       {recommendations.length > 0 && (
-        <Card className="p-4 border-primary/30 bg-gradient-to-br from-primary/5 to-transparent">
+        <Card className="p-4 bg-card">
           <div className="flex items-center gap-2 mb-3">
             <Lightbulb className="h-4 w-4 text-primary" />
             <h3 className="font-semibold">Recomendações automáticas</h3>

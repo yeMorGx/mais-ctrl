@@ -448,7 +448,7 @@ export const ShareTab = () => {
                 <Users className="h-6 w-6" />
               </div>
               
-              <div className="absolute left-1/2 top-0 -translate-x-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-secondary to-secondary-glow flex items-center justify-center text-white shadow-lg animate-pulse" style={{ animationDelay: '0.5s' }}>
+              <div className="absolute left-1/2 top-0 -translate-x-1/2 w-12 h-12 rounded-full bg-secondary flex items-center justify-center text-primary shadow-lg animate-pulse" style={{ animationDelay: '0.5s' }}>
                 <Users className="h-6 w-6" />
               </div>
               

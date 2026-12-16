@@ -17,18 +17,18 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 4%;
 
-    --primary: 263 90% 56%;
+    --primary: 156 82% 30%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 271 91% 65%;
+    --primary-glow: 156 74% 40%;
 
     --secondary: 240 5% 96%;
     --secondary-foreground: 0 0% 9%;
-    --secondary-glow: 271 91% 78%;
+    --secondary-glow: 156 60% 75%;
 
     --muted: 240 5% 96%;
     --muted-foreground: 240 4% 46%;
 
-    --accent: 263 90% 56%;
+    --accent: 156 82% 30%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
@@ -36,12 +36,12 @@ All colors MUST be HSL.
 
     --border: 240 6% 91%;
     --input: 240 6% 91%;
-    --ring: 263 90% 56%;
+    --ring: 156 82% 30%;
 
     --radius: 0.875rem;
 
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-hero: radial-gradient(1200px 520px at 50% -10%, hsl(var(--primary) / 0.14), transparent 70%), linear-gradient(180deg, hsl(0 0% 100%), hsl(240 5% 98%));
+    --gradient-primary: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
+    --gradient-hero: linear-gradient(180deg, hsl(0 0% 100%), hsl(240 5% 98%));
     --gradient-surface: linear-gradient(180deg, hsl(0 0% 100%), hsl(240 5% 98%));
     --shadow-elegant: 0 24px 70px -30px hsl(var(--primary) / 0.35), 0 6px 20px -12px hsl(0 0% 4% / 0.1);
     --shadow-glow: 0 0 60px hsl(var(--primary-glow) / 0.3);
@@ -49,12 +49,12 @@ All colors MUST be HSL.
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 240 4% 30%;
-    --sidebar-primary: 263 90% 56%;
+    --sidebar-primary: 156 82% 30%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 5% 96%;
     --sidebar-accent-foreground: 0 0% 4%;
     --sidebar-border: 240 6% 91%;
-    --sidebar-ring: 263 90% 56%;
+    --sidebar-ring: 156 82% 30%;
 
     /* Premium Golden Theme */
     --premium-gold: 45 100% 51%;
@@ -78,29 +78,29 @@ All colors MUST be HSL.
     --popover: 240 5% 10%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 265 92% 66%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 271 91% 74%;
+    --primary: 156 74% 47%;
+    --primary-foreground: 150 18% 5%;
+    --primary-glow: 156 74% 47%;
 
     --secondary: 240 5% 14%;
     --secondary-foreground: 0 0% 98%;
-    --secondary-glow: 271 91% 74%;
+    --secondary-glow: 156 50% 60%;
 
     --muted: 240 5% 14%;
     --muted-foreground: 240 5% 65%;
 
-    --accent: 265 92% 66%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 156 74% 47%;
+    --accent-foreground: 150 18% 5%;
 
     --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 240 5% 18%;
     --input: 240 5% 18%;
-    --ring: 265 92% 66%;
+    --ring: 156 74% 47%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-hero: radial-gradient(1200px 520px at 50% -10%, hsl(var(--primary) / 0.22), transparent 70%), linear-gradient(180deg, hsl(240 6% 6%), hsl(240 6% 8%));
+    --gradient-primary: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
+    --gradient-hero: linear-gradient(180deg, hsl(240 6% 6%), hsl(240 6% 8%));
     --gradient-surface: linear-gradient(180deg, hsl(240 5% 10%), hsl(240 5% 8%));
     --shadow-elegant: 0 24px 80px -28px hsl(var(--primary) / 0.45), 0 8px 28px -18px hsl(0 0% 0% / 0.55);
     --shadow-glow: 0 0 80px hsl(var(--primary-glow) / 0.32);
@@ -108,12 +108,12 @@ All colors MUST be HSL.
 
     --sidebar-background: 240 6% 7%;
     --sidebar-foreground: 240 5% 78%;
-    --sidebar-primary: 265 92% 66%;
+    --sidebar-primary: 156 74% 47%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 5% 14%;
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 240 5% 18%;
-    --sidebar-ring: 265 92% 66%;
+    --sidebar-ring: 156 74% 47%;
 
     /* Premium Golden Theme - Dark Mode */
     --premium-gold: 45 100% 51%;

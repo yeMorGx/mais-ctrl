@@ -82,7 +82,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
             <div className="flex items-center gap-2">
               <h3 className="text-xl font-semibold">{user.full_name || "Sem nome"}</h3>
               {user.subscription?.plan === "premium" && (
-                <Badge className="bg-gradient-primary text-white gap-1">
+                <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                   <Crown className="h-3 w-3" />
                   Premium
                 </Badge>

@@ -120,7 +120,7 @@ const Pricing = () => {
             
             <CardHeader className={`text-center relative z-10 ${isAnnual ? 'pt-12' : ''}`}>
               {isAnnual && (
-                <Badge className="mb-3 mx-auto w-fit bg-gradient-primary border-0 text-white shadow-lg animate-pulse">
+                <Badge className="mb-3 mx-auto w-fit bg-gradient-primary border-0 text-primary-foreground shadow-lg animate-pulse">
                   3 Dias Grátis
                 </Badge>
               )}

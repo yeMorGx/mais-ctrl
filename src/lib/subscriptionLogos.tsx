@@ -57,7 +57,7 @@ export const subscriptionLogos: Record<string, { icon: any; color: string; bgCol
   "mercado livre": { icon: ShoppingBag, color: "#FFE600", bgColor: "bg-yellow-400/10" },
 
   // Default
-  "default": { icon: CreditCard, color: "#8B5CF6", bgColor: "bg-purple-500/10" }
+  "default": { icon: CreditCard, color: "#1FD18A", bgColor: "bg-emerald-500/10" }
 };
 
 /**

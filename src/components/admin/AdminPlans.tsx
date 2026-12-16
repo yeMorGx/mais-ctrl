@@ -185,7 +185,7 @@ export const AdminPlans = () => {
             >
               {plan.is_popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-gradient-primary text-white gap-1">
+                  <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                     <Star className="h-3 w-3 fill-current" />
                     Mais Popular
                   </Badge>

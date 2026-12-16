@@ -58,7 +58,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
         title="Total mensal"
         value={`R$ ${monthlyTotal.toFixed(2)}`}
         subtitle={`${subscriptions.length} assinatura${subscriptions.length !== 1 ? 's' : ''} ativa${subscriptions.length !== 1 ? 's' : ''}`}
-        gradient="from-purple-500 to-purple-600"
+        gradient="from-emerald-600 to-emerald-700"
       />
       
       {isPremium && (
@@ -78,7 +78,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
         title="Próximo pagamento"
         value={nextPayment ? format(new Date(nextPayment.renewal_date), "dd/MM", { locale: ptBR }) : "--"}
         subtitle={nextPayment ? nextPayment.name : "Nenhuma data próxima"}
-        gradient="from-indigo-500 to-indigo-600"
+        gradient="from-sky-500 to-sky-600"
         onClick={() => onCardClick?.("calendar")}
         clickable
       />

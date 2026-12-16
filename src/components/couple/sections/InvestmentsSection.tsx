@@ -19,7 +19,7 @@ const db = supabase as any;
 type Investment = { id: string; name: string; type: string; institution: string | null; invested_amount: number; current_amount: number };
 
 const TYPES = ["reserva", "tesouro", "cdb", "etf", "fundos", "caixinha", "cripto", "outro"];
-const COLORS = ["#f43f5e", "#ec4899", "#a855f7", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#6b7280"];
+const COLORS = ["#f43f5e", "#ec4899", "#14b8a6", "#3b82f6", "#10b981", "#f59e0b", "#0ea5e9", "#6b7280"];
 
 interface Props { coupleId: string; }
 

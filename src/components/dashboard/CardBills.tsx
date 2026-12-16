@@ -356,7 +356,7 @@ function SummaryPill({
     primary: "from-primary/10 to-primary/5 text-primary",
     amber: "from-amber-500/10 to-amber-500/5 text-amber-500",
     emerald: "from-emerald-500/10 to-emerald-500/5 text-emerald-500",
-    violet: "from-violet-500/10 to-violet-500/5 text-violet-500",
+    violet: "from-sky-500/10 to-sky-500/5 text-sky-500",
   }[tone];
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-3 ${toneClass}`}>

@@ -115,7 +115,7 @@ export const DashboardHeader = () => {
                   >
                     <Avatar className={`h-10 w-10 ${isPremium ? 'ring-2 ring-primary shadow-[0_0_15px_rgba(139,92,246,0.5)] animate-glow-pulse' : ''}`}>
                       <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.full_name || "User"} />
-                      <AvatarFallback className="bg-gradient-primary text-white font-semibold">
+                      <AvatarFallback className="bg-gradient-primary text-primary-foreground font-semibold">
                         {getUserInitials()}
                       </AvatarFallback>
                     </Avatar>
@@ -126,7 +126,7 @@ export const DashboardHeader = () => {
                     <div className="flex items-center gap-3 py-2">
                       <Avatar className={`h-12 w-12 ${isPremium ? 'ring-2 ring-primary shadow-[0_0_15px_rgba(139,92,246,0.5)] animate-glow-pulse' : ''}`}>
                         <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.full_name || "User"} />
-                        <AvatarFallback className="bg-gradient-primary text-white font-semibold">
+                        <AvatarFallback className="bg-gradient-primary text-primary-foreground font-semibold">
                           {getUserInitials()}
                         </AvatarFallback>
                       </Avatar>
@@ -136,7 +136,7 @@ export const DashboardHeader = () => {
                             {profile?.full_name || "Usuário"}
                           </p>
                           {isPremium && (
-                            <Badge className="bg-gradient-primary text-white text-[10px] px-1.5 py-0">
+                            <Badge className="bg-gradient-primary text-primary-foreground text-[10px] px-1.5 py-0">
                               <Crown className="h-3 w-3" />
                             </Badge>
                           )}

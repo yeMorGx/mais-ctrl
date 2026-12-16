@@ -19,7 +19,7 @@ export const FinancialTips = () => {
       icon: <Target className="h-5 w-5" />,
       title: "Defina um Limite Mensal",
       description: "Estabeleça um teto de gastos com assinaturas (ex: 5% da sua renda) e monitore mensalmente.",
-      color: "from-purple-500 to-pink-600"
+      color: "from-emerald-500 to-teal-600"
     },
     {
       icon: <AlertTriangle className="h-5 w-5" />,
@@ -31,7 +31,7 @@ export const FinancialTips = () => {
       icon: <CheckCircle className="h-5 w-5" />,
       title: "Use o +Share",
       description: "Divida custos de assinaturas com familiares ou amigos. Economize até 75% em serviços de streaming.",
-      color: "from-indigo-500 to-purple-600"
+      color: "from-sky-500 to-cyan-600"
     }
   ];
 

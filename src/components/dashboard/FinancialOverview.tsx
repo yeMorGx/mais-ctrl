@@ -63,7 +63,7 @@ type SourceKey = "subscription" | "installment" | "financing" | "card" | "debt";
 const SOURCES: { key: SourceKey; label: string; color: string }[] = [
   { key: "subscription", label: "Assinaturas", color: "hsl(var(--primary))" },
   { key: "installment", label: "Parcelas", color: "#10b981" },
-  { key: "financing", label: "Financiamentos", color: "#8b5cf6" },
+  { key: "financing", label: "Financiamentos", color: "#38bdf8" },
   { key: "card", label: "Faturas de cartão", color: "#f59e0b" },
   { key: "debt", label: "Debtos", color: "#ef4444" },
 ];
@@ -423,7 +423,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
           icon={<BarChart3 className="w-4 h-4" />}
           title="Média do período"
           value={brl(avgMonth)}
-          color="text-violet-500"
+          color="text-sky-500"
         />
         <MiniStatCard
           icon={<Flame className="w-4 h-4" />}

@@ -159,8 +159,8 @@ export const CoupleDashboard = ({ couple }: Props) => {
           <StatCard icon={Wallet} label="Saldo atual" value={brl(stats.savings)} accent="bg-blue-500/10 text-blue-500" />
           <StatCard icon={PiggyBank} label="Economia do mês" value={brl(Math.max(0, stats.savings))} accent="bg-emerald-500/10 text-emerald-500" />
           <StatCard icon={Target} label="Sonhos" value={`${stats.dreamsAchieved}/${dreams.length}`} hint="conquistados" accent="bg-amber-500/10 text-amber-500" />
-          <StatCard icon={Landmark} label="Patrimônio" value={brl(stats.assetTotal)} accent="bg-purple-500/10 text-purple-500" />
-          <StatCard icon={LineChart} label="Investimentos" value={brl(stats.investmentTotal)} accent="bg-indigo-500/10 text-indigo-500" />
+          <StatCard icon={Landmark} label="Patrimônio" value={brl(stats.assetTotal)} accent="bg-emerald-500/10 text-emerald-500" />
+          <StatCard icon={LineChart} label="Investimentos" value={brl(stats.investmentTotal)} accent="bg-sky-500/10 text-sky-500" />
           <StatCard
             icon={CalendarClock}
             label="Próximo vencimento"

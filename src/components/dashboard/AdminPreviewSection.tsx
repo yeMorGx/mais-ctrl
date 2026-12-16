@@ -38,14 +38,14 @@ const upcomingFeatures = [
     title: "Agenda Financeira",
     description: "Calendário unificado com todas as suas obrigações financeiras",
     status: "Em Análise",
-    statusColor: "bg-purple-500"
+    statusColor: "bg-emerald-500"
   },
   {
     icon: Wallet,
     title: "Controle de Gastos",
     description: "Acompanhe seus gastos diários e categorize despesas",
     status: "Em Análise",
-    statusColor: "bg-purple-500"
+    statusColor: "bg-emerald-500"
   },
   {
     icon: Target,

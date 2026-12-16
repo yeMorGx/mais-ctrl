@@ -125,7 +125,7 @@ export const AdminUsers = () => {
   const getPlanBadge = (plan: string) => {
     if (plan === "premium") {
       return (
-        <Badge className="bg-gradient-primary text-white gap-1">
+        <Badge className="bg-gradient-primary text-primary-foreground gap-1">
           <Crown className="h-3 w-3" />
           Premium
         </Badge>

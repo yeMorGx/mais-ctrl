@@ -315,7 +315,7 @@ export function CardInstallments() {
                 <div className="p-3 bg-primary/10 rounded-lg text-center">
                   <span className="text-sm text-muted-foreground">Valor da parcela: </span>
                   <span className="font-bold text-primary">
-                    R$ {(parseFloat(formData.total_value) / parseInt(formData.total_installments)).toFixed(2)}
+                    {((parseFloat(formData.total_value) / parseInt(formData.total_installments))).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </span>
                 </div>
               )}
@@ -396,7 +396,7 @@ export function CardInstallments() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {totalMonthlyPayment.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{(totalMonthlyPayment).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground">em parcelas ativas</p>
           </CardContent>
         </Card>
@@ -406,7 +406,7 @@ export function CardInstallments() {
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {totalRemaining.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{(totalRemaining).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground">a pagar no total</p>
           </CardContent>
         </Card>
@@ -485,7 +485,7 @@ export function CardInstallments() {
                         <div className="mt-3">
                           <div className="flex justify-between text-sm mb-1">
                             <span>Parcela {installment.current_installment} de {installment.total_installments}</span>
-                            <span className="font-medium">R$ {installment.installment_value.toFixed(2)}</span>
+                            <span className="font-medium">{(installment.installment_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                           </div>
                           <Progress value={progress} className="h-2" />
                         </div>
@@ -552,11 +552,11 @@ export function CardInstallments() {
                     <div>
                       <span className="font-medium">{installment.name}</span>
                       <p className="text-sm text-muted-foreground">
-                        {installment.total_installments}x de R$ {installment.installment_value.toFixed(2)}
+                        {installment.total_installments}x de {(installment.installment_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                       </p>
                     </div>
                   </div>
-                  <span className="font-semibold text-primary">R$ {installment.total_value.toFixed(2)}</span>
+                  <span className="font-semibold text-primary">{(installment.total_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                 </div>
               ))}
             </div>

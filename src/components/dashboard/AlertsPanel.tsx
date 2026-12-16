@@ -113,7 +113,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                     variant={alert.urgency === "critical" ? "destructive" : "secondary"}
                     className="font-bold"
                   >
-                    R$ {alert.value.toFixed(2)}
+                    {(alert.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </Badge>
                 </div>
               );

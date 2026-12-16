@@ -178,7 +178,7 @@ export const DashboardHeader = () => {
                               onClick={() => navigate("/dashboard?tab=site-management")}
                               className="cursor-pointer hover:bg-primary/10"
                             >
-                              <Globe className="h-4 w-4 mr-2 text-secondary" />
+                              <Globe className="h-4 w-4 mr-2 text-muted-foreground" />
                               Gerenciar Site
                             </DropdownMenuItem>
                           </>

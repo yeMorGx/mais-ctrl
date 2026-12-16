@@ -141,19 +141,19 @@ const Pricing = () => {
                 {isAnnual && (
                   <div className="mb-3">
                     <span className="text-2xl text-muted-foreground line-through">
-                      R$ {originalAnnualTotal.toFixed(2)}
+                      {(originalAnnualTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                     </span>
                   </div>
                 )}
                 <div className="flex items-baseline justify-center gap-2 mb-2">
                   <span className={`text-6xl font-bold ${isAnnual ? 'bg-gradient-primary bg-clip-text text-transparent' : ''}`}>
-                    R$ {isAnnual ? annualPrice.toFixed(2) : monthlyPrice.toFixed(2)}
+                    {(isAnnual ? annualPrice.toFixed(2) : monthlyPrice).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </span>
                   <span className="text-muted-foreground text-lg">/mês</span>
                 </div>
                 {isAnnual && (
                   <p className="text-sm text-muted-foreground">
-                    Equivale a <span className="font-semibold text-primary dark:text-primary">R$ {annualTotal.toFixed(2)}/ano</span>
+                    Equivale a <span className="font-semibold text-primary dark:text-primary">{(annualTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/ano</span>
                   </p>
                 )}
               </div>

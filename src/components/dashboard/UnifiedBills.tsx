@@ -27,7 +27,7 @@ const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; classN
   installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-primary bg-primary/10" },
   financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-primary bg-primary/10" },
   card:         { label: "Fatura de cartão", icon: <Receipt className="w-4 h-4" />, className: "text-primary bg-primary/10" },
-  debt:         { label: "Debto",      icon: <DollarSign className="w-4 h-4" />,  className: "text-warning bg-warning/10" },
+  debt:         { label: "Dívida",      icon: <DollarSign className="w-4 h-4" />,  className: "text-warning bg-warning/10" },
 };
 
 function monthlyValue(value: number, frequency?: string) {
@@ -109,7 +109,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
         dueDate: s.renewal_date ? nextRenewal(s.renewal_date) : now,
         kind: "subscription",
         nature: "fixed",
-        meta: s.frequency,
+        meta: ({ monthly: "mensal", yearly: "anual", annual: "anual", weekly: "semanal", quarterly: "trimestral", semiannual: "semestral" } as Record<string, string>)[s.frequency ?? ""] ?? s.frequency,
       });
     });
 
@@ -239,7 +239,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-semibold">R$ {b.value.toFixed(2)}</p>
+                    <p className="font-semibold">{(b.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
                     <p className={`text-xs ${urgent ? "text-warning font-medium" : "text-muted-foreground"}`}>{dueLabel}</p>
                   </div>
                 </div>
@@ -254,14 +254,14 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
 
 function TotalPill({ label, value, icon, tone }: { label: string; value: number; icon: React.ReactNode; tone: "primary" | "accent" | "emerald" }) {
   const toneClass = {
-    primary: "from-primary/10 to-primary/5 text-primary",
-    accent: "from-warning/10 to-warning/5 text-warning",
-    emerald: "from-primary/10 to-primary/5 text-primary",
+    primary: "from-card to-card text-primary",
+    accent: "from-card to-card text-warning",
+    emerald: "from-card to-card text-primary",
   }[tone];
   return (
     <div className={`p-3 rounded-xl bg-gradient-to-br ${toneClass} border`}>
       <div className="flex items-center gap-2 text-xs opacity-80">{icon}<span>{label}</span></div>
-      <p className="text-xl font-bold mt-1">R$ {value.toFixed(2)}</p>
+      <p className="text-xl font-bold mt-1">{(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
     </div>
   );
 }

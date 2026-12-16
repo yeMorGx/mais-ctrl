@@ -4,7 +4,7 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import Silk from "@/components/reactbits/Silk";
 import { BrandBadge } from "@/components/story/brands";
-import { DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
+import { DEEP, SURFACE, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
 
 /** Moldura das telas de conta: formulário à esquerda, painel real do app à direita (só no computador). */
 export const AuthShell = ({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) => (
@@ -39,11 +39,11 @@ export const AuthShell = ({ title, subtitle, children, footer }: { title: string
 );
 
 const ProductPanel = () => (
-  <aside className="relative m-3 hidden overflow-hidden rounded-[2rem] lg:block" style={{ background: DEEP }}>
+  <aside className="relative m-3 hidden overflow-hidden rounded-[2rem] lg:block" style={{ background: SURFACE }}>
     <div className="absolute inset-0 opacity-70">
-      <Silk color={DEEP} sheenColor={MINT} speed={0.5} scale={1.1} rotation={-0.35} />
+      <Silk color="#161616" sheenColor="#3A3A3A" speed={0.5} scale={1.1} rotation={-0.35} />
     </div>
-    <div className="absolute inset-0" style={{ background: "radial-gradient(120% 80% at 70% 100%, rgba(11,16,14,.85), rgba(11,16,14,.2) 60%)" }} />
+    <div className="absolute inset-0" style={{ background: "radial-gradient(120% 80% at 70% 100%, rgba(10,10,10,.85), rgba(10,10,10,.2) 60%)" }} />
 
     <div className="relative flex h-full flex-col justify-end p-12">
       <div className="relative mb-12" style={{ perspective: 1400 }}>
@@ -69,7 +69,7 @@ const ProductPanel = () => (
 
 const Chip = ({ className, children }: { className: string; children: ReactNode }) => (
   <div className={`absolute flex items-center gap-3 rounded-2xl border px-3.5 py-3 shadow-2xl backdrop-blur-md ${className}`}
-    style={{ background: "rgba(11,16,14,.82)", borderColor: "rgba(244,241,234,.12)", color: PAPER }}>
+    style={{ background: "rgba(10,10,10,.82)", borderColor: "rgba(244,241,234,.12)", color: PAPER }}>
     {children}
   </div>
 );

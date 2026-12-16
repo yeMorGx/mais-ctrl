@@ -330,7 +330,7 @@ export const UnifiedDashboard = ({
               </TabsTrigger>
               <TabsTrigger value="debts" className="flex items-center gap-2">
                 <DollarSign className="h-4 w-4" />
-                <span className="hidden sm:inline">Debto</span>
+                <span className="hidden sm:inline">Dívida</span>
                 {hasActiveSearch && filters.types.includes('debts') && (
                   <span className="text-xs bg-primary/20 px-1.5 py-0.5 rounded-full">
                     {filteredData.debts.length}
@@ -377,7 +377,7 @@ export const UnifiedDashboard = ({
                     emphasis="primary"
                   />
                   <QuickSummaryCard
-                    title="Debto"
+                    title="Dívidas"
                     icon={<DollarSign className="h-5 w-5" />}
                     count={debts.filter((d: any) => !d.is_paid).length}
                     items={debts.filter((d: any) => !d.is_paid).slice(0, 3).map((d: any) => d.debt_name)}
@@ -486,9 +486,10 @@ function QuickSummaryCard({
   emphasis: "primary" | "secondary" | "accent";
 }) {
   const emphasisClass = {
-    primary: "from-primary/10 to-primary/5 text-primary",
-    secondary: "from-secondary/10 to-secondary/5 text-secondary",
-    accent: "from-accent/10 to-accent/5 text-accent",
+    // 60-30-10: cartões neutros; o verde fica só no ícone e no número
+    primary: "from-card to-card",
+    secondary: "from-card to-card",
+    accent: "from-card to-card",
   }[emphasis];
 
   return (
@@ -498,9 +499,9 @@ function QuickSummaryCard({
     >
       <CardContent className="p-4">
         <div className="flex items-center gap-3 mb-3">
-          <div>{icon}</div>
+          <div className="text-primary">{icon}</div>
           <div>
-            <p className="font-semibold">{title}</p>
+            <p className="font-semibold text-foreground">{title}</p>
             <p className="text-2xl font-bold">{count}</p>
           </div>
         </div>

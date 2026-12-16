@@ -54,7 +54,7 @@ export const AdminReports = () => {
       ["Usuários Premium", premiumUsers],
       ["Usuários Free", freeUsers],
       ["Taxa de Conversão", `${conversionRate}%`],
-      ["Receita Mensal Estimada", `R$ ${(premiumUsers * 12.49).toFixed(2)}`],
+      ["Receita Mensal Estimada", `${((premiumUsers * 12.49)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`],
     ].map(row => row.join(",")).join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
@@ -136,7 +136,7 @@ export const AdminReports = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              R$ {(premiumUsers * 12.49).toFixed(2)}
+              {((premiumUsers * 12.49)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               MRR (Monthly Recurring Revenue)

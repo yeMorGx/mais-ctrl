@@ -187,7 +187,7 @@ export default function ShareInvite() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Valor Total</p>
-                    <p className="text-lg font-semibold">R$ {parseFloat(subscription.total_value).toFixed(2)}</p>
+                    <p className="text-lg font-semibold">{(parseFloat(subscription.total_value)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">Seu Valor</p>

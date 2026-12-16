@@ -69,7 +69,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
     {
       title: "Receita Mensal",
-      value: `R$ ${monthlyRevenue.toFixed(2)}`,
+      value: `${(monthlyRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
       icon: DollarSign,
       description: "Faturamento estimado",
       trend: "+15%",

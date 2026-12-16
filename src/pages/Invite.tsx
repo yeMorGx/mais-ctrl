@@ -280,7 +280,7 @@ export default function Invite() {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Valor total:</span>
                 <span className="font-medium">
-                  R$ {parseFloat(subscription.total_value || 0).toFixed(2)}
+                  {(parseFloat(subscription.total_value || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                 </span>
               </div>
               <div className="flex justify-between">

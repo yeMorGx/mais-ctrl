@@ -316,7 +316,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                 <div className="flex items-center justify-between md:justify-end gap-4">
                   <div className="text-right">
                     <p className="text-2xl font-black bg-gradient-primary bg-clip-text text-transparent">
-                      R$ {Number(sub.value).toFixed(2)}
+                      {(Number(sub.value)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                     </p>
                     <Badge variant="secondary" className="text-xs mt-1">
                       {getFrequencyLabel(sub.frequency)}

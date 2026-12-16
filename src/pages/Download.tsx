@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import QRCode from "qrcode";
 import { AnimatePresence, motion } from "framer-motion";
 import { Apple, ArrowRight, ChevronDown, Download as DownloadIcon, Globe, Smartphone } from "lucide-react";
-import { CORAL, DEEP, INK, MINT, Nav, PAPER, sans, serif, useSmoothScroll } from "@/components/story/chapters";
+import { CORAL, DEEP, SURFACE, INK, MINT, Nav, PAPER, sans, serif, useSmoothScroll } from "@/components/story/chapters";
 import { FooterBig } from "@/components/story/FooterBig";
 import { NoticeStack } from "@/components/download/AppScreens";
 import { DownloadStory } from "@/components/download/DownloadStory";
@@ -36,7 +36,7 @@ const ApkButton = ({ full = false }: { full?: boolean }) => (
 const Qr = () => {
   const [src, setSrc] = useState<string>();
   useEffect(() => {
-    QRCode.toDataURL(`${publicOrigin()}/download`, { margin: 1, width: 360, color: { dark: "#0B100E", light: "#F4F1EA" } })
+    QRCode.toDataURL(`${publicOrigin()}/download`, { margin: 1, width: 360, color: { dark: "#0A0A0A", light: "#F4F1EA" } })
       .then(setSrc).catch(() => setSrc(undefined));
   }, []);
   return (
@@ -109,12 +109,12 @@ const Download = () => {
     <div className="min-h-screen overflow-x-hidden" style={{ background: INK, color: PAPER, ...sans }}>
       <Nav />
       {/* celular: fundo atrás do menu pra o texto não passar por baixo dele */}
-      <div aria-hidden className="fixed inset-x-0 top-0 z-40 h-[72px] md:hidden" style={{ background: "rgba(11,16,14,.88)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${line}` }} />
+      <div aria-hidden className="fixed inset-x-0 top-0 z-40 h-[72px] md:hidden" style={{ background: "rgba(10,10,10,.88)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${line}` }} />
 
       {/* topo: texto + apresentação no aparelho */}
       <section className="relative overflow-hidden px-5 pb-16 pt-28 md:px-10 md:pb-28 md:pt-36">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 opacity-70"><Silk color="#0C3B2C" sheenColor={MINT} speed={0.5} scale={1.1} rotation={-0.35} /></div>
+          <div className="absolute inset-0 opacity-70"><Silk color="#161616" sheenColor="#3A3A3A" speed={0.5} scale={1.1} rotation={-0.35} /></div>
           <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 70% 60% at 30% 40%, ${INK}f0, ${INK}80 60%, transparent), linear-gradient(180deg, transparent 60%, ${INK})` }} />
         </div>
 
@@ -172,10 +172,10 @@ const Download = () => {
             <h2 className="mt-3 text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[1] tracking-[-0.02em]" style={serif}>Três passos, menos de um minuto.</h2>
             <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
               {STEPS.map((s, k) => (
-                <li key={s.t} className="border-t pt-6" style={{ borderColor: "rgba(11,16,14,.15)" }}>
+                <li key={s.t} className="border-t pt-6" style={{ borderColor: "rgba(10,10,10,.15)" }}>
                   <span className="text-5xl" style={{ ...serif, color: DEEP }}>0{k + 1}</span>
                   <p className="mt-4 text-lg font-semibold">{s.t}</p>
-                  <p className="mt-1.5 text-[15px] leading-relaxed" style={{ color: "rgba(11,16,14,.65)" }}>{s.d}</p>
+                  <p className="mt-1.5 text-[15px] leading-relaxed" style={{ color: "rgba(10,10,10,.65)" }}>{s.d}</p>
                 </li>
               ))}
             </ol>
@@ -197,7 +197,7 @@ const Download = () => {
       {/* fechamento */}
       {platform !== "ios" && (
         <section className="px-5 pb-24 md:px-10">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-6 py-16 text-center md:py-24" style={{ background: DEEP }}>
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-6 py-16 text-center md:py-24" style={{ background: SURFACE }}>
             <h2 className="mx-auto max-w-3xl text-[clamp(2.2rem,5vw,4.4rem)] leading-[1] tracking-[-0.02em]" style={serif}>
               A próxima cobrança <i style={{ color: MINT }}>não vai</i> te pegar de surpresa.
             </h2>
@@ -213,7 +213,7 @@ const Download = () => {
       <AnimatePresence>
         {platform === "android" && bar && (
           <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={{ type: "spring", damping: 26, stiffness: 260 }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t p-4 md:hidden" style={{ background: "rgba(11,16,14,.92)", borderColor: line, backdropFilter: "blur(12px)" }}>
+            className="fixed inset-x-0 bottom-0 z-40 border-t p-4 md:hidden" style={{ background: "rgba(10,10,10,.92)", borderColor: line, backdropFilter: "blur(12px)" }}>
             <ApkButton full />
           </motion.div>
         )}

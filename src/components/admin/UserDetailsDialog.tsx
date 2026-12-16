@@ -158,7 +158,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Valor Total:</span>
-                      <span className="font-medium">R$ {totalSubscriptionValue.toFixed(2)}</span>
+                      <span className="font-medium">{(totalSubscriptionValue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Total Cadastradas:</span>
@@ -191,7 +191,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold">R$ {Number(sub.value).toFixed(2)}</p>
+                          <p className="font-semibold">{(Number(sub.value)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
                           <Badge variant={sub.is_active ? "default" : "secondary"} className="text-xs">
                             {sub.is_active ? "Ativa" : "Inativa"}
                           </Badge>

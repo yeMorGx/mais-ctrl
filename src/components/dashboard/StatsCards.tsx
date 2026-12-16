@@ -56,7 +56,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       <StatCard
         icon={<CreditCard className="w-6 h-6" />}
         title="Total mensal"
-        value={`R$ ${monthlyTotal.toFixed(2)}`}
+        value={`${(monthlyTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
         subtitle={`${subscriptions.length} assinatura${subscriptions.length !== 1 ? 's' : ''} ativa${subscriptions.length !== 1 ? 's' : ''}`}
         gradient="from-primary to-primary/70"
       />
@@ -65,7 +65,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
         <StatCard
           icon={<TrendingUp className="w-6 h-6" />}
           title="Gasto anual"
-          value={`R$ ${(monthlyTotal * 12).toFixed(2)}`}
+          value={`${((monthlyTotal * 12)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
           subtitle="Projeção baseada no mês atual"
           gradient="from-foreground/5 to-foreground/5"
           onClick={() => onCardClick?.("analysis")}

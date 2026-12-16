@@ -27,7 +27,7 @@ interface CardBill {
   notes: string | null;
 }
 
-const brl = (v: number) => `R$ ${Number(v || 0).toFixed(2)}`;
+const brl = (v: number) => `${(Number(v || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
 const monthKey = (d: Date) => format(startOfMonth(d), "yyyy-MM-dd");
 
 const emptyForm = { card_name: "", amount: "", due_date: "", notes: "", is_paid: false };
@@ -353,10 +353,10 @@ function SummaryPill({
   hint?: string;
 }) {
   const toneClass = {
-    primary: "from-primary/10 to-primary/5 text-primary",
-    amber: "from-warning/10 to-warning/5 text-warning",
-    emerald: "from-primary/10 to-primary/5 text-primary",
-    violet: "from-primary/10 to-primary/5 text-primary",
+    primary: "from-card to-card text-primary",
+    amber: "from-card to-card text-warning",
+    emerald: "from-card to-card text-primary",
+    violet: "from-card to-card text-primary",
   }[tone];
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-3 ${toneClass}`}>

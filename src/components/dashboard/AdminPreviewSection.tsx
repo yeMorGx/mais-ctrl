@@ -59,7 +59,7 @@ const upcomingFeatures = [
 export function AdminPreviewSection() {
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg border border-primary/20">
+      <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-card to-card rounded-lg border border-primary/20">
         <Lock className="h-5 w-5 text-primary" />
         <div>
           <h3 className="font-semibold text-foreground">Área Exclusiva Admin</h3>

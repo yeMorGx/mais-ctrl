@@ -14,7 +14,7 @@ const Logo = ({ icon, dark }: { icon: SimpleIcon; dark: boolean }) => (
     <svg viewBox="0 0 24 24" className="h-7 w-7 md:h-10 md:w-10" fill={`#${icon.hex}`} aria-hidden>
       <path d={icon.path} />
     </svg>
-    <span className="whitespace-nowrap text-xl font-medium tracking-tight md:text-3xl" style={{ color: dark ? "#F4F1EA" : "#0B100E" }}>
+    <span className="whitespace-nowrap text-xl font-medium tracking-tight md:text-3xl" style={{ color: dark ? "#F4F1EA" : "#0A0A0A" }}>
       {icon.title}
     </span>
   </span>

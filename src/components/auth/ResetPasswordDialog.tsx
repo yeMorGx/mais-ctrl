@@ -65,7 +65,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) reset(); onOpenChange(v); }}>
-      <DialogContent className="rounded-3xl border-white/10 bg-[#0B100E] p-8 text-[#F4F1EA] sm:max-w-[420px] [&>button]:text-white/50">
+      <DialogContent className="rounded-3xl border-white/10 bg-[#0A0A0A] p-8 text-[#F4F1EA] sm:max-w-[420px] [&>button]:text-white/50">
         <DialogHeader className="text-left">
           <DialogTitle className="text-3xl font-normal" style={serif}>Recuperar senha</DialogTitle>
           <DialogDescription className="text-white/55">{COPY[step]}</DialogDescription>

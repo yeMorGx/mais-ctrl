@@ -134,7 +134,7 @@ export const ShareTab = () => {
     const totalValue = subscription.total_value || subscription.totalValue || 0;
     const message = encodeURIComponent(
       `🎉 Você foi convidado para dividir a assinatura de *${subscription.name}*!\n\n` +
-      `💰 Valor: R$ ${parseFloat(totalValue).toFixed(2)}\n` +
+      `💰 Valor: ${(parseFloat(totalValue)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\n` +
       `👥 Participe e economize junto!\n\n` +
       `Clique no link para aceitar: ${link}`
     );
@@ -502,7 +502,7 @@ export const ShareTab = () => {
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Valor Total</p>
                 <p className="text-2xl font-bold">
-                  R$ {parseFloat(totalValue).toFixed(2)}
+                  {(parseFloat(totalValue)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                 </p>
               </div>
             </div>
@@ -577,7 +577,7 @@ export const ShareTab = () => {
                     variant={partner.status === "paid" ? "secondary" : "destructive"}
                     className="font-bold"
                   >
-                    R$ {parseFloat(partner.value || 0).toFixed(2)}
+                    {(parseFloat(partner.value || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </Badge>
                 </div>
               ))}

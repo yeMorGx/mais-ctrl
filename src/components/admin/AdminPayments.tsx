@@ -167,7 +167,7 @@ export const AdminPayments = () => {
             <DollarSign className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {totalRevenue.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{(totalRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground mt-1">
               +12.5% em relação ao mês anterior
             </p>
@@ -182,7 +182,7 @@ export const AdminPayments = () => {
             <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">R$ {monthlyRecurring.toFixed(2)}/mês</div>
+            <div className="text-2xl font-bold">{(monthlyRecurring).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês</div>
             <p className="text-xs text-muted-foreground mt-1">
               {activeSubscriptions} assinaturas ativas
             </p>

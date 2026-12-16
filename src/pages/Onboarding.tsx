@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { LogoMark } from "@/components/Logo";
 import { BrandBadge } from "@/components/story/brands";
 import { resendConfirmation } from "@/components/auth/resendConfirmation";
-import { CORAL, DEEP, INK, MINT, PAPER, brl, sans, serif } from "@/components/story/chapters";
+import { CORAL, DEEP, SURFACE, INK, MINT, PAPER, brl, sans, serif } from "@/components/story/chapters";
 import { Field, PasswordInput, PrimaryButton, TextInput, safeRedirect } from "@/components/auth/AuthShell";
 import { StrengthHint } from "@/components/auth/ResetPasswordDialog";
 import { passwordStrength } from "@/components/auth/password";
@@ -138,7 +138,7 @@ const Onboarding = () => {
 
       {/* rodapé fixo com o botão de continuar */}
       {step !== "account" && (
-        <footer className="fixed inset-x-0 bottom-0 z-20 border-t px-5 py-4 sm:px-8 sm:py-5" style={{ background: "rgba(11,16,14,.92)", borderColor: "rgba(244,241,234,.08)", backdropFilter: "blur(12px)" }}>
+        <footer className="fixed inset-x-0 bottom-0 z-20 border-t px-5 py-4 sm:px-8 sm:py-5" style={{ background: "rgba(10,10,10,.92)", borderColor: "rgba(244,241,234,.08)", backdropFilter: "blur(12px)" }}>
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
             <p className="hidden text-sm sm:block" style={{ color: "rgba(244,241,234,.45)" }}>
               {step === "subs" ? (a.subs.length ? `${a.subs.length} de ${FREE_LIMIT} no plano grátis` : "Pode pular se preferir cadastrar depois") : step === "intro" ? "Leva cerca de 1 minuto" : "Enter também avança"}
@@ -372,14 +372,14 @@ const Result = ({ a }: { a: OnboardingAnswers }) => {
       <Q kicker="Seu painel" title={a.subs.length ? <>Isso é o que sai todo mês <em style={{ color: MINT }}>só de assinatura.</em></> : "Seu painel está pronto pra começar."} />
       {a.subs.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-[1.1fr_1fr]">
-          <div className="rounded-3xl p-6" style={{ background: DEEP }}>
+          <div className="rounded-3xl p-6" style={{ background: SURFACE }}>
             <p className="text-xs uppercase tracking-[0.2em]" style={{ color: "rgba(244,241,234,.6)" }}>Por mês</p>
             <p className="mt-1 text-6xl tabular-nums tracking-[-0.03em]" style={serif}>{brl(month)}</p>
             <p className="mt-3 text-sm" style={{ color: "rgba(244,241,234,.75)" }}>
               São <b style={{ color: CORAL }}>{brl(month * 12)}</b> por ano em {a.subs.length} assinatura{a.subs.length > 1 ? "s" : ""}.
             </p>
             {first && a.remindDays && (
-              <p className="mt-5 rounded-xl px-3 py-2 text-sm" style={{ background: "rgba(11,16,14,.35)" }}>
+              <p className="mt-5 rounded-xl px-3 py-2 text-sm" style={{ background: "rgba(10,10,10,.35)" }}>
                 Próxima cobrança: <b>{first.name}</b> em {fmt(first.date)}. {a.remindDays === 1 ? "Você será avisado na véspera." : `Você será avisado ${a.remindDays} dias antes e de novo na véspera.`}
               </p>
             )}

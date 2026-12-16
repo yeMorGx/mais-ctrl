@@ -89,7 +89,7 @@ const Nav = () => (
       className="fixed left-5 top-4 z-50 flex items-center gap-2 text-white mix-blend-difference md:left-10"
       style={sans}
     >
-      <LogoMark className="h-7 w-7 invert" />
+      <LogoMark className="h-7 w-7" />
       <span className="text-lg font-semibold tracking-tight">MaisCtrl</span>
     </Link>
     <Link

@@ -11,6 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import { getSubscriptionLogo, getBrandLogoUrl } from "@/lib/subscriptionLogos";
 import { toLocalDate } from "@/lib/dates";
 import { EditSubscriptionDialog } from "./EditSubscriptionDialog";
+import { EditSharedSubscriptionDialog } from "./EditSharedSubscriptionDialog";
 
 interface Subscription {
   id: string;
@@ -42,6 +43,26 @@ interface SubscriptionListProps {
 export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, premiumPlan = null, onViewPlan }: SubscriptionListProps) => {
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingShared, setEditingShared] = useState<any | null>(null);
+
+  // Compartilhada (shared-<id>): abre a edição do +Share, que grava em shared_subscriptions e nos participantes.
+  const openEdit = async (sub: Subscription) => {
+    if (sub.id.startsWith("shared-")) {
+      const realId = sub.id.replace("shared-", "");
+      const [{ data: shared, error }, { data: partners }] = await Promise.all([
+        supabase.from("shared_subscriptions").select("*").eq("id", realId).maybeSingle(),
+        supabase.from("shared_subscription_partners").select("*").eq("shared_subscription_id", realId),
+      ]);
+      if (error || !shared) {
+        toast({ title: "Não foi possível abrir a edição", description: error?.message, variant: "destructive" });
+        return;
+      }
+      setEditingShared({ ...shared, shared_subscription_partners: partners || [] });
+      return;
+    }
+    setEditingSubscription(sub);
+    setIsEditDialogOpen(true);
+  };
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
   const handleDelete = async (id: string, name: string, isShared?: boolean) => {
     const confirmed = window.confirm(`Tem certeza que deseja excluir "${name}"?`);
@@ -342,14 +363,11 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                       </Button>
                     ) : null}
                     
-                    {showEdit && (
+                    {showEdit && !sub.id.startsWith("partner-") && (
                       <Button 
                         variant="ghost" 
                         size="icon"
-                        onClick={() => {
-                          setEditingSubscription(sub);
-                          setIsEditDialogOpen(true);
-                        }}
+                        onClick={() => openEdit(sub)}
                       >
                         <Pencil className="w-4 h-4 text-primary" />
                       </Button>
@@ -375,6 +393,16 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         onOpenChange={setIsEditDialogOpen}
         onSuccess={onUpdate}
       />
+
+      {editingShared && (
+        <EditSharedSubscriptionDialog
+          key={editingShared.id}
+          subscription={editingShared}
+          open={!!editingShared}
+          onOpenChange={(o) => { if (!o) setEditingShared(null); }}
+          onSuccess={() => { setEditingShared(null); onUpdate(); }}
+        />
+      )}
     </Card>
   );
 };

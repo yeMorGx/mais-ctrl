@@ -8,7 +8,9 @@
     <meta name="author" content="+Ctrl" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Figtree:wght@300;400;500;600;700&family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Figtree:wght@300;400;500;600;700&family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Figtree:wght@300;400;500;600;700&family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Figtree:wght@300;400;500;600;700&family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" /></noscript>
 
 
     
@@ -90,7 +92,8 @@
           // sobe sozinho até 90 (por tempo, não por quadro); os últimos 10 quando a página termina de carregar
           if (endFrom < 0) {
             v = Math.min(90, (1 - Math.pow(1 - Math.min(1, t / minTime), 2)) * 90);
-            if ((loaded && t > minTime) || t > maxTime) { endFrom = v; endAt = now; }
+            var ready = document.getElementById("root") && document.getElementById("root").childElementCount > 0;
+            if (ready && ((loaded && t > minTime) || t > maxTime)) { endFrom = v; endAt = now; }
           } else {
             v = endFrom + (100 - endFrom) * Math.min(1, (now - endAt) / 450);
           }

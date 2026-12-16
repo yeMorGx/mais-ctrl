@@ -9,6 +9,7 @@ import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { getSubscriptionLogo, getBrandLogoUrl } from "@/lib/subscriptionLogos";
+import { toLocalDate } from "@/lib/dates";
 import { EditSubscriptionDialog } from "./EditSubscriptionDialog";
 
 interface Subscription {
@@ -106,15 +107,15 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         ? `${premiumPlan.status === "canceled" ? "Acesso até" : "Renova em"} ${format(endDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}`
         : "Plano ativo";
     return (
-      <div className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg gap-4 border-primary/40 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
+      <div className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg gap-4 border-border bg-card">
         <div className="flex items-center gap-4 flex-1">
           <div className="bg-gradient-primary w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-            <Crown className="w-6 h-6 text-white" />
+            <Crown className="w-6 h-6 text-primary-foreground" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="font-semibold truncate">+Ctrl Premium</h4>
-              <Badge className="bg-gradient-primary text-white border-0 text-[10px] px-2 py-0.5">
+              <Badge className="bg-gradient-primary text-primary-foreground border-0 text-[10px] px-2 py-0.5">
                 {statusLabel}
               </Badge>
               {premiumPlan.isLifetime && (
@@ -199,7 +200,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
       return;
     }
 
-    const currentRenewalDate = new Date(subscription.renewal_date);
+    const currentRenewalDate = toLocalDate(subscription.renewal_date);
     const nextRenewalDate = new Date(currentRenewalDate);
     
     if (subscription.frequency === 'monthly') {
@@ -212,13 +213,13 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     if (isSharedSub) {
       const result = await supabase
         .from("shared_subscriptions")
-        .update({ renewal_date: nextRenewalDate.toISOString().split('T')[0] })
+        .update({ renewal_date: format(nextRenewalDate, 'yyyy-MM-dd') })
         .eq("id", realId);
       error = result.error;
     } else {
       const result = await supabase
         .from("subscriptions")
-        .update({ renewal_date: nextRenewalDate.toISOString().split('T')[0] })
+        .update({ renewal_date: format(nextRenewalDate, 'yyyy-MM-dd') })
         .eq("id", realId);
       error = result.error;
     }
@@ -257,11 +258,11 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
             const IconComponent = logo.icon;
             const brandUrl = getBrandLogoUrl(sub.name);
             const useBrandImage = brandUrl && !failedLogos[sub.id];
-            const renewalDate = new Date(sub.renewal_date);
+            const renewalDate = toLocalDate(sub.renewal_date);
             const daysUntilRenewal = differenceInDays(renewalDate, new Date());
             const isPaymentDay = daysUntilRenewal <= 0; // Mostra botão no dia ou se atrasado
             const isPaid = daysUntilRenewal > 0;
-            const trialEnd = sub.trial_end_date ? new Date(sub.trial_end_date) : null;
+            const trialEnd = sub.trial_end_date ? toLocalDate(sub.trial_end_date) : null;
             const isOnTrial = trialEnd ? trialEnd > new Date() : false;
             const trialDaysLeft = trialEnd ? differenceInDays(trialEnd, new Date()) : 0;
 

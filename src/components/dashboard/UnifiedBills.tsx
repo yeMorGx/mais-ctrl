@@ -144,14 +144,15 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
     });
 
     debts.forEach((d: any) => {
+      if (d.is_paid) return;
       list.push({
         id: `d-${d.id}`,
         name: d.debt_name || d.person_name,
-        value: Number(d.amount) || 0,
+        value: Number(d.is_installment && d.installment_value ? d.installment_value : d.total_value) || 0,
         dueDate: d.payment_date ? parseISO(d.payment_date) : now,
         kind: "debt",
         nature: "variable",
-        meta: d.debt_type === "i_owe" ? "Eu devo" : "Me devem",
+        meta: d.type === "i_owe" ? "Eu devo" : "Me devem",
       });
     });
 

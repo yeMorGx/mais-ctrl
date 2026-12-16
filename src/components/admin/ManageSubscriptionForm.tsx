@@ -130,7 +130,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
             <p className="text-sm font-medium">Status Atual:</p>
             <div className="flex items-center gap-2 flex-wrap">
               {plan === "lifetime" ? (
-                <Badge className="bg-gradient-primary text-white gap-1">
+                <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                   <InfinityIcon className="h-3 w-3" />
                   Vitalícia
                 </Badge>
@@ -140,7 +140,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
                   +Premium Trial
                 </Badge>
               ) : plan === "premium" ? (
-                <Badge className="bg-gradient-primary text-white gap-1">
+                <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                   <Crown className="h-3 w-3" />
                   +Premium
                 </Badge>

@@ -38,11 +38,11 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
   ] : [];
 
   const COLORS = [
-    "hsl(262 83% 58%)",
-    "hsl(189 94% 43%)",
-    "hsl(262 83% 68%)",
-    "hsl(189 94% 53%)",
-    "hsl(262 83% 48%)",
+    "#1FD18A",
+    "#E8C77A",
+    "#6CB4EE",
+    "#8E9A94",
+    "#FF5B3A",
   ];
 
   // Insights baseados em dados reais

@@ -96,7 +96,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
   return (
     <div className="space-y-6">
       {/* Couple header */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-destructive/20 bg-gradient-to-br from-card via-card to-destructive/5 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <button
             type="button"

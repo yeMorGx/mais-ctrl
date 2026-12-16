@@ -106,7 +106,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
 
   const planDistribution = [
     { name: "Free", value: totalUsers - premiumUsers, color: "#1FD18A" },
-    { name: "Premium", value: premiumUsers, color: "#EC4899" },
+    { name: "Premium", value: premiumUsers, color: "#E8C77A" },
   ];
 
   return (

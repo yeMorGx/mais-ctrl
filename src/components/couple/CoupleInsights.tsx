@@ -35,7 +35,7 @@ export const CoupleInsights = ({ totalIncome, totalExpenses, fixedExpenses, savi
   if (!insights.length) insights.push("Comece cadastrando receitas e despesas para ver insights personalizados.");
 
   return (
-    <Card className="animate-fade-in border-destructive/20 bg-gradient-to-br from-card via-card to-destructive/5">
+    <Card className="animate-fade-in border-border bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Sparkles className="h-5 w-5 text-destructive" />

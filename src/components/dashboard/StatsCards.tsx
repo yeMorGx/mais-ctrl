@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { CreditCard, TrendingUp, Calendar, AlertCircle } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
+import { toLocalDate } from "@/lib/dates";
 import { ptBR } from "date-fns/locale";
 
 interface Subscription {
@@ -32,7 +33,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
     if (subscriptions.length === 0) return null;
     
     const sorted = [...subscriptions].sort((a, b) => 
-      new Date(a.renewal_date).getTime() - new Date(b.renewal_date).getTime()
+      toLocalDate(a.renewal_date).getTime() - toLocalDate(b.renewal_date).getTime()
     );
     
     return sorted[0];
@@ -41,7 +42,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
   const getPendingAlerts = () => {
     const today = new Date();
     return subscriptions.filter(sub => {
-      const renewalDate = new Date(sub.renewal_date);
+      const renewalDate = toLocalDate(sub.renewal_date);
       const daysUntil = differenceInDays(renewalDate, today);
       return daysUntil <= 3 && daysUntil >= 0;
     }).length;
@@ -76,7 +77,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       <StatCard
         icon={<Calendar className="w-6 h-6" />}
         title="Próximo pagamento"
-        value={nextPayment ? format(new Date(nextPayment.renewal_date), "dd/MM", { locale: ptBR }) : "--"}
+        value={nextPayment ? format(toLocalDate(nextPayment.renewal_date), "dd/MM", { locale: ptBR }) : "--"}
         subtitle={nextPayment ? nextPayment.name : "Nenhuma data próxima"}
         gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("calendar")}

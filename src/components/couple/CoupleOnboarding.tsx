@@ -105,10 +105,10 @@ export const CoupleOnboarding = ({ couple }: Props) => {
 
   if (!couple) {
     return (
-      <Card className="mx-auto max-w-xl animate-fade-in border-destructive/20 bg-gradient-to-br from-card via-card to-destructive/5">
+      <Card className="mx-auto max-w-xl animate-fade-in border-border bg-card">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-destructive to-primary/70 shadow-lg">
-            <Heart className="h-7 w-7 fill-white text-white" />
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary shadow-lg">
+            <Heart className="h-7 w-7 fill-primary-foreground text-primary-foreground" />
           </div>
           <CardTitle className="text-2xl">Crie seu espaço +2</CardTitle>
           <CardDescription>Mais controle para dois — organize as finanças com quem você ama.</CardDescription>
@@ -123,7 +123,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
             />
           </div>
           <Button
-            className="w-full bg-gradient-to-r from-destructive to-primary/70 text-white hover:opacity-90"
+            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 hover:opacity-90"
             disabled={!coupleName.trim() || create.isPending}
             onClick={() => create.mutate(coupleName.trim())}
           >
@@ -157,7 +157,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
                 value={inviteeEmail}
                 onChange={(e) => setInviteeEmail(e.target.value)}
               />
-              <Button onClick={sendInvite} disabled={sending} className="bg-gradient-to-r from-destructive to-primary/70 text-white">
+              <Button onClick={sendInvite} disabled={sending} className="bg-primary text-primary-foreground hover:bg-primary/90">
                 {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
               </Button>
             </div>

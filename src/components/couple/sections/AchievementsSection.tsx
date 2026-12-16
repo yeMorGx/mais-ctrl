@@ -82,7 +82,7 @@ export const AchievementsSection = ({ coupleId, totalInvested, monthsSaving, dre
             const unlocked = state?.unlocked;
             const progress = Number(state?.progress || 0);
             return (
-              <div key={c.code} className={`rounded-xl border p-4 transition ${unlocked ? "bg-gradient-to-br from-destructive/10 to-primary/5 border-destructive/30" : "bg-card/50 opacity-70"}`}>
+              <div key={c.code} className={`rounded-xl border p-4 transition ${unlocked ? "bg-card border-primary/40" : "bg-card/50 opacity-70"}`}>
                 <div className="mb-2 flex items-center gap-2">
                   <span className="text-2xl">{c.icon}</span>
                   <p className="font-semibold">{c.title}</p>

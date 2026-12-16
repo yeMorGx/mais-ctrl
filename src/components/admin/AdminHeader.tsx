@@ -69,7 +69,7 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
           </div>
           
           {isOwner && (
-            <Badge className="bg-gradient-primary text-white gap-1 animate-glow-pulse">
+            <Badge className="bg-gradient-primary text-primary-foreground gap-1 animate-glow-pulse">
               <Crown className="h-3 w-3" />
               OWNER
             </Badge>
@@ -77,19 +77,6 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Theme Toggle */}
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={toggleTheme}
-            className="rounded-full"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-5 w-5" />
-            ) : (
-              <Moon className="h-5 w-5" />
-            )}
-          </Button>
 
           {/* User Avatar */}
           <div className="flex items-center gap-3 pl-3 border-l">
@@ -103,7 +90,7 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
             </div>
             <Avatar className="h-10 w-10 ring-2 ring-primary/20">
               <AvatarImage src={profile?.avatar_url || undefined} />
-              <AvatarFallback className="bg-gradient-primary text-white font-semibold">
+              <AvatarFallback className="bg-gradient-primary text-primary-foreground font-semibold">
                 {getUserInitials()}
               </AvatarFallback>
             </Avatar>

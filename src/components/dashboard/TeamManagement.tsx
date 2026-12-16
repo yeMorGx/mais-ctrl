@@ -275,7 +275,7 @@ export const TeamManagement = () => {
                   className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border gap-4"
                 >
                   <div className="flex items-start gap-3 flex-1">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-white flex-shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-primary-foreground flex-shrink-0">
                       {user.roles.includes('admin') ? (
                         <Crown className="h-5 w-5" />
                       ) : user.roles.includes('support') ? (

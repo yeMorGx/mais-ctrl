@@ -44,6 +44,7 @@ import {
 } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toLocalDate } from "@/lib/dates";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Subscription {
@@ -328,7 +329,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
 
   const today = new Date();
   const upcomingPayments = subscriptions.filter((sub) => {
-    const days = differenceInDays(new Date(sub.renewal_date), today);
+    const days = differenceInDays(toLocalDate(sub.renewal_date), today);
     return days <= 7 && days >= 0;
   }).length;
 

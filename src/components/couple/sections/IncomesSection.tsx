@@ -73,7 +73,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
           <CardTitle>Receitas do casal</CardTitle>
           <CardDescription>Cadastre as receitas de cada um</CardDescription>
         </div>
-        <Button onClick={() => setOpen(true)} className="bg-gradient-to-r from-destructive to-primary/70 text-white">
+        <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus className="mr-1 h-4 w-4" /> Adicionar
         </Button>
       </CardHeader>

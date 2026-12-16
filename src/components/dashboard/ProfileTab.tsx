@@ -243,7 +243,7 @@ export const ProfileTab = () => {
 
   return (
     <div className="space-y-6">
-      <Card className={isPremium ? 'bg-gradient-to-br from-card via-card to-primary/5 border-primary/20' : ''}>
+      <Card className={isPremium ? 'border-border' : ''}>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -253,7 +253,7 @@ export const ProfileTab = () => {
               <CardDescription>Gerencie seus dados pessoais</CardDescription>
             </div>
             {isPremium && (
-              <Badge className="bg-gradient-primary text-white gap-1">
+              <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                 <Crown className="h-3 w-3" />
                 Premium
               </Badge>
@@ -266,7 +266,7 @@ export const ProfileTab = () => {
             <div className={isPremium ? "premium-avatar-frame" : "relative"}>
               <Avatar className="h-24 w-24">
                 <AvatarImage src={profile?.avatar_url || ''} />
-                <AvatarFallback className="text-2xl bg-gradient-primary text-white">
+                <AvatarFallback className="text-2xl bg-gradient-primary text-primary-foreground">
                   <User className="h-12 w-12" />
                 </AvatarFallback>
               </Avatar>

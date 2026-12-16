@@ -515,7 +515,7 @@ export const CtrlAIChat = () => {
                   </div>
                   {m.limitReached && (
                     <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-2">
-                      <Button onClick={() => navigate("/pricing")} className="bg-gradient-to-r from-warning to-warning hover:opacity-90 text-white shadow-glow">
+                      <Button onClick={() => navigate("/pricing")} className="bg-gradient-to-r from-warning to-warning hover:opacity-90 text-warning-foreground shadow-glow">
                         <Crown className="h-4 w-4 mr-2" /> Fazer upgrade para Premium
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => navigate("/pricing")}>

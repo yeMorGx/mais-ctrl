@@ -87,7 +87,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                   className={cn(
                     "flex items-center justify-between p-4 rounded-lg border-2 transition-all",
                     getAlertColor(alert.urgency),
-                    alert.urgency === "critical" && "animate-pulse"
+                    alert.urgency === "critical" && "ring-1 ring-destructive/40"
                   )}
                 >
                   <div className="flex items-center gap-3">

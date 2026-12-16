@@ -110,7 +110,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
           <Button size="sm" variant="outline" onClick={openOneTime}>
             <Zap className="mr-1 h-4 w-4" /> Avulso
           </Button>
-          <Button size="sm" onClick={openFixed} className="bg-gradient-to-r from-destructive to-primary/70 text-white">
+          <Button size="sm" onClick={openFixed} className="bg-primary text-primary-foreground hover:bg-primary/90">
             <Repeat className="mr-1 h-4 w-4" /> Fixa
           </Button>
         </div>

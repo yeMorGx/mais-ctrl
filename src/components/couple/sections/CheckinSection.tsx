@@ -65,7 +65,7 @@ export const CheckinSection = ({ coupleId, weekIncome, weekExpense, paidCount, p
             <CheckCircle2 className="h-5 w-5" /> Revisão desta semana concluída.
           </div>
         ) : (
-          <Button onClick={complete} disabled={saving} className="w-full bg-gradient-to-r from-destructive to-primary/70 text-white">
+          <Button onClick={complete} disabled={saving} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Concluir revisão"}
           </Button>
         )}

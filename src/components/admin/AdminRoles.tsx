@@ -344,7 +344,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                       }`}>
                         {roleLabels[role] || role}
                         {role === 'owner' && (
-                          <Badge className="bg-gradient-to-r from-warning to-warning text-white border-0">
+                          <Badge className="bg-gradient-to-r from-warning to-warning text-warning-foreground border-0">
                             Rei
                           </Badge>
                         )}

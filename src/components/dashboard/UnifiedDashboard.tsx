@@ -443,7 +443,7 @@ export const UnifiedDashboard = ({
       <FinancialTips />
 
       {/* Affiliate Program Banner */}
-      <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20">
+      <Card className="bg-card">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -485,16 +485,10 @@ function QuickSummaryCard({
   onClick: () => void;
   emphasis: "primary" | "secondary" | "accent";
 }) {
-  const emphasisClass = {
-    // 60-30-10: cartões neutros; o verde fica só no ícone e no número
-    primary: "from-card to-card",
-    secondary: "from-card to-card",
-    accent: "from-card to-card",
-  }[emphasis];
 
   return (
     <Card 
-      className={`kinetic-card cursor-pointer bg-gradient-to-br ${emphasisClass}`}
+      className="kinetic-card cursor-pointer bg-card"
       onClick={onClick}
     >
       <CardContent className="p-4">

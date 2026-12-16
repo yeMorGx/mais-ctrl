@@ -318,7 +318,7 @@ export const ShareTab = () => {
     <>
     <div className="space-y-6">
       {/* Header */}
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <Card className="bg-card">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -412,7 +412,7 @@ export const ShareTab = () => {
                     </div>
                   </div>
 
-                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+                  <div className="bg-secondary border border-border rounded-lg p-4">
                     <div className="flex items-start gap-3">
                       <Users className="h-5 w-5 text-primary mt-0.5" />
                       <div className="space-y-1">
@@ -441,10 +441,10 @@ export const ShareTab = () => {
 
       {/* Empty State */}
       {sharedSubscriptions.length === 0 && (
-        <Card className="border-dashed border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-background to-secondary/5">
+        <Card className="border-dashed border-2 border-border bg-card">
           <CardContent className="py-16 text-center">
             <div className="relative w-48 h-32 mx-auto mb-8">
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-white shadow-lg animate-pulse">
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse">
                 <Users className="h-6 w-6" />
               </div>
               
@@ -452,7 +452,7 @@ export const ShareTab = () => {
                 <Users className="h-6 w-6" />
               </div>
               
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-white shadow-lg animate-pulse" style={{ animationDelay: '1s' }}>
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse" style={{ animationDelay: '1s' }}>
                 <Users className="h-6 w-6" />
               </div>
               
@@ -462,7 +462,7 @@ export const ShareTab = () => {
                 <line x1="24" y1="50%" x2="calc(100% - 24px)" y2="50%" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="4 4" className="animate-pulse" style={{ animationDelay: '1s' }} opacity="0.4" />
               </svg>
               
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-gradient-primary flex items-center justify-center text-white shadow-xl">
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground shadow-xl">
                 <Share2 className="h-8 w-8" />
               </div>
             </div>
@@ -510,7 +510,7 @@ export const ShareTab = () => {
           <CardContent>
             <div className="space-y-4">
               {/* Invite Links Section */}
-              <Card className="bg-primary/5 border-primary/20">
+              <Card className="bg-card">
                 <CardContent className="pt-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium flex items-center gap-2">
@@ -560,7 +560,7 @@ export const ShareTab = () => {
                   className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-white font-semibold">
+                    <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground font-semibold">
                       {partner.name[0]}
                     </div>
                     <div>
@@ -677,7 +677,7 @@ export const ShareTab = () => {
         <CardContent>
           <ol className="space-y-4">
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-white flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 1
               </div>
               <div className="flex-1">
@@ -692,7 +692,7 @@ export const ShareTab = () => {
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-white flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 2
               </div>
               <div className="flex-1">
@@ -707,7 +707,7 @@ export const ShareTab = () => {
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-white flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 3
               </div>
               <div className="flex-1">
@@ -722,7 +722,7 @@ export const ShareTab = () => {
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-white flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 4
               </div>
               <div className="flex-1">
@@ -737,7 +737,7 @@ export const ShareTab = () => {
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-white flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 5
               </div>
               <div className="flex-1">

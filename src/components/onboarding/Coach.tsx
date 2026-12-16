@@ -16,14 +16,14 @@ export const Coach = ({ id, text, children, source, autoScroll = true }: { id: s
       setTyping(false);
       // no celular a resposta fica embaixo das opções: rola até ela quando a pessoa responde
       if (autoScroll && !id.endsWith("-0") && window.innerWidth < 1024) {
-        setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+        setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 350);
       }
     }, 550);
     return () => clearTimeout(t);
   }, [id, autoScroll]);
 
   return (
-    <div ref={ref} className="flex gap-3" aria-live="polite">
+    <div ref={ref} className="flex gap-3" style={{ scrollMarginBottom: 110 }} aria-live="polite">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: MINT }}>
         <LogoMark className="h-5 w-5 invert" />
       </span>

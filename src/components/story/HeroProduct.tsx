@@ -86,7 +86,7 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
                 {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}
                 <span className="mx-auto rounded-md px-20 py-1 text-xs" style={{ background: "#0e100f", color: "rgba(244,241,234,.45)" }}>maisctrl.com/dashboard</span>
               </div>
-              <img src="/landing/d-overview.webp" alt="Painel do +Ctrl" width={1600} height={900} fetchPriority="high" className="block h-auto w-full" />
+              <img src="/landing/d-overview.webp" alt="Painel do +Ctrl" width={1600} height={900} className="block h-auto w-full" />
             </>
           )}
         </div>

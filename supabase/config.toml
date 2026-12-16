@@ -1,4 +1,4 @@
-project_id = "zghqhmecbzuaesaspqgr"
+project_id = "odiyieecbvospaqmbyjf"
 
 [functions.validate-image]
 verify_jwt = false

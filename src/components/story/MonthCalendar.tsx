@@ -39,6 +39,11 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
     return () => ctx.revert();
   }, [compact]);
 
+  // tooltip alinhado pra não sair do calendário nas pontas
+  const tipSide = (d: number) => {
+    const col = (d - 1 + OFFSET) % 7;
+    return col <= 1 ? "left-0" : col >= 5 ? "right-0" : "left-1/2 -translate-x-1/2";
+  };
   const charge = (d: number) => SUBS.find((s) => Number(s.day) === d);
 
   return (
@@ -75,13 +80,30 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
                 const d = i + 1;
                 const c = charge(d);
                 return (
-                  <div key={d} className={`mc-day-${d} relative flex flex-col justify-between rounded-xl border ${compact ? "h-12 p-1" : "h-[78px] p-2"}`}
+                  <div key={d} className={`mc-day-${d} group relative flex flex-col justify-between rounded-xl border ${compact ? "h-12 p-1" : "h-[78px] p-2"} ${c ? "cursor-default hover:z-30" : ""}`}
                     style={{ borderColor: "rgba(244,241,234,.06)", background: "rgba(244,241,234,.025)" }}>
                     <span className="text-[11px] tabular-nums" style={{ color: d === 16 ? MINT : "rgba(244,241,234,.5)" }}>{d}</span>
                     {c && (
-                      <div className="mc-charge flex items-end justify-between gap-1">
-                        <BrandBadge name={c.name} size={compact ? 20 : 26} />
-                        {!compact && <span className="text-[11px] font-medium tabular-nums" style={{ color: PAPER }}>{brl(c.value).replace("R$ ", "")}</span>}
+                      <div className="mc-charge flex flex-col items-start gap-1">
+                        <BrandBadge name={c.name} size={compact ? 20 : 24} />
+                        {!compact && <span className="text-[10px] font-medium leading-none tabular-nums" style={{ color: PAPER }}>{c.value.toFixed(2).replace(".", ",")}</span>}
+                      </div>
+                    )}
+                    {c && (
+                      <div className={`pointer-events-none absolute bottom-[calc(100%+8px)] z-20 w-52 translate-y-1 rounded-2xl border p-3 text-left opacity-0 shadow-2xl transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 ${tipSide(d)}`}
+                        style={{ background: "#151B18", borderColor: "rgba(244,241,234,.12)" }}>
+                        <div className="flex items-center gap-2">
+                          <BrandBadge name={c.name} size={28} />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium" style={{ color: PAPER }}>{c.name}</p>
+                            <p className="text-[11px]" style={{ color: "rgba(244,241,234,.5)" }}>Cobra todo dia {d}</p>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex items-baseline justify-between">
+                          <span className="text-lg tabular-nums" style={{ color: PAPER }}>{brl(c.value)}</span>
+                          <span className="text-[11px] tabular-nums" style={{ color: "rgba(244,241,234,.5)" }}>{brl(c.value * 12)}/ano</span>
+                        </div>
+                        <p className="mt-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>Aviso 3 dias antes, no dia {d - 3 > 0 ? d - 3 : d}</p>
                       </div>
                     )}
                   </div>

@@ -6,11 +6,11 @@ import { InstallmentsScreen, MonthScreen, NoticeScreen, Screen, ShareScreen } fr
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CHAPTERS: { k: string; t: ReactNode; d: string; screen: ReactNode; glow: string }[] = [
-  { k: "Abriu, viu", t: <>Quanto sai no mês, <i style={{ color: MINT }}>antes</i> de sair.</>, d: "Cada assinatura com o dia da cobrança e o total do mês no topo. Sem planilha.", screen: <MonthScreen />, glow: MINT },
-  { k: "Avisa antes", t: <>O aviso chega <i style={{ color: MINT }}>antes</i> da cobrança.</>, d: "Por e-mail ou WhatsApp, com quantos dias de antecedência você escolher. Dá tempo de cancelar o que não usa.", screen: <NoticeScreen play={false} />, glow: MINT },
-  { k: "Divide", t: <>Dividiu a assinatura? Cada um vê <i style={{ color: MINT }}>a sua parte</i>.</>, d: "No +Share você chama as pessoas pelo WhatsApp e marca quem já pagou.", screen: <ShareScreen />, glow: CORAL },
-  { k: "Parcelas", t: <>Toda parcela, com a data em que <i style={{ color: MINT }}>acaba</i>.</>, d: "Quanto falta pagar de cada compra e em que mês a fatura fica mais leve.", screen: <InstallmentsScreen scrubbed />, glow: MINT },
+const CHAPTERS: { k: string; t: ReactNode; d: string; screen: (pinned: boolean) => ReactNode; glow: string }[] = [
+  { k: "Abriu, viu", t: <>Quanto sai no mês, <i style={{ color: MINT }}>antes</i> de sair.</>, d: "Cada assinatura com o dia da cobrança e o total do mês no topo. Sem planilha.", screen: () => <MonthScreen />, glow: MINT },
+  { k: "Avisa antes", t: <>O aviso chega <i style={{ color: MINT }}>antes</i> da cobrança.</>, d: "Por e-mail ou WhatsApp, com quantos dias de antecedência você escolher. Dá tempo de cancelar o que não usa.", screen: () => <NoticeScreen play={false} />, glow: MINT },
+  { k: "Divide", t: <>Dividiu a assinatura? Cada um vê <i style={{ color: MINT }}>a sua parte</i>.</>, d: "No +Share você chama as pessoas pelo WhatsApp e marca quem já pagou.", screen: () => <ShareScreen />, glow: CORAL },
+  { k: "Parcelas", t: <>Toda parcela, com a data em que <i style={{ color: MINT }}>acaba</i>.</>, d: "Quanto falta pagar de cada compra e em que mês a fatura fica mais leve.", screen: (pinned) => <InstallmentsScreen scrubbed={pinned} />, glow: MINT },
 ];
 
 const Kicker = ({ n, k }: { n: number; k: string }) => (
@@ -32,21 +32,19 @@ const Pinned = () => {
       gsap.set([...texts.slice(1), ...screens.slice(1)], { autoAlpha: 0 });
       gsap.set(texts.slice(1), { y: 50 });
       gsap.set(screens.slice(1), { y: 80, scale: 0.94 });
-      // parar no meio da troca não deixa duas telas misturadas: encaixa no capítulo mais perto
-      const tl = gsap.timeline({ scrollTrigger: {
-        trigger: el, start: "top top", end: `+=${CHAPTERS.length * 90}%`, scrub: 0.6, pin: ".ds-pin",
-        snap: { snapTo: "labels", duration: { min: 0.2, max: 0.6 }, delay: 0.1, ease: "power2.inOut" },
-      } });
-      tl.addLabel("c0", 0);
+      // sem encaixe automático (prendia quem rola devagar): a tela velha sai inteira antes da nova entrar,
+      // então nenhum ponto de parada mostra duas telas misturadas; entre as trocas a tela fica parada
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top top", end: `+=${CHAPTERS.length * 90}%`, scrub: 0.4, pin: ".ds-pin" } });
+      tl.to({}, { duration: 0.35 });
       for (let i = 1; i < CHAPTERS.length; i++) {
-        tl.to(texts[i - 1], { autoAlpha: 0, y: -50, duration: 0.5 }, i)
-          .to(screens[i - 1], { autoAlpha: 0, y: -60, scale: 0.94, duration: 0.5 }, i)
-          .to(texts[i], { autoAlpha: 1, y: 0, duration: 0.5 }, i + 0.3)
-          .to(screens[i], { autoAlpha: 1, y: 0, scale: 1, duration: 0.6 }, i + 0.2)
-          .to(dots[i], { scaleX: 1, duration: 0.5 }, i)
-          .addLabel(`c${i}`, i + 0.9);
+        const t = i - 0.65;
+        tl.to(texts[i - 1], { autoAlpha: 0, y: -40, duration: 0.2 }, t)
+          .to(screens[i - 1], { autoAlpha: 0, y: -50, scale: 0.96, duration: 0.2 }, t)
+          .to(texts[i], { autoAlpha: 1, y: 0, duration: 0.22 }, t + 0.14)
+          .to(screens[i], { autoAlpha: 1, y: 0, scale: 1, duration: 0.25 }, t + 0.14)
+          .to(dots[i], { scaleX: 1, duration: 0.3 }, t);
       }
-      tl.to(gsap.utils.toArray<HTMLElement>(".ds-bar"), { width: (_k: number, b: HTMLElement) => `${b.dataset.w}%`, duration: 0.5, stagger: 0.08, ease: "power2.out" }, CHAPTERS.length - 1 + 0.4);
+      tl.to(gsap.utils.toArray<HTMLElement>(".ds-bar"), { width: (_k: number, b: HTMLElement) => `${b.dataset.w}%`, duration: 0.5, stagger: 0.08, ease: "power2.out" }, CHAPTERS.length - 1 - 0.35);
       tl.to({}, { duration: 0.3 });
     }, el);
     return () => ctx.revert();
@@ -74,7 +72,7 @@ const Pinned = () => {
           </div>
           <div className="relative h-[calc(100vh-120px)] max-h-[620px]">
             {CHAPTERS.map((c) => (
-              <div key={c.k} className="ds-screen absolute inset-0 flex items-center justify-center"><div className="w-full max-w-[440px] origin-center [@media(max-height:760px)]:scale-[.8]"><Screen glow={c.glow}>{c.screen}</Screen></div></div>
+              <div key={c.k} className="ds-screen absolute inset-0 flex items-center justify-center"><div className="w-full max-w-[440px] origin-center [@media(max-height:760px)]:scale-[.8]"><Screen glow={c.glow}>{c.screen(true)}</Screen></div></div>
             ))}
           </div>
         </div>
@@ -91,7 +89,7 @@ const Stacked = () => (
         <Kicker n={i + 1} k={c.k} />
         <h2 className="mt-5 text-[2.3rem] leading-[1.04] tracking-[-0.02em]" style={serif}>{c.t}</h2>
         <p className="mt-4 text-[16px] leading-relaxed" style={{ color: "rgba(244,241,234,.65)" }}>{c.d}</p>
-        <div className="mt-10"><Screen glow={c.glow}>{c.screen}</Screen></div>
+        <div className="mt-10"><Screen glow={c.glow}>{c.screen(false)}</Screen></div>
       </div>
     ))}
   </section>

@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { DashboardHeader } from "@/components/DashboardHeader";
-import { CountdownTimer } from "@/components/CountdownTimer";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -133,9 +132,6 @@ const Pricing = () => {
             </CardHeader>
             
             <CardContent className="space-y-6 relative z-10">
-              {/* Countdown Timer */}
-              {isAnnual && <CountdownTimer />}
-              
               {/* Preço */}
               <div className={`text-center py-6 rounded-2xl ${isAnnual ? 'bg-card/80 border border-primary/20 shadow-soft' : ''}`}>
                 {isAnnual && (

@@ -1,0 +1,3 @@
+Emojis animados: Noto Animated Emoji, Google (CC BY 4.0)
+https://googlefonts.github.io/noto-emoji-animation/
+Reduzidos para 112px.

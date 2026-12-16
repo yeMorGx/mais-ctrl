@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircleHeart, X, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +11,29 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
+/**
+ * Emoji do Noto Animated Emoji (Google, CC BY 4.0, https://googlefonts.github.io/noto-emoji-animation/).
+ * Parado mostra o SVG; no hover ou selecionado troca pelo WebP animado, que recomeça do início a cada vez.
+ */
+const reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const AnimatedEmoji = ({ name, fallback, active }: { name: string; fallback: string; active: boolean }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="text-2xl leading-8">{fallback}</span>;
+  const animated = active && !reduceMotion;
+  return (
+    <img
+      key={animated ? "a" : "s"}
+      src={`/emoji/${name}.${animated ? "webp" : "svg"}`}
+      alt=""
+      width={32}
+      height={32}
+      draggable={false}
+      onError={() => setFailed(true)}
+      className={`h-8 w-8 select-none transition-transform duration-300 ${animated ? "scale-125" : ""}`}
+    />
+  );
+};
+
 const emojis = [
   { emoji: "😍", label: "Adorei", value: "love" },
   { emoji: "😊", label: "Gostei", value: "like" },
@@ -21,6 +44,12 @@ const emojis = [
 
 export const FeedbackWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+  // baixa as animações assim que a janela abre, pra não piscar no primeiro hover
+  useEffect(() => {
+    if (!isOpen) return;
+    emojis.forEach(({ value }) => { new Image().src = `/emoji/${value}.webp`; });
+  }, [isOpen]);
   const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -126,13 +155,18 @@ export const FeedbackWidget = () => {
                     <button
                       key={value}
                       onClick={() => setSelectedEmoji(value)}
+                      onMouseEnter={() => setHovered(value)}
+                      onMouseLeave={() => setHovered(null)}
+                      onFocus={() => setHovered(value)}
+                      onBlur={() => setHovered(null)}
+                      aria-label={label}
                       className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border px-1 py-2 transition-all hover:-translate-y-0.5 ${
                         selectedEmoji === value
                           ? "border-[#1FD18A]/60 bg-[#1FD18A]/10"
                           : "border-white/5 bg-white/[.03] hover:bg-white/[.07]"
                       }`}
                     >
-                      <span className="text-2xl">{emoji}</span>
+                      <AnimatedEmoji name={value} fallback={emoji} active={hovered === value} />
                       <span className="w-full truncate text-center text-[10px] text-white/60">
                         {label}
                       </span>

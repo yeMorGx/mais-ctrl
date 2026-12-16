@@ -7,15 +7,12 @@ import { CORAL, INK, MINT, PAPER, brl, serif } from "@/components/story/chapters
 const dim = "rgba(244,241,234,.55)";
 const card = { background: "rgba(244,241,234,.05)", border: "1px solid rgba(244,241,234,.08)" };
 
-/** Tela do app desenhada no visual da landing: sem moldura de aparelho, só o vidro e o brilho. */
+/** Pedaço do app desenhado no visual da landing: um painel de vidro, sem formato de aparelho. */
 export const Screen = ({ children, glow = MINT, className = "" }: { children: ReactNode; glow?: string; className?: string }) => (
-  <div className={`relative mx-auto w-[290px] sm:w-[320px] ${className}`}>
+  <div className={`relative mx-auto w-full max-w-[400px] lg:max-w-[440px] ${className}`}>
     <div aria-hidden className="absolute -inset-10 rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${glow}40, transparent 65%)` }} />
-    <div className="relative h-[600px] overflow-hidden rounded-[2.6rem] sm:h-[640px]"
+    <div className="relative overflow-hidden rounded-[2rem] pb-5"
       style={{ background: "#0E1412", border: "1px solid rgba(244,241,234,.12)", boxShadow: "0 60px 120px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06)" }}>
-      <div className="flex items-center justify-between px-7 pt-4 text-[11px] font-medium" style={{ color: dim }}>
-        <span>09:41</span><span className="h-[18px] w-[72px] rounded-full" style={{ background: "#000" }} /><span>5G</span>
-      </div>
       {children}
     </div>
   </div>
@@ -71,10 +68,12 @@ const NOTES = [
 
 /** 02: tela de bloqueio com os avisos do MaisCtrl. */
 export const NoticeScreen = ({ play = true }: { play?: boolean }) => (
-  <div className="relative h-full" style={{ background: "linear-gradient(170deg,#163428 0%,#0E1412 50%,#1d1210 100%)" }}>
-    <p className="mt-8 text-center text-[12px]" style={{ color: "rgba(244,241,234,.7)" }}>sábado, 5 de dezembro</p>
-    <p className="text-center text-[68px] font-light leading-none tracking-tight" style={{ color: PAPER }}>09:41</p>
-    <div className="mt-8 space-y-2.5 px-3">
+  <div className="relative -mb-5 pb-5" style={{ background: "linear-gradient(170deg,#163428 0%,#0E1412 55%,#1d1210 100%)" }}>
+    <div className="flex items-baseline justify-between px-5 pt-6">
+      <p className="text-[34px] font-light leading-none tracking-tight" style={{ color: PAPER }}>09:41</p>
+      <p className="text-[12px]" style={{ color: "rgba(244,241,234,.7)" }}>sábado, 5 de dezembro</p>
+    </div>
+    <div className="mt-5 space-y-2.5 px-3">
       {NOTES.map((n, k) => (
         <motion.div key={n.t} className="flex gap-3 rounded-[1.3rem] p-3"
           initial={play ? { opacity: 0, y: -24, scale: 0.95 } : false}
@@ -89,6 +88,10 @@ export const NoticeScreen = ({ play = true }: { play?: boolean }) => (
           </div>
         </motion.div>
       ))}
+    </div>
+    <div className="mx-3 mt-3 flex items-center justify-between rounded-2xl px-4 py-3 text-[12px]" style={card}>
+      <span style={{ color: dim }}>Avisar antes de cobrar</span>
+      <span className="flex gap-1.5">{[1, 3, 7].map((d) => <span key={d} className="rounded-full px-2.5 py-1" style={d === 3 ? { background: MINT, color: INK } : { background: "rgba(244,241,234,.08)", color: PAPER }}>{d} {d === 1 ? "dia" : "dias"}</span>)}</span>
     </div>
   </div>
 );
@@ -110,18 +113,21 @@ export const ShareScreen = () => (
         <p className="mt-5 text-[11px] uppercase tracking-[0.2em]" style={{ color: dim }}>Cada um paga</p>
         <p className="text-[40px] leading-none" style={{ ...serif, color: MINT }}>R$ 8,73</p>
       </div>
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         {PEOPLE.map((p) => (
           <div key={p.n} className="flex items-center gap-3 rounded-2xl p-3" style={card}>
             <span className="grid h-8 w-8 place-items-center rounded-full text-[12px] font-semibold" style={{ background: "rgba(244,241,234,.1)", color: PAPER }}>{p.n[0]}</span>
             <p className="flex-1 text-[13px]" style={{ color: PAPER }}>{p.n}</p>
-            <span className="rounded-full px-2.5 py-1 text-[11px] font-medium" style={p.ok ? { background: "rgba(31,209,138,.15)", color: MINT } : { background: "rgba(255,91,58,.15)", color: CORAL }}>
+            <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={p.ok ? { background: "rgba(31,209,138,.15)", color: MINT } : { background: "rgba(255,91,58,.15)", color: CORAL }}>
               {p.ok ? "Pagou" : "Falta pagar"}
             </span>
           </div>
         ))}
       </div>
-          </div>
+      <div className="mt-3 flex items-center justify-center rounded-2xl py-3 text-[13px] font-semibold" style={{ background: "#25D366", color: "#062b16" }}>
+        Convidar pelo WhatsApp
+      </div>
+    </div>
   </>
 );
 
@@ -132,7 +138,7 @@ const PARCELAS = [
 ];
 
 /** 04: parcelas e quando acabam. */
-export const InstallmentsScreen = () => (
+export const InstallmentsScreen = ({ scrubbed = false }: { scrubbed?: boolean }) => (
   <>
     <Top title="Parcelas" />
     <div className="px-5 pt-6">
@@ -146,11 +152,16 @@ export const InstallmentsScreen = () => (
         <div key={x.n} className="rounded-2xl p-3.5" style={card}>
           <div className="flex justify-between text-[13px]" style={{ color: PAPER }}><span className="font-medium">{x.n}</span><span className="tabular-nums">{brl(x.v)}</span></div>
           <div className="mt-2.5 h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(244,241,234,.08)" }}>
-            <motion.div className="h-full rounded-full" style={{ background: MINT }} initial={{ width: 0 }} whileInView={{ width: `${(x.p / x.t) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }} />
+            {scrubbed
+              ? <div className="ds-bar h-full rounded-full" data-w={(x.p / x.t) * 100} style={{ background: MINT, width: 0 }} />
+              : <motion.div className="h-full rounded-full" style={{ background: MINT }} initial={{ width: 0 }} whileInView={{ width: `${(x.p / x.t) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }} />}
           </div>
           <p className="mt-1.5 text-[11px]" style={{ color: dim }}>{x.p} de {x.t} · acaba em {["jun", "mai", "abr"][PARCELAS.indexOf(x)]}/27</p>
         </div>
       ))}
+    </div>
+    <div className="mx-4 mt-2.5 rounded-2xl p-3.5" style={{ background: "rgba(31,209,138,.1)", border: "1px solid rgba(31,209,138,.3)" }}>
+      <p className="text-[13px]" style={{ color: PAPER }}>Em <b>abril de 2027</b> a fatura fica {brl(180)} mais leve.</p>
     </div>
   </>
 );

@@ -1,3 +1,4 @@
+import { brl, premiumMonthlyValue } from "@/lib/plans";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,21 +41,23 @@ export const AdminReports = () => {
   // Calculate metrics
   const totalUsers = users.length;
   const activeSubscriptions = subscriptions.filter(s => s.status === "active");
-  const premiumUsers = activeSubscriptions.filter(s => s.plan === "premium").length;
+  const premiumSubs = activeSubscriptions.filter(s => s.plan === "premium");
+  const premiumUsers = premiumSubs.length;
+  const monthlyRevenue = premiumSubs.reduce((sum, s) => sum + premiumMonthlyValue(s), 0);
   const freeUsers = totalUsers - premiumUsers;
   const conversionRate = totalUsers > 0 ? ((premiumUsers / totalUsers) * 100).toFixed(1) : "0";
 
   const exportReport = () => {
     const csv = [
       ["Relatório de Usuários e Assinaturas"],
-      ["Data", new Date().toLocaleDateString()],
+      ["Data", new Date().toLocaleDateString("pt-BR")],
       [""],
       ["Métrica", "Valor"],
       ["Total de Usuários", totalUsers],
       ["Usuários Premium", premiumUsers],
       ["Usuários Free", freeUsers],
       ["Taxa de Conversão", `${conversionRate}%`],
-      ["Receita Mensal Estimada", `${((premiumUsers * 12.49)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`],
+      ["Receita Mensal Estimada", brl(monthlyRevenue)],
     ].map(row => row.join(",")).join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
@@ -136,7 +139,7 @@ export const AdminReports = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {((premiumUsers * 12.49)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              {brl(monthlyRevenue)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               MRR (Monthly Recurring Revenue)
@@ -197,12 +200,8 @@ export const AdminReports = () => {
               <div className="flex items-center justify-between text-sm">
                 <span>Receita Média por Usuário (ARPU)</span>
                 <span className="font-semibold">
-                  R$ {totalUsers > 0 ? ((premiumUsers * 12.49) / totalUsers).toFixed(2) : "0.00"}
+                  {brl(totalUsers > 0 ? monthlyRevenue / totalUsers : 0)}
                 </span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span>Valor Vitalício do Cliente (LTV)</span>
-                <span className="font-semibold">R$ 149.88</span>
               </div>
             </div>
           </div>

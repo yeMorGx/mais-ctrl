@@ -101,7 +101,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
             </p>
             <p className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
               <Calendar className="h-3 w-3" />
-              Cadastrado em {new Date(user.created_at).toLocaleDateString()}
+              Cadastrado em {new Date(user.created_at).toLocaleDateString("pt-BR")}
             </p>
           </div>
         </div>
@@ -137,7 +137,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                       <div className="flex justify-between">
                         <span className="text-sm text-muted-foreground">Renovação:</span>
                         <span className="text-sm">
-                          {new Date(user.subscription.current_period_end).toLocaleDateString()}
+                          {new Date(user.subscription.current_period_end).toLocaleDateString("pt-BR")}
                         </span>
                       </div>
                     )}
@@ -188,7 +188,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                         <div className="flex-1">
                           <p className="font-medium">{sub.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {sub.frequency} • Renovação: {toLocalDate(sub.renewal_date).toLocaleDateString()}
+                            {sub.frequency} • Renovação: {toLocalDate(sub.renewal_date).toLocaleDateString("pt-BR")}
                           </p>
                         </div>
                         <div className="text-right">

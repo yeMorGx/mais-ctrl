@@ -88,18 +88,24 @@ export const useAllSubscriptions = () => {
         })));
       }
 
-      // Adicionar assinaturas compartilhadas onde é dono (valor = 0, pois dono não paga)
+      // Assinaturas compartilhadas onde é dono: valor cheio enquanto ninguém entrou na divisão;
+      // depois que alguém entra, o dono não soma (regra decidida pelo Gabriel em 16/12).
       if (ownedShared) {
-        combined.push(...ownedShared.map(sub => ({
+        combined.push(...ownedShared.map(sub => {
+          const hasPartner = (partners || []).some(
+            p => p.shared_subscription_id === sub.id && p.user_id !== user.id
+          );
+          return {
           id: `shared-${sub.id}`,
           name: sub.name,
-          value: 0, // Dono não paga
+          value: hasPartner ? 0 : Number(sub.total_value) || 0,
           frequency: sub.frequency,
           payment_method: sub.payment_method,
           renewal_date: sub.renewal_date,
           is_shared: true,
           total_value: Number(sub.total_value)
-        })));
+          };
+        }));
       }
 
       // Adicionar assinaturas compartilhadas onde é parceiro (valor = o que ele paga)

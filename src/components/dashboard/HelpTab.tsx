@@ -64,7 +64,7 @@ export const HelpTab = () => {
     {
       question: "Como funciona o plano +Premium?",
       answer:
-        "O plano +Premium oferece assinaturas ilimitadas, relatórios avançados, +Share e muito mais por R$ 12,49/mês (cobrado anualmente).",
+        "O plano +Premium oferece assinaturas ilimitadas, relatórios avançados, +Share e muito mais por R$ 29,90/mês ou R$ 179,90/ano (R$ 14,99/mês no anual).",
     },
     {
       question: "O que é o +Share?",

@@ -142,10 +142,10 @@ export const PlanManagement = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                 <div>
-                  <p className="font-semibold">Plano Anual</p>
-                  <p className="text-sm text-muted-foreground">R$ 12,49/mês</p>
+                  <p className="font-semibold">+Premium</p>
+                  <p className="text-sm text-muted-foreground">Mensal R$ 29,90 · Anual R$ 179,90 (R$ 14,99/mês)</p>
                 </div>
-                <p className="text-2xl font-bold">R$ 149,90/ano</p>
+                <p className="text-sm text-muted-foreground text-right">Valor e ciclo exatos<br />no portal de pagamento</p>
               </div>
               {formattedEndDate && (
                 <div className={`flex items-center gap-2 text-sm ${isCancelled ? 'text-warning dark:text-warning font-medium' : 'text-muted-foreground'}`}>

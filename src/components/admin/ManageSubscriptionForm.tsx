@@ -162,7 +162,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="free">Free (Gratuito)</SelectItem>
-                <SelectItem value="premium">+Premium (R$ 12,49/mês)</SelectItem>
+                <SelectItem value="premium">+Premium (R$ 29,90/mês ou R$ 179,90/ano)</SelectItem>
                 <SelectItem value="lifetime">Vitalícia (+Premium permanente)</SelectItem>
               </SelectContent>
             </Select>

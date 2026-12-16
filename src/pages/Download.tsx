@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import QRCode from "qrcode";
 import { AnimatePresence, motion } from "framer-motion";
-import { Apple, ArrowRight, ChevronDown, Download as DownloadIcon, FileDown, Globe, RefreshCw, Smartphone } from "lucide-react";
-import { CORAL, DEEP, INK, MINT, Nav, PAPER, sans, serif } from "@/components/story/chapters";
+import { Apple, ArrowRight, ChevronDown, Download as DownloadIcon, Globe, Smartphone } from "lucide-react";
+import { CORAL, DEEP, INK, MINT, Nav, PAPER, sans, serif, useSmoothScroll } from "@/components/story/chapters";
 import { FooterBig } from "@/components/story/FooterBig";
-import { PhoneStories, STORIES } from "@/components/download/PhoneStories";
+import { NoticeStack } from "@/components/download/AppScreens";
+import { DownloadStory } from "@/components/download/DownloadStory";
 import Silk from "@/components/reactbits/Silk";
 import { publicOrigin } from "@/lib/native";
 
@@ -85,7 +86,14 @@ const Accordion = ({ q, a }: { q: string; a: string }) => {
 
 const Download = () => {
   const platform = useMemo(detect, []);
-  const [story, setStory] = useState(0);
+  const [desktop, setDesktop] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setDesktop(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useSmoothScroll();
 
   useEffect(() => { document.title = "Baixar o MaisCtrl para Android"; }, []);
   // no celular, a barra de baixar só aparece depois que o botão do topo sai da tela
@@ -117,12 +125,12 @@ const Download = () => {
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
               className="mt-6 text-[clamp(2.7rem,6.4vw,5.6rem)] leading-[0.95] tracking-[-0.03em]" style={serif}>
-              O MaisCtrl no
-              <span className="block" style={{ color: MINT, fontStyle: "italic" }}>seu celular.</span>
+              Seu mês inteiro,
+              <span className="block" style={{ color: MINT, fontStyle: "italic" }}>no bolso.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }}
               className="mt-6 max-w-lg text-base leading-relaxed md:text-lg" style={{ color: "rgba(244,241,234,.7)" }}>
-              Assinaturas, cartões, parcelas e metas no celular. Grátis pra até 5 assinaturas.
+              Assinaturas, cartões e parcelas no celular, com aviso antes de cada cobrança. É a mesma conta do site. Grátis pra até 5 assinaturas.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }} className="mt-9">
@@ -149,34 +157,12 @@ const Download = () => {
           </div>
 
           <motion.div initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1, ease: [0.22, 1, 0.36, 1] }}>
-            <PhoneStories onIndex={setStory} />
-            <div className="mx-auto mt-6 h-12 max-w-[300px] text-center lg:max-w-[340px]">
-              <AnimatePresence mode="wait">
-                <motion.p key={story} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="text-sm" style={{ color: muted }}>
-                  {STORIES[story].t}
-                </motion.p>
-              </AnimatePresence>
-            </div>
+            <NoticeStack />
           </motion.div>
         </div>
       </section>
 
-      {/* o que tem no celular */}
-      <section className="px-5 py-16 md:px-10 md:py-24">
-        <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
-          {[
-            { i: <FileDown className="h-5 w-5" />, t: "Importa o extrato", d: "Traga o extrato do banco ou do cartão em OFX, confira a prévia e confirme. Lançamento repetido fica de fora." },
-            { i: <Smartphone className="h-5 w-5" />, t: "Feito pra tela pequena", d: "Menu embaixo, cartões lado a lado e cadastro de assinatura em três passos." },
-            { i: <RefreshCw className="h-5 w-5" />, t: "Avisa das atualizações", d: "Quando sai versão nova, o app mostra o que mudou e baixa a atualização direto." },
-          ].map((f) => (
-            <div key={f.t} className="rounded-3xl border p-6" style={{ borderColor: line, background: "rgba(244,241,234,.03)" }}>
-              <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>{f.i}</span>
-              <p className="mt-5 text-lg font-semibold">{f.t}</p>
-              <p className="mt-1.5 text-[15px] leading-relaxed" style={{ color: muted }}>{f.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <DownloadStory desktop={desktop} />
 
       {/* como instalar */}
       {platform !== "ios" && (
@@ -207,6 +193,18 @@ const Download = () => {
           </div>
         </div>
       </section>
+
+      {/* fechamento */}
+      {platform !== "ios" && (
+        <section className="px-5 pb-24 md:px-10">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-6 py-16 text-center md:py-24" style={{ background: DEEP }}>
+            <h2 className="mx-auto max-w-3xl text-[clamp(2.2rem,5vw,4.4rem)] leading-[1] tracking-[-0.02em]" style={serif}>
+              A próxima cobrança <i style={{ color: MINT }}>não vai</i> te pegar de surpresa.
+            </h2>
+            <div className="mt-10 flex justify-center"><ApkButton /></div>
+          </div>
+        </section>
+      )}
 
       <FooterBig />
 

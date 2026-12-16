@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft, ArrowRight, Banknote, Check, CreditCard, FileText, HandCoins, Heart, Landmark, LayoutGrid, Loader2, Minus, Plus, Receipt, Repeat, User, Users, X,
-} from "lucide-react";
+  ArrowLeft, ArrowRight, Banknote, Check, CreditCard, FileText, HandCoins, Heart, Landmark, LayoutGrid, Loader2, Minus, Plus, Receipt, Repeat, User, Users, X, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { LogoMark } from "@/components/Logo";
 import { BrandBadge } from "@/components/story/brands";
+import { resendConfirmation } from "@/components/auth/resendConfirmation";
 import { CORAL, DEEP, INK, MINT, PAPER, brl, sans, serif } from "@/components/story/chapters";
 import { Field, PasswordInput, PrimaryButton, TextInput, safeRedirect } from "@/components/auth/AuthShell";
 import { StrengthHint } from "@/components/auth/ResetPasswordDialog";
@@ -413,6 +413,8 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
   const [pass, setPass] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resent, setResent] = useState<"idle" | "sending" | "sent" | "fail">("idle");
   const strong = passwordStrength(pass).strength >= 80;
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -426,10 +428,29 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
     setLoading(true);
     // renda e investimento não vão pro perfil de login (que viaja no token): vão pra user_dashboard_prefs depois do login
     const { subs: _subs, income: _income, invest: _invest, ...answers } = a;
-    const res = (await signUp(email, pass, data.get("name") as string, redirect, fromInvite ? {} : { onboarding: { ...answers, subs: a.subs.map((x) => x.name), at: new Date().toISOString() } })) as { error?: unknown } | undefined;
+    const res = (await signUp(email, pass, data.get("name") as string, redirect, fromInvite ? {} : { onboarding: { ...answers, subs: a.subs.map((x) => x.name), at: new Date().toISOString() } })) as { error?: unknown; needsConfirmation?: boolean } | undefined;
     setLoading(false);
     if (!res?.error) sessionStorage.removeItem(STATE_KEY);
+    if (!res?.error && res?.needsConfirmation) setSentTo(email);
   };
+
+  if (sentTo) {
+    return (
+      <div className="mx-auto w-full max-w-[420px]">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl" style={{ background: MINT, color: INK }}><MailCheck className="h-7 w-7" /></span>
+        <Q kicker="Falta um passo" title="Confirme seu e-mail" sub={`Mandamos um link pra ${sentTo}. Abra o e-mail e toque em confirmar. Depois é só entrar, e o seu painel já vai estar montado.`} />
+        <p className="text-sm" style={{ color: "rgba(244,241,234,.6)" }}>Não chegou? Olhe a caixa de spam ou promoções.</p>
+        <div className="mt-6 flex flex-col gap-3">
+          <Link to={fromInvite ? `/auth?redirect=${encodeURIComponent(redirect)}` : "/auth"} className="inline-flex items-center justify-center rounded-full px-6 py-3.5 font-semibold" style={{ background: MINT, color: INK }}>Já confirmei, entrar</Link>
+          <button type="button" disabled={resent === "sending" || resent === "sent"}
+            onClick={async () => { setResent("sending"); setResent((await resendConfirmation(sentTo, redirect)) ? "fail" : "sent"); }}
+            className="rounded-full border px-6 py-3.5 text-sm disabled:opacity-60" style={{ borderColor: "rgba(244,241,234,.2)" }}>
+            {resent === "sent" ? "Link enviado de novo" : resent === "sending" ? "Enviando..." : resent === "fail" ? "Não deu pra enviar. Tentar de novo" : "Reenviar o link"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-[420px]">

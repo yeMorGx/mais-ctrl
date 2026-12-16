@@ -64,13 +64,11 @@ export const useAuth = () => {
         console.error('Failed to send welcome notification:', notifError);
       }
 
-      toast({
-        title: "Conta criada com sucesso!",
-        description: "Você já pode começar a usar o +Ctrl",
-      });
+      // sem sessão = o Supabase exige confirmar o e-mail antes de entrar; quem chamou mostra o aviso
+      if (!data.session) return { data, error: null, needsConfirmation: true };
 
       navigate(next);
-      return { data, error: null };
+      return { data, error: null, needsConfirmation: false };
     } catch (error: any) {
       toast({
         title: "Erro ao criar conta",

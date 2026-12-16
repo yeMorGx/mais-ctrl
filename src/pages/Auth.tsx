@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, MailCheck } from "lucide-react";
+import { isUnconfirmed, resendConfirmation } from "@/components/auth/resendConfirmation";
 import { useAuth } from "@/hooks/useAuth";
 import { AuthShell, Field, PasswordInput, PrimaryButton, TextButton, TextInput, safeRedirect } from "@/components/auth/AuthShell";
 import { ResetPasswordDialog } from "@/components/auth/ResetPasswordDialog";
@@ -15,7 +16,8 @@ const Auth = () => {
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<false | "wrong" | "unconfirmed">(false);
+  const [resent, setResent] = useState<"idle" | "sending" | "sent" | "fail">("idle");
   const [forgot, setForgot] = useState(false);
 
   useEffect(() => {
@@ -28,7 +30,8 @@ const Auth = () => {
     setError(false);
     const password = new FormData(e.currentTarget).get("password") as string;
     const result = await signIn(email, password);
-    if (result.error) setError(true);
+    if (result.error) setError(isUnconfirmed(result.error) ? "unconfirmed" : "wrong");
+    setResent("idle");
     setLoading(false);
   };
 
@@ -55,7 +58,18 @@ const Auth = () => {
           <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Sua senha" required onChange={() => setError(false)} />
         </Field>
 
-        {error && (
+        {error === "unconfirmed" && (
+          <div role="alert" className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "rgba(31,209,138,.35)", background: "rgba(31,209,138,.08)", color: "#BFF3DC" }}>
+            <p className="flex items-center gap-2 font-semibold"><MailCheck className="h-4 w-4" /> Confirme seu e-mail pra entrar</p>
+            <p className="mt-1">Mandamos um link pra <b>{email}</b> quando você criou a conta. Abra o e-mail (olhe também o spam) e toque em confirmar.</p>
+            <button type="button" disabled={resent === "sending" || resent === "sent"}
+              onClick={async () => { setResent("sending"); setResent((await resendConfirmation(email, redirect)) ? "fail" : "sent"); }}
+              className="mt-2 font-medium underline underline-offset-2 disabled:no-underline disabled:opacity-70">
+              {resent === "sent" ? "Link enviado de novo" : resent === "sending" ? "Enviando..." : resent === "fail" ? "Não deu pra enviar agora. Tentar de novo" : "Reenviar o link"}
+            </button>
+          </div>
+        )}
+        {error === "wrong" && (
           <p role="alert" className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "rgba(255,91,58,.35)", background: "rgba(255,91,58,.08)", color: "#FFB4A3" }}>
             E-mail ou senha incorretos. Confira e tente de novo, ou{" "}
             <button type="button" onClick={() => setForgot(true)} className="font-medium underline underline-offset-2">recupere a senha</button>.

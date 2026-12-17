@@ -62,8 +62,9 @@ const Pricing = () => {
   const monthlyPrice = 29.90;
   const annualPrice = 14.99;
   const annualTotal = 179.90;
-  const originalAnnualTotal = 249.90;
-  const savings = Math.round(((originalAnnualTotal - annualTotal) / originalAnnualTotal) * 100);
+  // Desconto real do anual: 12 × R$ 29,90 = R$ 358,80 contra R$ 179,90 → 50%
+  const savings = Math.round((1 - annualTotal / (monthlyPrice * 12)) * 100);
+  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   return (
     <div className="min-h-screen bg-gradient-hero">
@@ -127,29 +128,22 @@ const Pricing = () => {
                 Plano {isAnnual ? 'Anual' : 'Mensal'}
               </CardTitle>
               <CardDescription className="text-base">
-                {isAnnual ? 'Melhor custo-benefício • Economize 58%' : 'Pague mês a mês, sem compromisso'}
+                {isAnnual ? `Melhor custo-benefício • Economize ${savings}%` : 'Pague mês a mês, sem compromisso'}
               </CardDescription>
             </CardHeader>
             
             <CardContent className="space-y-6 relative z-10">
               {/* Preço */}
               <div className={`text-center py-6 rounded-2xl ${isAnnual ? 'bg-card/80 border border-primary/20 shadow-soft' : ''}`}>
-                {isAnnual && (
-                  <div className="mb-3">
-                    <span className="text-2xl text-muted-foreground line-through">
-                      R$ {originalAnnualTotal.toFixed(2)}
-                    </span>
-                  </div>
-                )}
                 <div className="flex items-baseline justify-center gap-2 mb-2">
                   <span className={`text-6xl font-bold ${isAnnual ? 'bg-gradient-primary bg-clip-text text-transparent' : ''}`}>
-                    R$ {isAnnual ? annualPrice.toFixed(2) : monthlyPrice.toFixed(2)}
+                    {brl(isAnnual ? annualPrice : monthlyPrice)}
                   </span>
                   <span className="text-muted-foreground text-lg">/mês</span>
                 </div>
                 {isAnnual && (
                   <p className="text-sm text-muted-foreground">
-                    Equivale a <span className="font-semibold text-green-600 dark:text-green-400">R$ {annualTotal.toFixed(2)}/ano</span>
+                    Equivale a <span className="font-semibold text-green-600 dark:text-green-400">{brl(annualTotal)}/ano</span>
                   </p>
                 )}
               </div>
@@ -158,7 +152,7 @@ const Pricing = () => {
               {isAnnual && (
                 <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-2 border-green-500/30 rounded-xl p-4">
                   <p className="text-center font-bold text-green-600 dark:text-green-400 flex items-center justify-center gap-2">
-                    💰 Economize {savings}% com a promoção!
+                    💰 Economize {savings}% em relação ao mensal ({brl(monthlyPrice * 12)} por ano)
                   </p>
                 </div>
               )}

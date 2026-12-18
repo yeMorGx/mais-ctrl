@@ -10,6 +10,8 @@ interface Subscription {
   name: string;
   value: number;
   renewal_date: string;
+  plan_to_cancel?: boolean;
+  next_value?: number | null;
 }
 
 interface AlertsPanelProps {
@@ -107,13 +109,20 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                           ? "Vence hoje!"
                           : `Vence em ${alert.daysUntil} dia(s)`}
                       </p>
+                      {alert.plan_to_cancel ? (
+                        <p className="mt-0.5 text-xs font-medium text-warning">Você ia só testar: cancele antes da cobrança.</p>
+                      ) : alert.next_value && Number(alert.next_value) !== Number(alert.value) ? (
+                        <p className="mt-0.5 text-xs font-medium text-warning">
+                          Vai cobrar {Number(alert.next_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}, não mais {Number(alert.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                   <Badge
                     variant={alert.urgency === "critical" ? "destructive" : "secondary"}
                     className="font-bold"
                   >
-                    {(alert.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                    {Number(alert.next_value || alert.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </Badge>
                 </div>
               );

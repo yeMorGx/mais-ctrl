@@ -158,12 +158,24 @@ serve(async (req) => {
     };
 
     // Aviso genérico de vencimento: antecipado (dias escolhidos pelo usuário) ou "venceu ontem" (só se allowLate).
-    type Due = { userId: string; label: string; kind: string; days: number; dateIso: string; value?: number | null; allowLate?: boolean; foot?: string };
+    // cancel: a pessoa quer cancelar antes de pagar (o lembrete pede para cancelar, não para pagar).
+    type Due = { userId: string; label: string; kind: string; days: number; dateIso: string; value?: number | null; allowLate?: boolean; foot?: string; cancel?: boolean };
     const notifyDue = async (d: Due) => {
       const prefs = getUserPrefs(d.userId);
       const name = userProfiles.get(d.userId)?.full_name || 'Cliente';
       const amount = d.value != null && Number(d.value) > 0 ? ` (${brl(Number(d.value))})` : '';
-      if (prefs.reminder_days.includes(d.days)) {
+      if (d.cancel && prefs.reminder_days.includes(d.days)) {
+        const html = page(name, '#FEF3C7',
+          `<p style="margin: 0; font-size: 16px;"><strong>✋ Hora de cancelar: ${d.label}</strong></p>
+           <p style="margin: 10px 0 0 0;">Você marcou que ia só testar. A próxima cobrança${amount} é <strong>${whenText(d.days)}</strong> (${formatDate(d.dateIso)}).</p>
+           <p style="margin: 5px 0 0 0;">Cancele antes dessa data para não ser cobrado.</p>`,
+          'Se resolveu continuar, desmarque essa opção na assinatura dentro do +Ctrl.');
+        totalNotifications += await sendNotifications(d.userId,
+          `✋ Cancele ${d.label} antes de ${whenText(d.days)}`, html,
+          `+Ctrl: você ia só testar ${d.label}. A cobrança${amount} é ${whenText(d.days)} (${formatDate(d.dateIso)}). Cancele antes para não pagar.`);
+      } else if (d.cancel) {
+        return;
+      } else if (prefs.reminder_days.includes(d.days)) {
         const html = page(name, '#DBEAFE',
           `<p style="margin: 0; font-size: 16px;"><strong>🔔 Lembrete de vencimento: ${d.kind}</strong></p>
            <p style="margin: 10px 0 0 0;"><strong>${d.label}</strong>${amount} vence <strong>${whenText(d.days)}</strong>.</p>
@@ -207,9 +219,18 @@ serve(async (req) => {
 
     // 2. Assinaturas pessoais
     logStep("Checking dashboard subscriptions expiring");
-    const { data: personalSubs } = await supabase.from('subscriptions').select('id, user_id, name, value, renewal_date').eq('is_active', true);
+    const { data: personalSubs } = await supabase.from('subscriptions')
+      .select('id, user_id, name, value, next_value, plan_to_cancel, trial_end_date, renewal_date').eq('is_active', true);
     for (const s of personalSubs || []) {
-      await notifyDue({ userId: s.user_id, label: s.name, kind: 'Assinatura', days: daysFromToday(s.renewal_date), dateIso: s.renewal_date, value: s.value, allowLate: true });
+      // Em teste grátis, a primeira cobrança é no fim do teste.
+      const trialIso = s.trial_end_date ? String(s.trial_end_date).slice(0, 10) : null;
+      const dateIso = trialIso && daysFromToday(trialIso) >= 0 ? trialIso : s.renewal_date;
+      const changes = s.next_value != null && Number(s.next_value) !== Number(s.value);
+      await notifyDue({
+        userId: s.user_id, label: s.name, kind: 'Assinatura', days: daysFromToday(dateIso), dateIso,
+        value: changes ? s.next_value : s.value, allowLate: !s.plan_to_cancel, cancel: !!s.plan_to_cancel,
+        foot: changes ? `O valor muda: passa de ${brl(Number(s.value))} para ${brl(Number(s.next_value))}. Se não quiser continuar nesse preço, cancele antes.` : undefined,
+      });
     }
 
     // 3. Assinaturas compartilhadas (aviso para o responsável)

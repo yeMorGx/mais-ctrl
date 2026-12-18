@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
-import { Share2, FlaskConical, Infinity as InfinityIcon } from "lucide-react";
+import { Share2, FlaskConical, Ban, Infinity as InfinityIcon } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,8 @@ interface Subscription {
   is_shared?: boolean;
   trial_end_date?: string | null;
   website?: string | null;
+  plan_to_cancel?: boolean;
+  next_value?: number | null;
 }
 
 export interface PremiumPlanCard {
@@ -241,9 +243,14 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         .eq("id", realId);
       error = result.error;
     } else {
+      // Pagou de novo: o valor novo passa a valer e o plano de cancelar deixa de existir.
       const result = await supabase
         .from("subscriptions")
-        .update({ renewal_date: format(nextRenewalDate, 'yyyy-MM-dd') })
+        .update({
+          renewal_date: format(nextRenewalDate, 'yyyy-MM-dd'),
+          ...(subscription.next_value ? { value: subscription.next_value, next_value: null } : {}),
+          ...(subscription.plan_to_cancel ? { plan_to_cancel: false } : {}),
+        })
         .eq("id", realId);
       error = result.error;
     }
@@ -302,6 +309,12 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                           Em teste{trialDaysLeft > 0 ? ` · ${trialDaysLeft}d` : ''}
                         </Badge>
                       )}
+                      {sub.plan_to_cancel && (
+                        <Badge className="text-xs flex items-center gap-1 bg-warning/15 text-warning border border-transparent hover:bg-warning/20">
+                          <Ban className="w-3 h-3" />
+                          Cancelar até {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "dd/MM", { locale: ptBR })}
+                        </Badge>
+                      )}
                       {sub.is_shared && (
                         <Badge variant="secondary" className="text-xs flex items-center gap-1">
                           <Share2 className="w-3 h-3" />
@@ -328,6 +341,11 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                     <Badge variant="secondary" className="text-xs mt-1">
                       {getFrequencyLabel(sub.frequency)}
                     </Badge>
+                    {!sub.plan_to_cancel && sub.next_value && Number(sub.next_value) !== Number(sub.value) && (
+                      <p className="mt-1 text-xs text-warning">
+                        Depois: {Number(sub.next_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex gap-2">

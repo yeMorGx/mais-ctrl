@@ -15,6 +15,7 @@ import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { cleanDomain } from "@/lib/brandCatalog";
 import { cn } from "@/lib/utils";
 import { DateInput } from "@/components/hero/DateInput";
+import { Switch } from "@/components/ui/switch";
 
 interface Subscription {
   id: string;
@@ -24,6 +25,8 @@ interface Subscription {
   payment_method: string;
   renewal_date: string;
   website?: string | null;
+  plan_to_cancel?: boolean | null;
+  next_value?: number | null;
 }
 
 interface EditSubscriptionDialogProps {
@@ -52,6 +55,8 @@ export const EditSubscriptionDialog = ({
   const [name, setName] = useState<string>("");
   const [brandOpen, setBrandOpen] = useState(false);
   const [website, setWebsite] = useState("");
+  const [planToCancel, setPlanToCancel] = useState(false);
+  const [nextValue, setNextValue] = useState("");
 
   useEffect(() => {
     if (subscription) {
@@ -59,6 +64,8 @@ export const EditSubscriptionDialog = ({
       setPaymentMethod(subscription.payment_method);
       setName(subscription.name);
       setWebsite(subscription.website ?? "");
+      setPlanToCancel(!!subscription.plan_to_cancel);
+      setNextValue(subscription.next_value ? String(subscription.next_value) : "");
     }
   }, [subscription]);
 
@@ -85,6 +92,8 @@ export const EditSubscriptionDialog = ({
         .update({
           name,
           website: cleanDomain(website),
+          plan_to_cancel: planToCancel,
+          next_value: !planToCancel && parseFloat(nextValue) > 0 && parseFloat(nextValue) !== value ? parseFloat(nextValue) : null,
           value,
           frequency,
           payment_method: paymentMethod,
@@ -261,6 +270,22 @@ export const EditSubscriptionDialog = ({
                 <SelectItem value="boleto">Boleto</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="space-y-3 rounded-xl bg-muted/30 p-3">
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                Vou cancelar antes da próxima cobrança
+                <span className="block text-xs text-muted-foreground">Paguei só para testar. Vamos te lembrar de cancelar.</span>
+              </span>
+              <Switch checked={planToCancel} onCheckedChange={setPlanToCancel} />
+            </label>
+            {!planToCancel && (
+              <div className="space-y-1.5">
+                <Label htmlFor="next-value">Valor das próximas cobranças <span className="font-normal text-muted-foreground">(se mudar)</span></Label>
+                <Input id="next-value" type="number" step="0.01" min="0.01" placeholder="Igual ao atual" value={nextValue} onChange={(e) => setNextValue(e.target.value)} />
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">

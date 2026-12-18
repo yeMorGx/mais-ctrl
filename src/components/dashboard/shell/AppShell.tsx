@@ -533,18 +533,12 @@ export const PageHeader = ({ section, sub, onSub, actions, showTitle = true }: {
   actions?: ReactNode;
   showTitle?: boolean;
 }) => (
-  <div className="mb-8">
-    {showTitle && (
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[2.3rem] leading-none tracking-[-0.015em] text-foreground sm:text-[2.75rem]" style={serif}>{section.label}</h1>
-          {section.hint && <p className="mt-2 text-[15px] text-muted-foreground">{section.hint}</p>}
-        </div>
-        {actions}
-      </div>
-    )}
+  <div className={cn((actions || (section.subs && onSub)) && "mb-6")}>
+    {/* Sem título visível: a tela já está marcada no menu. O h1 fica só para leitores de tela. */}
+    {showTitle && <h1 className="sr-only">{section.label}</h1>}
+    {showTitle && actions && <div className="flex flex-wrap justify-end gap-3">{actions}</div>}
     {section.subs && onSub && (
-      <div className={cn("flex gap-1 overflow-x-auto border-b border-border", showTitle && "mt-6")} role="tablist">
+      <div className={cn("flex gap-1 overflow-x-auto border-b border-border", showTitle && actions && "mt-4")} role="tablist">
         {section.subs.map((s) => {
           const on = s.key === sub;
           return (

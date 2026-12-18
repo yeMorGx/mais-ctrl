@@ -8,7 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Gift, ChevronLeft, ChevronRight, Check, Sparkles, CreditCard, FlaskConical, X } from "lucide-react";
+import { CalendarDays, Gift, ChevronLeft, ChevronRight, Check, Sparkles, CreditCard, FlaskConical, Ban } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { DateInput } from "@/components/hero/DateInput";
@@ -43,7 +44,7 @@ const getRenewalLabel = (frequency: string, date: string): string => {
 const STEPS = [
   { id: 1, title: "Básico", icon: Sparkles, desc: "Nome e valor" },
   { id: 2, title: "Cobrança", icon: CreditCard, desc: "Forma e ciclo" },
-  { id: 3, title: "Teste", icon: FlaskConical, desc: "Período grátis" },
+  { id: 3, title: "Uso", icon: FlaskConical, desc: "Teste e próximas cobranças" },
   { id: 4, title: "Revisão", icon: Check, desc: "Confirmar" },
 ];
 
@@ -59,12 +60,18 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
   const [frequency, setFrequency] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const [renewalDate, setRenewalDate] = useState("");
-  const [hasTrial, setHasTrial] = useState<boolean | null>(null);
+  // Como a pessoa está usando: assinante normal, teste grátis ou pagou só para testar.
+  const [usage, setUsage] = useState<Usage | null>(null);
   const [trialEndDate, setTrialEndDate] = useState("");
+  const [cancelAfterTrial, setCancelAfterTrial] = useState(false);
+  const [sameValue, setSameValue] = useState<boolean | null>(null);
+  const [nextValue, setNextValue] = useState("");
+  const hasTrial = usage === "trial";
+  const planToCancel = usage === "paid_test" || (usage === "trial" && cancelAfterTrial);
 
   const reset = () => {
     setStep(1); setName(""); setWebsite(""); setValue(""); setFrequency(""); setPaymentMethod("");
-    setRenewalDate(""); setHasTrial(null); setTrialEndDate("");
+    setRenewalDate(""); setUsage(null); setTrialEndDate(""); setCancelAfterTrial(false); setSameValue(null); setNextValue("");
   };
 
   const handleClose = (o: boolean) => {
@@ -103,7 +110,11 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
   const canAdvance = () => {
     if (step === 1) return name.trim().length > 0 && parseFloat(value) > 0;
     if (step === 2) return frequency && paymentMethod && renewalDate;
-    if (step === 3) return hasTrial !== null && (!hasTrial || trialEndDate);
+    if (step === 3) {
+      if (!usage || (hasTrial && !trialEndDate)) return false;
+      if (planToCancel) return true;
+      return sameValue === true || (sameValue === false && parseFloat(nextValue) > 0);
+    }
     return true;
   };
 
@@ -125,6 +136,8 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
         payment_method: paymentMethod,
         renewal_date: renewalDate,
         trial_end_date: hasTrial && trialEndDate ? new Date(trialEndDate).toISOString() : null,
+        plan_to_cancel: planToCancel,
+        next_value: !planToCancel && sameValue === false && parseFloat(nextValue) > 0 ? parseFloat(nextValue) : null,
       });
       if (error) throw error;
       toast({ title: hasTrial ? "Assinatura em teste adicionada!" : "Assinatura adicionada!", description: `${name} foi cadastrada com sucesso.` });
@@ -249,40 +262,29 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
               )}
 
               {step === 3 && (
-                <div className="space-y-4">
-                  <div className="text-center space-y-2 py-2">
-                    <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-primary/10">
-                      <Gift className="h-6 w-6 text-primary" />
+                <div className="space-y-5">
+                  <div className="space-y-2">
+                    <Label>Como você está usando?</Label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {USAGE_OPTIONS.map((o) => {
+                        const Icon = o.icon;
+                        return (
+                          <button
+                            key={o.id}
+                            type="button"
+                            onClick={() => { setUsage(o.id); if (o.id !== "trial") { setTrialEndDate(""); setCancelAfterTrial(false); } }}
+                            className={cn(
+                              "p-3 rounded-xl border-2 transition-all text-left hover:border-primary/50",
+                              usage === o.id ? "border-primary bg-primary/5" : "border-border"
+                            )}
+                          >
+                            <Icon className={cn("h-5 w-5 mb-2", usage === o.id ? "text-primary" : "text-muted-foreground")} />
+                            <div className="text-sm font-medium leading-tight">{o.title}</div>
+                            <div className="mt-0.5 text-xs text-muted-foreground leading-tight">{o.desc}</div>
+                          </button>
+                        );
+                      })}
                     </div>
-                    <h3 className="font-semibold text-lg">Esta assinatura está em teste grátis?</h3>
-                    <p className="text-sm text-muted-foreground">Vamos te avisar antes da cobrança começar.</p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => { setHasTrial(false); setTrialEndDate(""); }}
-                      className={cn(
-                        "p-4 rounded-lg border-2 transition-all text-left hover:border-primary/50",
-                        hasTrial === false ? "border-primary bg-primary/5" : "border-border"
-                      )}
-                    >
-                      <X className="h-5 w-5 mb-2 text-muted-foreground" />
-                      <div className="font-medium">Não</div>
-                      <div className="text-xs text-muted-foreground">Já estou pagando</div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHasTrial(true)}
-                      className={cn(
-                        "p-4 rounded-lg border-2 transition-all text-left hover:border-primary/50",
-                        hasTrial === true ? "border-primary bg-primary/5" : "border-border"
-                      )}
-                    >
-                      <Gift className="h-5 w-5 mb-2 text-primary" />
-                      <div className="font-medium">Sim, em teste</div>
-                      <div className="text-xs text-muted-foreground">Ainda não fui cobrado</div>
-                    </button>
                   </div>
 
                   <AnimatePresence>
@@ -291,9 +293,9 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="space-y-2 overflow-hidden"
+                        className="overflow-hidden"
                       >
-                        <div className="p-4 rounded-lg border border-dashed border-primary/40 bg-primary/5 space-y-3">
+                        <div className="p-4 rounded-xl border border-dashed border-primary/40 bg-primary/5 space-y-3">
                           <Label htmlFor="trial-end">Quando termina o período de teste?</Label>
                           <DateInput
                             id="trial-end"
@@ -307,11 +309,47 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                               Faltam {trialDaysLeft} {trialDaysLeft === 1 ? "dia" : "dias"} de teste
                             </div>
                           )}
-                          <p className="text-xs text-muted-foreground">Enviaremos uma notificação 3 dias antes do fim do teste.</p>
+                          <label className="flex items-center justify-between gap-3 pt-1 text-sm">
+                            <span>Quero cancelar antes de começar a pagar</span>
+                            <Switch checked={cancelAfterTrial} onCheckedChange={setCancelAfterTrial} />
+                          </label>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
+
+                  {usage && planToCancel && (
+                    <div className="flex items-start gap-2 p-3 rounded-xl bg-warning/10">
+                      <Ban className="h-4 w-4 text-warning mt-0.5 shrink-0" />
+                      <p className="text-xs text-warning">
+                        Vamos te lembrar de cancelar antes da {hasTrial ? "primeira cobrança" : "próxima cobrança"}.
+                      </p>
+                    </div>
+                  )}
+
+                  {usage && !planToCancel && (
+                    <div className="space-y-2">
+                      <Label>As próximas cobranças são do mesmo valor?</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" onClick={() => { setSameValue(true); setNextValue(""); }}
+                          className={cn("p-3 rounded-xl border-2 text-left text-sm font-medium transition-all hover:border-primary/50", sameValue === true ? "border-primary bg-primary/5" : "border-border")}>
+                          Sim, {parseFloat(value) > 0 ? brl(parseFloat(value)) : "o mesmo"}
+                        </button>
+                        <button type="button" onClick={() => setSameValue(false)}
+                          className={cn("p-3 rounded-xl border-2 text-left text-sm font-medium transition-all hover:border-primary/50", sameValue === false ? "border-primary bg-primary/5" : "border-border")}>
+                          Não, o valor muda
+                          <span className="block text-xs font-normal text-muted-foreground">Promoção ou desconto</span>
+                        </button>
+                      </div>
+                      {sameValue === false && (
+                        <div className="space-y-2 pt-1">
+                          <Label htmlFor="next-value">Valor a partir da próxima cobrança (R$)</Label>
+                          <Input id="next-value" type="number" step="0.01" min="0.01" placeholder="Ex.: 39,90" value={nextValue} onChange={(e) => setNextValue(e.target.value)} />
+                          <p className="text-xs text-muted-foreground">Vamos avisar antes da cobrança no valor novo, para você decidir se continua.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -329,9 +367,13 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                       label="Período de teste"
                       value={hasTrial && trialEndDate
                         ? `Termina em ${new Date(trialEndDate).toLocaleDateString('pt-BR')} (${trialDaysLeft}d)`
-                        : "Não"}
-                      highlight={!!hasTrial}
+                        : usage === "paid_test" ? "Paguei para testar" : "Não"}
+                      highlight={!!hasTrial || usage === "paid_test"}
                     />
+                    {planToCancel && <Row label="Depois" value="Vou cancelar" highlight />}
+                    {!planToCancel && sameValue === false && parseFloat(nextValue) > 0 && (
+                      <Row label="Próximas cobranças" value={brl(parseFloat(nextValue))} highlight />
+                    )}
                   </div>
                   {hasTrial && (
                     <div className="flex items-start gap-2 p-3 rounded-md bg-warning/10">
@@ -367,6 +409,14 @@ const Row = ({ label, value, highlight }: { label: string; value: string; highli
     <span className={cn("font-medium text-right", highlight && "text-primary")}>{value || "—"}</span>
   </div>
 );
+
+type Usage = "regular" | "trial" | "paid_test";
+const USAGE_OPTIONS: { id: Usage; title: string; desc: string; icon: typeof Gift }[] = [
+  { id: "regular", title: "Já assino", desc: "Pago normalmente", icon: Check },
+  { id: "trial", title: "Teste grátis", desc: "Ainda não paguei", icon: Gift },
+  { id: "paid_test", title: "Paguei para testar", desc: "Não vou continuar", icon: Ban },
+];
+const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const frequencyLabel = (f: string) => ({ daily: "Diária", weekly: "Semanal", monthly: "Mensal", quarterly: "Trimestral", annual: "Anual" }[f] || f);
 const paymentLabel = (p: string) => ({ credit: "Cartão de Crédito", debit: "Cartão de Débito", pix: "PIX", boleto: "Boleto" }[p] || p);

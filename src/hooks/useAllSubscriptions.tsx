@@ -13,6 +13,8 @@ export interface CombinedSubscription {
   total_value?: number;
   trial_end_date?: string | null;
   website?: string | null;
+  plan_to_cancel?: boolean;
+  next_value?: number | null;
 }
 
 export const useAllSubscriptions = () => {
@@ -86,7 +88,9 @@ export const useAllSubscriptions = () => {
           renewal_date: sub.renewal_date,
           is_shared: false,
           trial_end_date: sub.trial_end_date,
-          website: sub.website
+          website: sub.website,
+          plan_to_cancel: sub.plan_to_cancel,
+          next_value: sub.next_value != null ? Number(sub.next_value) : null
         })));
       }
 

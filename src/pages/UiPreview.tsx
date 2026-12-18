@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input";
 import { CoupleOnboarding } from "@/components/couple/CoupleOnboarding";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
+import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDialog";
+import { SubscriptionList } from "@/components/dashboard/SubscriptionList";
+import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 
 const ds = (d: number) => {
   const x = new Date(); x.setDate(x.getDate() + d);
@@ -34,6 +37,12 @@ const DEMO = [
   },
 ];
 
+const SUBS = [
+  { id: "x1", name: "ElevenLabs", value: 6.38, frequency: "monthly", payment_method: "credit", renewal_date: ds(2), plan_to_cancel: true, next_value: null },
+  { id: "x2", name: "Netflix", value: 19.9, frequency: "monthly", payment_method: "credit", renewal_date: ds(5), plan_to_cancel: false, next_value: 44.9 },
+  { id: "x3", name: "Spotify", value: 21.9, frequency: "monthly", payment_method: "pix", renewal_date: ds(20), plan_to_cancel: false, next_value: null },
+];
+
 export default function UiPreview() {
   const confirm = useConfirm();
   const [date, setDate] = useState(ds(5));
@@ -41,6 +50,7 @@ export default function UiPreview() {
   const [answer, setAnswer] = useState("");
   const [bname, setBname] = useState("");
   const [bsite, setBsite] = useState("");
+  const [addOpen, setAddOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.add("app-theme", "dark");
@@ -51,6 +61,12 @@ export default function UiPreview() {
     <div className="min-h-screen bg-background p-6 text-foreground">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div id="subs" className="space-y-4">
+          <Button onPress={() => setAddOpen(true)}>Nova assinatura (teste)</Button>
+          <AddSubscriptionDialog open={addOpen} onOpenChange={setAddOpen} onSuccess={() => {}} />
+          <SubscriptionList onUpdate={() => {}} showEdit subscriptions={SUBS} />
+          <AlertsPanel subscriptions={SUBS} />
+        </div>
         <div id="logos" className="space-y-4 rounded-3xl bg-card p-5">
           <div className="flex flex-wrap gap-3">
             {["ElevenLabs", "Claude", "Midjourney", "Hostinger", "Academia", "Aluguel", "Spotify", "Crunchyroll"].map((n) => (

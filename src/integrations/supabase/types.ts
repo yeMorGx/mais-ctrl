@@ -1644,7 +1644,9 @@ export type Database = {
           id: string
           is_active: boolean | null
           name: string
+          next_value: number | null
           payment_method: string
+          plan_to_cancel: boolean
           renewal_date: string
           trial_end_date: string | null
           updated_at: string | null
@@ -1658,7 +1660,9 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name: string
+          next_value?: number | null
           payment_method: string
+          plan_to_cancel?: boolean
           renewal_date: string
           trial_end_date?: string | null
           updated_at?: string | null
@@ -1672,7 +1676,9 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name?: string
+          next_value?: number | null
           payment_method?: string
+          plan_to_cancel?: boolean
           renewal_date?: string
           trial_end_date?: string | null
           updated_at?: string | null

@@ -213,12 +213,48 @@ const APP_ICONS: Record<string, string> = {
   "playstation": "playstation", "ps plus": "playstation", "ps+": "playstation", "spotify": "spotify", "uber": "uber",
   "xbox": "xbox", "xbox game pass": "xbox", "game pass": "xbox", "youtube": "youtube", "youtube premium": "youtube",
 };
+const appIconKey = (n: string) =>
+  APP_ICONS[n] ? n : Object.keys(APP_ICONS)
+    .filter((k) => k.length > 2 && n.startsWith(k + " "))
+    .sort((x, y) => y.length - x.length)[0];
+
+/** Distância de edição contando troca de letras vizinhas como 1 erro ("netfilx" ≈ "netflix"). */
+const editDistance = (a: string, b: string) => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+};
+
+/** Corrige erro de digitação ("crounchyroll" → "crunchyroll"). Só marcas com 5+ letras, para não trocar nomes curtos. */
+const fuzzyBrandKey = (n: string): string | null => {
+  const tries = [n, n.split(" ")[0]];
+  let best: { key: string; d: number } | null = null;
+  for (const key of new Set([...Object.keys(APP_ICONS), ...Object.keys(brandSlugs)])) {
+    if (key.length < 5) continue;
+    const limit = key.length >= 8 ? 2 : 1;
+    for (const t of tries) {
+      if (t.length < 4) continue;
+      const d = editDistance(t, key);
+      if (d > 0 && d <= limit && (!best || d < best.d)) best = { key, d };
+    }
+  }
+  return best?.key ?? null;
+};
+
 export const getAppIconUrl = (name: string): string | null => {
   const n = normalize(name);
   // Exato primeiro; senão o nome mais longo contido (ex.: "playstation plus" → "playstation", "uber one" → "uber").
-  const key = APP_ICONS[n] ? n : Object.keys(APP_ICONS)
-    .filter((k) => k.length > 2 && n.startsWith(k + " "))
-    .sort((x, y) => y.length - x.length)[0];
+  const key = appIconKey(n) ?? (() => {
+    const f = fuzzyBrandKey(n);
+    return f ? appIconKey(f) : undefined;
+  })();
   return key ? `/brands/app/${APP_ICONS[key]}.png` : null;
 };
 
@@ -227,6 +263,10 @@ export const getBrandLogoUrl = (name: string): string | null => {
   const n = normalize(name);
   const local = getAppIconUrl(n);
   if (local) return local;
+  const fixed = fuzzyBrandKey(n);
+  if (fixed && !brandSlugs[n] && !Object.keys(brandSlugs).some((k) => n.includes(k))) {
+    return NO_CDN_LOGO.has(brandSlugs[fixed] ?? "") ? null : brandSlugs[fixed] ? brandLogoUrl(brandSlugs[fixed]) : null;
+  }
   if (brandSlugs[n]) return NO_CDN_LOGO.has(brandSlugs[n]) ? null : brandLogoUrl(brandSlugs[n]);
 
   const partial = Object.keys(brandSlugs).find(

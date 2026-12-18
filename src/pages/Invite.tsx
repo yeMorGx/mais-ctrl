@@ -1,318 +1,310 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { ArrowRight, Check, Loader2, Link2Off } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { toast } from "sonner";
-import { Loader2, CheckCircle, UserPlus } from "lucide-react";
+import { toLocalDate } from "@/lib/dates";
+import { LogoMark } from "@/components/Logo";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
+import Silk from "@/components/reactbits/Silk";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import ShinyText from "@/components/reactbits/ShinyText";
+import CountUp from "@/components/reactbits/CountUp";
+import { DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
+
+type InviteInfo = {
+  status: string;
+  subscription_id: string;
+  name: string;
+  total_value: number;
+  frequency: string;
+  renewal_date: string | null;
+  inviter_name: string;
+  partners_count: number;
+  is_partner: boolean;
+  is_owner: boolean;
+};
+
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const FREQ: Record<string, { label: string; per: string }> = {
+  monthly: { label: "Mensal", per: "/mês" },
+  yearly: { label: "Anual", per: "/ano" },
+};
+const muted = "rgba(244,241,234,.55)";
 
 export default function Invite() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [accepting, setAccepting] = useState(false);
-  const [subscription, setSubscription] = useState<any>(null);
-  const [inviterName, setInviterName] = useState("");
-  const [alreadyAccepted, setAlreadyAccepted] = useState(false);
-
-  const subscriptionId = searchParams.get("assinatura");
-  const fromUserId = searchParams.get("de");
+  const { user, loading: authLoading } = useAuth();
   const token = searchParams.get("token");
 
+  const [info, setInfo] = useState<InviteInfo | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "invalid">("loading");
+  const [accepting, setAccepting] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!token) {
+      setState("invalid");
+      return;
+    }
+    const { data, error } = await supabase.rpc("get_share_invite", { p_token: token });
+    if (error || !data) {
+      setState("invalid");
+      return;
+    }
+    setInfo(data as unknown as InviteInfo);
+    setState("ready");
+  }, [token]);
+
   useEffect(() => {
-    loadInviteData();
-  }, [subscriptionId, fromUserId, token]);
+    if (!authLoading) load();
+  }, [authLoading, user?.id, load]);
 
-  const loadInviteData = async () => {
-    try {
-      if (!subscriptionId) {
-        toast.error("Convite inválido");
-        navigate("/");
-        return;
-      }
+  const goLogin = () =>
+    navigate("/auth?redirect=" + encodeURIComponent("/invite?" + searchParams.toString()));
 
-      // Load subscription data
-      const { data: subData, error: subError } = await supabase
-        .from("shared_subscriptions")
-        .select("*")
-        .eq("id", subscriptionId)
-        .single();
-
-      if (subError) throw subError;
-      setSubscription(subData);
-
-      // Load inviter name
-      if (fromUserId) {
-        const { data: profileData } = await supabase
-          .from("profiles")
-          .select("full_name")
-          .eq("id", fromUserId)
-          .single();
-        
-        if (profileData?.full_name) {
-          setInviterName(profileData.full_name);
-        }
-      }
-
-      // Check if already accepted
-      if (user && token) {
-        const { data: inviteData } = await supabase
-          .from("invites")
-          .select("*")
-          .eq("token", token)
-          .eq("status", "accepted")
-          .maybeSingle();
-
-        if (inviteData) {
-          setAlreadyAccepted(true);
-        }
-      }
-    } catch (error) {
-      console.error("Error loading invite:", error);
-      toast.error("Erro ao carregar convite");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAcceptInvite = async () => {
-    if (!user) {
-      toast.error("Você precisa estar logado para aceitar o convite");
-      navigate("/auth?redirect=" + encodeURIComponent("/invite?" + searchParams.toString()));
-      return;
-    }
-
-    if (!subscriptionId || !token) {
-      toast.error("Convite inválido");
-      return;
-    }
-
+  const accept = async () => {
+    if (!user) return goLogin();
+    if (!token) return;
     setAccepting(true);
-
-    try {
-      console.log("[INVITE] Starting invite acceptance process", { subscriptionId, token, userId: user.id });
-
-      // Get user email
-      const { data: { user: authUser } } = await supabase.auth.getUser();
-      if (!authUser?.email) throw new Error("Email não encontrado");
-
-      console.log("[INVITE] User authenticated", { email: authUser.email });
-
-      // Check if user is already a partner
-      const { data: existingPartner } = await supabase
-        .from("shared_subscription_partners")
-        .select("*")
-        .eq("shared_subscription_id", subscriptionId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (existingPartner) {
-        console.log("[INVITE] User is already a partner");
-        toast.info("Você já está participando desta assinatura");
-        navigate("/dashboard");
-        return;
-      }
-
-      // Update invite status
-      const { error: inviteError } = await supabase
-        .from("invites")
-        .update({
-          to_email: authUser.email,
-          status: "accepted",
-          accepted_at: new Date().toISOString(),
-        })
-        .eq("token", token)
-        .eq("shared_subscription_id", subscriptionId)
-        .eq("status", "pending");
-
-      if (inviteError) {
-        console.error("[INVITE] Error updating invite:", inviteError);
-        throw inviteError;
-      }
-
-      console.log("[INVITE] Invite status updated successfully");
-
-      // Get current subscription and partners
-      const { data: subData, error: subError } = await supabase
-        .from("shared_subscriptions")
-        .select("*")
-        .eq("id", subscriptionId)
-        .single();
-
-      if (subError) {
-        console.error("[INVITE] Error fetching subscription:", subError);
-        throw subError;
-      }
-
-      const { data: currentPartners, error: partnersError } = await supabase
-        .from("shared_subscription_partners")
-        .select("*")
-        .eq("shared_subscription_id", subscriptionId);
-
-      if (partnersError) {
-        console.error("[INVITE] Error fetching partners:", partnersError);
-        throw partnersError;
-      }
-
-      console.log("[INVITE] Current data:", { 
-        totalValue: subData.total_value, 
-        currentPartnersCount: currentPartners?.length || 0 
-      });
-
-      const partnersCount = currentPartners?.length || 0;
-      const newValuePerPerson = parseFloat(String(subData.total_value)) / (partnersCount + 1);
-
-      console.log("[INVITE] Calculated new value per person:", newValuePerPerson);
-
-      // Update existing partners values
-      if (currentPartners && currentPartners.length > 0) {
-        for (const partner of currentPartners) {
-          const { error: updateError } = await supabase
-            .from("shared_subscription_partners")
-            .update({ value: newValuePerPerson })
-            .eq("id", partner.id);
-
-          if (updateError) {
-            console.error("[INVITE] Error updating partner value:", updateError);
-          }
-        }
-      }
-
-      // Get user profile
-      const { data: profileData } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .single();
-
-      console.log("[INVITE] Adding new partner:", {
-        user_id: user.id,
-        name: profileData?.full_name || "Usuário",
-        email: authUser.email,
-        value: newValuePerPerson
-      });
-
-      // Add new partner
-      const { data: newPartner, error: partnerError } = await supabase
-        .from("shared_subscription_partners")
-        .insert({
-          shared_subscription_id: subscriptionId,
-          user_id: user.id,
-          name: profileData?.full_name || "Usuário",
-          email: authUser.email,
-          value: newValuePerPerson,
-          status: "active",
-        })
-        .select();
-
-      if (partnerError) {
-        console.error("[INVITE] Error adding partner:", partnerError);
-        throw partnerError;
-      }
-
-      console.log("[INVITE] Partner added successfully:", newPartner);
-
-      toast.success("Convite aceito com sucesso! 🎉");
-      setTimeout(() => navigate("/dashboard"), 1500);
-    } catch (error: any) {
-      console.error("[INVITE] Error accepting invite:", error);
-      toast.error(error.message || "Erro ao aceitar convite");
-    } finally {
-      setAccepting(false);
+    const { data, error } = await supabase.rpc("accept_share_invite", { p_token: token });
+    setAccepting(false);
+    if (error) {
+      toast.error(error.message || "Não foi possível aceitar o convite");
+      return;
     }
+    const result = (data as { result?: string } | null)?.result;
+    if (result === "already") {
+      toast.info("Você já participa desta assinatura");
+      navigate("/dashboard?tab=share");
+      return;
+    }
+    setAccepted(true);
+    setTimeout(() => navigate("/dashboard?tab=share"), 2200);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (alreadyAccepted) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-            <CardTitle>Convite já aceito</CardTitle>
-            <CardDescription>
-              Você já aceitou este convite anteriormente
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => navigate("/dashboard")} className="w-full">
-              Ir para o Dashboard
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const people = info ? info.partners_count + (info.is_partner || accepted ? 0 : 1) : 0;
+  const share = info && people > 0 ? Math.round((Number(info.total_value) / people) * 100) / 100 : 0;
+  const freq = info ? FREQ[info.frequency] ?? { label: info.frequency, per: "" } : null;
+  const renewal = info?.renewal_date ? toLocalDate(info.renewal_date) : null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <UserPlus className="h-12 w-12 text-primary mx-auto mb-4" />
-          <CardTitle>Convite para compartilhar assinatura</CardTitle>
-          <CardDescription>
-            {inviterName ? (
-              <>
-                <strong>{inviterName}</strong> te convidou para compartilhar a assinatura{" "}
-                <strong>{subscription?.name}</strong>
-              </>
-            ) : (
-              <>Você foi convidado para compartilhar uma assinatura</>
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {subscription && (
-            <div className="bg-muted rounded-lg p-4 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Assinatura:</span>
-                <span className="font-medium">{subscription.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Valor total:</span>
-                <span className="font-medium">
-                  R$ {parseFloat(subscription.total_value || 0).toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Frequência:</span>
-                <span className="font-medium">{subscription.frequency}</span>
-              </div>
-            </div>
-          )}
+    <div className="relative min-h-[100svh] overflow-hidden" style={{ background: INK, color: PAPER, ...sans }}>
+      {/* fundo */}
+      <div className="pointer-events-none absolute inset-0 opacity-80">
+        <Silk color={DEEP} sheenColor={MINT} speed={0.4} scale={1.2} rotation={-0.4} />
+      </div>
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(110% 80% at 50% 50%, rgba(11,16,14,.15), rgba(11,16,14,.8) 80%)" }}
+      />
 
-          <Button
-            onClick={handleAcceptInvite}
-            disabled={accepting}
-            className="w-full"
-            size="lg"
+      <div className="relative flex min-h-[100svh] flex-col px-5 py-6 sm:px-10">
+        <header className="flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5">
+            <LogoMark className="h-7 w-7" />
+            <span className="text-lg font-semibold tracking-tight">MaisCtrl</span>
+          </Link>
+          <span className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>
+            +Share
+          </span>
+        </header>
+
+        <main className="flex flex-1 items-center justify-center py-10">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[440px]"
           >
-            {accepting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Aceitando...
-              </>
-            ) : (
-              "Aceitar convite"
-            )}
-          </Button>
+            <SpotlightCard
+              spotlightColor={MINT}
+              intensity={0.12}
+              spotlightSize={320}
+              borderGlow={0.7}
+              className="!p-0"
+              style={{ ["--spotlight-card-surface" as string]: "rgba(17,17,17,.82)", backdropFilter: "blur(18px)" }}
+            >
+              {state === "loading" && <LoadingBody />}
+              {state === "invalid" && <InvalidBody />}
+              {state === "ready" && info && freq && (
+                <div className="relative z-[2] px-7 pb-7 pt-8 sm:px-9">
+                  <div className="text-center">
+                    <ShinyText
+                      text="Convite para dividir"
+                      color="rgba(244,241,234,.5)"
+                      shineColor={MINT}
+                      speed={2.6}
+                      delay={1.2}
+                      className="text-[11px] font-semibold uppercase tracking-[.22em]"
+                    />
+                  </div>
 
-          {!user && (
-            <p className="text-sm text-muted-foreground text-center">
-              Você precisa estar logado para aceitar este convite
-            </p>
-          )}
-        </CardContent>
-      </Card>
+                  <SplitRing slices={Math.max(people, 1)} done={accepted}>
+                    <SubscriptionLogo name={info.name} size={64} />
+                  </SplitRing>
+
+                  <h1 className="text-center text-[2rem] leading-[1.05] tracking-[-0.01em] sm:text-[2.3rem]" style={serif}>
+                    {accepted ? (
+                      <>Pronto, agora você divide <em style={{ color: MINT }}>{info.name}</em></>
+                    ) : (
+                      <>
+                        {info.inviter_name} quer dividir <em style={{ color: MINT }}>{info.name}</em> com você
+                      </>
+                    )}
+                  </h1>
+
+                  <div className="mt-7 rounded-2xl px-5 py-5 text-center" style={{ background: "rgba(244,241,234,.04)" }}>
+                    <p className="text-xs font-medium uppercase tracking-[.16em]" style={{ color: muted }}>Sua parte</p>
+                    <p className="mt-1.5 flex items-baseline justify-center gap-1">
+                      <CountUp to={share} duration={1.4} delay={0.35} format={brl} className="text-[2.6rem] font-semibold tabular-nums tracking-tight" />
+                      <span className="text-sm" style={{ color: muted }}>{freq.per}</span>
+                    </p>
+                  </div>
+
+                  <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                    <Stat label="Total" value={brl(Number(info.total_value))} />
+                    <Stat label="Pessoas" value={String(people)} />
+                    <Stat label="Próxima" value={renewal && !isNaN(renewal.getTime()) ? format(renewal, "dd MMM", { locale: ptBR }) : "—"} />
+                  </dl>
+
+                  <div className="mt-7">
+                    <Actions
+                      info={info}
+                      logged={!!user}
+                      accepting={accepting}
+                      accepted={accepted}
+                      onAccept={accept}
+                      onLogin={goLogin}
+                      onOpen={() => navigate("/dashboard?tab=share")}
+                    />
+                  </div>
+
+                  <p className="mt-5 text-center text-xs" style={{ color: "rgba(244,241,234,.4)" }}>
+                    O valor é dividido igualmente entre todos os participantes.
+                  </p>
+                </div>
+              )}
+            </SpotlightCard>
+          </motion.div>
+        </main>
+      </div>
     </div>
   );
 }
+
+/* ---------- partes ---------- */
+
+const Stat = ({ label, value }: { label: string; value: string }) => (
+  <div className="rounded-xl px-2 py-3" style={{ background: "rgba(244,241,234,.04)" }}>
+    <dt className="text-[11px]" style={{ color: muted }}>{label}</dt>
+    <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums">{value}</dd>
+  </div>
+);
+
+/** Anel dividido em fatias iguais; a fatia do convidado aparece em verde. */
+const SplitRing = ({ slices, done, children }: { slices: number; done: boolean; children: ReactNode }) => {
+  const size = 148;
+  const r = 64;
+  const c = 2 * Math.PI * r;
+  const gap = slices > 1 ? 6 : 0;
+  const seg = c / slices - gap;
+  return (
+    <div className="relative mx-auto my-7 grid place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90">
+        {Array.from({ length: slices }).map((_, i) => {
+          const mine = i === slices - 1;
+          return (
+            <motion.circle
+              key={`${slices}-${i}`}
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              fill="none"
+              strokeWidth={mine ? 7 : 5}
+              strokeLinecap="round"
+              stroke={mine || done ? MINT : "rgba(244,241,234,.3)"}
+              strokeDasharray={`${seg} ${c}`}
+              initial={{ strokeDashoffset: -(c / slices) * i + seg, opacity: 0 }}
+              animate={{ strokeDashoffset: -(c / slices) * i, opacity: 1 }}
+              transition={{ duration: 0.7, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+            />
+          );
+        })}
+      </svg>
+      <motion.div
+        className="grid h-[92px] w-[92px] place-items-center rounded-full"
+        style={{ background: "rgba(244,241,234,.05)" }}
+        animate={done ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        {done ? (
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="grid h-14 w-14 place-items-center rounded-full" style={{ background: MINT, color: INK }}>
+            <Check className="h-7 w-7" strokeWidth={3} />
+          </motion.span>
+        ) : (
+          children
+        )}
+      </motion.div>
+    </div>
+  );
+};
+
+const btn =
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition hover:brightness-110 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-60";
+
+const Actions = ({
+  info, logged, accepting, accepted, onAccept, onLogin, onOpen,
+}: {
+  info: InviteInfo; logged: boolean; accepting: boolean; accepted: boolean;
+  onAccept: () => void; onLogin: () => void; onOpen: () => void;
+}) => {
+  const primary = { background: MINT, color: INK };
+  if (accepted)
+    return <button className={btn} style={primary} onClick={onOpen}>Abrir +Share <ArrowRight className="h-4 w-4" /></button>;
+  if (info.is_owner || info.is_partner)
+    return (
+      <div className="space-y-3 text-center">
+        <p className="text-sm" style={{ color: muted }}>
+          {info.is_owner ? "Esta assinatura é sua." : "Você já participa desta assinatura."}
+        </p>
+        <button className={btn} style={primary} onClick={onOpen}>Abrir +Share <ArrowRight className="h-4 w-4" /></button>
+      </div>
+    );
+  if (info.status !== "pending")
+    return <p className="text-center text-sm" style={{ color: muted }}>Este convite já foi usado. Peça um link novo para {info.inviter_name}.</p>;
+  if (!logged)
+    return (
+      <div className="space-y-3">
+        <button className={btn} style={primary} onClick={onLogin}>Entrar para aceitar <ArrowRight className="h-4 w-4" /></button>
+        <p className="text-center text-xs" style={{ color: muted }}>Não tem conta? Você cria uma na próxima tela, sem custo.</p>
+      </div>
+    );
+  return (
+    <button className={btn} style={primary} onClick={onAccept} disabled={accepting}>
+      {accepting ? <><Loader2 className="h-4 w-4 animate-spin" /> Aceitando...</> : <>Aceitar e dividir <ArrowRight className="h-4 w-4" /></>}
+    </button>
+  );
+};
+
+const LoadingBody = () => (
+  <div className="relative z-[2] grid place-items-center px-9 py-24">
+    <Loader2 className="h-7 w-7 animate-spin" style={{ color: MINT }} />
+  </div>
+);
+
+const InvalidBody = () => (
+  <div className="relative z-[2] px-9 py-14 text-center">
+    <span className="mx-auto grid h-14 w-14 place-items-center rounded-full" style={{ background: "rgba(244,241,234,.06)" }}>
+      <Link2Off className="h-6 w-6" style={{ color: muted }} />
+    </span>
+    <h1 className="mt-6 text-[2rem] leading-[1.05]" style={serif}>Convite não encontrado</h1>
+    <p className="mt-3 text-sm" style={{ color: muted }}>O link pode estar incompleto ou ter sido apagado por quem enviou.</p>
+    <Link to="/" className={`${btn} mt-8`} style={{ background: "rgba(244,241,234,.08)", color: PAPER }}>Ir para o site</Link>
+  </div>
+);

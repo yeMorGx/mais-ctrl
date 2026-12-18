@@ -3,7 +3,6 @@ import { ArrowRight, Check, Loader2, Minus } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Carousel, type CarouselItem } from "@/components/reactbits/Carousel";
-import { DashboardHeader } from "@/components/DashboardHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -152,9 +151,7 @@ const Pricing = () => {
 
   return (
     <div className="pricing-theme min-h-screen bg-background text-foreground">
-      <DashboardHeader />
-
-      <main className="mx-auto w-full max-w-6xl overflow-x-clip px-5 pb-24 pt-10 md:px-10 md:pt-14" style={sans}>
+      <main className="mx-auto w-full max-w-6xl overflow-x-clip px-5 pb-24 pt-12 md:px-10 md:pt-16" style={sans}>
         {/* Mensal | Anual: o destaque desliza até a opção escolhida */}
         <div className="flex justify-center">
           <div

@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketData } from "@/hooks/useMarketData";
 import { useLiveCrypto } from "@/hooks/useLiveCrypto";
-import { MarketTicker, tickerItems } from "./MarketTicker";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -56,7 +55,6 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
   const items = demo ? demo.items : rows;
 
   // Faixa e carteira: ações do usuário + as mais negociadas; cripto ao vivo pela Binance.
-  const heldStocks = useMemo(() => [...new Set(items.filter((i) => typeInfo(i.type).pricing === "market" && i.ticker).map((i) => i.ticker!.trim().toUpperCase()))], [items]);
   const cryptoPairs = useMemo(() => [...new Set([...WATCH_CRYPTO, ...items
     .filter((i) => typeInfo(i.type).pricing === "crypto" && i.ticker)
     .map((i) => binancePair(i.ticker!.trim().toLowerCase())).filter((p): p is string => !!p)])], [items]);
@@ -65,8 +63,7 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
   const { ticks, connected } = useLiveCrypto(cryptoPairs, live);
 
   const valued = useMemo(() => items.map((i) => valueOf(i, marketData, ticks)), [items, marketData, ticks]);
-  const tape = useMemo(() => tickerItems(marketData, ticks, cryptoPairs, [...heldStocks, ...WATCH_STOCKS.filter((s) => !heldStocks.includes(s))]),
-    [marketData, ticks, cryptoPairs, heldStocks]);
+
   const sum = useMemo(() => summarize(valued), [valued]);
 
   // Guarda o último valor calculado em current_amount, para os totais de outras telas (ex.: resumo do +2) baterem.
@@ -120,13 +117,6 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
 
   return (
     <div className="space-y-6">
-      {live && (
-        <MarketTicker
-          items={tape}
-          note={`${connected ? "Cripto ao vivo (Binance)" : "Cripto conectando…"} · Ações, Ibovespa e dólar ${marketData?.marketOpen === false ? "com o último preço (bolsa fechada)" : "com atraso de alguns minutos"}`}
-        />
-      )}
-
       {/* Resumo */}
       <div className="grid gap-3 sm:grid-cols-3">
         <Tile label="Patrimônio hoje" value={brl(sum.current)} big />

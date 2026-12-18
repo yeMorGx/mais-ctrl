@@ -15,6 +15,7 @@ import { SubscriptionList } from "@/components/dashboard/SubscriptionList";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionDialog";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
+import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { AffiliateJoin, AffiliatePanel } from "@/pages/Affiliate";
 import type { Investment, MarketData } from "@/lib/investments";
 
@@ -93,7 +94,9 @@ export default function UiPreview() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background p-6 text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
+      <div id="topo"><GlobalTicker premium={false} /></div>
+      <div className="p-6">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
         <div id="afiliado-join"><AffiliateJoin onJoin={() => {}} busy={false} /></div>
@@ -150,6 +153,7 @@ export default function UiPreview() {
           { id: "a", name: "Netflix", value: 55.9, renewal_date: ds(0), payment_method: "Crédito" },
           { id: "b", name: "Spotify", value: 34.9, renewal_date: ds(3), payment_method: "Pix" },
         ]} />
+      </div>
       </div>
     </div>
   );

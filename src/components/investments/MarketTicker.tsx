@@ -66,13 +66,15 @@ const Item = ({ item }: { item: TickerItem }) => {
 };
 
 /** Faixa que corre com as cotações. Para quando o mouse está em cima; sem animação para quem prefere menos movimento. */
-export const MarketTicker = ({ items, note }: { items: TickerItem[]; note?: string }) => {
+export const MarketTicker = ({ items, note, bar }: { items: TickerItem[]; note?: string; bar?: boolean }) => {
   if (!items.length) return null;
   const seconds = Math.max(30, items.length * 5);
+  const fade = bar ? "from-background" : "from-card";
   return (
-    <div className="group relative overflow-hidden rounded-2xl bg-card py-2.5" role="marquee" aria-label="Cotações">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-linear-to-r from-card to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-linear-to-l from-card to-transparent" />
+    <div className={cn("group relative overflow-hidden", bar ? "border-b border-border bg-background py-1.5" : "rounded-2xl bg-card py-2.5")}
+      role="marquee" aria-label="Cotações" title={bar ? note : undefined}>
+      <div className={cn("pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-linear-to-r to-transparent", fade)} />
+      <div className={cn("pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-linear-to-l to-transparent", fade)} />
       <div className="ticker-track flex w-max group-hover:[animation-play-state:paused]" style={{ animationDuration: `${seconds}s` }}>
         {[0, 1].map((copy) => (
           <div key={copy} className="flex" aria-hidden={copy === 1}>
@@ -80,7 +82,7 @@ export const MarketTicker = ({ items, note }: { items: TickerItem[]; note?: stri
           </div>
         ))}
       </div>
-      {note && <p className="mt-1.5 px-5 text-[11px] text-muted-foreground">{note}</p>}
+      {note && !bar && <p className="mt-1.5 px-5 text-[11px] text-muted-foreground">{note}</p>}
     </div>
   );
 };

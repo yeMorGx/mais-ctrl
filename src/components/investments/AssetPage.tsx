@@ -43,7 +43,7 @@ export const AssetPage = ({ symbol, onBack, onAddToWallet, demo }: Props) => {
     return (
       <div className="space-y-4">
         <BackButton onBack={onBack} />
-        <div className="flex min-h-64 items-center justify-center rounded-3xl bg-card">
+        <div className="flex min-h-64 items-center justify-center rounded-[20px] bg-card">
           {detail.isError
             ? <p className="text-sm text-muted-foreground">{detail.error instanceof Error ? detail.error.message : "Não deu para carregar o ativo."}</p>
             : <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}
@@ -99,7 +99,7 @@ const Header = ({ a, demo, onAddToWallet }: { a: AssetDetail; demo: boolean; onA
   };
 
   return (
-    <div className="flex flex-col gap-5 rounded-3xl bg-card p-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-5 rounded-[20px] bg-card p-6 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex items-center gap-4">
         <Logo a={a} />
         <div className="min-w-0">
@@ -201,7 +201,7 @@ const TargetDialog = ({ open, onOpenChange, a, wl }: {
 /* ---------- resumo ---------- */
 
 const Card = ({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "up" | "down" }) => (
-  <div className="rounded-3xl bg-card p-5">
+  <div className="rounded-[20px] bg-card p-5">
     <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
     <p className={cn("mt-2 text-xl font-semibold tracking-tight", tone === "up" && "text-primary", tone === "down" && "text-destructive")}>{value}</p>
     {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
@@ -234,7 +234,7 @@ const PriceChart = ({ points, range, onRange, loading }: { points: HistoryPoint[
   const long = range === "5y" || range === "max";
   const data = useMemo(() => points.map((p) => ({ ...p, label: new Date(p.t).toLocaleDateString("pt-BR", long ? { month: "short", year: "2-digit" } : { day: "2-digit", month: "short" }) })), [points, long]);
   return (
-    <div className="rounded-3xl bg-card p-6">
+    <div className="rounded-[20px] bg-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">Cotação</p>
@@ -324,7 +324,7 @@ const Indicators = ({ a }: { a: AssetDetail }) => {
 
   if (!groups.length) return null;
   return (
-    <div className="rounded-3xl bg-card p-6">
+    <div className="rounded-[20px] bg-card p-6">
       <p className="text-sm text-muted-foreground">Indicadores</p>
       <div className="mt-4 space-y-6">
         {groups.map((g) => (
@@ -332,7 +332,7 @@ const Indicators = ({ a }: { a: AssetDetail }) => {
             <p className="mb-2 text-sm font-semibold">{g.title}</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
               {g.items.map((i) => (
-                <div key={i.label} className="rounded-2xl bg-secondary/60 p-3" title={i.help}>
+                <div key={i.label} className="rounded-xl bg-secondary/60 p-3.5" title={i.help}>
                   <p className="text-xs text-muted-foreground">{i.label}</p>
                   <p className="mt-0.5 font-semibold tabular-nums">{i.value}</p>
                 </div>
@@ -353,11 +353,11 @@ const Dividends = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
   const last = a.dividends[0]?.rate;
   const magic = fii && a.price && last ? magicNumber(a.price, last) : null;
   if (!a.dividends.length) {
-    return <div className="rounded-3xl bg-card p-6"><p className="text-sm text-muted-foreground">Proventos</p><p className="mt-3 text-sm">Nenhum provento registrado.</p></div>;
+    return <div className="rounded-[20px] bg-card p-6"><p className="text-sm text-muted-foreground">Proventos</p><p className="mt-3 text-sm">Nenhum provento registrado.</p></div>;
   }
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <div className="rounded-3xl bg-card p-6">
+      <div className="rounded-[20px] bg-card p-6">
         <p className="text-sm text-muted-foreground">Proventos por ano (por {fii ? "cota" : "ação"})</p>
         <div className="mt-4 h-56">
           <ResponsiveContainer width="100%" height="100%">
@@ -371,20 +371,20 @@ const Dividends = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
           </ResponsiveContainer>
         </div>
         {magic != null && (
-          <p className="mt-4 rounded-2xl bg-secondary/60 p-3 text-sm">
+          <p className="mt-4 rounded-xl bg-secondary/60 p-3.5 text-sm">
             <span className="font-semibold">Magic Number: {magic.toLocaleString("pt-BR")} cotas</span>
             <span className="text-muted-foreground"> ({brl(magic * a.price!)}) para o último rendimento comprar uma cota nova.</span>
           </p>
         )}
       </div>
-      <div className="rounded-3xl bg-card p-2">
+      <div className="rounded-[20px] bg-card p-2">
         <p className="px-4 pb-1 pt-4 text-sm text-muted-foreground">Últimos proventos</p>
         <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-4 px-4 py-2 text-xs text-muted-foreground">
           <span>Tipo</span><span>Data com</span><span>Pagamento</span><span className="text-right">Valor</span>
         </div>
         <ul>
           {recent.map((d, i) => (
-            <li key={i} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-4 rounded-2xl px-4 py-2.5 text-sm hover:bg-secondary/60">
+            <li key={i} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-4 rounded-xl px-4 py-2.5 text-sm hover:bg-secondary/60">
               <span className="truncate">{d.label === "JCP" ? "JCP" : d.label.charAt(0) + d.label.slice(1).toLowerCase()}</span>
               <span className="tabular-nums text-muted-foreground">{fmtDate(d.exDate)}</span>
               <span className="tabular-nums text-muted-foreground">{fmtDate(d.paymentDate)}</span>
@@ -409,7 +409,7 @@ const About = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
   ].filter(([, v]) => v) as [string, string][];
   if (!p.summary && !facts.length) return null;
   return (
-    <div className="rounded-3xl bg-card p-6">
+    <div className="rounded-[20px] bg-card p-6">
       <p className="text-sm text-muted-foreground">Sobre {fii ? "o fundo" : "a empresa"}</p>
       {p.summary && (
         <>
@@ -422,7 +422,7 @@ const About = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
       {facts.length > 0 && (
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {facts.map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-secondary/60 p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-0.5 truncate text-sm font-medium">{v}</dd></div>
+            <div key={k} className="rounded-xl bg-secondary/60 p-3.5"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-0.5 truncate text-sm font-medium">{v}</dd></div>
           ))}
         </dl>
       )}

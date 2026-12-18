@@ -784,3 +784,18 @@ html.app-theme input:-webkit-autofill:focus {
   .ticker-track > [aria-hidden="true"] { display: none; }
   [role="marquee"] { overflow-x: auto; }
 }
+
+/* Tooltip dos gráficos (Recharts) na plataforma: fundo escuro, texto claro. O !important vence a cor inline
+   que o Recharts põe em cada item (preta por padrão ou a cor da fatia, que some no fundo escuro). */
+html.app-theme .recharts-default-tooltip {
+  background: hsl(0 0% 13%) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 8px 12px !important;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8);
+}
+html.app-theme .recharts-tooltip-label { color: hsl(0 0% 62%) !important; margin-bottom: 2px !important; }
+html.app-theme .recharts-tooltip-item,
+html.app-theme .recharts-tooltip-item-name,
+html.app-theme .recharts-tooltip-item-separator,
+html.app-theme .recharts-tooltip-item-value { color: hsl(0 0% 94%) !important; }

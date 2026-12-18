@@ -151,14 +151,14 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
       {isLoading && !demo ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : items.length === 0 ? (
-        <div className="rounded-3xl bg-card p-8 text-center">
+        <div className="rounded-[20px] bg-card p-8 text-center">
           <p className="font-medium">Nenhum investimento ainda</p>
           <p className="mt-1 text-sm text-muted-foreground">Cadastre ações, FIIs, cripto, CDB, Tesouro ou o que tiver guardado.</p>
         </div>
       ) : (
         <div className="space-y-6">
           {groups.map(([type, list]) => (
-            <div key={type} className="rounded-3xl bg-card p-2">
+            <div key={type} className="rounded-[20px] bg-card p-2">
               <div className="flex items-center justify-between px-4 pb-1 pt-3">
                 <span className="flex items-center gap-2 text-sm font-semibold">
                   {typeInfo(type).label}
@@ -230,7 +230,7 @@ const Row = ({ item, onEdit, onDelete, onOpen }: { item: Valued; onEdit: () => v
   })();
 
   return (
-    <li className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-secondary/60">
+    <li className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-secondary/60">
       <Logo item={item} />
       <div className={cn("min-w-0 flex-1", onOpen && "cursor-pointer")} onClick={onOpen} role={onOpen ? "link" : undefined}>
         <p className="truncate font-medium">{item.name}</p>

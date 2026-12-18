@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarGroup, Button as HButton, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { equalSplitCents, brl } from "@/lib/shareSplit";
@@ -7,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { publicOrigin } from "@/lib/native";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Plus, Share2, CheckCircle, XCircle, Clock, UserPlus, CreditCard, Eye, Sparkles, Link2, Copy, MessageCircle, Settings, Mail, Crown, Equal, SlidersHorizontal } from "lucide-react";
+import { Users, Plus, Share2, CheckCircle, XCircle, Clock, UserPlus, CreditCard, Eye, Sparkles, Link2, Copy, Settings, Mail, Crown, Equal, SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -526,7 +527,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
             {isMine && (
               <div className="flex flex-wrap gap-2">
                 <HButton size="sm" variant="secondary" onPress={() => shareViaWhatsApp(subscription)}>
-                  <MessageCircle className="h-4 w-4" />Convidar no WhatsApp
+                  <WhatsAppIcon />Convidar no WhatsApp
                 </HButton>
                 <HButton size="sm" variant="secondary" onPress={() => copyInviteLink(subscription.id)}>
                   <Copy className="h-4 w-4" />Copiar link

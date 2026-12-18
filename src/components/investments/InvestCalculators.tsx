@@ -75,8 +75,8 @@ const Toggle = <T extends string>({ value, onChange, options }: { value: T; onCh
 
 const Panel = ({ form, result }: { form: React.ReactNode; result: React.ReactNode }) => (
   <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-    <div className="space-y-4 rounded-3xl bg-card p-6">{form}</div>
-    <div className="rounded-3xl bg-card p-6">{result}</div>
+    <div className="space-y-4 rounded-[20px] bg-card p-6">{form}</div>
+    <div className="rounded-[20px] bg-card p-6">{result}</div>
   </div>
 );
 
@@ -89,7 +89,7 @@ const Big = ({ label, value, sub, tone }: { label: string; value: string; sub?: 
 );
 
 const Small = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-2xl bg-secondary/60 p-4">
+  <div className="rounded-xl bg-secondary/60 p-4">
     <p className="text-xs text-muted-foreground">{label}</p>
     <p className="mt-1 font-semibold">{value}</p>
   </div>

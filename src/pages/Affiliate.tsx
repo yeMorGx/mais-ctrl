@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowLeft, Check, Clock, Copy, Link2, Loader2, MessageCircle, Percent, Wallet } from "lucide-react";
+import { ArrowLeft, Check, Clock, Copy, Link2, Loader2, Percent, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,7 +56,7 @@ const Shell = ({ children, onBack }: { children: React.ReactNode; onBack: () => 
 );
 
 const Fact = ({ icon: Icon, value, label }: { icon: typeof Percent; value: string; label: string }) => (
-  <div className="rounded-3xl bg-card p-5">
+  <div className="rounded-[20px] bg-card p-5">
     <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary/10"><Icon className="h-5 w-5 text-primary" /></span>
     <p className="mt-4 text-2xl font-semibold tracking-tight">{value}</p>
     <p className="mt-1 text-sm text-muted-foreground">{label}</p>
@@ -95,7 +96,7 @@ export const AffiliateJoin = ({ onJoin, busy }: { onJoin: (pix: string) => void;
           <Fact icon={Clock} value="14 dias" label="para liberar" />
           <Fact icon={Wallet} value="PIX" label={`saque a partir de ${money(MIN_PAYOUT_CENTS)}`} />
         </div>
-        <div className="rounded-3xl bg-card p-6">
+        <div className="rounded-[20px] bg-card p-6">
           <Label htmlFor="pix">Chave PIX <span className="font-normal text-muted-foreground">(opcional, dá para pôr depois)</span></Label>
           <Input id="pix" className="mt-2" placeholder="CPF, e-mail, telefone ou chave aleatória" value={pix} onChange={(e) => setPix(e.target.value)} />
           <Button className="mt-5 h-12 w-full rounded-full text-[15px] font-semibold" style={{ background: MINT, color: "#0B100E" }}
@@ -142,7 +143,7 @@ export const AffiliatePanel = ({ affiliate, stats, commissions, referrals, payou
   return (
     <div className="space-y-6">
       {/* Link */}
-      <div className="rounded-3xl bg-card p-6">
+      <div className="rounded-[20px] bg-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-muted-foreground">Seu link de indicação</p>
@@ -160,7 +161,7 @@ export const AffiliatePanel = ({ affiliate, stats, commissions, referrals, payou
               {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}{copied ? "Copiado" : "Copiar link"}
             </Button>
             <Button asChild variant="outline" className="h-12 flex-1 rounded-full px-5 sm:flex-none">
-              <a href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" />WhatsApp</a>
+              <a href={whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon className="mr-2" />WhatsApp</a>
             </Button>
           </div>
         </div>
@@ -175,7 +176,7 @@ export const AffiliatePanel = ({ affiliate, stats, commissions, referrals, payou
       </div>
 
       {/* Saque */}
-      <div className="flex flex-col items-start justify-between gap-3 rounded-3xl bg-card p-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-3 rounded-[20px] bg-card p-6 sm:flex-row sm:items-center">
         <div>
           <p className="font-medium">Saque por PIX</p>
           <p className="text-sm text-muted-foreground">
@@ -189,7 +190,7 @@ export const AffiliatePanel = ({ affiliate, stats, commissions, referrals, payou
       </div>
 
       {/* Histórico */}
-      <div className="rounded-3xl bg-card p-2">
+      <div className="rounded-[20px] bg-card p-2">
         <div className="flex gap-1 p-2" role="tablist">
           {([["commissions", "Comissões"], ["referrals", "Indicados"], ["payouts", "Saques"]] as const).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
@@ -240,14 +241,14 @@ export const AffiliatePanel = ({ affiliate, stats, commissions, referrals, payou
 };
 
 const Stat = ({ label, value, sub, highlight }: { label: string; value: string; sub?: string; highlight?: boolean }) => (
-  <div className="rounded-3xl bg-card p-5">
+  <div className="rounded-[20px] bg-card p-5">
     <p className="text-sm text-muted-foreground">{label}</p>
     <p className="mt-2 text-2xl font-semibold tracking-tight" style={highlight ? { color: MINT } : undefined}>{value}</p>
     {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
   </div>
 );
 const HistRow = ({ left, sub, right, hint }: { left: string; sub: string; right: React.ReactNode; hint?: string }) => (
-  <div className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 hover:bg-secondary/60">
+  <div className="flex items-center justify-between gap-3 rounded-xl px-4 py-3 hover:bg-secondary/60">
     <div className="min-w-0"><p className="font-medium">{left}</p><p className="truncate text-xs text-muted-foreground">{sub}</p></div>
     <div className="text-right">{right}{hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}</div>
   </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -567,7 +568,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
               
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <MessageCircle className="h-5 w-5 text-muted-foreground" />
+                  <WhatsAppIcon className="h-5 w-5" />
                   <div className="space-y-0.5">
                     <Label>WhatsApp</Label>
                     <p className="text-sm text-muted-foreground">Receber lembretes por WhatsApp</p>

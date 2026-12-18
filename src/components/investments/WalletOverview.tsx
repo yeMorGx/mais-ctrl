@@ -48,7 +48,7 @@ export const WalletOverview = ({ items, sum, live, demoHistory }: {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       {/* Patrimônio + evolução */}
-      <div className="relative overflow-hidden rounded-3xl bg-card p-6 lg:col-span-2">
+      <div className="relative overflow-hidden rounded-[20px] bg-card p-6 lg:col-span-2">
         <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: up ? MINT : RED }} />
         <p className="text-sm text-muted-foreground">Patrimônio investido</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">{brl(sum.current)}</p>
@@ -90,14 +90,14 @@ export const WalletOverview = ({ items, sum, live, demoHistory }: {
       </div>
 
       {/* Distribuição */}
-      <div className="rounded-3xl bg-card p-6">
+      <div className="rounded-[20px] bg-card p-6">
         <p className="text-sm text-muted-foreground">Distribuição</p>
         {sum.current > 0 ? (
           <>
             <div className="relative mx-auto mt-2 h-44 w-44">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={sum.byType} dataKey="value" nameKey="type" innerRadius="68%" outerRadius="100%" paddingAngle={2} stroke="none">
+                  <Pie data={sum.byType} dataKey="value" nameKey="type" innerRadius="68%" outerRadius="100%" paddingAngle={4} cornerRadius={8} stroke="none">
                     {sum.byType.map((t) => <Cell key={t.type} fill={typeInfo(t.type).color} />)}
                   </Pie>
                   <Tooltip contentStyle={tooltipStyle} formatter={(v: number, k: string) => [brl(v), typeInfo(k).label]} />
@@ -131,7 +131,7 @@ export const WalletOverview = ({ items, sum, live, demoHistory }: {
 
       {/* Resultado por ativo */}
       {bars.length > 0 && (
-        <div className={cn("rounded-3xl bg-card p-6", best ? "lg:col-span-2" : "lg:col-span-3")}>
+        <div className={cn("rounded-[20px] bg-card p-6", best ? "lg:col-span-2" : "lg:col-span-3")}>
           <p className="text-sm text-muted-foreground">Resultado por ativo desde a compra</p>
           <div className="mt-3" style={{ height: Math.max(140, bars.length * 34) }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -161,7 +161,7 @@ const Chip = ({ up, label }: { up: boolean; label: string }) => (
 const Highlight = ({ title, p }: { title: string; p: { name: string; res: number; pct: number; type: string } }) => {
   const up = p.res >= 0;
   return (
-    <div className="rounded-3xl bg-card p-5">
+    <div className="rounded-[20px] bg-card p-5">
       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</p>
       <div className="mt-3 flex items-center justify-between gap-3">
         <div className="min-w-0">

@@ -80,13 +80,13 @@ export const WatchlistTab = ({ onOpen, demo }: {
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : symbols.length === 0 ? (
-        <div className="rounded-3xl bg-card p-8 text-center">
+        <div className="rounded-[20px] bg-card p-8 text-center">
           <Star className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 font-medium">Nenhum favorito ainda</p>
           <p className="mt-1 text-sm text-muted-foreground">Busque um ativo acima e toque em Favoritar para acompanhar aqui.</p>
         </div>
       ) : (
-        <div className="rounded-3xl bg-card p-2">
+        <div className="rounded-[20px] bg-card p-2">
           <div className="hidden grid-cols-[1fr_auto_auto_auto] gap-x-6 px-4 py-2 text-xs text-muted-foreground sm:grid">
             <span>Ativo</span><span className="w-24 text-right">Cotação</span><span className="w-20 text-right">Hoje</span><span className="w-32 text-right">Preço-alvo</span>
           </div>
@@ -100,7 +100,7 @@ export const WatchlistTab = ({ onOpen, demo }: {
               return (
                 <li key={s}>
                   <button type="button" onClick={() => onOpen(s)}
-                    className="grid w-full grid-cols-[1fr_auto] items-center gap-x-6 rounded-2xl px-4 py-3 text-left transition-colors hover:bg-secondary/60 sm:grid-cols-[1fr_auto_auto_auto]">
+                    className="grid w-full grid-cols-[1fr_auto] items-center gap-x-6 rounded-xl px-4 py-3 text-left transition-colors hover:bg-secondary/60 sm:grid-cols-[1fr_auto_auto_auto]">
                     <span className="flex min-w-0 items-center gap-3">
                       <Mark symbol={s} logo={q?.logo} />
                       <span className="min-w-0">

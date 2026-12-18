@@ -90,7 +90,7 @@ const Person = ({ name, avatarUrl }: { name: string; avatarUrl?: string | null }
 
 /** Cartão no estilo convite: nome do casal em serifa, linha fina e data. */
 export const InviteCard = ({ title, placeholder, footer }: { title: string; placeholder: string; footer: ReactNode }) => (
-  <div className="relative rounded-3xl px-6 py-6 text-center" style={{ background: `linear-gradient(180deg, ${CORAL}14, transparent)` }}>
+  <div className="relative rounded-[20px] px-6 py-6 text-center" style={{ background: `linear-gradient(180deg, ${CORAL}14, transparent)` }}>
     <p className="text-[10px] font-semibold uppercase tracking-[.3em]" style={{ color: `${CORAL}cc` }}>Espaço +2</p>
     <p
       className="mt-2 min-h-[2.75rem] break-words text-[2.4rem] leading-[1.05] tracking-[-0.01em]"

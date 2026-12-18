@@ -80,7 +80,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
     <div className="space-y-3">
       {/* ---------- o mês ---------- */}
       <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="rounded-3xl bg-card p-6 sm:p-8">
+        <div className="rounded-[20px] bg-card p-6 sm:p-8">
           <p className="text-[13px] font-medium text-muted-foreground">{monthName}</p>
           <h1 className="mt-4 text-[3.2rem] leading-[0.95] tracking-[-0.02em] tabular-nums sm:text-[4.2rem]" style={serif}>
             {brl(m.total)}
@@ -138,7 +138,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
       ) : (
         <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           {/* ---------- próximas cobranças ---------- */}
-          <div className="rounded-3xl bg-card">
+          <div className="rounded-[20px] bg-card">
             <div className="flex items-center justify-between px-6 pb-2 pt-5">
               <h2 className="text-[17px] font-semibold">Próximos 30 dias</h2>
               <button type="button" onClick={() => onGo("bills", "calendar")} className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline">
@@ -205,7 +205,7 @@ const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date
   const byDay = (d: Date) => bills.filter((b) => isSameDay(b.dueDate, d));
   const busiest = Math.max(1, ...days.map((d) => byDay(d).reduce((s, b) => s + b.value, 0)));
   return (
-    <div className="rounded-3xl bg-card p-6">
+    <div className="rounded-[20px] bg-card p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-[17px] font-semibold">Quando vence</h2>
         <button type="button" onClick={onOpen} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Abrir calendário">
@@ -242,7 +242,7 @@ const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date
 
 const Tile = ({ icon: Icon, label, value, note, onClick, wide }: { wide?: boolean; icon: typeof Repeat; label: string; value: string; note: string; onClick: () => void }) => (
   <button type="button" onClick={onClick}
-    className={cn("group flex min-h-[132px] flex-col rounded-3xl bg-card p-5 text-left transition-colors hover:bg-secondary", wide && "col-span-2")}>
+    className={cn("group flex min-h-[132px] flex-col rounded-[20px] bg-card p-5 text-left transition-colors hover:bg-secondary", wide && "col-span-2")}>
     <span className="flex items-center justify-between">
       <span className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground"><Icon className="h-4 w-4" /> {label}</span>
       <ArrowRight className="h-4 w-4 -translate-x-1 text-muted-foreground opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
@@ -253,7 +253,7 @@ const Tile = ({ icon: Icon, label, value, note, onClick, wide }: { wide?: boolea
 );
 
 const EmptyStart = ({ onAddSubscription, onGo }: { onAddSubscription: () => void; onGo: (tab: string, sub?: string) => void }) => (
-  <section className="rounded-3xl border border-dashed border-border p-8">
+  <section className="rounded-[20px] border border-dashed border-border p-8">
     <h2 className="text-[1.9rem] leading-tight" style={serif}>Cadastre o que você paga todo mês</h2>
     <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">
       Com as assinaturas e as parcelas do cartão aqui, o painel mostra quanto ainda sai no mês e avisa antes de cada cobrança.

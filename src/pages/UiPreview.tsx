@@ -14,6 +14,8 @@ import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDia
 import { SubscriptionList } from "@/components/dashboard/SubscriptionList";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionDialog";
+import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
+import type { Investment, MarketData } from "@/lib/investments";
 
 const ds = (d: number) => {
   const x = new Date(); x.setDate(x.getDate() + d);
@@ -44,6 +46,29 @@ const SUBS = [
   { id: "x3", name: "Spotify", value: 21.9, frequency: "monthly", payment_method: "pix", renewal_date: ds(20), plan_to_cancel: false, next_value: null },
 ];
 
+const inv = (p: Partial<Investment> & Pick<Investment, "id" | "name" | "type">): Investment => ({
+  institution: null, ticker: null, quantity: null, avg_price: null, invested_amount: 0, current_amount: 0,
+  rate_mode: null, rate_value: null, start_date: null, maturity_date: null, ...p,
+});
+const INV: Investment[] = [
+  inv({ id: "i1", name: "PETR4", type: "acao", ticker: "PETR4", quantity: 100, avg_price: 31.2, institution: "XP" }),
+  inv({ id: "i2", name: "HGLG11", type: "fii", ticker: "HGLG11", quantity: 20, avg_price: 158 }),
+  inv({ id: "i3", name: "Bitcoin", type: "cripto", ticker: "bitcoin", quantity: 0.012, avg_price: 310000 }),
+  inv({ id: "i4", name: "CDB Banco Inter", type: "cdb", invested_amount: 5000, rate_mode: "cdi", rate_value: 110, start_date: "2025-12-18", maturity_date: "2027-12-18" }),
+  inv({ id: "i5", name: "Tesouro IPCA+ 2035", type: "tesouro", invested_amount: 3000, rate_mode: "ipca", rate_value: 6.2, start_date: "2026-03-10" }),
+  inv({ id: "i6", name: "Reserva", type: "reserva", invested_amount: 2000, current_amount: 2000 }),
+];
+const MARKET: MarketData = {
+  quotes: {
+    "stock:PETR4": { price: 36.85, changePct: 1.42, name: "Petrobras PN", logo: "https://icons.brapi.dev/icons/PETR4.svg", updatedAt: new Date().toISOString() },
+    "stock:HGLG11": { price: 151.3, changePct: -0.35, name: "CSHG Logística", logo: null, updatedAt: new Date().toISOString() },
+    "crypto:bitcoin": { price: 259667, changePct: -2.1, name: "Bitcoin", logo: "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png", updatedAt: new Date().toISOString() },
+  },
+  factors: { i4: 1.156, i5: 1.072 },
+  indices: { cdi: 13.65, selic: 13.75, ipca12m: 4.47 },
+  brapiToken: true,
+};
+
 export default function UiPreview() {
   const confirm = useConfirm();
   const [date, setDate] = useState(ds(5));
@@ -63,6 +88,7 @@ export default function UiPreview() {
     <div className="min-h-screen bg-background p-6 text-foreground">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div id="investimentos"><InvestmentsBoard scope={null} live demo={{ items: INV, market: MARKET }} /></div>
         <div id="subs" className="space-y-4">
           <Button onPress={() => setAddOpen(true)}>Nova assinatura (teste)</Button>
           <AddSubscriptionDialog open={addOpen} onOpenChange={setAddOpen} onSuccess={() => {}} />

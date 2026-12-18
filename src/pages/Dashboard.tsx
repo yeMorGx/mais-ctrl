@@ -27,6 +27,7 @@ import { CardBills } from "@/components/dashboard/CardBills";
 import { CardInstallments } from "@/components/dashboard/CardInstallments";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
+import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
 import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
 import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
@@ -388,6 +389,21 @@ const Dashboard = () => {
           <>
             {header()}
             {sub === "loans" ? <LoansControl /> : sub === "financings" ? <FinancingControl /> : <DebtoList />}
+          </>
+        );
+      case "investments":
+        return (
+          <>
+            {header()}
+            {isPremium && user ? <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live /> : (
+              <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
+                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Investimentos fazem parte do Premium</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Cadastre ações, FIIs, cripto, CDB e Tesouro. O valor de hoje vem das cotações e dos índices do Banco Central.
+                </p>
+                <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
+              </div>
+            )}
           </>
         );
       case "tasks":

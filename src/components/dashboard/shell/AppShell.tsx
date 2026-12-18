@@ -74,7 +74,7 @@ const groupsFor = (access: ShellAccess): { title?: string; items: SectionKey[] }
     ...(access.isAdmin ? (["support-admin"] as SectionKey[]) : []),
   ];
   return [
-    { title: "Dinheiro", items: ["overview", "subscriptions", "cards", "bills", "debts", "tasks"] },
+    { title: "Dinheiro", items: ["overview", "subscriptions", "cards", "bills", "debts", "investments", "tasks"] },
     { title: "Ferramentas", items: ["ctrl-ai", "analysis", ...(access.canShare ? (["share"] as SectionKey[]) : [])] },
     ...(admin.length ? [{ title: "Equipe +Ctrl", items: admin }] : []),
   ];
@@ -154,7 +154,7 @@ export const AppShell = (p: Props) => {
                   {g.items.map((key) => (
                     <li key={key}>
                       <NavItem section={SECTIONS[key]} active={active === key} count={counts[key]}
-                        locked={key === "analysis" && !user.isPremium} collapsed={collapsed} onClick={() => go(key)} />
+                        locked={(key === "analysis" || key === "investments") && !user.isPremium} collapsed={collapsed} onClick={() => go(key)} />
                     </li>
                   ))}
                 </ul>
@@ -240,7 +240,7 @@ export const AppShell = (p: Props) => {
                     <ul className="space-y-0.5">
                       {items.map((key) => (
                         <li key={key}>
-                          <NavItem section={SECTIONS[key]} active={active === key} count={counts[key]} locked={key === "analysis" && !user.isPremium} onClick={() => go(key)} large />
+                          <NavItem section={SECTIONS[key]} active={active === key} count={counts[key]} locked={(key === "analysis" || key === "investments") && !user.isPremium} onClick={() => go(key)} large />
                         </li>
                       ))}
                     </ul>

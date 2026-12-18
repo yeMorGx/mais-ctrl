@@ -430,57 +430,46 @@ All colors MUST be HSL.
   }
 }
 
-/* ══ /pricing: paleta da landing (chapters.tsx) ════════════
+/* ══ /pricing: paleta da landing (chapters.tsx), tema escuro ══
    Página externa: INK #0B100E, PAPER #F4F1EA, MINT #1FD18A,
-   DEEP #0C3B2C, em HSL. Vale só dentro de .pricing-theme e
-   não muda o :root, que ainda serve /support, /changelog e
-   /affiliates. --deep é a cor de destaque legível: DEEP no
-   claro, MINT no card escuro. */
+   em HSL. Vale só dentro de .pricing-theme e não muda o :root,
+   que ainda serve /support, /changelog e /affiliates. --deep é a
+   cor de destaque legível no fundo (aqui MINT). */
 .pricing-theme {
-  color-scheme: light;
-  --background: 42 31% 94%;
-  --foreground: 156 19% 5%;
-  --card: 42 33% 97%;
-  --card-foreground: 156 19% 5%;
-  --popover: 42 33% 97%;
-  --popover-foreground: 156 19% 5%;
+  color-scheme: dark;
+  --background: 156 19% 5%;
+  --foreground: 42 31% 94%;
+  --card: 156 12% 8%;
+  --card-foreground: 42 31% 94%;
+  --popover: 156 12% 8%;
+  --popover-foreground: 42 31% 94%;
   --primary: 156 74% 47%;
   --primary-foreground: 156 19% 5%;
   --primary-glow: 156 74% 58%;
-  --secondary: 42 22% 89%;
-  --secondary-foreground: 156 19% 5%;
-  --muted: 42 22% 89%;
-  --muted-foreground: 156 6% 36%;
+  --secondary: 156 9% 12%;
+  --secondary-foreground: 42 31% 94%;
+  --muted: 156 9% 12%;
+  --muted-foreground: 42 8% 64%;
   --accent: 156 74% 47%;
   --accent-foreground: 156 19% 5%;
-  --border: 40 14% 82%;
-  --input: 40 14% 82%;
+  --border: 156 8% 16%;
+  --input: 156 8% 16%;
   --ring: 156 74% 47%;
-  --deep: 161 66% 14%;
-  --shadow-soft: 0 1px 2px hsl(156 19% 5% / 0.05), 0 14px 36px -24px hsl(156 19% 5% / 0.25);
-  --shadow-elegant: 0 40px 90px -40px hsl(161 66% 14% / 0.55);
-}
-
-/* a logo do topo inverte com .dark no <html>; aqui o fundo é sempre claro */
-.pricing-theme img[src="/assets/logo.svg"] {
-  filter: brightness(0) !important;
-}
-
-/* o plano da frente é o card escuro, como o plano em destaque da landing */
-.pricing-theme .car-card {
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease;
-}
-
-.pricing-theme .car-slot[data-front="true"] .car-card {
-  --card: 156 19% 5%;
-  --card-foreground: 42 31% 94%;
-  --foreground: 42 31% 94%;
-  --background: 156 19% 5%;
-  --muted-foreground: 42 12% 68%;
-  --border: 156 10% 18%;
   --deep: 156 74% 47%;
-  border-color: hsl(156 19% 5%);
-  box-shadow: var(--shadow-elegant);
+  --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.4), 0 18px 50px -30px hsl(0 0% 0% / 0.7);
+  --shadow-elegant: 0 40px 90px -40px hsl(156 74% 47% / 0.28), 0 10px 30px -18px hsl(0 0% 0% / 0.7);
+}
+
+/* a logo do topo fica clara, com ou sem .dark no <html> */
+.pricing-theme img[src="/assets/logo.svg"] {
+  filter: brightness(0) invert(1) !important;
+}
+
+/* o plano da frente se destaca pela borda MINT e um card um pouco mais claro */
+.pricing-theme .car-slot[data-front="true"] .car-card {
+  --card: 156 11% 10%;
+  border-color: hsl(156 74% 47% / 0.55);
+  box-shadow: 0 0 0 1px hsl(156 74% 47% / 0.55), var(--shadow-elegant);
 }
 
 /* Additional ornate details */

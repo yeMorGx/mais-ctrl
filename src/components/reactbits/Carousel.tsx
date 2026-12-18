@@ -87,22 +87,31 @@ const stillness = () =>
 /* duração do assentamento: 0 mais lento, 100 mais rápido, 50 = 1x */
 const rate = (speed: number) => 1.6 - (speed / 100) * 1.2;
 
-/* ── medidas, em px do palco sem escala ──────────────────── */
+/* ── medidas padrão, em px do palco sem escala ───────────── */
 const CARD_W = 228;
 const CARD_H = 300;
 /* card da frente expandido */
 const EXP_W = 300;
 const EXP_H = 480;
-/* quanto o anel abre para os lados; em telas estreitas fecha até
-   ORBIT_MIN (os laterais ficam mais atrás do da frente) antes de
-   o palco começar a ser escalado, para o texto não encolher */
-const ORBIT = 140;
-const ORBIT_MIN = 84;
-/* metade da largura de um card lateral em repouso (escala 0,75) */
-const SIDE_HALF = 0.75 * (CARD_W / 2);
-const stageWOf = (orbit: number) => Math.round(2 * (orbit + SIDE_HALF) + 16);
-const STAGE_H = 372;
-const STAGE_H_OPEN = 528;
+
+/* Tudo o que depende do tamanho do card. O anel abre ~0,61 da
+   largura do card para os lados; em telas estreitas fecha até
+   ~0,37 (os laterais ficam mais atrás do da frente) antes de o
+   palco começar a ser escalado, para o texto não encolher. */
+const geometryOf = (cardW: number, cardH: number, expH: number) => {
+  const orbitMax = Math.round(cardW * 0.61);
+  const orbitMin = Math.round(cardW * 0.37);
+  /* metade da largura de um card lateral em repouso (escala 0,75) */
+  const sideHalf = 0.75 * (cardW / 2);
+  return {
+    orbitMax,
+    orbitMin,
+    sideHalf,
+    stageW: (orbit: number) => Math.round(2 * (orbit + sideHalf) + 16),
+    stageH: cardH + 72,
+    stageHOpen: expH + 48,
+  };
+};
 /* 100 = o card do fundo fica com metade do tamanho */
 const DEPTH = 100;
 /* quanto o card do fundo sobe, para o anel ler como visto de cima */
@@ -159,6 +168,11 @@ type Props = {
   sink?: number;
   /* rapidez do assentamento, 0..100 */
   settle?: number;
+  /* tamanho do card e do card expandido, px */
+  cardWidth?: number;
+  cardHeight?: number;
+  expandedWidth?: number;
+  expandedHeight?: number;
   className?: string;
 };
 
@@ -171,8 +185,14 @@ export function Carousel({
   float = 10,
   sink = 35,
   settle = 50,
+  cardWidth = CARD_W,
+  cardHeight = CARD_H,
+  expandedWidth = EXP_W,
+  expandedHeight = EXP_H,
   className,
 }: Props) {
+  const geo = geometryOf(cardWidth, cardHeight, expandedHeight);
+  const { orbitMax, orbitMin, sideHalf } = geo;
   const n = items.length;
   const ring = isRing(n);
   const still = stillness();
@@ -203,7 +223,7 @@ export function Carousel({
   /* ── escala do palco ───────────────────────────────────── */
   const box = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
-  const [orbit, setOrbit] = useState(ORBIT);
+  const [orbit, setOrbit] = useState(orbitMax);
   const scaleRef = useRef(1);
   useLayoutEffect(() => {
     const el = box.current;
@@ -211,8 +231,8 @@ export function Carousel({
     const fit = () => {
       const w = el.clientWidth;
       if (!w) return;
-      const o = clamp((w - 16) / 2 - SIDE_HALF, ORBIT_MIN, ORBIT);
-      const s = Math.min(1, w / stageWOf(o));
+      const o = clamp((w - 16) / 2 - sideHalf, orbitMin, orbitMax);
+      const s = Math.min(1, w / (2 * (o + sideHalf) + 16));
       scaleRef.current = s;
       setOrbit(o);
       setScale(s);
@@ -222,7 +242,7 @@ export function Carousel({
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [orbitMax, orbitMin, sideHalf]);
 
   const paint = useCallback(() => {
     slots.current.forEach((el, i) => {
@@ -360,7 +380,7 @@ export function Carousel({
   };
 
   const r = clamp(corner, 0, 40);
-  const stageH = open ? STAGE_H_OPEN : STAGE_H;
+  const stageH = open ? geo.stageHOpen : geo.stageH;
 
   return (
     <div
@@ -370,7 +390,7 @@ export function Carousel({
     >
       <div
         className="car"
-        style={{ width: stageWOf(orbit), height: stageH, transform: `translateX(-50%) scale(${scale})` }}
+        style={{ width: geo.stageW(orbit), height: stageH, transform: `translateX(-50%) scale(${scale})` }}
       >
         <div
           className="car-track"
@@ -401,7 +421,7 @@ export function Carousel({
                 role="option"
                 aria-selected={front}
                 aria-label={big ? undefined : item.label}
-                style={{ width: big ? EXP_W : CARD_W, height: big ? EXP_H : CARD_H }}
+                style={{ width: big ? expandedWidth : cardWidth, height: big ? expandedHeight : cardHeight }}
               >
                 <div
                   className="car-float"

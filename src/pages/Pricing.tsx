@@ -3,6 +3,7 @@ import { ArrowRight, Check, Loader2, Minus } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Carousel, type CarouselItem } from "@/components/reactbits/Carousel";
+import LightRays from "@/components/reactbits/LightRays";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -150,8 +151,26 @@ const Pricing = () => {
   const planName = isPremium ? "Premium" : "Básico";
 
   return (
-    <div className="pricing-theme min-h-screen bg-background text-foreground">
-      <main className="mx-auto w-full max-w-6xl overflow-x-clip px-5 pb-24 pt-12 md:px-10 md:pt-16" style={sans}>
+    <div className="pricing-theme relative min-h-screen overflow-x-clip bg-background text-foreground">
+      {/* fundo: raios de luz MINT vindos do topo, atrás de tudo */}
+      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+        <LightRays
+          raysOrigin="top-center"
+          raysColor="#1FD18A"
+          raysSpeed={0.8}
+          lightSpread={0.6}
+          rayLength={2.2}
+          glow={0.45}
+          haze={0.3}
+          atmosphere={0.2}
+          intensity={0.7}
+          followMouse
+          mouseInfluence={0.08}
+          clickPulse={false}
+        />
+      </div>
+
+      <main className="relative z-10 mx-auto w-full max-w-6xl overflow-x-clip px-5 pb-24 pt-12 md:px-10 md:pt-16" style={sans}>
         {/* Mensal | Anual: o destaque desliza até a opção escolhida */}
         <div className="flex justify-center">
           <div

@@ -303,7 +303,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
               {step === 4 && (
                 <div className="space-y-3">
                   <h3 className="font-semibold">Confira antes de adicionar</h3>
-                  <div className="rounded-lg border bg-card divide-y">
+                  <div className="rounded-xl bg-secondary/60 divide-y divide-background/40">
                     <Row label="Nome" value={name} />
                     <Row label="Valor" value={`${(parseFloat(value || "0")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`} />
                     <Row label="Frequência" value={frequencyLabel(frequency)} />

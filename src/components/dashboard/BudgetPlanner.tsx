@@ -203,7 +203,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
 
         {/* Fixed spend vs needs budget */}
         {income > 0 && (
-          <div className="p-4 rounded-xl border bg-card/40 space-y-2">
+          <div className="p-4 rounded-2xl bg-secondary/60 space-y-2">
             <div className="flex items-center justify-between text-sm">
               <span className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-primary" />

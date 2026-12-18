@@ -439,7 +439,7 @@ export const ProfileTab = () => {
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Change Password */}
-          <div className="flex items-center justify-between p-4 rounded-lg border bg-card">
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-secondary/60">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-full bg-primary/10">
                 <Key className="h-5 w-5 text-primary" />

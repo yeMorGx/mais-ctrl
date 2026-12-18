@@ -184,7 +184,7 @@ export const AppShell = (p: Props) => {
               </Link>
 
               <button type="button" onClick={() => setSearchOpen(true)}
-                className="hidden h-10 w-full max-w-[380px] items-center gap-2.5 rounded-xl border border-border bg-card px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:border-foreground/20 lg:flex">
+                className="hidden h-10 w-full max-w-[380px] items-center gap-2.5 rounded-xl bg-secondary px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:bg-secondary/70 lg:flex">
                 <Search className="h-4 w-4" />
                 <span className="flex-1">Buscar assinatura ou tela</span>
                 <kbd className="rounded-md border border-border px-1.5 py-0.5 text-[11px] font-medium">Ctrl K</kbd>

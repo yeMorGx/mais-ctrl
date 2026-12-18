@@ -235,7 +235,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
               return (
                 <div
                   key={b.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-lg border bg-card/40 hover:bg-card/70 transition-colors"
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-secondary/60 hover:bg-secondary transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${km.className}`}>

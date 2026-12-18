@@ -128,7 +128,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         ? `${premiumPlan.status === "canceled" ? "Acesso até" : "Renova em"} ${format(endDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}`
         : "Plano ativo";
     return (
-      <div className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg gap-4 border-border bg-card">
+      <div className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl gap-4 bg-card">
         <div className="flex items-center gap-4 flex-1">
           <div className="bg-gradient-primary w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
             <Crown className="w-6 h-6 text-primary-foreground" />

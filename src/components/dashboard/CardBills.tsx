@@ -297,7 +297,7 @@ export function CardBills() {
               {monthBills.map((b) => {
                 const logo = getBrandLogoUrl?.(b.card_name);
                 return (
-                  <div key={b.id} className="flex items-center justify-between gap-3 rounded-lg border bg-card/40 p-3 transition-colors hover:bg-card/70">
+                  <div key={b.id} className="flex items-center justify-between gap-3 rounded-xl bg-secondary/60 p-3 transition-colors hover:bg-secondary">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         {logo ? <img src={logo} alt="" className="h-5 w-5 object-contain" /> : <CreditCard className="h-4 w-4" />}

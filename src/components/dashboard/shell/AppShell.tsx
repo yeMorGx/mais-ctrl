@@ -177,7 +177,7 @@ export const AppShell = (p: Props) => {
         <div className="flex min-w-0 flex-1 flex-col">
           {/* ---------- topo (computador e celular) ---------- */}
           <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
-            <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center gap-3 px-4 sm:px-6 lg:px-10">
+            <div className="mx-auto flex h-16 w-full max-w-[1560px] items-center gap-3 px-3 sm:px-4 lg:px-6">
               <Link to="/dashboard" className="flex items-center gap-2 lg:hidden" aria-label="MaisCtrl">
                 <LogoMark className="h-6 w-6" />
                 <span className="text-[15px] font-semibold tracking-tight">MaisCtrl</span>
@@ -199,7 +199,7 @@ export const AppShell = (p: Props) => {
           </header>
 
           <main className="min-w-0 flex-1 pb-24 lg:pb-0">
-            <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{children}</div>
+            <div className="mx-auto w-full max-w-[1560px] px-3 py-5 sm:px-4 lg:px-6 lg:py-7">{children}</div>
           </main>
         </div>
 

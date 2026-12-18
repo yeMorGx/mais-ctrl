@@ -2,11 +2,20 @@ import { AlertTriangle, X, MessageCircle } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 
+const HIDE_KEY = "maisctrl:hide-dev-banner";
+
 export const DevelopmentBanner = () => {
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(() => {
+    try { return localStorage.getItem(HIDE_KEY) !== "1"; } catch { return true; }
+  });
+  const hideForever = () => {
+    try { localStorage.setItem(HIDE_KEY, "1"); } catch { /* sem storage: só fecha */ }
+    setIsVisible(false);
+  };
   const location = useLocation();
   const bannerRef = useRef<HTMLDivElement>(null);
 
@@ -62,8 +71,8 @@ export const DevelopmentBanner = () => {
   if (!isVisible || isLandingPage || !isEnabled) return null;
 
   return (
-    <div ref={bannerRef} className="relative z-50 border-b border-border bg-foreground px-4 py-2.5 text-background">
-      <div className="container mx-auto flex items-center justify-center gap-3 text-sm">
+    <div ref={bannerRef} className="relative z-50 bg-primary px-4 py-2.5 text-primary-foreground">
+      <div className="mx-auto flex items-center justify-center gap-3 px-8 text-sm">
         <AlertTriangle className="w-4 h-4 flex-shrink-0" />
         <span className="text-center">
           <strong>Site em desenvolvimento constante.</strong>{" "}
@@ -76,14 +85,22 @@ export const DevelopmentBanner = () => {
             <MessageCircle className="w-3.5 h-3.5" />
           </Link>
         </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute right-2 top-1/2 h-6 w-6 -translate-y-1/2 text-background hover:bg-background/20"
-          onClick={() => setIsVisible(false)}
-        >
-          <X className="w-4 h-4" />
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Fechar aviso"
+              className="absolute right-2 top-1/2 h-6 w-6 -translate-y-1/2 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => setIsVisible(false)}>Fechar só desta vez</DropdownMenuItem>
+            <DropdownMenuItem onSelect={hideForever}>Não exibir novamente</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );

@@ -1,13 +1,12 @@
 // /convite/:token → o mesmo index.html do site, mas com título, descrição e imagem do convite,
 // para a prévia do WhatsApp (que não roda JavaScript). O navegador abre o app normalmente.
-import { brl, loadInvite, perLabel, shareOf } from "./_invite";
-
-export const config = { runtime: "edge" };
+import { brl, loadInvite, perLabel, shareOf } from "./_invite.js";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export default async function handler(req: Request) {
+// Função Node (Web API): o limite de tamanho de 1 MB das funções edge não se aplica.
+export async function GET(req: Request) {
   const url = new URL(req.url);
   const token = url.searchParams.get("token");
   const origin = url.origin;

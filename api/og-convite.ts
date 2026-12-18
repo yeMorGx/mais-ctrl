@@ -1,8 +1,6 @@
 // Imagem 1200x630 da prévia do convite do +Share (WhatsApp, Telegram, iMessage).
 import { ImageResponse } from "@vercel/og";
-import { brl, loadInvite, logoUrl, perLabel, shareOf } from "./_invite";
-
-export const config = { runtime: "edge" };
+import { brl, loadInvite, logoUrl, perLabel, shareOf } from "./_invite.js";
 
 const INK = "#0B100E";
 const PAPER = "#F4F1EA";
@@ -19,7 +17,8 @@ const img = (src: string, size: number, radius: number): Node => ({
   props: { src, width: size, height: size, style: { borderRadius: radius, objectFit: "cover" } },
 });
 
-export default async function handler(req: Request) {
+// Função Node (Web API): o @vercel/og passa de 1 MB, acima do limite das funções edge.
+export async function GET(req: Request) {
   const url = new URL(req.url);
   const info = await loadInvite(url.searchParams.get("token"));
   const origin = url.origin;

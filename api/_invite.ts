@@ -1,5 +1,5 @@
 // Compartilhado pelas funções do convite do +Share (prévia no WhatsApp e imagem).
-import { getBrandLogoUrl } from "../src/lib/subscriptionLogos";
+import { getBrandLogoUrl } from "../src/lib/brandLogos.js";
 
 export type InviteInfo = {
   status: string;

@@ -15,6 +15,7 @@ import { SubscriptionList } from "@/components/dashboard/SubscriptionList";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionDialog";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
+import { AffiliateJoin, AffiliatePanel } from "@/pages/Affiliate";
 import type { Investment, MarketData } from "@/lib/investments";
 
 const ds = (d: number) => {
@@ -95,6 +96,20 @@ export default function UiPreview() {
     <div className="min-h-screen bg-background p-6 text-foreground">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div id="afiliado-join"><AffiliateJoin onJoin={() => {}} busy={false} /></div>
+        <div id="afiliado-painel">
+          <AffiliatePanel
+            affiliate={{ id: "a1", user_id: "u1", code: "ANA20", pix_key: null, status: "active", created_at: ds(-40) }}
+            stats={{ is_affiliate: true, total_referrals: 7, approved_referrals: 3, pending_commissions_cents: 1194, available_commissions_cents: 3582, total_paid_cents: 0, total_earned_cents: 4776 }}
+            commissions={[
+              { id: "c1", stripe_invoice_id: "x", amount_cents: 598, currency: "brl", status: "pending", available_at: ds(10), created_at: ds(-4) },
+              { id: "c2", stripe_invoice_id: "y", amount_cents: 1194, currency: "brl", status: "available", available_at: ds(-6), created_at: ds(-20) },
+            ]}
+            referrals={[{ id: "r1", referred_user_id: "z", status: "approved", signup_at: ds(-25), approved_at: ds(-20), created_at: ds(-25) }]}
+            payouts={[]}
+            onPayout={async () => true}
+          />
+        </div>
         <div id="investimentos"><InvestmentsBoard scope={null} live demo={{ items: INV, market: MARKET }} /></div>
         <div id="subs" className="space-y-4">
           <Button onPress={() => setAddOpen(true)}>Nova assinatura (teste)</Button>

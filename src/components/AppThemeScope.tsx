@@ -4,7 +4,7 @@ import { useTheme } from "next-themes";
 
 // Rotas da plataforma (depois do login) que usam a paleta 60-30-10 em preto.
 // As telas externas (landing, auth, onboarding, download, termos) ficam com o visual próprio.
-const APP_ROUTES = ["/dashboard", "/admin"];
+const APP_ROUTES = ["/dashboard", "/admin", "/affiliate"];
 
 export function AppThemeScope() {
   const { pathname } = useLocation();

@@ -1,541 +1,302 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { toast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
-import { useAffiliate } from "@/hooks/useAffiliate";
-import { Logo } from "@/components/Logo";
-import { 
-  Copy, 
-  DollarSign, 
-  Users, 
-  Clock, 
-  CheckCircle2, 
-  Wallet,
-  TrendingUp,
-  ArrowRight,
-  ExternalLink,
-  Loader2,
-  Sparkles
-} from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { ArrowLeft, Check, Clock, Copy, Link2, Loader2, MessageCircle, Percent, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { useAffiliate, type Affiliate as AffiliateRow, type AffiliateStats, type Commission, type PayoutRequest, type Referral } from "@/hooks/useAffiliate";
+import { Logo } from "@/components/Logo";
+import { cn } from "@/lib/utils";
 
-const formatCurrency = (cents: number) => {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(cents / 100);
+const MINT = "#1FD18A";
+const MIN_PAYOUT_CENTS = 5000;
+const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const day = (iso: string, withTime = false) => format(new Date(iso), withTime ? "dd/MM/yyyy HH:mm" : "dd/MM/yyyy", { locale: ptBR });
+const linkFor = (code: string) => `https://maisctrl.com/?ref=${code}`;
+
+const STATUS: Record<string, { label: string; tone: "mint" | "warn" | "muted" | "bad" }> = {
+  pending: { label: "Pendente", tone: "warn" },
+  available: { label: "Disponível", tone: "mint" },
+  paid: { label: "Pago", tone: "muted" },
+  chargeback: { label: "Estornado", tone: "bad" },
+  approved: { label: "Aprovado", tone: "mint" },
+  rejected: { label: "Rejeitado", tone: "bad" },
+  requested: { label: "Solicitado", tone: "warn" },
+  processing: { label: "Processando", tone: "warn" },
 };
+const StatusPill = ({ status }: { status: string }) => {
+  const s = STATUS[status] ?? { label: status, tone: "muted" as const };
+  return (
+    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium",
+      s.tone === "mint" && "bg-primary/10 text-primary",
+      s.tone === "warn" && "bg-warning/10 text-warning",
+      s.tone === "bad" && "bg-destructive/10 text-destructive",
+      s.tone === "muted" && "bg-secondary text-muted-foreground")}>{s.label}</span>
+  );
+};
+
+const Shell = ({ children, onBack }: { children: React.ReactNode; onBack: () => void }) => (
+  <div className="min-h-screen bg-background text-foreground">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <header className="mb-10 flex items-center justify-between">
+        <Logo size="md" linkTo="/dashboard" />
+        <Button variant="ghost" className="rounded-full text-muted-foreground" onClick={onBack}>
+          <ArrowLeft className="mr-2 h-4 w-4" />Voltar ao painel
+        </Button>
+      </header>
+      {children}
+    </div>
+  </div>
+);
+
+const Fact = ({ icon: Icon, value, label }: { icon: typeof Percent; value: string; label: string }) => (
+  <div className="rounded-3xl bg-card p-5">
+    <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary/10"><Icon className="h-5 w-5 text-primary" /></span>
+    <p className="mt-4 text-2xl font-semibold tracking-tight">{value}</p>
+    <p className="mt-1 text-sm text-muted-foreground">{label}</p>
+  </div>
+);
+
+/** Quem ainda não é afiliado. */
+export const AffiliateJoin = ({ onJoin, busy }: { onJoin: (pix: string) => void; busy: boolean }) => {
+  const [pix, setPix] = useState("");
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <div className="flex flex-col justify-center">
+        <span className="w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">Programa de afiliados</span>
+        <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
+          Indique o +Ctrl e ganhe <span style={{ color: MINT }}>20%</span> de cada pagamento
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] text-muted-foreground">
+          Quem assina pelo seu link vira sua indicação. A cada mensalidade ou anuidade paga, 20% vão para você.
+        </p>
+        <ol className="mt-8 space-y-4">
+          {[
+            ["Copie seu link", "Ele aparece aqui assim que você entrar no programa."],
+            ["A pessoa assina um plano", "Pelo seu link, em até 30 dias depois do clique."],
+            ["Você recebe 20%", "Liberado 14 dias depois do pagamento, com saque por PIX."],
+          ].map(([t, d], i) => (
+            <li key={t} className="flex gap-4">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold">{i + 1}</span>
+              <div><p className="font-medium">{t}</p><p className="text-sm text-muted-foreground">{d}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <Fact icon={Percent} value="20%" label="por pagamento" />
+          <Fact icon={Clock} value="14 dias" label="para liberar" />
+          <Fact icon={Wallet} value="PIX" label={`saque a partir de ${money(MIN_PAYOUT_CENTS)}`} />
+        </div>
+        <div className="rounded-3xl bg-card p-6">
+          <Label htmlFor="pix">Chave PIX <span className="font-normal text-muted-foreground">(opcional, dá para pôr depois)</span></Label>
+          <Input id="pix" className="mt-2" placeholder="CPF, e-mail, telefone ou chave aleatória" value={pix} onChange={(e) => setPix(e.target.value)} />
+          <Button className="mt-5 h-12 w-full rounded-full text-[15px] font-semibold" style={{ background: MINT, color: "#0B100E" }}
+            disabled={busy} onClick={() => onJoin(pix)}>
+            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Quero ser afiliado
+          </Button>
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Entrando, você aceita as regras do programa. Spam, fraude e autoindicação são proibidos.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+type PanelProps = {
+  affiliate: AffiliateRow;
+  stats: AffiliateStats | null;
+  commissions: Commission[];
+  referrals: Referral[];
+  payouts: PayoutRequest[];
+  onPayout: (pix: string) => Promise<boolean>;
+};
+
+/** Painel de quem já é afiliado. */
+export const AffiliatePanel = ({ affiliate, stats, commissions, referrals, payouts, onPayout }: PanelProps) => {
+  const [tab, setTab] = useState<"commissions" | "referrals" | "payouts">("commissions");
+  const [copied, setCopied] = useState(false);
+  const [payoutOpen, setPayoutOpen] = useState(false);
+  const [pix, setPix] = useState(affiliate.pix_key ?? "");
+  const [busy, setBusy] = useState(false);
+
+  const link = linkFor(affiliate.code);
+  const available = stats?.available_commissions_cents || 0;
+  const canPayout = available >= MIN_PAYOUT_CENTS;
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(link);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`Uso o +Ctrl para controlar assinaturas, cartões e contas. Dá uma olhada: ${link}`)}`;
+
+  return (
+    <div className="space-y-6">
+      {/* Link */}
+      <div className="rounded-3xl bg-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm text-muted-foreground">Seu link de indicação</p>
+            <p className="mt-1 text-sm">Código <span className="font-semibold">{affiliate.code}</span></p>
+          </div>
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">20% por pagamento</span>
+        </div>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl bg-secondary px-4 py-3">
+            <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="truncate text-sm">{link}</span>
+          </div>
+          <div className="flex gap-2">
+            <Button className="h-12 flex-1 rounded-full px-5 font-semibold sm:flex-none" style={{ background: MINT, color: "#0B100E" }} onClick={copy}>
+              {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}{copied ? "Copiado" : "Copiar link"}
+            </Button>
+            <Button asChild variant="outline" className="h-12 flex-1 rounded-full px-5 sm:flex-none">
+              <a href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" />WhatsApp</a>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Números */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Clientes ativos" value={String(stats?.approved_referrals || 0)} sub={stats?.total_referrals ? `${stats.total_referrals} cadastros pelo link` : undefined} />
+        <Stat label="Pendente" value={money(stats?.pending_commissions_cents || 0)} sub="libera em 14 dias" />
+        <Stat label="Disponível" value={money(available)} highlight />
+        <Stat label="Total ganho" value={money(stats?.total_earned_cents || 0)} sub={stats?.total_paid_cents ? `${money(stats.total_paid_cents)} já sacados` : undefined} />
+      </div>
+
+      {/* Saque */}
+      <div className="flex flex-col items-start justify-between gap-3 rounded-3xl bg-card p-6 sm:flex-row sm:items-center">
+        <div>
+          <p className="font-medium">Saque por PIX</p>
+          <p className="text-sm text-muted-foreground">
+            {canPayout ? `Você pode sacar ${money(available)}.` : `Mínimo de ${money(MIN_PAYOUT_CENTS)}. Faltam ${money(MIN_PAYOUT_CENTS - available)}.`}
+          </p>
+        </div>
+        <Button className="h-11 rounded-full px-6 font-semibold" style={canPayout ? { background: MINT, color: "#0B100E" } : undefined}
+          variant={canPayout ? "default" : "outline"} disabled={!canPayout} onClick={() => setPayoutOpen(true)}>
+          <Wallet className="mr-2 h-4 w-4" />Solicitar saque
+        </Button>
+      </div>
+
+      {/* Histórico */}
+      <div className="rounded-3xl bg-card p-2">
+        <div className="flex gap-1 p-2" role="tablist">
+          {([["commissions", "Comissões"], ["referrals", "Indicados"], ["payouts", "Saques"]] as const).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className={cn("rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                tab === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}>{l}</button>
+          ))}
+        </div>
+        <div className="px-2 pb-2">
+          {tab === "commissions" && (commissions.length ? commissions.map((c) => (
+            <HistRow key={c.id} left={money(c.amount_cents)} sub={`Pagamento de ${day(c.created_at)}`}
+              right={<StatusPill status={c.status} />} hint={c.status === "pending" ? `libera em ${day(c.available_at)}` : undefined} />
+          )) : <Empty text="Nenhuma comissão ainda. Ela aparece aqui quando alguém que você indicou pagar." />)}
+          {tab === "referrals" && (referrals.length ? referrals.map((r) => (
+            <HistRow key={r.id} left={r.signup_at ? `Cadastro em ${day(r.signup_at, true)}` : "Cadastro"}
+              sub={r.approved_at ? `Assinou em ${day(r.approved_at)}` : "Ainda não assinou"} right={<StatusPill status={r.status} />} />
+          )) : <Empty text="Ninguém se cadastrou pelo seu link ainda." />)}
+          {tab === "payouts" && (payouts.length ? payouts.map((p) => (
+            <HistRow key={p.id} left={money(p.amount_cents)} sub={`${day(p.created_at, true)} · ${p.pix_key}`} right={<StatusPill status={p.status} />} />
+          )) : <Empty text="Nenhum saque pedido ainda." />)}
+        </div>
+      </div>
+
+      <Dialog open={payoutOpen} onOpenChange={setPayoutOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Solicitar saque</DialogTitle>
+            <DialogDescription>O valor vai para a chave PIX abaixo.</DialogDescription>
+          </DialogHeader>
+          <div className="rounded-2xl bg-secondary p-5 text-center">
+            <p className="text-sm text-muted-foreground">Valor do saque</p>
+            <p className="mt-1 text-3xl font-semibold" style={{ color: MINT }}>{money(available)}</p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="payout-pix">Chave PIX</Label>
+            <Input id="payout-pix" placeholder="CPF, e-mail, telefone ou chave aleatória" value={pix} onChange={(e) => setPix(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" className="rounded-full" onClick={() => setPayoutOpen(false)}>Cancelar</Button>
+            <Button className="rounded-full font-semibold" style={{ background: MINT, color: "#0B100E" }} disabled={busy || !pix.trim()}
+              onClick={async () => { setBusy(true); const ok = await onPayout(pix); setBusy(false); if (ok) setPayoutOpen(false); }}>
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Confirmar saque
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+const Stat = ({ label, value, sub, highlight }: { label: string; value: string; sub?: string; highlight?: boolean }) => (
+  <div className="rounded-3xl bg-card p-5">
+    <p className="text-sm text-muted-foreground">{label}</p>
+    <p className="mt-2 text-2xl font-semibold tracking-tight" style={highlight ? { color: MINT } : undefined}>{value}</p>
+    {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
+  </div>
+);
+const HistRow = ({ left, sub, right, hint }: { left: string; sub: string; right: React.ReactNode; hint?: string }) => (
+  <div className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 hover:bg-secondary/60">
+    <div className="min-w-0"><p className="font-medium">{left}</p><p className="truncate text-xs text-muted-foreground">{sub}</p></div>
+    <div className="text-right">{right}{hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}</div>
+  </div>
+);
+const Empty = ({ text }: { text: string }) => <p className="px-4 py-10 text-center text-sm text-muted-foreground">{text}</p>;
 
 const Affiliate = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const {
-    affiliate,
-    stats,
-    commissions,
-    referrals,
-    payouts,
-    loading,
-    becomeAffiliate,
-    requestPayout,
-    updatePixKey,
-    fetchAffiliateData,
-  } = useAffiliate();
+  const { affiliate, stats, commissions, referrals, payouts, loading, becomeAffiliate, requestPayout } = useAffiliate();
+  const [joining, setJoining] = useState(false);
 
-  const [pixKey, setPixKey] = useState("");
-  const [isBecoming, setIsBecoming] = useState(false);
-  const [isRequesting, setIsRequesting] = useState(false);
-  const [showPayoutDialog, setShowPayoutDialog] = useState(false);
-
-  // Redirect to auth if not logged in
   if (!authLoading && !user) {
     navigate("/auth");
     return null;
   }
-
-  const handleBecomeAffiliate = async () => {
-    try {
-      setIsBecoming(true);
-      await becomeAffiliate(pixKey || undefined);
-      toast({
-        title: "Parabéns! 🎉",
-        description: "Você agora é um afiliado do MaisCtrl!",
-      });
-    } catch (err) {
-      toast({
-        title: "Erro",
-        description: err instanceof Error ? err.message : "Falha ao se tornar afiliado",
-        variant: "destructive",
-      });
-    } finally {
-      setIsBecoming(false);
-    }
-  };
-
-  const handleCopyLink = () => {
-    if (!affiliate) return;
-    const link = `https://maisctrl.com/?ref=${affiliate.code}`;
-    navigator.clipboard.writeText(link);
-    toast({
-      title: "Link copiado!",
-      description: "Seu link de afiliado foi copiado para a área de transferência.",
-    });
-  };
-
-  const handleRequestPayout = async () => {
-    if (!pixKey.trim()) {
-      toast({
-        title: "Chave PIX obrigatória",
-        description: "Informe sua chave PIX para solicitar o saque.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      setIsRequesting(true);
-      await requestPayout(pixKey);
-      setShowPayoutDialog(false);
-      toast({
-        title: "Saque solicitado!",
-        description: "Seu saque foi solicitado e será processado em breve.",
-      });
-    } catch (err) {
-      toast({
-        title: "Erro",
-        description: err instanceof Error ? err.message : "Falha ao solicitar saque",
-        variant: "destructive",
-      });
-    } finally {
-      setIsRequesting(false);
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; label: string }> = {
-      pending: { variant: "secondary", label: "Pendente" },
-      available: { variant: "default", label: "Disponível" },
-      paid: { variant: "outline", label: "Pago" },
-      chargeback: { variant: "destructive", label: "Estornado" },
-      approved: { variant: "default", label: "Aprovado" },
-      rejected: { variant: "destructive", label: "Rejeitado" },
-      requested: { variant: "secondary", label: "Solicitado" },
-      processing: { variant: "secondary", label: "Processando" },
-    };
-
-    const config = variants[status] || { variant: "outline" as const, label: status };
-    return <Badge variant={config.variant}>{config.label}</Badge>;
-  };
-
   if (loading || authLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
+    return <div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
 
-  // Not an affiliate yet - show signup form
-  if (!affiliate) {
-    return (
-      <div className="min-h-screen bg-gradient-hero">
-        <div className="container mx-auto max-w-2xl px-4 py-12">
-          <div className="text-center mb-8">
-            <Logo size="lg" linkTo="/" />
-          </div>
+  const join = async (pix: string) => {
+    try {
+      setJoining(true);
+      await becomeAffiliate(pix.trim() || undefined);
+      toast({ title: "Você entrou no programa", description: "Seu link de indicação já está pronto." });
+    } catch (err) {
+      toast({ title: "Não deu para entrar", description: err instanceof Error ? err.message : "Tente de novo.", variant: "destructive" });
+    } finally {
+      setJoining(false);
+    }
+  };
 
-          <Card className="glass-panel border-2 border-primary/20 shadow-elegant">
-            <CardHeader className="text-center">
-              <Badge className="w-fit mx-auto mb-4">
-                <Sparkles className="w-4 h-4 mr-2" />
-                CTRL 20
-              </Badge>
-              <CardTitle className="text-3xl">Torne-se um Afiliado</CardTitle>
-              <CardDescription className="text-lg">
-                Ganhe 20% de comissão recorrente indicando o MaisCtrl
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="text-center p-4 rounded-2xl bg-muted/50 shadow-soft">
-                  <DollarSign className="w-8 h-8 mx-auto mb-2 text-primary" />
-                  <div className="font-bold">20%</div>
-                  <div className="text-sm text-muted-foreground">Comissão recorrente</div>
-                </div>
-                <div className="text-center p-4 rounded-2xl bg-muted/50 shadow-soft">
-                  <Clock className="w-8 h-8 mx-auto mb-2 text-primary" />
-                  <div className="font-bold">14 dias</div>
-                  <div className="text-sm text-muted-foreground">Para liberação</div>
-                </div>
-                <div className="text-center p-4 rounded-2xl bg-muted/50 shadow-soft">
-                  <Wallet className="w-8 h-8 mx-auto mb-2 text-primary" />
-                  <div className="font-bold">PIX</div>
-                  <div className="text-sm text-muted-foreground">Pagamento rápido</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="pix">Chave PIX (opcional, pode adicionar depois)</Label>
-                <Input
-                  id="pix"
-                  placeholder="CPF, email, telefone ou chave aleatória"
-                  value={pixKey}
-                  onChange={(e) => setPixKey(e.target.value)}
-                />
-              </div>
-
-              <Button
-                onClick={handleBecomeAffiliate}
-                disabled={isBecoming}
-                className="w-full"
-                size="lg"
-                variant="gradient"
-              >
-                {isBecoming ? (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                ) : (
-                  <Sparkles className="w-4 h-4 mr-2" />
-                )}
-                Quero ser afiliado
-              </Button>
-
-              <p className="text-xs text-center text-muted-foreground">
-                Ao se tornar afiliado, você concorda com as regras do programa.
-                Proibido spam, fraude ou autoindicação.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
-  // Affiliate dashboard
-  const affiliateLink = `https://maisctrl.com/?ref=${affiliate.code}`;
-  const availableBalance = stats?.available_commissions_cents || 0;
-  const canRequestPayout = availableBalance >= 5000; // R$ 50 minimum
+  const payout = async (pix: string) => {
+    try {
+      await requestPayout(pix.trim());
+      toast({ title: "Saque solicitado", description: "Acompanhe o status na aba Saques." });
+      return true;
+    } catch (err) {
+      toast({ title: "Não deu para solicitar", description: err instanceof Error ? err.message : "Tente de novo.", variant: "destructive" });
+      return false;
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-hero">
-      <div className="container mx-auto max-w-6xl px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <Logo size="md" linkTo="/" />
-            <p className="text-muted-foreground mt-1">Painel do Afiliado</p>
-          </div>
-          <Button variant="outline" onClick={() => navigate("/dashboard")}>
-            Voltar ao Dashboard
-          </Button>
-        </div>
-
-        {/* Affiliate Link */}
-        <Card className="mb-8 glass-panel border-primary/20 shadow-elegant">
-          <CardContent className="p-6">
-            <div className="flex flex-col md:flex-row md:items-center gap-4">
-              <div className="flex-1">
-                <Label className="text-sm text-muted-foreground">Seu link exclusivo</Label>
-                <div className="flex items-center gap-2 mt-1">
-                  <code className="flex-1 px-3 py-2 bg-muted rounded-md text-sm truncate">
-                    {affiliateLink}
-                  </code>
-                  <Button size="icon" variant="outline" onClick={handleCopyLink}>
-                    <Copy className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant="secondary" className="text-lg px-4 py-2">
-                  Código: {affiliate.code}
-                </Badge>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 rounded-full bg-primary/10">
-                  <Users className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">{stats?.approved_referrals || 0}</div>
-                  <div className="text-sm text-muted-foreground">Clientes ativos</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 rounded-full bg-warning/10">
-                  <Clock className="w-6 h-6 text-warning" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">
-                    {formatCurrency(stats?.pending_commissions_cents || 0)}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Comissões pendentes</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 rounded-full bg-primary/10">
-                  <CheckCircle2 className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">
-                    {formatCurrency(stats?.available_commissions_cents || 0)}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Disponível para saque</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 rounded-full bg-primary/10">
-                  <TrendingUp className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold">
-                    {formatCurrency(stats?.total_earned_cents || 0)}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Total ganho</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Payout Button */}
-        <div className="mb-8">
-          <Dialog open={showPayoutDialog} onOpenChange={setShowPayoutDialog}>
-            <DialogTrigger asChild>
-              <Button
-                size="lg"
-                variant="gradient"
-                disabled={!canRequestPayout}
-                className="w-full md:w-auto"
-              >
-                <Wallet className="w-4 h-4 mr-2" />
-                Solicitar saque via PIX
-                {canRequestPayout && (
-                  <span className="ml-2">({formatCurrency(availableBalance)})</span>
-                )}
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Solicitar Saque</DialogTitle>
-                <DialogDescription>
-                  Informe sua chave PIX para receber o pagamento.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="text-center p-4 bg-muted rounded-lg">
-                  <div className="text-sm text-muted-foreground">Valor do saque</div>
-                  <div className="text-3xl font-bold text-primary">
-                    {formatCurrency(availableBalance)}
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="payout-pix">Chave PIX</Label>
-                  <Input
-                    id="payout-pix"
-                    placeholder="CPF, email, telefone ou chave aleatória"
-                    value={pixKey}
-                    onChange={(e) => setPixKey(e.target.value)}
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setShowPayoutDialog(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleRequestPayout} disabled={isRequesting}>
-                  {isRequesting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                  Confirmar saque
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-          {!canRequestPayout && (
-            <p className="text-sm text-muted-foreground mt-2">
-              Saque mínimo: R$ 50,00. Você precisa de mais{" "}
-              {formatCurrency(5000 - availableBalance)} disponível.
-            </p>
-          )}
-        </div>
-
-        {/* Tabs */}
-        <Tabs defaultValue="commissions">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="commissions">Comissões</TabsTrigger>
-            <TabsTrigger value="referrals">Indicados</TabsTrigger>
-            <TabsTrigger value="payouts">Saques</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="commissions" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Histórico de Comissões</CardTitle>
-                <CardDescription>
-                  Suas comissões são liberadas 14 dias após o pagamento.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {commissions.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    Nenhuma comissão ainda. Compartilhe seu link e comece a ganhar!
-                  </div>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Data</TableHead>
-                        <TableHead>Valor</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Disponível em</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {commissions.map((commission) => (
-                        <TableRow key={commission.id}>
-                          <TableCell>
-                            {format(new Date(commission.created_at), "dd/MM/yyyy", { locale: ptBR })}
-                          </TableCell>
-                          <TableCell className="font-medium">
-                            {formatCurrency(commission.amount_cents)}
-                          </TableCell>
-                          <TableCell>{getStatusBadge(commission.status)}</TableCell>
-                          <TableCell>
-                            {commission.status === "pending" ? (
-                              format(new Date(commission.available_at), "dd/MM/yyyy", { locale: ptBR })
-                            ) : (
-                              "-"
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="referrals" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Clientes Indicados</CardTitle>
-                <CardDescription>
-                  Usuários que se cadastraram usando seu link.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {referrals.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    Nenhum cliente indicado ainda. Compartilhe seu link!
-                  </div>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Data do cadastro</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Aprovado em</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {referrals.map((referral) => (
-                        <TableRow key={referral.id}>
-                          <TableCell>
-                            {referral.signup_at
-                              ? format(new Date(referral.signup_at), "dd/MM/yyyy HH:mm", { locale: ptBR })
-                              : "-"}
-                          </TableCell>
-                          <TableCell>{getStatusBadge(referral.status)}</TableCell>
-                          <TableCell>
-                            {referral.approved_at
-                              ? format(new Date(referral.approved_at), "dd/MM/yyyy", { locale: ptBR })
-                              : "-"}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="payouts" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Histórico de Saques</CardTitle>
-                <CardDescription>
-                  Seus saques solicitados e pagos.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {payouts.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    Nenhum saque solicitado ainda.
-                  </div>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Data</TableHead>
-                        <TableHead>Valor</TableHead>
-                        <TableHead>Chave PIX</TableHead>
-                        <TableHead>Status</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {payouts.map((payout) => (
-                        <TableRow key={payout.id}>
-                          <TableCell>
-                            {format(new Date(payout.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
-                          </TableCell>
-                          <TableCell className="font-medium">
-                            {formatCurrency(payout.amount_cents)}
-                          </TableCell>
-                          <TableCell className="max-w-[200px] truncate">
-                            {payout.pix_key}
-                          </TableCell>
-                          <TableCell>{getStatusBadge(payout.status)}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </div>
+    <Shell onBack={() => navigate("/dashboard")}>
+      {affiliate
+        ? <AffiliatePanel affiliate={affiliate} stats={stats} commissions={commissions} referrals={referrals} payouts={payouts} onPayout={payout} />
+        : <AffiliateJoin onJoin={join} busy={joining} />}
+    </Shell>
   );
 };
 

@@ -6,7 +6,7 @@ const REF_COOKIE_NAME = "maisctrl_ref";
 const REF_STORAGE_KEY = "maisctrl_ref";
 const REF_EXPIRY_DAYS = 30;
 
-interface Affiliate {
+export interface Affiliate {
   id: string;
   user_id: string;
   code: string;
@@ -15,7 +15,7 @@ interface Affiliate {
   created_at: string;
 }
 
-interface AffiliateStats {
+export interface AffiliateStats {
   is_affiliate: boolean;
   total_referrals?: number;
   approved_referrals?: number;
@@ -25,7 +25,7 @@ interface AffiliateStats {
   total_earned_cents?: number;
 }
 
-interface Commission {
+export interface Commission {
   id: string;
   stripe_invoice_id: string;
   amount_cents: number;
@@ -35,7 +35,7 @@ interface Commission {
   created_at: string;
 }
 
-interface Referral {
+export interface Referral {
   id: string;
   referred_user_id: string;
   status: string;
@@ -44,7 +44,7 @@ interface Referral {
   created_at: string;
 }
 
-interface PayoutRequest {
+export interface PayoutRequest {
   id: string;
   amount_cents: number;
   pix_key: string;

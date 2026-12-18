@@ -31,6 +31,7 @@ import { AppThemeScope } from "./components/AppThemeScope";
 import { I18nProvider } from "@heroui/react";
 import { ConfirmProvider } from "./components/hero/ConfirmDialog";
 import { AppContextMenu } from "./components/hero/AppContextMenu";
+import { PointerEventsGuard } from "./components/hero/PointerEventsGuard";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +45,7 @@ const App = () => (
           <NativeBridge />
           <AppThemeScope />
           <AppContextMenu />
+          <PointerEventsGuard />
           <DevelopmentBanner />
           <Toaster />
           <Sonner />

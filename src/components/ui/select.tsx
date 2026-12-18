@@ -4,7 +4,12 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const Select = SelectPrimitive.Root;
+// O Radix, dentro de um <form>, dispara onValueChange("") quando o valor chega logo depois de abrir
+// (o <select> escondido ainda não tem a opção). Isso apagava a frequência e a forma de pagamento ao editar.
+// Nenhum item pode ter valor "", então esse aviso vazio é sempre ignorado.
+const Select = ({ onValueChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) => (
+  <SelectPrimitive.Root {...props} onValueChange={onValueChange && ((v: string) => { if (v !== "") onValueChange(v); })} />
+);
 
 const SelectGroup = SelectPrimitive.Group;
 

@@ -13,6 +13,7 @@ import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
 import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDialog";
 import { SubscriptionList } from "@/components/dashboard/SubscriptionList";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
+import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionDialog";
 
 const ds = (d: number) => {
   const x = new Date(); x.setDate(x.getDate() + d);
@@ -51,6 +52,7 @@ export default function UiPreview() {
   const [bname, setBname] = useState("");
   const [bsite, setBsite] = useState("");
   const [addOpen, setAddOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.add("app-theme", "dark");
@@ -64,6 +66,8 @@ export default function UiPreview() {
         <div id="subs" className="space-y-4">
           <Button onPress={() => setAddOpen(true)}>Nova assinatura (teste)</Button>
           <AddSubscriptionDialog open={addOpen} onOpenChange={setAddOpen} onSuccess={() => {}} />
+          <Button onPress={() => setEditOpen(true)}>Editar (teste)</Button>
+          <EditSubscriptionDialog open={editOpen} onOpenChange={setEditOpen} onSuccess={() => {}} subscription={editOpen ? SUBS[2] : null} />
           <SubscriptionList onUpdate={() => {}} showEdit subscriptions={SUBS} />
           <AlertsPanel subscriptions={SUBS} />
         </div>

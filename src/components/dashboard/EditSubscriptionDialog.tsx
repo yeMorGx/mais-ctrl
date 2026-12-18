@@ -95,8 +95,8 @@ export const EditSubscriptionDialog = ({
           plan_to_cancel: planToCancel,
           next_value: !planToCancel && parseFloat(nextValue) > 0 && parseFloat(nextValue) !== value ? parseFloat(nextValue) : null,
           value,
-          frequency,
-          payment_method: paymentMethod,
+          frequency: frequency || subscription.frequency,
+          payment_method: paymentMethod || subscription.payment_method,
           renewal_date: renewalDate,
         })
         .eq("id", subscription.id);

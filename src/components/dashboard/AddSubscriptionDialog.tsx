@@ -229,10 +229,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                     <Select value={frequency} onValueChange={setFrequency}>
                       <SelectTrigger><SelectValue placeholder="Com que frequência você paga?" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="daily">Diária</SelectItem>
-                        <SelectItem value="weekly">Semanal</SelectItem>
                         <SelectItem value="monthly">Mensal</SelectItem>
-                        <SelectItem value="quarterly">Trimestral</SelectItem>
                         <SelectItem value="annual">Anual</SelectItem>
                       </SelectContent>
                     </Select>

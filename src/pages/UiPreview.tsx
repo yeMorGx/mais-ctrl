@@ -16,6 +16,7 @@ import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionDialog";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
+import { InvestCalculators } from "@/components/investments/InvestCalculators";
 import { AffiliateJoin, AffiliatePanel } from "@/pages/Affiliate";
 import type { Investment, MarketData } from "@/lib/investments";
 
@@ -99,6 +100,7 @@ export default function UiPreview() {
       <div className="p-6">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div id="calculadoras"><InvestCalculators /></div>
         <div id="afiliado-join"><AffiliateJoin onJoin={() => {}} busy={false} /></div>
         <div id="afiliado-painel">
           <AffiliatePanel

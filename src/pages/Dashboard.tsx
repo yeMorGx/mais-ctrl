@@ -28,6 +28,7 @@ import { CardInstallments } from "@/components/dashboard/CardInstallments";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
+import { InvestCalculators } from "@/components/investments/InvestCalculators";
 import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
 import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
@@ -395,13 +396,16 @@ const Dashboard = () => {
         return (
           <>
             {header()}
-            {isPremium && user ? <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live /> : (
+            {sub === "calculators" ? <InvestCalculators /> : isPremium && user ? <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live /> : (
               <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
                 <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> O +Invest faz parte do Premium</p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Cadastre ações, FIIs, cripto, CDB e Tesouro e acompanhe as cotações na hora: cripto ao vivo, ações e dólar atualizados a cada poucos minutos.
                 </p>
-                <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Button className="rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
+                  <Button variant="outline" className="rounded-full" onClick={() => goTo("investments", "calculators")}>Usar as calculadoras</Button>
+                </div>
               </div>
             )}
           </>

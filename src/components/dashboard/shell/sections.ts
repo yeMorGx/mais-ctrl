@@ -28,7 +28,10 @@ export const SECTIONS = {
     key: "debts", label: "Dívidas", icon: Landmark, hint: "Quem te deve, o que você deve e financiamentos.",
     subs: [{ key: "debto", label: "Debto" }, { key: "loans", label: "Empréstimos" }, { key: "financings", label: "Financiamentos" }],
   },
-  investments: { key: "investments", label: "+Invest", icon: TrendingUp, hint: "Ações, FIIs, cripto e renda fixa com o valor de hoje." },
+  investments: {
+    key: "investments", label: "+Invest", icon: TrendingUp, hint: "Ações, FIIs, cripto e renda fixa com o valor de hoje.",
+    subs: [{ key: "wallet", label: "Carteira" }, { key: "calculators", label: "Calculadoras" }],
+  },
   tasks: { key: "tasks", label: "Tarefas", icon: ListChecks, hint: "Lembretes de pagar, cancelar ou conferir." },
   "ctrl-ai": { key: "ctrl-ai", label: "Ctrl AI", icon: Sparkles },
   analysis: { key: "analysis", label: "Análise", icon: LineChart, hint: "Quanto cada assinatura pesa no seu mês." },

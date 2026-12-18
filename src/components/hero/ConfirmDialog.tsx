@@ -37,7 +37,7 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
     <ConfirmContext.Provider value={confirm}>
       {children}
       <AlertDialog>
-        <AlertDialog.Backdrop isOpen={!!opts} onOpenChange={(open) => { if (!open) finish(false); }} isDismissable>
+        <AlertDialog.Backdrop isOpen={!!opts} onOpenChange={(open) => { if (!open) finish(false); }} isDismissable isKeyboardDismissDisabled={false}>
           <AlertDialog.Container placement="center" size="sm">
             <AlertDialog.Dialog>
               <AlertDialog.Header>

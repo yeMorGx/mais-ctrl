@@ -766,3 +766,12 @@ html.app-theme input:-webkit-autofill:focus {
   caret-color: hsl(40 20% 95%);
   transition: background-color 9999s ease-in-out 0s;
 }
+
+/* No HeroUI, "muted" é cor de texto cinza; no nosso tema, `muted` é fundo cinza-escuro.
+   Dentro dos componentes do HeroUI o --c-muted vira o cinza de texto, e o resto do site não muda. */
+.calendar, .date-field, .date-picker, .date-picker__popover, .date-input-group,
+.select, .select__popover, .list-box, .list-box-item, .popover,
+.alert-dialog__backdrop, .alert-dialog__dialog, .avatar, .avatar-group,
+.toggle-button, .toggle-button-group, .button {
+  --c-muted: 0 0% 62%;
+}

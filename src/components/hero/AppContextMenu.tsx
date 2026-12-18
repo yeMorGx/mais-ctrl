@@ -7,7 +7,7 @@ import { toast } from "sonner";
  * Menu do botão direito da plataforma, no lugar do menu do navegador.
  * Em campos de texto continua o do navegador (colar, corretor ortográfico).
  */
-const APP_ROUTES = ["/dashboard", "/admin"];
+const APP_ROUTES = ["/dashboard", "/admin", ...(import.meta.env.DEV ? ["/__ui"] : [])];
 const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']");
 

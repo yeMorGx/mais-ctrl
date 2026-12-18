@@ -1,0 +1,66 @@
+// Só em desenvolvimento (rota /__ui): mostra os componentes HeroUI da plataforma com dados falsos.
+import { useEffect, useState } from "react";
+import { Button } from "@heroui/react";
+import { ShareTab } from "@/components/dashboard/ShareTab";
+import { UpcomingPayments } from "@/components/dashboard/UpcomingPayments";
+import { DateInput } from "@/components/hero/DateInput";
+import { HeroSelect } from "@/components/hero/HeroSelect";
+import { useConfirm } from "@/components/hero/ConfirmDialog";
+import { Input } from "@/components/ui/input";
+
+const ds = (d: number) => {
+  const x = new Date(); x.setDate(x.getDate() + d);
+  return x.toISOString().slice(0, 10);
+};
+
+const DEMO = [
+  {
+    id: "s1", user_id: "demo-owner", name: "Crunchyroll", total_value: 24.9, frequency: "monthly", split_mode: "equal", renewal_date: ds(10),
+    shared_subscription_partners: [
+      { id: "p1", user_id: "demo-owner", name: "Ana Souza", value: 8.3, status: "active", avatar_url: null },
+      { id: "p2", user_id: "u2", name: "Bruno Lima", value: 8.3, status: "active", avatar_url: null },
+      { id: "p3", user_id: "u3", name: "Carla Dias", value: 8.3, status: "active", avatar_url: null },
+    ],
+  },
+  {
+    id: "s2", user_id: "u9", name: "Spotify", total_value: 34.9, frequency: "monthly", split_mode: "custom", renewal_date: ds(3),
+    shared_subscription_partners: [
+      { id: "q1", user_id: "u9", name: "Diego Rocha", value: 20, status: "active", avatar_url: null },
+      { id: "q2", user_id: "demo-owner", name: "Ana Souza", value: 14.9, status: "active", avatar_url: null },
+    ],
+  },
+];
+
+export default function UiPreview() {
+  const confirm = useConfirm();
+  const [date, setDate] = useState(ds(5));
+  const [freq, setFreq] = useState("monthly");
+  const [answer, setAnswer] = useState("");
+
+  useEffect(() => {
+    document.documentElement.classList.add("app-theme", "dark");
+    return () => document.documentElement.classList.remove("app-theme");
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-background p-6 text-foreground">
+      <div className="mx-auto max-w-4xl space-y-8">
+        <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div className="grid gap-4 rounded-3xl bg-card p-5 sm:grid-cols-3">
+          <div className="space-y-2"><p className="text-sm">Data</p><DateInput value={date} onChange={(e) => setDate(e.target.value)} /><p className="text-xs text-muted-foreground">{date}</p></div>
+          <div className="space-y-2"><p className="text-sm">Frequência</p><HeroSelect value={freq} onChange={setFreq} options={[{ value: "monthly", label: "Mensal" }, { value: "yearly", label: "Anual" }]} /></div>
+          <div className="space-y-2"><p className="text-sm">Número (sem setas)</p><Input type="number" defaultValue={24.9} /></div>
+          <div className="space-y-2">
+            <Button variant="danger" onPress={async () => setAnswer(String(await confirm({ title: 'Excluir "Netflix"?', description: "Essa ação não pode ser desfeita.", confirmLabel: "Excluir" })))}>Testar confirmação</Button>
+            <p className="text-xs text-muted-foreground">resposta: {answer}</p>
+          </div>
+        </div>
+        <ShareTab demo={DEMO} canCreate isPremium={false} />
+        <UpcomingPayments subscriptions={[
+          { id: "a", name: "Netflix", value: 55.9, renewal_date: ds(0), payment_method: "Crédito" },
+          { id: "b", name: "Spotify", value: 34.9, renewal_date: ds(3), payment_method: "Pix" },
+        ]} />
+      </div>
+    </div>
+  );
+}

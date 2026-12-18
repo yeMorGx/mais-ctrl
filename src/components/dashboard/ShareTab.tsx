@@ -20,12 +20,13 @@ import { DateInput } from "@/components/hero/DateInput";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 
 /** canCreate: pode criar divisões. isPremium: falso mostra o aviso de assinar (convidado sem plano). */
-export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: boolean; isPremium?: boolean }) => {
+export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCreate?: boolean; isPremium?: boolean; demo?: any[] }) => {
   const { toast } = useToast();
   const { user } = useAuth();
+  const myId = demo ? "demo-owner" : user?.id;
   const navigate = useNavigate();
   const [nagOpen, setNagOpen] = useState(!isPremium);
-  const [sharedSubscriptions, setSharedSubscriptions] = useState<any[]>([]);
+  const [sharedSubscriptions, setSharedSubscriptions] = useState<any[]>(demo ?? []);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingSubscription, setEditingSubscription] = useState<any>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -127,8 +128,8 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
   }, [user]);
 
   useEffect(() => {
-    loadShared();
-  }, [loadShared]);
+    if (!demo) loadShared();
+  }, [loadShared, demo]);
 
   const applyEqualSplit = async (subscription: any) => {
     const partners = subscription.shared_subscription_partners || [];
@@ -434,9 +435,9 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
       {sharedSubscriptions.map((subscription) => {
         const totalValue = Number(subscription.total_value || 0);
         const partners = subscription.shared_subscription_partners || [];
-        const isMine = subscription.user_id === user?.id;
+        const isMine = subscription.user_id === myId;
         const mode = subscription.split_mode === 'custom' ? 'custom' : 'equal';
-        const me = partners.find((p: any) => p.user_id === user?.id);
+        const me = partners.find((p: any) => p.user_id === myId);
         const owner = partners.find((p: any) => p.user_id === subscription.user_id);
         const sumCents = partners.reduce((t: number, p: any) => t + Math.round(Number(p.value || 0) * 100), 0);
         const off = Math.round(totalValue * 100) - sumCents;
@@ -463,7 +464,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
 
             {/* participantes empilhados + modo de divisão */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <AvatarGroup size="sm" max={5} role="group" aria-label="Participantes">
+              <AvatarGroup size="sm" max={5} color="accent" variant="soft" role="group" aria-label="Participantes">
                 {partners.map((p: any) => (
                   <Avatar key={p.id}>
                     {p.avatar_url && <Avatar.Image alt={p.name} src={p.avatar_url} />}
@@ -496,10 +497,10 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
             <div className="grid gap-2 sm:grid-cols-2">
               {partners.map((partner: any) => {
                 const isOwnerRow = partner.user_id === subscription.user_id;
-                const isMe = partner.user_id === user?.id;
+                const isMe = partner.user_id === myId;
                 return (
                   <div key={partner.id} className="flex h-12 items-center gap-2.5 rounded-xl bg-secondary/60 px-3">
-                    <Avatar size="sm">
+                    <Avatar size="sm" color="accent" variant="soft">
                       {partner.avatar_url && <Avatar.Image alt={partner.name} src={partner.avatar_url} />}
                       <Avatar.Fallback>{(partner.name || "?")[0].toUpperCase()}</Avatar.Fallback>
                     </Avatar>

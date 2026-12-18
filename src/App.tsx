@@ -23,6 +23,9 @@ import Affiliates from "./pages/Affiliates";
 import Affiliate from "./pages/Affiliate";
 import NotFound from "./pages/NotFound";
 import Download from "./pages/Download";
+import { lazy, Suspense } from "react";
+// Prévia dos componentes só em desenvolvimento (não entra no build de produção)
+const UiPreview = import.meta.env.DEV ? lazy(() => import("./pages/UiPreview")) : null;
 import { NativeBridge } from "./components/NativeBridge";
 import { AppThemeScope } from "./components/AppThemeScope";
 import { I18nProvider } from "@heroui/react";
@@ -59,6 +62,7 @@ const App = () => (
             <Route path="/share/invite/:subscriptionId" element={<ShareInvite />} />
             <Route path="/invite" element={<Invite />} />
             <Route path="/convite/:token" element={<Invite />} />
+            {UiPreview && <Route path="/__ui" element={<Suspense fallback={null}><UiPreview /></Suspense>} />}
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/affiliates" element={<Affiliates />} />
             <Route path="/affiliate" element={<Affiliate />} />

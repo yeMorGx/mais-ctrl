@@ -1,10 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { equalSplitCents, brl } from "@/lib/shareSplit";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { publicOrigin } from "@/lib/native";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Plus, Share2, CheckCircle, XCircle, Clock, UserPlus, CreditCard, Eye, Sparkles, Link2, Copy, MessageCircle, Settings, X, RotateCcw, Mail } from "lucide-react";
+import { Users, Plus, Share2, CheckCircle, XCircle, Clock, UserPlus, CreditCard, Eye, Sparkles, Link2, Copy, MessageCircle, Settings, Mail, Crown, Equal, SlidersHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,9 +17,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { EditSharedSubscriptionDialog } from "./EditSharedSubscriptionDialog";
 import { InvitesListDialog } from "./InvitesListDialog";
 
-export const ShareTab = () => {
+/** canCreate: pode criar divisões. isPremium: falso mostra o aviso de assinar (convidado sem plano). */
+export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: boolean; isPremium?: boolean }) => {
   const { toast } = useToast();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [nagOpen, setNagOpen] = useState(!isPremium);
   const [sharedSubscriptions, setSharedSubscriptions] = useState<any[]>([]);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingSubscription, setEditingSubscription] = useState<any>(null);
@@ -30,62 +36,6 @@ export const ShareTab = () => {
     paymentMethod: "credit",
     frequency: "monthly"
   });
-
-  const handleRenewSubscription = (subscriptionId: string, subscriptionName: string) => {
-    const subscription = sharedSubscriptions.find(s => s.id === subscriptionId);
-    if (subscription?.status === 'cancelled') {
-      const updatedSubs = sharedSubscriptions.map(sub =>
-        sub.id === subscriptionId
-          ? { ...sub, status: 'active', recurringBilling: true }
-          : sub
-      );
-      setSharedSubscriptions(updatedSubs);
-      toast({
-        title: "Assinatura renovada!",
-        description: `${subscriptionName} foi reativada com sucesso`
-      });
-    } else {
-      toast({
-        title: "Não é possível renovar",
-        description: "Apenas assinaturas canceladas podem ser renovadas",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleToggleRecurringBilling = (subscriptionId: string, subscriptionName: string) => {
-    const subscription = sharedSubscriptions.find(s => s.id === subscriptionId);
-    const newRecurringState = !subscription?.recurringBilling;
-    
-    const updatedSubs = sharedSubscriptions.map(sub =>
-      sub.id === subscriptionId
-        ? { ...sub, recurringBilling: newRecurringState }
-        : sub
-    );
-    setSharedSubscriptions(updatedSubs);
-    
-    toast({
-      title: newRecurringState ? "Cobrança recorrente ativada" : "Cobrança recorrente desativada",
-      description: `${subscriptionName} - ${newRecurringState ? 'A assinatura será renovada automaticamente' : 'A assinatura não será renovada automaticamente'}`
-    });
-  };
-
-  const handleCancelSubscription = (subscriptionId: string, subscriptionName: string) => {
-    if (confirm(`Tem certeza que deseja cancelar a assinatura "${subscriptionName}"?`)) {
-      const updatedSubs = sharedSubscriptions.map(sub =>
-        sub.id === subscriptionId
-          ? { ...sub, status: 'cancelled', recurringBilling: false }
-          : sub
-      );
-      setSharedSubscriptions(updatedSubs);
-      
-      toast({
-        title: "Assinatura cancelada",
-        description: `${subscriptionName} foi cancelada com sucesso`,
-        variant: "destructive"
-      });
-    }
-  };
 
   const generateInviteLink = async (subscriptionId: string) => {
     if (!user) return "";
@@ -143,49 +93,53 @@ export const ShareTab = () => {
   };
 
 
-  // Carregar assinaturas compartilhadas do banco
-  useEffect(() => {
-    const loadSharedSubscriptions = async () => {
-      if (!user) return;
-
-      const { data: subs, error } = await supabase
-        .from('shared_subscriptions')
-        .select('*')
-        .eq('user_id', user.id);
-
-      if (error) {
-        console.error('Error loading shared subscriptions:', error);
-        return;
-      }
-
-      if (!subs || subs.length === 0) {
-        setSharedSubscriptions([]);
-        return;
-      }
-
-      // Buscar parceiros separadamente
-      const { data: partners, error: partnersError } = await supabase
-        .from('shared_subscription_partners')
-        .select('*')
-        .in('shared_subscription_id', subs.map(s => s.id));
-
-      if (partnersError) {
-        console.error('Error loading partners:', partnersError);
-        setSharedSubscriptions(subs);
-        return;
-      }
-
-      // Combinar dados
-      const combined = subs.map(sub => ({
-        ...sub,
-        shared_subscription_partners: partners?.filter(p => p.shared_subscription_id === sub.id) || []
-      }));
-
-      setSharedSubscriptions(combined);
-    };
-
-    loadSharedSubscriptions();
+  // Dono ou participante: o RLS devolve as duas. Fotos vêm de uma função que só mostra quem divide com você.
+  const loadShared = useCallback(async () => {
+    if (!user) return;
+    const { data: subs, error } = await supabase
+      .from('shared_subscriptions')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) {
+      console.error('Error loading shared subscriptions:', error);
+      return;
+    }
+    if (!subs || subs.length === 0) {
+      setSharedSubscriptions([]);
+      return;
+    }
+    const ids = subs.map(s => s.id);
+    const [{ data: partners }, { data: profiles }] = await Promise.all([
+      supabase.from('shared_subscription_partners').select('*').in('shared_subscription_id', ids).order('created_at', { ascending: true }),
+      supabase.rpc('get_share_partner_profiles', { p_sub_ids: ids }),
+    ]);
+    const byUser = new Map((profiles || []).map(p => [p.user_id, p]));
+    setSharedSubscriptions(subs.map(sub => ({
+      ...sub,
+      shared_subscription_partners: (partners || [])
+        .filter(p => p.shared_subscription_id === sub.id)
+        .map(p => ({ ...p, avatar_url: p.user_id ? byUser.get(p.user_id)?.avatar_url ?? null : null })),
+    })));
   }, [user]);
+
+  useEffect(() => {
+    loadShared();
+  }, [loadShared]);
+
+  const applyEqualSplit = async (subscription: any) => {
+    const partners = subscription.shared_subscription_partners || [];
+    const cents = equalSplitCents(Math.round(Number(subscription.total_value) * 100), partners, subscription.user_id);
+    for (const p of partners) {
+      const { error } = await supabase.from('shared_subscription_partners').update({ value: (cents[p.id] ?? 0) / 100 }).eq('id', p.id);
+      if (error) {
+        toast({ title: "Erro ao dividir", description: error.message, variant: "destructive" });
+        return;
+      }
+    }
+    await supabase.from('shared_subscriptions').update({ split_mode: 'equal' }).eq('id', subscription.id);
+    toast({ title: "Dividido igualmente", description: `${subscription.name}: cada um paga a mesma parte.` });
+    loadShared();
+  };
 
   const handleCreateSubscription = async () => {
     if (!user) return;
@@ -261,27 +215,7 @@ export const ShareTab = () => {
       frequency: "monthly"
     });
 
-    // Recarregar lista
-    const { data: subs } = await supabase
-      .from('shared_subscriptions')
-      .select('*')
-      .eq('user_id', user.id);
-
-    if (subs && subs.length > 0) {
-      const { data: partners } = await supabase
-        .from('shared_subscription_partners')
-        .select('*')
-        .in('shared_subscription_id', subs.map(s => s.id));
-
-      const combined = subs.map(sub => ({
-        ...sub,
-        shared_subscription_partners: partners?.filter(p => p.shared_subscription_id === sub.id) || []
-      }));
-
-      setSharedSubscriptions(combined);
-    } else {
-      setSharedSubscriptions([]);
-    }
+    await loadShared();
 
     toast({
       title: "Conta criada!",
@@ -289,35 +223,28 @@ export const ShareTab = () => {
     });
   };
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "paid":
-        return <CheckCircle className="h-4 w-4 text-primary" />;
-      case "pending":
-        return <Clock className="h-4 w-4 text-warning" />;
-      case "overdue":
-        return <XCircle className="h-4 w-4 text-destructive" />;
-      default:
-        return null;
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "paid":
-        return "Pago";
-      case "pending":
-        return "Pendente";
-      case "overdue":
-        return "Atrasado";
-      default:
-        return status;
-    }
-  };
+  const statusLabel: Record<string, string> = { active: "Ativo", pending: "Pendente", paid: "Pago", overdue: "Atrasado" };
 
   return (
     <>
     <div className="space-y-6">
+      {!isPremium && (
+        <Card className="bg-warning/10">
+          <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-warning/20 text-warning">
+              <Crown className="h-5 w-5" />
+            </span>
+            <div className="flex-1">
+              <p className="font-semibold">Você está no +Share como convidado</p>
+              <p className="text-sm text-muted-foreground">
+                Dá para ver e acompanhar o que dividem com você. Para criar as suas próprias divisões, assine o +Premium.
+              </p>
+            </div>
+            <Button onClick={() => navigate('/pricing')}>Assinar o +Premium</Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Header */}
       <Card className="bg-card">
         <CardHeader>
@@ -331,6 +258,13 @@ export const ShareTab = () => {
                 Compartilhe assinaturas e divida custos
               </CardDescription>
             </div>
+            {!canCreate && !isPremium && (
+              <Button variant="outline" onClick={() => setNagOpen(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                Nova Conta Compartilhada
+              </Button>
+            )}
+            {canCreate && (
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-gradient-primary hover:shadow-glow transition-all duration-300">
@@ -436,12 +370,13 @@ export const ShareTab = () => {
                 </div>
               </DialogContent>
             </Dialog>
+            )}
           </div>
         </CardHeader>
       </Card>
 
       {/* Empty State */}
-      {sharedSubscriptions.length === 0 && (
+      {sharedSubscriptions.length === 0 && canCreate && (
         <Card className="border-dashed border-2 border-border bg-card">
           <CardContent className="py-16 text-center">
             <div className="relative w-48 h-32 mx-auto mb-8">
@@ -492,154 +427,132 @@ export const ShareTab = () => {
       
       {/* Subscription Cards */}
       {sharedSubscriptions.map((subscription) => {
-        const totalValue = subscription.total_value || subscription.totalValue || 0;
+        const totalValue = Number(subscription.total_value || 0);
         const partners = subscription.shared_subscription_partners || [];
-        
+        const isMine = subscription.user_id === user?.id;
+        const mode = subscription.split_mode === 'custom' ? 'custom' : 'equal';
+        const me = partners.find((p: any) => p.user_id === user?.id);
+        const owner = partners.find((p: any) => p.user_id === subscription.user_id);
+        const sumCents = partners.reduce((t: number, p: any) => t + Math.round(Number(p.value || 0) * 100), 0);
+        const off = Math.round(totalValue * 100) - sumCents;
+
         return (
         <Card key={subscription.id}>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
                 <SubscriptionLogo name={subscription.name} size={44} />
-                <CardTitle className="text-xl">{subscription.name}</CardTitle>
+                <div className="min-w-0">
+                  <CardTitle className="truncate text-xl">{subscription.name}</CardTitle>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {isMine ? "Você é o dono" : `Dividida com ${owner?.name?.split(" ")[0] || "o dono"}`}
+                  </p>
+                </div>
               </div>
               <div className="text-right">
-                <p className="text-sm text-muted-foreground">Valor Total</p>
-                <p className="text-2xl font-bold">
-                  {(parseFloat(totalValue)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-                </p>
+                <p className="text-sm text-muted-foreground">{isMine ? "Valor Total" : "Sua parte"}</p>
+                <p className="text-2xl font-bold tabular-nums">{brl(isMine ? totalValue : Number(me?.value || 0))}</p>
+                {!isMine && <p className="text-xs text-muted-foreground">de {brl(totalValue)}</p>}
               </div>
             </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {/* Invite Links Section */}
+              {isMine && (
               <Card className="bg-card">
                 <CardContent className="pt-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-sm font-medium flex items-center gap-2">
-                      <Link2 className="h-4 w-4 text-primary" />
-                      Link de Convite
-                    </Label>
-                  </div>
-                  
+                  <Label className="text-sm font-medium flex items-center gap-2">
+                    <Link2 className="h-4 w-4 text-primary" />
+                    Link de Convite
+                  </Label>
                   <div className="text-xs text-muted-foreground mb-2">
                     Compartilhe este link para convidar pessoas
                   </div>
-                  
                   <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() => shareViaWhatsApp(subscription)}
-                    >
+                    <Button variant="outline" className="flex-1" onClick={() => shareViaWhatsApp(subscription)}>
                       <MessageCircle className="h-4 w-4 mr-2 text-primary" />
                       Compartilhar no WhatsApp
                     </Button>
-                    <Button
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() => copyInviteLink(subscription.id)}
-                    >
+                    <Button variant="outline" className="flex-1" onClick={() => copyInviteLink(subscription.id)}>
                       <Copy className="h-4 w-4 mr-2" />
                       Copiar Link
                     </Button>
                   </div>
                 </CardContent>
               </Card>
+              )}
 
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Users className="h-4 w-4" />
-                  <span>{partners.length} participantes</span>
+                  <span>{partners.length} {partners.length === 1 ? "participante" : "participantes"}</span>
                 </div>
-                <Badge variant={subscription.is_active ? 'default' : 'destructive'}>
-                  {subscription.is_active ? 'Ativa' : 'Cancelada'}
-                </Badge>
+                {isMine ? (
+                  <div className="flex rounded-full bg-secondary p-1 text-xs font-medium">
+                    <button
+                      type="button"
+                      onClick={() => applyEqualSplit(subscription)}
+                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${mode === 'equal' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    >
+                      <Equal className="h-3.5 w-3.5" /> Dividir igual
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setEditingSubscription(subscription); setIsEditDialogOpen(true); }}
+                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${mode === 'custom' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5" /> Personalizar
+                    </button>
+                  </div>
+                ) : (
+                  <Badge variant="outline">{mode === 'equal' ? 'Divisão igual' : 'Divisão personalizada'}</Badge>
+                )}
               </div>
 
-              {partners.map((partner: any, i: number) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground font-semibold">
-                      {partner.name[0]}
-                    </div>
-                    <div>
-                      <p className="font-semibold">{partner.name}</p>
-                      <div className="flex items-center gap-1.5 mt-1">
-                        {getStatusIcon(partner.status)}
-                        <span className="text-xs text-muted-foreground">
-                          {getStatusText(partner.status)}
-                        </span>
-                      </div>
+              {partners.map((partner: any) => {
+                const isOwnerRow = partner.user_id === subscription.user_id;
+                const isMe = partner.user_id === user?.id;
+                return (
+                <div key={partner.id} className="flex items-center justify-between gap-3 rounded-2xl bg-secondary/60 p-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                      {partner.avatar_url && <AvatarImage src={partner.avatar_url} alt="" className="object-cover" />}
+                      <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
+                        {(partner.name || "?")[0].toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">
+                        {partner.name}
+                        {isMe && <span className="ml-1.5 text-xs font-normal text-muted-foreground">(você)</span>}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}
+                      </p>
                     </div>
                   </div>
-                  <Badge
-                    variant={partner.status === "paid" ? "secondary" : "destructive"}
-                    className="font-bold"
-                  >
-                    {(parseFloat(partner.value || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-                  </Badge>
+                  <span className="shrink-0 rounded-full bg-background px-3 py-1 text-sm font-semibold tabular-nums">
+                    {brl(Number(partner.value || 0))}
+                  </span>
                 </div>
-              ))}
+                );
+              })}
 
-              {/* Subscription Management Actions */}
-              <Card className="bg-muted/30 border-muted">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium">Gerenciar Assinatura</CardTitle>
-                  <CardDescription className="text-xs">Opções de gerenciamento do seu plano</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 pt-0">
-                  {subscription.status === 'cancelled' && (
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => handleRenewSubscription(subscription.id, subscription.name)}
-                    >
-                      <RotateCcw className="h-4 w-4 mr-2" />
-                      Renovar Agora
-                    </Button>
-                  )}
-                  
-                  {subscription.status === 'active' && (
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => handleToggleRecurringBilling(subscription.id, subscription.name)}
-                    >
-                      {subscription.recurringBilling ? (
-                        <>
-                          <X className="h-4 w-4 mr-2" />
-                          Desativar Cobrança Recorrente
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle className="h-4 w-4 mr-2" />
-                          Ativar Cobrança Recorrente
-                        </>
-                      )}
-                    </Button>
-                  )}
-                  
-                  {subscription.status === 'active' && (
-                    <Button
-                      variant="destructive"
-                      className="w-full justify-start"
-                      onClick={() => handleCancelSubscription(subscription.id, subscription.name)}
-                    >
-                      <X className="h-4 w-4 mr-2" />
-                      Cancelar Assinatura
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
+              {isMine && off !== 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning/10 px-4 py-3 text-sm">
+                  <span>
+                    A soma das partes ({brl(sumCents / 100)}) não fecha com o total ({brl(totalValue)}).
+                  </span>
+                  <Button size="sm" variant="outline" onClick={() => { setEditingSubscription(subscription); setIsEditDialogOpen(true); }}>
+                    Ajustar valores
+                  </Button>
+                </div>
+              )}
 
+              {isMine && (
               <div className="flex gap-2 pt-2">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="flex-1"
                   onClick={() => {
                     setEditingSubscription(subscription);
@@ -649,8 +562,8 @@ export const ShareTab = () => {
                   <Settings className="h-4 w-4 mr-2" />
                   Gerenciar
                 </Button>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="flex-1"
                   onClick={() => {
                     setInvitesSubscription(subscription);
@@ -661,6 +574,7 @@ export const ShareTab = () => {
                   Ver Convites
                 </Button>
               </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -763,27 +677,7 @@ export const ShareTab = () => {
       open={isEditDialogOpen}
       onOpenChange={setIsEditDialogOpen}
       subscription={editingSubscription}
-      onSuccess={() => {
-        const loadSharedSubscriptions = async () => {
-          if (!user) return;
-          const { data: subs } = await supabase
-            .from('shared_subscriptions')
-            .select('*')
-            .eq('user_id', user.id);
-          if (subs && subs.length > 0) {
-            const { data: partners } = await supabase
-              .from('shared_subscription_partners')
-              .select('*')
-              .in('shared_subscription_id', subs.map(s => s.id));
-            const combined = subs.map(sub => ({
-              ...sub,
-              shared_subscription_partners: partners?.filter(p => p.shared_subscription_id === sub.id) || []
-            }));
-            setSharedSubscriptions(combined);
-          }
-        };
-        loadSharedSubscriptions();
-      }}
+      onSuccess={loadShared}
     />
     
     <InvitesListDialog
@@ -792,6 +686,24 @@ export const ShareTab = () => {
       subscriptionId={invitesSubscription?.id || ""}
       subscriptionName={invitesSubscription?.name || ""}
     />
+
+    <Dialog open={nagOpen} onOpenChange={setNagOpen}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <span className="mb-2 grid h-12 w-12 place-items-center rounded-2xl bg-warning/15 text-warning">
+            <Crown className="h-6 w-6" />
+          </span>
+          <DialogTitle>Quer fazer as suas divisões também?</DialogTitle>
+          <DialogDescription>
+            Você entrou no +Share por convite. Para criar as suas próprias assinaturas divididas e convidar outras pessoas, é preciso ter o +Premium.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+          <Button variant="outline" className="flex-1" onClick={() => setNagOpen(false)}>Agora não</Button>
+          <Button className="flex-1" onClick={() => navigate('/pricing')}>Ver planos</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
     </>
   );
 };

@@ -1533,6 +1533,7 @@ export type Database = {
           payment_method: string
           recurring_billing: boolean | null
           renewal_date: string
+          split_mode: string
           total_value: number
           updated_at: string | null
           user_id: string
@@ -1546,6 +1547,7 @@ export type Database = {
           payment_method: string
           recurring_billing?: boolean | null
           renewal_date: string
+          split_mode?: string
           total_value: number
           updated_at?: string | null
           user_id: string
@@ -1559,6 +1561,7 @@ export type Database = {
           payment_method?: string
           recurring_billing?: boolean | null
           renewal_date?: string
+          split_mode?: string
           total_value?: number
           updated_at?: string | null
           user_id?: string
@@ -2012,6 +2015,10 @@ export type Database = {
       accept_couple_invite: { Args: { _token: string }; Returns: string }
       accept_share_invite: { Args: { p_token: string }; Returns: Json }
       get_share_invite: { Args: { p_token: string }; Returns: Json }
+      get_share_partner_profiles: {
+        Args: { p_sub_ids: string[] }
+        Returns: { user_id: string; full_name: string | null; avatar_url: string | null }[]
+      }
       cleanup_expired_reset_codes: { Args: never; Returns: undefined }
       generate_affiliate_code: { Args: never; Returns: string }
       get_affiliate_stats: {

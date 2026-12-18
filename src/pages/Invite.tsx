@@ -23,6 +23,7 @@ type InviteInfo = {
   total_value: number;
   frequency: string;
   renewal_date: string | null;
+  split_mode?: string;
   inviter_name: string;
   partners_count: number;
   is_partner: boolean;
@@ -89,7 +90,8 @@ export default function Invite() {
   };
 
   const people = info ? info.partners_count + (info.is_partner || accepted ? 0 : 1) : 0;
-  const share = info && people > 0 ? Math.round((Number(info.total_value) / people) * 100) / 100 : 0;
+  const custom = info?.split_mode === "custom";
+  const share = info && people > 0 ? Math.floor((Number(info.total_value) * 100) / people) / 100 : 0;
   const freq = info ? FREQ[info.frequency] ?? { label: info.frequency, per: "" } : null;
   const renewal = info?.renewal_date ? toLocalDate(info.renewal_date) : null;
 
@@ -161,10 +163,14 @@ export default function Invite() {
 
                   <div className="mt-7 rounded-2xl px-5 py-5 text-center" style={{ background: "rgba(244,241,234,.04)" }}>
                     <p className="text-xs font-medium uppercase tracking-[.16em]" style={{ color: muted }}>Sua parte</p>
-                    <p className="mt-1.5 flex items-baseline justify-center gap-1">
-                      <CountUp to={share} duration={1.4} delay={0.35} format={brl} className="text-[2.6rem] font-semibold tabular-nums tracking-tight" />
-                      <span className="text-sm" style={{ color: muted }}>{freq.per}</span>
-                    </p>
+                    {custom ? (
+                      <p className="mt-2 text-[15px]">{info.inviter_name} define quanto cada um paga.</p>
+                    ) : (
+                      <p className="mt-1.5 flex items-baseline justify-center gap-1">
+                        <CountUp to={share} duration={1.4} delay={0.35} format={brl} className="text-[2.6rem] font-semibold tabular-nums tracking-tight" />
+                        <span className="text-sm" style={{ color: muted }}>{freq.per}</span>
+                      </p>
+                    )}
                   </div>
 
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -186,7 +192,7 @@ export default function Invite() {
                   </div>
 
                   <p className="mt-5 text-center text-xs" style={{ color: "rgba(244,241,234,.4)" }}>
-                    O valor é dividido igualmente entre todos os participantes.
+                    {custom ? "A divisão é personalizada pelo dono da assinatura." : "O valor é dividido igualmente entre todos os participantes."}
                   </p>
                 </div>
               )}

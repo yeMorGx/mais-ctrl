@@ -277,6 +277,23 @@ const Dashboard = () => {
     enabled: !!user,
   });
 
+  // Participa de alguma assinatura dividida por outra pessoa (convidado do +Share)
+  const { data: isSharePartner = false } = useQuery({
+    queryKey: ["sharePartner", user?.id],
+    queryFn: async () => {
+      if (!user) return false;
+      const { data, error } = await supabase
+        .from("shared_subscription_partners")
+        .select("shared_subscription_id, shared_subscriptions!inner(user_id)")
+        .eq("user_id", user.id)
+        .neq("shared_subscriptions.user_id", user.id)
+        .limit(1);
+      if (error) return false;
+      return (data?.length ?? 0) > 0;
+    },
+    enabled: !!user,
+  });
+
   const isLiveChatAgent = userRoles.includes("support") || userRoles.includes("admin");
   const isAdmin = userRoles.includes("admin") || isOwner;
 
@@ -311,7 +328,7 @@ const Dashboard = () => {
     freeLimit: planLimit,
   };
   const access = {
-    canShare: isPremium && (isAdmin || isOwner),
+    canShare: (isPremium && (isAdmin || isOwner)) || isSharePartner,
     isOwner,
     isAdmin,
     isLiveChatAgent,
@@ -397,7 +414,7 @@ const Dashboard = () => {
           </>
         );
       case "share":
-        return <>{header()}<ShareTab /></>;
+        return <>{header()}<ShareTab canCreate={isPremium && (isAdmin || isOwner)} isPremium={isPremium} /></>;
       case "account":
         return (
           <>

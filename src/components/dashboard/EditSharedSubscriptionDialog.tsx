@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { X, Trash2, Plus } from "lucide-react";
+import { Trash2, Equal } from "lucide-react";
+import { equalSplitCents } from "@/lib/shareSplit";
 import { Card } from "@/components/ui/card";
 
 interface Partner {
@@ -38,6 +39,19 @@ export const EditSharedSubscriptionDialog = ({
   const [paymentMethod, setPaymentMethod] = useState(subscription?.payment_method || "credit");
   const [frequency, setFrequency] = useState(subscription?.frequency || "monthly");
   const [partners, setPartners] = useState<Partner[]>(subscription?.shared_subscription_partners || []);
+  const [mode, setMode] = useState<"equal" | "custom">(subscription?.split_mode === "custom" ? "custom" : "equal");
+
+  // O diálogo fica montado o tempo todo: recarrega os dados toda vez que abre.
+  useEffect(() => {
+    if (!open || !subscription) return;
+    setName(subscription.name || "");
+    setTotalValue(subscription.total_value ?? "");
+    setRenewalDate(subscription.renewal_date || "");
+    setPaymentMethod(subscription.payment_method || "credit");
+    setFrequency(subscription.frequency === "annual" ? "yearly" : subscription.frequency || "monthly");
+    setPartners(subscription.shared_subscription_partners || []);
+    setMode(subscription.split_mode === "custom" ? "custom" : "equal");
+  }, [open, subscription]);
 
   const isOwnerRow = (p: Partner) => !!p.user_id && p.user_id === subscription?.user_id;
 
@@ -48,6 +62,12 @@ export const EditSharedSubscriptionDialog = ({
   const fmt = (c: number) => (Math.abs(c) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const hasNegative = partners.some(p => (Number(p.value) || 0) < 0);
   const canSave = totalCents > 0 && diffCents === 0 && !hasNegative;
+
+  const splitEqually = (list: Partner[] = partners, total = totalCents) => {
+    const cents = equalSplitCents(total, list, subscription?.user_id);
+    setPartners(list.map(p => ({ ...p, value: (cents[p.id] ?? 0) / 100 })));
+    setMode("equal");
+  };
 
   const handleRemovePartner = (partnerId: string) => {
     const target = partners.find(p => p.id === partnerId);
@@ -67,13 +87,20 @@ export const EditSharedSubscriptionDialog = ({
       });
       return;
     }
-    setPartners(partners.filter(p => p.id !== partnerId));
+    const rest = partners.filter(p => p.id !== partnerId);
+    if (mode === "equal") splitEqually(rest); else setPartners(rest);
   };
 
   const handleUpdatePartnerValue = (partnerId: string, value: string) => {
     setPartners(partners.map(p => 
       p.id === partnerId ? { ...p, value: parseFloat(value) || 0 } : p
     ));
+    setMode("custom");
+  };
+
+  const handleTotalChange = (value: string) => {
+    setTotalValue(value);
+    if (mode === "equal") splitEqually(partners, Math.round((parseFloat(value) || 0) * 100));
   };
 
   const handleSave = async () => {
@@ -96,7 +123,8 @@ export const EditSharedSubscriptionDialog = ({
           total_value: totalCents / 100,
           renewal_date: renewalDate,
           payment_method: paymentMethod,
-          frequency
+          frequency,
+          split_mode: mode
         })
         .eq('id', subscription.id);
 
@@ -173,7 +201,7 @@ export const EditSharedSubscriptionDialog = ({
                   type="number"
                   step="0.01"
                   value={totalValue}
-                  onChange={(e) => setTotalValue(e.target.value)}
+                  onChange={(e) => handleTotalChange(e.target.value)}
                 />
               </div>
 
@@ -212,7 +240,7 @@ export const EditSharedSubscriptionDialog = ({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="monthly">Mensal</SelectItem>
-                    <SelectItem value="annual">Anual</SelectItem>
+                    <SelectItem value="yearly">Anual</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -220,8 +248,18 @@ export const EditSharedSubscriptionDialog = ({
           </div>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label>Participantes ({partners.length})</Label>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label>Quanto cada um paga</Label>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {mode === "equal"
+                    ? "Dividido igualmente. Quem entrar depois redivide sozinho."
+                    : "Valores definidos por você. Quem entrar depois começa com R$ 0,00."}
+                </p>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => splitEqually()} disabled={partners.length === 0}>
+                <Equal className="mr-1.5 h-4 w-4" /> Dividir igualmente
+              </Button>
             </div>
 
             <div className="space-y-3">

@@ -8,6 +8,8 @@ import { HeroSelect } from "@/components/hero/HeroSelect";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Input } from "@/components/ui/input";
 import { CoupleOnboarding } from "@/components/couple/CoupleOnboarding";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
+import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
 
 const ds = (d: number) => {
   const x = new Date(); x.setDate(x.getDate() + d);
@@ -37,6 +39,8 @@ export default function UiPreview() {
   const [date, setDate] = useState(ds(5));
   const [freq, setFreq] = useState("monthly");
   const [answer, setAnswer] = useState("");
+  const [bname, setBname] = useState("");
+  const [bsite, setBsite] = useState("");
 
   useEffect(() => {
     document.documentElement.classList.add("app-theme", "dark");
@@ -47,6 +51,20 @@ export default function UiPreview() {
     <div className="min-h-screen bg-background p-6 text-foreground">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div id="logos" className="space-y-4 rounded-3xl bg-card p-5">
+          <div className="flex flex-wrap gap-3">
+            {["ElevenLabs", "Claude", "Midjourney", "Hostinger", "Academia", "Aluguel", "Spotify", "Crunchyroll"].map((n) => (
+              <div key={n} className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name={n} size={44} />{n}</div>
+            ))}
+            <div className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name="Meu curso" website="https://www.alura.com.br/cursos" size={44} />site: alura</div>
+            <div className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name="Teste" website="naoexistexyz123.com" size={44} />site falso</div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[44px_1fr_1fr] items-center">
+            <SubscriptionLogo name={bname || " "} website={bsite} size={44} />
+            <BrandNameInput id="ghost-name" placeholder="Nome" value={bname} onChange={setBname} />
+            <WebsiteInput id="ghost-site" brandName={bname} placeholder="ex.: elevenlabs.io" value={bsite} onChange={setBsite} />
+          </div>
+        </div>
         <CoupleOnboarding couple={null} />
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <CoupleOnboarding couple={{ id: "c1", couple_name: "Ana & Bruno", status: "pending" } as any} />

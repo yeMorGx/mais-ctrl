@@ -12,6 +12,9 @@ import { CalendarDays, Gift, ChevronLeft, ChevronRight, Check, Sparkles, CreditC
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { DateInput } from "@/components/hero/DateInput";
+import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
+import { cleanDomain } from "@/lib/brandCatalog";
 
 interface AddSubscriptionDialogProps {
   open: boolean;
@@ -51,6 +54,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
 
   // form state
   const [name, setName] = useState("");
+  const [website, setWebsite] = useState("");
   const [value, setValue] = useState("");
   const [frequency, setFrequency] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
@@ -59,7 +63,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
   const [trialEndDate, setTrialEndDate] = useState("");
 
   const reset = () => {
-    setStep(1); setName(""); setValue(""); setFrequency(""); setPaymentMethod("");
+    setStep(1); setName(""); setWebsite(""); setValue(""); setFrequency(""); setPaymentMethod("");
     setRenewalDate(""); setHasTrial(null); setTrialEndDate("");
   };
 
@@ -115,6 +119,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
       const { error } = await supabase.from("subscriptions").insert({
         user_id: user.id,
         name,
+        website: cleanDomain(website),
         value: parseFloat(value),
         frequency,
         payment_method: paymentMethod,
@@ -184,7 +189,17 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                 <>
                   <div className="space-y-2">
                     <Label htmlFor="name">Nome da assinatura</Label>
-                    <Input id="name" autoFocus placeholder="Ex: Netflix, Spotify, Academia..." value={name} onChange={(e) => setName(e.target.value)} />
+                    <div className="flex items-center gap-3">
+                      <SubscriptionLogo name={name || " "} website={website} size={44} />
+                      <div className="flex-1">
+                        <BrandNameInput id="name" autoFocus placeholder="Ex: Netflix, Spotify, Academia..." value={name} onChange={setName} />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="website">Site <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+                    <WebsiteInput id="website" brandName={name} placeholder="ex.: elevenlabs.io" value={website} onChange={setWebsite} />
+                    <p className="text-xs text-muted-foreground">Se a logo não aparecer, cole o site do serviço.</p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="value">Valor (R$)</Label>
@@ -305,6 +320,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                   <h3 className="font-semibold">Confira antes de adicionar</h3>
                   <div className="rounded-xl bg-secondary/60 divide-y divide-background/40">
                     <Row label="Nome" value={name} />
+                    {cleanDomain(website) && <Row label="Site" value={cleanDomain(website)!} />}
                     <Row label="Valor" value={`${(parseFloat(value || "0")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`} />
                     <Row label="Frequência" value={frequencyLabel(frequency)} />
                     <Row label="Pagamento" value={paymentLabel(paymentMethod)} />

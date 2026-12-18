@@ -13,6 +13,7 @@ interface Subscription {
   value: number;
   renewal_date: string;
   payment_method: string;
+  website?: string | null;
 }
 
 interface UpcomingPaymentsProps {
@@ -83,7 +84,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
                     className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
                   >
                     <div className="flex items-center gap-3">
-                      <SubscriptionLogo name={sub.name} size={40} />
+                      <SubscriptionLogo name={sub.name} website={sub.website} size={40} />
                       <div>
                         <p className="font-semibold">{sub.name}</p>
                         <p className="text-xs text-muted-foreground">{sub.payment_method}</p>

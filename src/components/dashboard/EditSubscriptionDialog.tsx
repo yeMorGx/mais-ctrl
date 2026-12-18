@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,8 +8,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { brandSlugs, getBrandLogoUrl, getSubscriptionLogo } from "@/lib/subscriptionLogos";
-import { Check, ChevronsUpDown, ImageOff, CreditCard } from "lucide-react";
+import { brandSlugs, getBrandLogoUrl } from "@/lib/subscriptionLogos";
+import { Check, ChevronsUpDown, CreditCard } from "lucide-react";
+import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
+import { cleanDomain } from "@/lib/brandCatalog";
 import { cn } from "@/lib/utils";
 import { DateInput } from "@/components/hero/DateInput";
 
@@ -20,6 +23,7 @@ interface Subscription {
   frequency: string;
   payment_method: string;
   renewal_date: string;
+  website?: string | null;
 }
 
 interface EditSubscriptionDialogProps {
@@ -47,26 +51,21 @@ export const EditSubscriptionDialog = ({
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [name, setName] = useState<string>("");
   const [brandOpen, setBrandOpen] = useState(false);
-  const [brokenPreview, setBrokenPreview] = useState(false);
+  const [website, setWebsite] = useState("");
 
   useEffect(() => {
     if (subscription) {
       setFrequency(subscription.frequency);
       setPaymentMethod(subscription.payment_method);
       setName(subscription.name);
-      setBrokenPreview(false);
+      setWebsite(subscription.website ?? "");
     }
   }, [subscription]);
-
-  const brandUrl = useMemo(() => getBrandLogoUrl(name), [name]);
-  const fallbackLogo = useMemo(() => getSubscriptionLogo(name), [name]);
-  const FallbackIcon = fallbackLogo.icon;
 
   const handleSelectBrand = (label: string) => {
     // Capitaliza a primeira letra de cada palavra para exibição
     const pretty = label.replace(/\b\w/g, (c) => c.toUpperCase());
     setName(pretty);
-    setBrokenPreview(false);
     setBrandOpen(false);
   };
 
@@ -85,6 +84,7 @@ export const EditSubscriptionDialog = ({
         .from("subscriptions")
         .update({
           name,
+          website: cleanDomain(website),
           value,
           frequency,
           payment_method: paymentMethod,
@@ -123,27 +123,12 @@ export const EditSubscriptionDialog = ({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Preview + seletor de marca */}
+          {/* Preview da logo */}
           <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
-            <div className="w-12 h-12 rounded-xl bg-background flex items-center justify-center overflow-hidden p-2 shrink-0">
-              {brandUrl && !brokenPreview ? (
-                <img
-                  src={brandUrl}
-                  alt={name}
-                  className="max-w-full max-h-full object-contain"
-                  onError={() => setBrokenPreview(true)}
-                />
-              ) : name ? (
-                <FallbackIcon className="w-6 h-6" style={{ color: fallbackLogo.color }} />
-              ) : (
-                <ImageOff className="w-5 h-5 text-muted-foreground" />
-              )}
-            </div>
+            <SubscriptionLogo name={name || " "} website={website} size={48} />
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-muted-foreground">Logo detectada</p>
-              <p className="text-sm font-medium truncate">
-                {brandUrl && !brokenPreview ? "Marca oficial" : "Ícone genérico"}
-              </p>
+              <p className="text-sm font-medium truncate">{name || "Sem nome"}</p>
+              <p className="text-xs text-muted-foreground">A logo vem do nome. Se não aparecer, informe o site.</p>
             </div>
           </div>
 
@@ -219,17 +204,19 @@ export const EditSubscriptionDialog = ({
 
           <div className="space-y-2">
             <Label htmlFor="name">Nome exibido</Label>
-            <Input
+            <BrandNameInput
               id="name"
               name="name"
               value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setBrokenPreview(false);
-              }}
+              onChange={setName}
               placeholder="Ex: Netflix, Spotify, Academia..."
               required
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="website">Site <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+            <WebsiteInput id="website" brandName={name} placeholder="ex.: elevenlabs.io" value={website} onChange={setWebsite} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">

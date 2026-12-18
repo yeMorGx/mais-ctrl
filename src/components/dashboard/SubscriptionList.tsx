@@ -24,6 +24,7 @@ interface Subscription {
   renewal_date: string;
   is_shared?: boolean;
   trial_end_date?: string | null;
+  website?: string | null;
 }
 
 export interface PremiumPlanCard {
@@ -291,7 +292,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                 className={`flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl hover:bg-secondary transition-colors gap-4 ${isOnTrial ? 'bg-warning/10' : 'bg-card'}`}
               >
                 <div className="flex items-center gap-4 flex-1">
-                  <SubscriptionLogo name={sub.name} size={48} />
+                  <SubscriptionLogo name={sub.name} website={sub.website} size={48} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold truncate">{sub.name}</h4>

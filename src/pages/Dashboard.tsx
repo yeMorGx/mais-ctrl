@@ -315,7 +315,7 @@ const Dashboard = () => {
   const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
   const dueSoon = bills
     .filter((b) => !b.receivable && b.dueDate >= startToday && b.dueDate <= in7)
-    .map((b) => ({ id: b.id, name: b.name, value: b.value, dueDate: b.dueDate, kindLabel: KIND_META[b.kind].label, isSubscription: b.kind === "subscription" }));
+    .map((b) => ({ id: b.id, name: b.name, value: b.value, dueDate: b.dueDate, kindLabel: KIND_META[b.kind].label, isSubscription: b.kind === "subscription", website: b.website }));
 
   const shellUser = {
     name: dashProfile?.full_name || user.email?.split("@")[0] || "Você",
@@ -472,7 +472,7 @@ const Dashboard = () => {
         access={access}
         counts={{ subscriptions: subscriptions.length, bills: dueSoon.length || undefined, tasks: undefined }}
         dueSoon={dueSoon}
-        searchItems={subscriptions.map((x: { id: string; name: string }) => ({ id: x.id, name: x.name }))}
+        searchItems={subscriptions.map((x: { id: string; name: string; website?: string | null }) => ({ id: x.id, name: x.name, website: x.website }))}
         onNew={(w) => {
           if (w === "subscription") return hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true);
           if (w === "installment") return goTo("cards", "installments");

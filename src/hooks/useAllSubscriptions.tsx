@@ -12,6 +12,7 @@ export interface CombinedSubscription {
   is_shared?: boolean;
   total_value?: number;
   trial_end_date?: string | null;
+  website?: string | null;
 }
 
 export const useAllSubscriptions = () => {
@@ -84,7 +85,8 @@ export const useAllSubscriptions = () => {
           payment_method: sub.payment_method,
           renewal_date: sub.renewal_date,
           is_shared: false,
-          trial_end_date: sub.trial_end_date
+          trial_end_date: sub.trial_end_date,
+          website: sub.website
         })));
       }
 

@@ -23,6 +23,8 @@ export interface UnifiedBill {
   meta?: string;
   /** Dinheiro que te devem: aparece na lista, mas não soma como gasto. */
   receivable?: boolean;
+  /** Site da assinatura, para achar a logo. */
+  website?: string | null;
 }
 
 export const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
@@ -112,6 +114,7 @@ export function useUnifiedBills(subscriptions: any[]) {
         dueDate: s.renewal_date ? nextRenewal(s.renewal_date) : now,
         kind: "subscription",
         nature: "fixed",
+        website: s.website,
         meta: ({ monthly: "mensal", yearly: "anual", annual: "anual", weekly: "semanal", quarterly: "trimestral", semiannual: "semestral" } as Record<string, string>)[s.frequency ?? ""] ?? s.frequency,
       });
     });
@@ -239,7 +242,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
                   className="flex items-center justify-between gap-3 p-3 rounded-xl bg-secondary/60 hover:bg-secondary transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    {b.kind === "subscription" ? <SubscriptionLogo name={b.name} size={36} /> : (
+                    {b.kind === "subscription" ? <SubscriptionLogo name={b.name} website={b.website} size={36} /> : (
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${km.className}`}>
                         {km.icon}
                       </div>

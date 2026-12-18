@@ -43,7 +43,7 @@ export type ShellAccess = {
 };
 
 /** Cobrança que aparece no sino do topo. */
-export type ShellDue = { id: string; name: string; value: number; dueDate: Date; kindLabel: string; isSubscription: boolean };
+export type ShellDue = { id: string; name: string; value: number; dueDate: Date; kindLabel: string; isSubscription: boolean; website?: string | null };
 
 export type NewAction = "subscription" | "installment" | "debt" | "task";
 
@@ -57,7 +57,7 @@ type Props = {
   /** Cobranças dos próximos dias, para o sino. */
   dueSoon: ShellDue[];
   /** Nomes de assinaturas, para a busca. */
-  searchItems: { id: string; name: string }[];
+  searchItems: { id: string; name: string; website?: string | null }[];
   onNavigate: (section: SectionKey, sub?: string) => void;
   onSpaceChange: (space: Space) => void;
   onNew: (what: NewAction) => void;
@@ -285,7 +285,7 @@ export const AppShell = (p: Props) => {
               <CommandGroup heading="Assinaturas">
                 {p.searchItems.map((s) => (
                   <CommandItem key={s.id} value={`assinatura ${s.name}`} onSelect={() => go("subscriptions")}>
-                    <SubscriptionLogo name={s.name} size={22} /> <span className="ml-2">{s.name}</span>
+                    <SubscriptionLogo name={s.name} website={s.website} size={22} /> <span className="ml-2">{s.name}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -485,7 +485,7 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
           <ul className="max-h-[320px] overflow-y-auto py-1">
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 px-4 py-2.5">
-                {i.isSubscription ? <SubscriptionLogo name={i.name} size={30} /> : (
+                {i.isSubscription ? <SubscriptionLogo name={i.name} website={i.website} size={30} /> : (
                   <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-secondary text-[11px] font-semibold text-muted-foreground">
                     {i.name.slice(0, 1).toUpperCase()}
                   </span>

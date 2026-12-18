@@ -64,6 +64,7 @@ export const subscriptionLogos: Record<string, { icon: any; color: string; bgCol
 
 export const getSubscriptionLogo = (name: string) => {
   const normalizedName = normalize(name);
+  if (!normalizedName) return subscriptionLogos.default;
 
   if (subscriptionLogos[normalizedName]) {
     return subscriptionLogos[normalizedName];

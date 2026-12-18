@@ -1,10 +1,7 @@
 import { useState } from "react";
-import { Check, Sparkles, Loader2 } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+import { Carousel, type CarouselItem } from "@/components/reactbits/Carousel";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -12,9 +9,14 @@ import { useToast } from "@/hooks/use-toast";
 const MONTHLY_PRICE_ID = "price_1SEa8gRx6z0kwL9Sc54pVBXG";
 const ANNUAL_PRICE_ID = "price_1SEGLYRx6z0kwL9Seel9fua1";
 
+/* mesma tipografia da landing: serifa nos títulos e preços, Geist no texto */
+const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
+const sans = { fontFamily: "'Geist', 'Figtree', ui-sans-serif, system-ui, sans-serif" } as const;
+
 const Pricing = () => {
   const [loading, setLoading] = useState(false);
-  const [isAnnual, setIsAnnual] = useState(true);
+  const [plan, setPlan] = useState<"monthly" | "annual">("annual");
+  const isAnnual = plan === "annual";
   const { toast } = useToast();
   
   const premiumFeatures = [
@@ -62,180 +64,165 @@ const Pricing = () => {
   const monthlyPrice = 29.90;
   const annualPrice = 14.99;
   const annualTotal = 179.90;
-  const originalAnnualTotal = 249.90;
-  const savings = Math.round(((originalAnnualTotal - annualTotal) / originalAnnualTotal) * 100);
+  // Desconto real do anual: 12 × R$ 29,90 = R$ 358,80 contra R$ 179,90 → 50%
+  const savings = Math.round((1 - annualTotal / (monthlyPrice * 12)) * 100);
+  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  const featureList = (
+    <ul className="mt-4 space-y-2 border-t border-border pt-4 text-[13px] leading-snug">
+      {premiumFeatures.map((feature) => (
+        <li key={feature} className="flex items-start gap-2.5">
+          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  /* card fechado: nome, preço em destaque, benefício principal, detalhe */
+  const face = (o: {
+    name: string;
+    tag?: string;
+    price: string;
+    benefit: string;
+    detail: string;
+  }) => (
+    <div className="flex h-full flex-col" style={sans}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">{o.name}</p>
+        {o.tag && (
+          <span className="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+            {o.tag}
+          </span>
+        )}
+      </div>
+      <div className="mt-auto">
+        <p className="text-[2.75rem] leading-none tabular-nums tracking-tight" style={serif}>
+          {o.price}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">por mês</p>
+      </div>
+      <div className="mt-auto space-y-1">
+        <p className="text-sm font-semibold">{o.benefit}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{o.detail}</p>
+      </div>
+      <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground/70">Toque para detalhes</p>
+    </div>
+  );
+
+  /* card expandido: o mesmo topo, mais a lista */
+  const details = (o: { name: string; price: string; benefit: string; detail: string }) => (
+    <div style={sans}>
+      <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">Premium {o.name.toLowerCase()}</p>
+      <p className="mt-3 text-4xl leading-none tabular-nums tracking-tight" style={serif}>
+        {o.price}
+        <span className="ml-1.5 align-middle text-sm text-muted-foreground" style={sans}>/mês</span>
+      </p>
+      <p className="mt-3 text-sm font-semibold">{o.benefit}</p>
+      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{o.detail}</p>
+      {featureList}
+    </div>
+  );
+
+  const monthly = {
+    name: "Mensal",
+    price: brl(monthlyPrice),
+    benefit: "Sem fidelidade",
+    detail: "Pague mês a mês, sem compromisso.",
+  };
+  const annual = {
+    name: "Anual",
+    price: brl(annualPrice),
+    benefit: "3 dias grátis pra testar",
+    detail: `${brl(annualTotal)} por ano · ${savings}% a menos que o mensal`,
+  };
+
+  const planItems: CarouselItem[] = [
+    {
+      id: "monthly",
+      label: `Premium mensal, ${brl(monthlyPrice)} por mês, sem fidelidade`,
+      content: face(monthly),
+      expanded: details(monthly),
+    },
+    {
+      id: "annual",
+      label: `Premium anual, ${brl(annualPrice)} por mês, ${brl(annualTotal)} por ano, 3 dias grátis, mais popular`,
+      content: face({ ...annual, tag: "Mais popular" }),
+      expanded: details(annual),
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-hero">
       <DashboardHeader />
-      
-      <main className="container mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl md:text-6xl font-black mb-4 leading-tight">
+
+      <main className="mx-auto w-full max-w-3xl overflow-x-clip px-5 pb-28 pt-14 md:px-10 md:pt-20" style={sans}>
+        <header className="text-center">
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-primary">Premium</p>
+          <h1 className="mt-4 text-[clamp(2.4rem,7vw,4.6rem)] leading-[1] tracking-[-0.02em]" style={serif}>
             Escolha seu plano
           </h1>
-          <p className="text-muted-foreground text-lg mb-8">
-            Tenha controle total das suas assinaturas
+          <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+            Controle total das suas assinaturas. Troque de plano arrastando os cards.
           </p>
+        </header>
 
-          {/* Toggle Mensal/Anual */}
-          <div className="flex items-center justify-center gap-4 mb-8">
-            <Label htmlFor="billing-toggle" className={`text-lg font-medium transition-colors ${!isAnnual ? 'text-foreground' : 'text-muted-foreground'}`}>
-              Mensal
-            </Label>
-            <Switch 
-              id="billing-toggle"
-              checked={isAnnual}
-              onCheckedChange={setIsAnnual}
-              className="data-[state=checked]:bg-primary"
-            />
-            <Label htmlFor="billing-toggle" className={`text-lg font-medium transition-colors flex items-center gap-2 ${isAnnual ? 'text-foreground' : 'text-muted-foreground'}`}>
-              Anual
-              {isAnnual && (
-                <Badge className="bg-green-500 text-white border-0 ml-1">
-                  Economize {savings}%
-                </Badge>
-              )}
-            </Label>
-          </div>
+        <div className="mt-10 md:mt-14">
+          <Carousel
+            items={planItems}
+            value={plan}
+            onChange={(id) => setPlan(id === "monthly" ? "monthly" : "annual")}
+            label="Escolha do plano"
+          />
         </div>
 
-        {/* Card Unificado */}
-        <div className="max-w-2xl mx-auto">
-          <Card className={`relative overflow-hidden glass-panel kinetic-card ${isAnnual ? 'border-2 border-primary shadow-glow' : 'border-border/70'} transition-all`}>
-            {isAnnual && (
+        <div className="mx-auto mt-8 flex max-w-sm flex-col items-center gap-3">
+          <Button
+            size="lg"
+            className="h-12 w-full rounded-full text-[15px] font-semibold"
+            onClick={handleSubscribe}
+            disabled={loading}
+          >
+            {loading ? (
               <>
-                {/* Selo de destaque */}
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-20">
-                  <Badge className="bg-gradient-primary border-0 px-6 py-2.5 text-base font-bold shadow-xl">
-                    <Sparkles className="h-4 w-4 mr-2 animate-pulse" />
-                    Mais Popular
-                  </Badge>
-                </div>
-                {/* Brilho de fundo */}
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-secondary/5 to-primary/5 pointer-events-none rounded-lg" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Processando...
+              </>
+            ) : (
+              <>
+                {isAnnual ? "Assinar anual" : "Assinar mensal"}
+                <ArrowRight className="ml-1 h-4 w-4" />
               </>
             )}
-            
-            <CardHeader className={`text-center relative z-10 ${isAnnual ? 'pt-12' : ''}`}>
-              {isAnnual && (
-                <Badge className="mb-3 mx-auto w-fit bg-gradient-primary border-0 text-primary-foreground shadow-lg animate-pulse">
-                  3 Dias Grátis
-                </Badge>
-              )}
-              <CardTitle className={`text-3xl ${isAnnual ? 'bg-gradient-primary bg-clip-text text-transparent' : ''}`}>
-                Plano {isAnnual ? 'Anual' : 'Mensal'}
-              </CardTitle>
-              <CardDescription className="text-base">
-                {isAnnual ? 'Melhor custo-benefício • Economize 58%' : 'Pague mês a mês, sem compromisso'}
-              </CardDescription>
-            </CardHeader>
-            
-            <CardContent className="space-y-6 relative z-10">
-              {/* Preço */}
-              <div className={`text-center py-6 rounded-2xl ${isAnnual ? 'bg-card/80 border border-primary/20 shadow-soft' : ''}`}>
-                {isAnnual && (
-                  <div className="mb-3">
-                    <span className="text-2xl text-muted-foreground line-through">
-                      R$ {originalAnnualTotal.toFixed(2)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex items-baseline justify-center gap-2 mb-2">
-                  <span className={`text-6xl font-bold ${isAnnual ? 'bg-gradient-primary bg-clip-text text-transparent' : ''}`}>
-                    R$ {isAnnual ? annualPrice.toFixed(2) : monthlyPrice.toFixed(2)}
-                  </span>
-                  <span className="text-muted-foreground text-lg">/mês</span>
-                </div>
-                {isAnnual && (
-                  <p className="text-sm text-muted-foreground">
-                    Equivale a <span className="font-semibold text-green-600 dark:text-green-400">R$ {annualTotal.toFixed(2)}/ano</span>
-                  </p>
-                )}
-              </div>
-
-              {/* Destaque de economia (apenas anual) */}
-              {isAnnual && (
-                <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-2 border-green-500/30 rounded-xl p-4">
-                  <p className="text-center font-bold text-green-600 dark:text-green-400 flex items-center justify-center gap-2">
-                    💰 Economize {savings}% com a promoção!
-                  </p>
-                </div>
-              )}
-              
-              {/* Features */}
-              <ul className="space-y-3">
-                {premiumFeatures.map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    {isAnnual ? (
-                      <div className="w-5 h-5 rounded-full bg-gradient-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Check className="h-3 w-3 text-white" />
-                      </div>
-                    ) : (
-                      <Check className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    )}
-                    <span className={`text-sm ${isAnnual ? 'font-medium' : 'text-muted-foreground'}`}>
-                      {feature}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-            
-            <CardFooter className="relative z-10">
-              <Button 
-                className={`w-full text-lg h-14 font-bold shadow-lg ${
-                  isAnnual 
-                    ? 'bg-gradient-primary hover:opacity-90 transition-opacity' 
-                    : 'bg-primary hover:bg-primary/90'
-                }`}
-                size="lg"
-                onClick={handleSubscribe}
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Processando...
-                  </>
-                ) : (
-                  <>
-                    {isAnnual && <Sparkles className="mr-2 h-5 w-5 animate-pulse" />}
-                    Assinar {isAnnual ? 'Anual' : 'Mensal'}
-                  </>
-                )}
-              </Button>
-            </CardFooter>
-          </Card>
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            {isAnnual
+              ? `Plano anual: ${brl(annualTotal)} cobrados só depois dos 3 dias grátis.`
+              : `Plano mensal: ${brl(monthlyPrice)} por mês. Cancele quando quiser.`}
+          </p>
         </div>
 
-        {/* Informação adicional */}
         {isAnnual && (
-          <div className="max-w-2xl mx-auto mt-12">
-            <div className="apple-section p-8 text-center">
-              <h3 className="text-2xl font-bold mb-4 bg-gradient-primary bg-clip-text text-transparent">
-                🎉 Teste Grátis por 3 Dias no Plano Anual
-              </h3>
-              <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-                Experimente todos os recursos Premium no plano anual sem compromisso. Você só será cobrado após o período de teste. 
-                Cancele quando quiser, sem taxas ou multas.
-              </p>
-              <div className="flex flex-wrap justify-center gap-6 text-sm">
-                <div className="flex items-center gap-2">
-                  <Check className="h-5 w-5 text-primary" />
-                  <span>💳 Cartão solicitado mas não cobrado no trial</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-5 w-5 text-primary" />
-                  <span>🔒 Cancele quando quiser</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-5 w-5 text-primary" />
-                  <span>✨ Acesso completo por 3 dias</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <section className="mt-16 rounded-3xl border border-border bg-card/70 p-7 md:p-10">
+            <h2 className="text-[clamp(1.8rem,4.5vw,2.6rem)] leading-[1.05] tracking-[-0.02em]" style={serif}>
+              3 dias grátis no plano anual
+            </h2>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+              Use todos os recursos Premium sem compromisso. Você só é cobrado depois do período de teste e pode cancelar quando quiser, sem taxa nem multa.
+            </p>
+            <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+              {[
+                "Cartão pedido, mas não cobrado no teste",
+                "Cancele quando quiser",
+                "Acesso completo por 3 dias",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </main>
     </div>

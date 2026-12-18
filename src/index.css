@@ -314,6 +314,122 @@ All colors MUST be HSL.
   z-index: 1;
 }
 
+/* ══ Carousel (Bencho, MIT — bencho.dev/licence) ═══════════
+   Seletor em anel: src/components/reactbits/Carousel.tsx.
+   Só tokens do tema (card, border, primary, foreground); --lift
+   e --sway vêm inline do componente. */
+.car-box {
+  position: relative;
+  width: 100%;
+  transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.car {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-origin: top center;
+  transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* o palco é só moldura: sem fundo, sem recorte */
+.car-track {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 24px;
+}
+
+.car-track[data-held="true"] {
+  cursor: grabbing;
+}
+
+.car-track:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.6);
+}
+
+/* a posição no anel é escrita por quadro pelo componente, então
+   o transform não tem transição; só o tamanho (expandir) e a
+   opacidade (cards de trás quando um está expandido) */
+.car-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+  transition:
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
+}
+
+.car-track[data-open="true"] .car-slot[data-front="false"] {
+  opacity: 0.35;
+}
+
+/* flutuação por keyframes (compositor), período por card; a
+   perspectiva fica aqui para cada card ter o próprio ponto de fuga */
+.car-float {
+  width: 100%;
+  height: 100%;
+  perspective: 760px;
+  animation: car-bob 5s ease-in-out infinite;
+}
+
+.car-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* o da frente se destaca só pela primary: borda e sombra tingida */
+.car-slot[data-front="true"] .car-card {
+  border-color: hsl(var(--primary) / 0.7);
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.7), var(--shadow-elegant);
+}
+
+.car-body {
+  position: relative;
+  height: 100%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.car-card[data-open="true"] .car-body {
+  overflow-y: auto;
+}
+
+.car-sheen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-float { animation: none; }
+  .car-box, .car, .car-slot { transition: none; }
+}
+
+@keyframes car-bob {
+  0%, 100% {
+    transform: translateY(calc(var(--lift, 4px) * -1)) rotate(calc(var(--sway, 1deg) * -1));
+  }
+  50% {
+    transform: translateY(var(--lift, 4px)) rotate(var(--sway, 1deg));
+  }
+}
+
 /* Additional ornate details */
 .premium-avatar-frame .avatar {
   position: relative;

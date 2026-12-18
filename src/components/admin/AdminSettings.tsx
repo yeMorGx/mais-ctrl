@@ -250,7 +250,7 @@ export const AdminSettings = () => {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
-                <div className="flex items-center gap-4 p-4 border rounded-lg">
+                <div className="flex items-center gap-4 p-4 rounded-lg bg-secondary/60">
                   <div className="flex-1">
                     <h4 className="font-semibold">Stripe</h4>
                     <p className="text-sm text-muted-foreground">
@@ -264,7 +264,7 @@ export const AdminSettings = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 p-4 border rounded-lg opacity-60">
+                <div className="flex items-center gap-4 p-4 rounded-lg opacity-60 bg-secondary/60">
                   <div className="flex-1">
                     <h4 className="font-semibold">Email Provider</h4>
                     <p className="text-sm text-muted-foreground">

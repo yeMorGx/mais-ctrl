@@ -262,10 +262,10 @@ const EmptyStart = ({ onAddSubscription, onGo }: { onAddSubscription: () => void
       <button type="button" onClick={onAddSubscription} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-[14px] font-semibold text-primary-foreground">
         <Plus className="h-4 w-4" /> Assinatura
       </button>
-      <button type="button" onClick={() => onGo("cards", "installments")} className="inline-flex h-10 items-center rounded-xl border border-border px-4 text-[14px] font-medium hover:bg-secondary">
+      <button type="button" onClick={() => onGo("cards", "installments")} className="inline-flex h-10 items-center rounded-xl px-4 text-[14px] font-medium hover:bg-secondary bg-secondary/60">
         Compra parcelada
       </button>
-      <button type="button" onClick={() => onGo("debts")} className="inline-flex h-10 items-center rounded-xl border border-border px-4 text-[14px] font-medium hover:bg-secondary">
+      <button type="button" onClick={() => onGo("debts")} className="inline-flex h-10 items-center rounded-xl px-4 text-[14px] font-medium hover:bg-secondary bg-secondary/60">
         Dívida
       </button>
     </div>

@@ -203,10 +203,10 @@ export const LiveChatTab = () => {
                         setSelectedSession(session.id);
                       }
                     }}
-                    className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                    className={`w-full text-left p-3 rounded-xl transition-colors ${
                       selectedSession === session.id
-                        ? "bg-primary/10 border-primary"
-                        : "hover:bg-muted border-border"
+                        ? "bg-secondary ring-1 ring-primary/60"
+                        : "bg-secondary/50 hover:bg-secondary"
                     }`}
                   >
                     <div className="flex items-start justify-between mb-1">

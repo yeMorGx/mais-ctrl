@@ -248,7 +248,7 @@ export const AdminFeedbacks = () => {
                 return (
                   <div
                     key={feedback.id}
-                    className="flex items-start gap-4 p-4 rounded-lg border bg-card"
+                    className="flex items-start gap-4 p-4 rounded-lg bg-card"
                   >
                     <div className="text-3xl">{feedback.emoji}</div>
                     <div className="flex-1 min-w-0">

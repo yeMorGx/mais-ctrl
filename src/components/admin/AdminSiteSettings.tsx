@@ -239,7 +239,7 @@ export const AdminSiteSettings = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-4 rounded-lg border">
+              <div className="flex items-center justify-between p-4 rounded-lg bg-secondary/60">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-full bg-warning/10">
                     <AlertTriangle className="h-5 w-5 text-warning" />
@@ -270,7 +270,7 @@ export const AdminSiteSettings = () => {
               <CardDescription>Personalize a interface do site</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="flex items-center justify-between p-4 rounded-lg border">
+              <div className="flex items-center justify-between p-4 rounded-lg bg-secondary/60">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-full bg-warning/10">
                     <AlertTriangle className="h-5 w-5 text-warning" />
@@ -285,7 +285,7 @@ export const AdminSiteSettings = () => {
                 <Switch checked={showDevBanner} onCheckedChange={handleToggleDevBanner} />
               </div>
 
-              <div className="p-4 rounded-lg border bg-muted/50">
+              <div className="p-4 rounded-lg bg-muted/50">
                 <p className="text-sm text-muted-foreground">
                   Mais opções de personalização estarão disponíveis em breve.
                 </p>
@@ -302,7 +302,7 @@ export const AdminSiteSettings = () => {
               <CardDescription>Configure as notificações do sistema</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="p-4 rounded-lg border bg-muted/50 flex items-center gap-3">
+              <div className="p-4 rounded-lg bg-muted/50 flex items-center gap-3">
                 <Phone className="h-5 w-5 text-muted-foreground" />
                 <div>
                   <p className="font-medium">Twilio Configurado</p>
@@ -314,7 +314,7 @@ export const AdminSiteSettings = () => {
                 <Badge variant="outline" className="ml-auto">Ativo</Badge>
               </div>
 
-              <div className="p-4 rounded-lg border bg-muted/50 flex items-center gap-3">
+              <div className="p-4 rounded-lg bg-muted/50 flex items-center gap-3">
                 <Mail className="h-5 w-5 text-muted-foreground" />
                 <div>
                   <p className="font-medium">Resend Configurado</p>
@@ -336,7 +336,7 @@ export const AdminSiteSettings = () => {
               <CardDescription>Configurações de segurança do sistema</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="p-4 rounded-lg border flex items-center gap-3">
+              <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
                 <Shield className="h-5 w-5 text-primary" />
                 <div>
                   <p className="font-medium">Confirmação de E-mail</p>
@@ -347,7 +347,7 @@ export const AdminSiteSettings = () => {
                 <Badge className="ml-auto bg-primary">Ativo</Badge>
               </div>
 
-              <div className="p-4 rounded-lg border flex items-center gap-3">
+              <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
                 <Shield className="h-5 w-5 text-primary" />
                 <div>
                   <p className="font-medium">Autenticação 2FA</p>
@@ -358,7 +358,7 @@ export const AdminSiteSettings = () => {
                 <Badge className="ml-auto bg-primary">Disponível</Badge>
               </div>
 
-              <div className="p-4 rounded-lg border flex items-center gap-3">
+              <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
                 <Shield className="h-5 w-5 text-primary" />
                 <div>
                   <p className="font-medium">RLS (Row Level Security)</p>

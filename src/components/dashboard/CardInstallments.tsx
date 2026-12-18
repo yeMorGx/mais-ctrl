@@ -452,8 +452,8 @@ export function CardInstallments() {
                 return (
                   <div
                     key={installment.id}
-                    className={`p-4 rounded-lg border ${
-                      overdue ? "border-destructive bg-destructive/5" : dueSoon ? "border-warning bg-warning/5" : ""
+                    className={`p-4 rounded-2xl bg-secondary/60 ${
+                      overdue ? "bg-destructive/10" : dueSoon ? "bg-warning/10" : ""
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

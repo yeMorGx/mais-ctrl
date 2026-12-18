@@ -213,7 +213,7 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
           </div>
         </div>
 
-        <div className="p-3 bg-muted/50 rounded-lg border">
+        <div className="p-3 bg-muted/50 rounded-lg">
           <p className="text-xs text-muted-foreground">
             <strong>Dica:</strong> Funções controlam as permissões de acesso dos usuários. 
             {isOwner && " Apenas o owner pode criar novas funções."}

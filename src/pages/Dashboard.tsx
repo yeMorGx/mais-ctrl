@@ -374,7 +374,7 @@ const Dashboard = () => {
               <FinancialOverview subscriptions={subscriptions} />
               <BudgetPlanner subscriptions={subscriptions} />
               {isPremium ? <FinancialAnalysis subscriptions={subscriptions} /> : (
-                <div className="max-w-xl rounded-2xl border border-border p-6">
+                <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
                   <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do Premium</p>
                   <p className="mt-2 text-sm text-muted-foreground">
                     Mostra o total mensal das suas assinaturas e quanto cada uma representa nesse total.

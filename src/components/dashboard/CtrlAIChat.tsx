@@ -333,7 +333,7 @@ export const CtrlAIChat = () => {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: -20 }}
-                  className="flex items-start gap-3 p-3 rounded-lg bg-background/70 border"
+                  className="flex items-start gap-3 p-3 rounded-lg bg-secondary/60"
                 >
                   <div className={`mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
                     r.type === "duplicate" ? "bg-warning/15 text-warning" : "bg-foreground/5 text-foreground"
@@ -373,7 +373,7 @@ export const CtrlAIChat = () => {
           </Badge>
         </div>
 
-        <div className="rounded-lg border bg-background/60 p-3 flex items-start gap-3">
+        <div className="rounded-lg bg-secondary/60 p-3 flex items-start gap-3">
           {scriptStatus === "loading" && !connectionError && (
             <>
               <Loader2 className="h-5 w-5 text-primary animate-spin shrink-0 mt-0.5" />
@@ -442,7 +442,7 @@ export const CtrlAIChat = () => {
               const total = itemAccounts.reduce((s: number, a: any) => s + Number(a.balance || 0), 0);
               const needsAttention = it.status && !["UPDATED", "UPDATING"].includes(it.status);
               return (
-                <div key={it.id} className="p-3 rounded-lg bg-background/60 border">
+                <div key={it.id} className="p-3 rounded-lg bg-secondary/60">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       {it.institution_logo && <img src={it.institution_logo} alt="" className="h-8 w-8 rounded" />}

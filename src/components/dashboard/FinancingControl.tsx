@@ -411,7 +411,7 @@ export function FinancingControl() {
                 <p className="text-sm text-muted-foreground">Nenhum pagamento registrado ainda.</p>
               ) : (
                 payments.map((payment) => (
-                  <div key={payment.id} className="rounded-md border p-3">
+                  <div key={payment.id} className="rounded-md p-3 bg-secondary/60">
                     <div className="flex items-center justify-between">
                       <span className="font-medium">Parcela {payment.installment_number}</span>
                       <span className="text-sm font-semibold">{money(payment.amount_paid)}</span>
@@ -491,7 +491,7 @@ export function FinancingControl() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center justify-between rounded-md border p-3 sm:col-span-2">
+            <div className="flex items-center justify-between rounded-md p-3 sm:col-span-2 bg-secondary/60">
               <div>
                 <Label>Alertas de vencimento</Label>
                 <p className="text-sm text-muted-foreground">Usar este financiamento nos lembretes financeiros.</p>

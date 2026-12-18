@@ -313,7 +313,7 @@ export const DebtoList = () => {
           </CardContent>
         </Card>
 
-        <Card className={`bg-gradient-to-br ${overdueCount > 0 ? 'from-warning/10 to-warning/10 border-warning/20' : 'from-muted/50 to-muted/30'}`}>
+        <Card className={`bg-gradient-to-br ${overdueCount > 0 ? 'from-card to-card' : 'from-card to-card'}`}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <div className={`p-3 rounded-full ${overdueCount > 0 ? 'bg-warning/20' : 'bg-muted'}`}>
@@ -556,7 +556,7 @@ export const DebtoList = () => {
             </div>
 
             {/* Installment Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-lg border">
+            <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/60">
               <div>
                 <p className="font-medium">Dívida parcelada?</p>
                 <p className="text-sm text-muted-foreground">Dividida em parcelas mensais</p>
@@ -621,7 +621,7 @@ export const DebtoList = () => {
             </div>
 
             {/* Alert Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-lg border">
+            <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/60">
               <div className="flex items-center gap-2">
                 {formData.alert_enabled ? (
                   <Bell className="h-4 w-4 text-primary" />
@@ -741,7 +741,7 @@ export const DebtoList = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-lg border">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/60">
                 <div className="flex items-center gap-2">
                   {selectedDebt.alert_enabled ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
                   <span>Alertas de vencimento</span>

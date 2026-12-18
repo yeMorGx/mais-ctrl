@@ -265,7 +265,7 @@ export const AdminChangelog = () => {
                 return (
                   <div
                     key={entry.id}
-                    className="flex items-start gap-4 p-4 rounded-lg border hover:bg-muted/50 transition-colors"
+                    className="flex items-start gap-4 p-4 rounded-lg hover:bg-muted/50 transition-colors bg-secondary/60"
                   >
                     <div className={`p-2 rounded-full ${config.color} text-white`}>
                       <Icon className="h-4 w-4" />

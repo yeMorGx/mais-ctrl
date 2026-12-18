@@ -386,7 +386,7 @@ export const ShareTab = () => {
                         <Label htmlFor="payment-method">Método de Pagamento</Label>
                         <select
                           id="payment-method"
-                          className="w-full h-10 rounded-md border border-input bg-background px-3 py-2"
+                          className="w-full h-10 rounded-md bg-background px-3 py-2"
                           value={newSubscription.paymentMethod}
                           onChange={(e) => setNewSubscription({ ...newSubscription, paymentMethod: e.target.value })}
                         >
@@ -401,7 +401,7 @@ export const ShareTab = () => {
                         <Label htmlFor="frequency">Frequência</Label>
                         <select
                           id="frequency"
-                          className="w-full h-10 rounded-md border border-input bg-background px-3 py-2"
+                          className="w-full h-10 rounded-md bg-background px-3 py-2"
                           value={newSubscription.frequency}
                           onChange={(e) => setNewSubscription({ ...newSubscription, frequency: e.target.value })}
                         >
@@ -412,7 +412,7 @@ export const ShareTab = () => {
                     </div>
                   </div>
 
-                  <div className="bg-secondary border border-border rounded-lg p-4">
+                  <div className="bg-secondary rounded-lg p-4">
                     <div className="flex items-start gap-3">
                       <Users className="h-5 w-5 text-primary mt-0.5" />
                       <div className="space-y-1">

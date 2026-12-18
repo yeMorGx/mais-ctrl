@@ -525,7 +525,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
                 <div
                   key={h.label}
                   title={`${h.monthName}: ${brl(h.total)}`}
-                  className="rounded-lg border border-border/60 p-2 text-center transition-transform hover:scale-105"
+                  className="rounded-lg p-2 text-center transition-transform hover:scale-105 bg-secondary/60"
                   style={{ backgroundColor: `hsl(var(--primary) / ${0.08 + intensity * 0.85})` }}
                 >
                   <p
@@ -688,7 +688,7 @@ function StatCard({
       <CardContent className="p-4">
         <div className="flex items-start justify-between mb-3">
           <div
-            className="w-10 h-10 rounded-xl bg-secondary border border-border flex items-center justify-center text-primary"
+            className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-primary"
             data-tone={gradient}
           >
             {icon}

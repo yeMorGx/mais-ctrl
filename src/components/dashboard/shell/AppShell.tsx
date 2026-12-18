@@ -187,7 +187,7 @@ export const AppShell = (p: Props) => {
                 className="hidden h-10 w-full max-w-[380px] items-center gap-2.5 rounded-xl bg-secondary px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:bg-secondary/70 lg:flex">
                 <Search className="h-4 w-4" />
                 <span className="flex-1">Buscar assinatura ou tela</span>
-                <kbd className="rounded-md border border-border px-1.5 py-0.5 text-[11px] font-medium">Ctrl K</kbd>
+                <kbd className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-secondary/60">Ctrl K</kbd>
               </button>
 
               <div className="ml-auto flex items-center gap-1.5">
@@ -225,7 +225,7 @@ export const AppShell = (p: Props) => {
         </nav>
 
         <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-          <SheetContent side="bottom" className="max-h-[88svh] overflow-y-auto rounded-t-3xl border-border bg-background p-0" style={sans}>
+          <SheetContent side="bottom" className="max-h-[88svh] overflow-y-auto rounded-t-3xl bg-background p-0" style={sans}>
             <SheetTitle className="sr-only">Mais opções do painel</SheetTitle>
             <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-border" />
             <div className="space-y-6 px-4 pb-8 pt-4">
@@ -260,7 +260,7 @@ export const AppShell = (p: Props) => {
                 </ul>
               </div>
               {!user.isPremium && <PlanNote user={user} flush />}
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-border px-3 py-3">
+              <div className="flex items-center justify-between gap-3 rounded-2xl px-3 py-3 bg-secondary/60">
                 <div className="flex min-w-0 items-center gap-3">
                   <UserAvatar user={user} />
                   <div className="min-w-0">
@@ -396,7 +396,7 @@ const PlanNote = ({ user, flush }: { user: ShellUser; flush?: boolean }) => {
   const used = Math.min(user.subscriptionCount, user.freeLimit);
   const full = used >= user.freeLimit;
   return (
-    <div className={cn("rounded-2xl border border-border p-3.5", !flush && "mx-3 mb-3")}>
+    <div className={cn("rounded-2xl p-3.5 bg-secondary/60", !flush && "mx-3 mb-3")}>
       <div className="flex items-baseline justify-between text-[13px]">
         <span className="font-medium">Plano Free</span>
         <span className="tabular-nums text-muted-foreground">{used} de {user.freeLimit} assinaturas</span>

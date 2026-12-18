@@ -220,7 +220,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
           )}
 
           {isTrial && customEnd && (
-            <div className="p-3 bg-muted/50 border rounded-lg">
+            <div className="p-3 bg-muted/50 rounded-lg">
               <p className="text-xs text-muted-foreground">
                 ⏳ Trial configurado: acesso +Premium por{" "}
                 <span className="font-medium text-foreground">
@@ -237,14 +237,14 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
 
           {/* Info Boxes */}
           {plan === "lifetime" && status === "active" && (
-            <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg">
+            <div className="p-3 bg-primary/10 rounded-lg">
               <p className="text-xs text-muted-foreground">
                 ♾️ Acesso vitalício: o usuário terá +Premium permanentemente, sem cobrança recorrente e sem data de expiração.
               </p>
             </div>
           )}
           {plan === "premium" && status === "active" && (
-            <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg">
+            <div className="p-3 bg-primary/10 rounded-lg">
               <p className="text-xs text-muted-foreground">
                 ℹ️ Ao ativar o +Premium, o usuário terá acesso a todas as funcionalidades imediatamente.
               </p>

@@ -185,7 +185,7 @@ export function CardBills() {
               <Badge variant="secondary">{monthBills.length}</Badge>
             </CardTitle>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 rounded-lg border p-1">
+              <div className="flex items-center gap-1 rounded-lg p-1 bg-secondary/60">
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth(addMonths(month, -1))}>
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
@@ -247,7 +247,7 @@ export function CardBills() {
                         onChange={(e) => setForm({ ...form, notes: e.target.value })}
                       />
                     </div>
-                    <div className="flex items-center justify-between rounded-lg border p-3">
+                    <div className="flex items-center justify-between rounded-lg p-3 bg-secondary/60">
                       <div>
                         <p className="text-sm font-medium">Fatura já paga</p>
                         <p className="text-xs text-muted-foreground">Some no total, mas conta como quitada</p>
@@ -353,13 +353,13 @@ function SummaryPill({
   hint?: string;
 }) {
   const toneClass = {
-    primary: "from-card to-card text-primary",
-    amber: "from-card to-card text-warning",
-    emerald: "from-card to-card text-primary",
-    violet: "from-card to-card text-primary",
+    primary: "text-primary",
+    amber: "text-warning",
+    emerald: "text-primary",
+    violet: "text-primary",
   }[tone];
   return (
-    <div className={`rounded-xl border bg-gradient-to-br p-3 ${toneClass}`}>
+    <div className={`rounded-xl bg-secondary/60 p-3 ${toneClass}`}>
       <div className="flex items-center gap-2 text-xs opacity-80">{icon}<span>{label}</span></div>
       <p className="mt-1 text-xl font-bold">{value}</p>
       {hint && <p className="mt-0.5 text-xs opacity-70">{hint}</p>}

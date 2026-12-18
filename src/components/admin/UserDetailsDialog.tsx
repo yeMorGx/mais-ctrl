@@ -184,7 +184,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                 ) : (
                   <div className="space-y-3">
                     {subscriptions.slice(0, 5).map((sub: any) => (
-                      <div key={sub.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div key={sub.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/60">
                         <div className="flex-1">
                           <p className="font-medium">{sub.name}</p>
                           <p className="text-xs text-muted-foreground">

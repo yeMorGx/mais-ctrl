@@ -81,7 +81,7 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
             </p>
           </div>
 
-          <div className="p-3 bg-muted/50 rounded-lg border">
+          <div className="p-3 bg-muted/50 rounded-lg">
             <p className="text-xs text-muted-foreground">
               <strong>Atenção:</strong> Esta função estará disponível para ser atribuída a qualquer usuário do sistema.
             </p>

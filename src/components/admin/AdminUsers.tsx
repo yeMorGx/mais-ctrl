@@ -293,7 +293,7 @@ export const AdminUsers = () => {
           </div>
 
           {/* Users Table */}
-          <div className="rounded-md border">
+          <div className="rounded-md bg-secondary/60">
             <Table>
               <TableHeader>
                 <TableRow>

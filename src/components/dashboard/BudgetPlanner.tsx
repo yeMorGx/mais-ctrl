@@ -253,12 +253,12 @@ function BudgetBlock({
   tone: "primary" | "accent" | "emerald";
 }) {
   const toneClass = {
-    primary: "from-card to-card border-primary/20",
-    accent: "from-card to-card border-warning/20",
-    emerald: "from-card to-card border-primary/20",
+    primary: "",
+    accent: "",
+    emerald: "",
   }[tone];
   return (
-    <div className={`p-4 rounded-xl border bg-gradient-to-br ${toneClass}`}>
+    <div className={`p-4 rounded-2xl bg-secondary/60 ${toneClass}`}>
       <div className="flex items-baseline justify-between">
         <p className="font-semibold">{title}</p>
         <span className="text-xs opacity-70">{percent}%</span>

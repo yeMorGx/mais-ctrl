@@ -272,7 +272,7 @@ export const TeamManagement = () => {
               {filteredUsers.map((user) => (
                 <div
                   key={user.id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border gap-4"
+                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg gap-4 bg-secondary/60"
                 >
                   <div className="flex items-start gap-3 flex-1">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-primary-foreground flex-shrink-0">

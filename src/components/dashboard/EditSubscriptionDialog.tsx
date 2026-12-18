@@ -123,8 +123,8 @@ export const EditSubscriptionDialog = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Preview + seletor de marca */}
-          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30">
-            <div className="w-12 h-12 rounded-xl bg-background flex items-center justify-center overflow-hidden p-2 border border-border/50 shrink-0">
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
+            <div className="w-12 h-12 rounded-xl bg-background flex items-center justify-center overflow-hidden p-2 shrink-0">
               {brandUrl && !brokenPreview ? (
                 <img
                   src={brandUrl}

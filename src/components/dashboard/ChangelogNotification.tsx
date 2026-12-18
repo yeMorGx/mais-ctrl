@@ -121,7 +121,7 @@ export const ChangelogNotification = () => {
               return (
                 <div
                   key={entry.id}
-                  className="p-4 rounded-lg border bg-muted/30"
+                  className="p-4 rounded-lg bg-muted/30"
                 >
                   <div className="flex items-start gap-3">
                     <div className={`p-2 rounded-full ${config.color} text-white flex-shrink-0`}>

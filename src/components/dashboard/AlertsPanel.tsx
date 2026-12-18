@@ -45,11 +45,11 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
   const getAlertColor = (urgency: string) => {
     switch (urgency) {
       case "critical":
-        return "bg-destructive/10 border-destructive text-destructive";
+        return "bg-destructive/10 text-destructive";
       case "warning":
-        return "bg-warning/10 border-warning text-warning";
+        return "bg-warning/10 text-warning";
       default:
-        return "bg-muted border-muted-foreground/20";
+        return "bg-secondary";
     }
   };
 
@@ -85,7 +85,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                 <div
                   key={alert.id}
                   className={cn(
-                    "flex items-center justify-between p-4 rounded-lg border-2 transition-all",
+                    "flex items-center justify-between p-4 rounded-2xl transition-all",
                     getAlertColor(alert.urgency),
                     alert.urgency === "critical" && "ring-1 ring-destructive/40"
                   )}

@@ -63,7 +63,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
               .payment-day {
                 position: relative;
                 background-color: transparent !important;
-                color: hsl(var(--foreground)) !important;
+                color: hsl(var(--c-foreground)) !important;
                 font-weight: 600 !important;
               }
               .payment-day::after {
@@ -74,7 +74,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
                 transform: translateX(-50%);
                 width: 4px;
                 height: 4px;
-                background: hsl(var(--primary));
+                background: hsl(var(--c-primary));
                 border-radius: 50%;
                 animation: payment-pulse 2s ease-in-out infinite;
               }
@@ -85,7 +85,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
                 right: 1px;
                 font-size: 8px;
                 font-weight: 700;
-                color: hsl(var(--primary));
+                color: hsl(var(--c-primary));
                 opacity: 0.7;
               }
               @keyframes payment-pulse {

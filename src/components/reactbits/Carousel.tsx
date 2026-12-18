@@ -523,8 +523,8 @@ function Face({
         aria-hidden="true"
         style={{
           borderRadius: corner,
-          backgroundImage: /* cores do tema: sombra do afundado em --foreground, brilho da borda em --background */
-          `radial-gradient(44% 36% at ${px.toFixed(1)}% ${py.toFixed(1)}%, hsl(var(--foreground) / ${dark.toFixed(3)}) 0%, hsl(var(--foreground) / 0) 100%), radial-gradient(54% 44% at ${(100 - px).toFixed(1)}% ${(100 - py).toFixed(1)}%, hsl(var(--background) / ${rim.toFixed(3)}) 0%, hsl(var(--background) / 0) 100%)`,
+          backgroundImage: /* cores do tema: sombra do afundado em --c-foreground, brilho da borda em --c-background */
+          `radial-gradient(44% 36% at ${px.toFixed(1)}% ${py.toFixed(1)}%, hsl(var(--c-foreground) / ${dark.toFixed(3)}) 0%, hsl(var(--c-foreground) / 0) 100%), radial-gradient(54% 44% at ${(100 - px).toFixed(1)}% ${(100 - py).toFixed(1)}%, hsl(var(--c-background) / ${rim.toFixed(3)}) 0%, hsl(var(--c-background) / 0) 100%)`,
         }}
       />
     </div>

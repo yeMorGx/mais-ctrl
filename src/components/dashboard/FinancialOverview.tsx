@@ -62,7 +62,7 @@ interface FinancialOverviewProps {
 type SourceKey = "subscription" | "installment" | "financing" | "card" | "debt";
 
 const SOURCES: { key: SourceKey; label: string; color: string }[] = [
-  { key: "subscription", label: "Assinaturas", color: "hsl(var(--primary))" },
+  { key: "subscription", label: "Assinaturas", color: "hsl(var(--c-primary))" },
   { key: "installment", label: "Parcelas", color: "#E8C77A" },
   { key: "financing", label: "Financiamentos", color: "#6CB4EE" },
   { key: "card", label: "Faturas de cartão", color: "#8E9A94" },
@@ -88,10 +88,10 @@ function monthlyValue(value: number, frequency?: string) {
 }
 
 const tooltipStyle = {
-  backgroundColor: "hsl(var(--card))",
-  border: "1px solid hsl(var(--border))",
+  backgroundColor: "hsl(var(--c-card))",
+  border: "1px solid hsl(var(--c-border))",
   borderRadius: "8px",
-  color: "hsl(var(--foreground))",
+  color: "hsl(var(--c-foreground))",
 };
 
 export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
@@ -484,8 +484,8 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
               <AreaChart data={history}>
                 <defs>
                   <linearGradient id="totalFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    <stop offset="0%" stopColor="hsl(var(--c-primary))" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="hsl(var(--c-primary))" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" vertical={false} />
@@ -496,7 +496,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
                   type="monotone"
                   dataKey="total"
                   name="Total"
-                  stroke="hsl(var(--primary))"
+                  stroke="hsl(var(--c-primary))"
                   strokeWidth={2}
                   fill="url(#totalFill)"
                 />
@@ -526,17 +526,17 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
                   key={h.label}
                   title={`${h.monthName}: ${brl(h.total)}`}
                   className="rounded-lg p-2 text-center transition-transform hover:scale-105 bg-secondary/60"
-                  style={{ backgroundColor: `hsl(var(--primary) / ${0.08 + intensity * 0.85})` }}
+                  style={{ backgroundColor: `hsl(var(--c-primary) / ${0.08 + intensity * 0.85})` }}
                 >
                   <p
                     className="text-[10px] font-medium capitalize"
-                    style={{ color: intensity > 0.55 ? "hsl(var(--primary-foreground))" : undefined }}
+                    style={{ color: intensity > 0.55 ? "hsl(var(--c-primary-foreground))" : undefined }}
                   >
                     {h.label}
                   </p>
                   <p
                     className="text-[10px] tabular-nums opacity-80"
-                    style={{ color: intensity > 0.55 ? "hsl(var(--primary-foreground))" : undefined }}
+                    style={{ color: intensity > 0.55 ? "hsl(var(--c-primary-foreground))" : undefined }}
                   >
                     {h.total >= 1000 ? `${(h.total / 1000).toFixed(1)}k` : h.total.toFixed(0)}
                   </p>
@@ -551,7 +551,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
                 <span
                   key={o}
                   className="w-4 h-3 rounded-sm inline-block"
-                  style={{ backgroundColor: `hsl(var(--primary) / ${o})` }}
+                  style={{ backgroundColor: `hsl(var(--c-primary) / ${o})` }}
                 />
               ))}
               <span>mais</span>

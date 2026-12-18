@@ -5,7 +5,7 @@ export const AnimatedBackground = () => {
       <div 
         className="absolute inset-0 opacity-70"
         style={{
-          background: 'radial-gradient(circle at 50% 0%, hsl(var(--primary) / 0.16), transparent 34%), linear-gradient(-45deg, hsl(var(--primary) / 0.07), hsl(var(--secondary) / 0.08), hsl(var(--primary-glow) / 0.07), hsl(var(--secondary-glow) / 0.06))',
+          background: 'radial-gradient(circle at 50% 0%, hsl(var(--c-primary) / 0.16), transparent 34%), linear-gradient(-45deg, hsl(var(--c-primary) / 0.07), hsl(var(--c-secondary) / 0.08), hsl(var(--c-primary-glow) / 0.07), hsl(var(--c-secondary-glow) / 0.06))',
           backgroundSize: '400% 400%',
           animation: 'gradient-shift 15s ease infinite'
         }}

@@ -132,7 +132,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
                     <XAxis dataKey="month" className="text-xs" />
                     <YAxis className="text-xs" />
                     <Tooltip formatter={(value: number) => `${(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`} />
-                    <Bar dataKey="value" fill="hsl(var(--primary))" radius={[8, 8, 0, 0]} />
+                    <Bar dataKey="value" fill="hsl(var(--c-primary))" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>

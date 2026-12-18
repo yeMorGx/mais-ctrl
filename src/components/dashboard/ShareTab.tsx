@@ -393,9 +393,9 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
               </div>
               
               <svg className="absolute inset-0 w-full h-full" style={{ zIndex: -1 }}>
-                <line x1="24" y1="50%" x2="50%" y2="24" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="4 4" className="animate-pulse" opacity="0.4" />
-                <line x1="50%" y1="24" x2="calc(100% - 24px)" y2="50%" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="4 4" className="animate-pulse" style={{ animationDelay: '0.5s' }} opacity="0.4" />
-                <line x1="24" y1="50%" x2="calc(100% - 24px)" y2="50%" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="4 4" className="animate-pulse" style={{ animationDelay: '1s' }} opacity="0.4" />
+                <line x1="24" y1="50%" x2="50%" y2="24" stroke="hsl(var(--c-primary))" strokeWidth="2" strokeDasharray="4 4" className="animate-pulse" opacity="0.4" />
+                <line x1="50%" y1="24" x2="calc(100% - 24px)" y2="50%" stroke="hsl(var(--c-primary))" strokeWidth="2" strokeDasharray="4 4" className="animate-pulse" style={{ animationDelay: '0.5s' }} opacity="0.4" />
+                <line x1="24" y1="50%" x2="calc(100% - 24px)" y2="50%" stroke="hsl(var(--c-primary))" strokeWidth="2" strokeDasharray="4 4" className="animate-pulse" style={{ animationDelay: '1s' }} opacity="0.4" />
               </svg>
               
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground shadow-xl">

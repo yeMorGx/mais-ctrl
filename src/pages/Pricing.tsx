@@ -125,7 +125,7 @@ const Pricing = () => {
             por mês{isAnnual ? ` · ${brl(pr.annualTotal)} por ano` : ""}
           </p>
         </div>
-        <p className={`mt-auto text-sm font-semibold ${premium && isAnnual ? "text-[hsl(var(--deep))]" : ""}`}>
+        <p className={`mt-auto text-sm font-semibold ${premium && isAnnual ? "text-[hsl(var(--c-deep))]" : ""}`}>
           {premium && isAnnual
             ? `${TRIAL_DAYS} dias grátis pra testar`
             : isAnnual
@@ -146,7 +146,7 @@ const Pricing = () => {
     typeof v === "string" ? (
       <span className={`text-xs font-medium ${on ? "text-foreground" : "text-muted-foreground"}`}>{v}</span>
     ) : v ? (
-      <Check className="h-4 w-4 text-[hsl(var(--deep))]" aria-label="incluso" />
+      <Check className="h-4 w-4 text-[hsl(var(--c-deep))]" aria-label="incluso" />
     ) : (
       <Minus className="h-4 w-4 text-muted-foreground/50" aria-label="não incluso" />
     );
@@ -205,7 +205,7 @@ const Pricing = () => {
                   <span className="relative">
                     {b === "monthly" ? "Mensal" : "Anual"}
                     {b === "annual" && (
-                      <span className={`ml-2 text-xs ${on ? "opacity-80" : "text-[hsl(var(--deep))]"}`}>
+                      <span className={`ml-2 text-xs ${on ? "opacity-80" : "text-[hsl(var(--c-deep))]"}`}>
                         até {priceOf("premium").savings}% off
                       </span>
                     )}
@@ -265,7 +265,7 @@ const Pricing = () => {
                 <span
                   key={id}
                   className={`text-center text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
-                    plan === id ? "text-[hsl(var(--deep))]" : "text-muted-foreground"
+                    plan === id ? "text-[hsl(var(--c-deep))]" : "text-muted-foreground"
                   }`}
                 >
                   {id === "premium" ? "Premium" : id === "basic" ? "Básico" : "Grátis"}

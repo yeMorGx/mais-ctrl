@@ -237,7 +237,7 @@ export const AdminPayments = () => {
                 <Line 
                   type="monotone" 
                   dataKey="revenue" 
-                  stroke="hsl(var(--primary))" 
+                  stroke="hsl(var(--c-primary))" 
                   strokeWidth={2}
                   name="Receita (R$)"
                 />

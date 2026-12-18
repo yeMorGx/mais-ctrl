@@ -184,9 +184,9 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
                 <Line 
                   type="monotone" 
                   dataKey="value" 
-                  stroke="hsl(var(--primary))" 
+                  stroke="hsl(var(--c-primary))" 
                   strokeWidth={2}
-                  dot={{ fill: "hsl(var(--primary))" }}
+                  dot={{ fill: "hsl(var(--c-primary))" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -206,7 +206,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
                 <XAxis dataKey="month" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="users" fill="hsl(var(--primary))" />
+                <Bar dataKey="users" fill="hsl(var(--c-primary))" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

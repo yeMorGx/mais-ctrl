@@ -17,11 +17,11 @@ const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", curren
 
 /** Cores do mês: verde de destaque em tons, aviso só para dívida. */
 const KIND_COLOR: Record<BillKind, string> = {
-  subscription: "hsl(var(--primary))",
-  card: "hsl(var(--primary) / .62)",
-  installment: "hsl(var(--primary) / .38)",
-  financing: "hsl(var(--foreground) / .28)",
-  debt: "hsl(var(--warning))",
+  subscription: "hsl(var(--c-primary))",
+  card: "hsl(var(--c-primary) / .62)",
+  installment: "hsl(var(--c-primary) / .38)",
+  financing: "hsl(var(--c-foreground) / .28)",
+  debt: "hsl(var(--c-warning))",
 };
 const KIND_ORDER: BillKind[] = ["subscription", "card", "installment", "financing", "debt"];
 const KIND_PLURAL: Record<BillKind, string> = {
@@ -229,7 +229,7 @@ const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date
                 past && "text-muted-foreground/40",
                 isToday(d) && "ring-1 ring-foreground/40",
               )}
-              style={list.length ? { background: `hsl(var(--primary) / ${0.12 + 0.5 * (sum / busiest)})`, color: "hsl(var(--foreground))", fontWeight: 600 } : undefined}>
+              style={list.length ? { background: `hsl(var(--c-primary) / ${0.12 + 0.5 * (sum / busiest)})`, color: "hsl(var(--c-foreground))", fontWeight: 600 } : undefined}>
               {format(d, "d")}
             </div>
           );

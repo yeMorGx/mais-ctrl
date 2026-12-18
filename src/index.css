@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@heroui/styles';
 
 @plugin 'tailwindcss-animate';
 
@@ -19,37 +20,37 @@
   --font-sans: Figtree, ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: Outfit, Figtree, ui-sans-serif, system-ui, sans-serif;
 
-  --color-warning: hsl(var(--warning));
-  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-warning: hsl(var(--c-warning));
+  --color-warning-foreground: hsl(var(--c-warning-foreground));
 
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--c-border));
+  --color-input: hsl(var(--c-input));
+  --color-ring: hsl(var(--c-ring));
+  --color-background: hsl(var(--c-background));
+  --color-foreground: hsl(var(--c-foreground));
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-primary-glow: hsl(var(--primary-glow));
+  --color-primary: hsl(var(--c-primary));
+  --color-primary-foreground: hsl(var(--c-primary-foreground));
+  --color-primary-glow: hsl(var(--c-primary-glow));
 
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-secondary-glow: hsl(var(--secondary-glow));
+  --color-secondary: hsl(var(--c-secondary));
+  --color-secondary-foreground: hsl(var(--c-secondary-foreground));
+  --color-secondary-glow: hsl(var(--c-secondary-glow));
 
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive: hsl(var(--c-destructive));
+  --color-destructive-foreground: hsl(var(--c-destructive-foreground));
 
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted: hsl(var(--c-muted));
+  --color-muted-foreground: hsl(var(--c-muted-foreground));
 
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent: hsl(var(--c-accent));
+  --color-accent-foreground: hsl(var(--c-accent-foreground));
 
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover: hsl(var(--c-popover));
+  --color-popover-foreground: hsl(var(--c-popover-foreground));
 
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card: hsl(var(--c-card));
+  --color-card-foreground: hsl(var(--c-card-foreground));
 
   --color-sidebar: hsl(var(--sidebar-background));
   --color-sidebar-foreground: hsl(var(--sidebar-foreground));
@@ -68,9 +69,9 @@
   --shadow-glow: var(--shadow-glow);
   --shadow-soft: var(--shadow-soft);
 
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  --radius-lg: var(--c-radius);
+  --radius-md: calc(var(--c-radius) - 2px);
+  --radius-sm: calc(var(--c-radius) - 4px);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -98,22 +99,22 @@
     0%,
     100% {
       box-shadow:
-        0 0 20px hsl(var(--primary) / 0.3),
-        0 0 40px hsl(var(--primary) / 0.2);
+        0 0 20px hsl(var(--c-primary) / 0.3),
+        0 0 40px hsl(var(--c-primary) / 0.2);
     }
     50% {
       box-shadow:
-        0 0 40px hsl(var(--primary) / 0.6),
-        0 0 80px hsl(var(--primary) / 0.4);
+        0 0 40px hsl(var(--c-primary) / 0.6),
+        0 0 80px hsl(var(--c-primary) / 0.4);
     }
   }
   @keyframes border-flow {
     0%,
     100% {
-      border-color: hsl(var(--primary));
+      border-color: hsl(var(--c-primary));
     }
     50% {
-      border-color: hsl(var(--secondary));
+      border-color: hsl(var(--c-secondary));
     }
   }
   @keyframes float {
@@ -163,43 +164,43 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 4%;
+    --c-background: 0 0% 100%;
+    --c-foreground: 0 0% 4%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 4%;
+    --c-card: 0 0% 100%;
+    --c-card-foreground: 0 0% 4%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 4%;
+    --c-popover: 0 0% 100%;
+    --c-popover-foreground: 0 0% 4%;
 
-    --primary: 263 90% 56%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 271 91% 65%;
+    --c-primary: 263 90% 56%;
+    --c-primary-foreground: 0 0% 100%;
+    --c-primary-glow: 271 91% 65%;
 
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 0 0% 9%;
-    --secondary-glow: 271 91% 78%;
+    --c-secondary: 240 5% 96%;
+    --c-secondary-foreground: 0 0% 9%;
+    --c-secondary-glow: 271 91% 78%;
 
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
+    --c-muted: 240 5% 96%;
+    --c-muted-foreground: 240 4% 46%;
 
-    --accent: 263 90% 56%;
-    --accent-foreground: 0 0% 100%;
+    --c-accent: 263 90% 56%;
+    --c-accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --c-destructive: 0 84% 60%;
+    --c-destructive-foreground: 0 0% 100%;
 
-    --border: 240 6% 91%;
-    --input: 240 6% 91%;
-    --ring: 263 90% 56%;
+    --c-border: 240 6% 91%;
+    --c-input: 240 6% 91%;
+    --c-ring: 263 90% 56%;
 
-    --radius: 0.875rem;
+    --c-radius: 0.875rem;
 
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-hero: radial-gradient(1200px 520px at 50% -10%, hsl(var(--primary) / 0.14), transparent 70%), linear-gradient(180deg, hsl(0 0% 100%), hsl(240 5% 98%));
+    --gradient-primary: linear-gradient(135deg, hsl(var(--c-primary)), hsl(var(--c-primary-glow)));
+    --gradient-hero: radial-gradient(1200px 520px at 50% -10%, hsl(var(--c-primary) / 0.14), transparent 70%), linear-gradient(180deg, hsl(0 0% 100%), hsl(240 5% 98%));
     --gradient-surface: linear-gradient(180deg, hsl(0 0% 100%), hsl(240 5% 98%));
-    --shadow-elegant: 0 24px 70px -30px hsl(var(--primary) / 0.35), 0 6px 20px -12px hsl(0 0% 4% / 0.1);
-    --shadow-glow: 0 0 60px hsl(var(--primary-glow) / 0.3);
+    --shadow-elegant: 0 24px 70px -30px hsl(var(--c-primary) / 0.35), 0 6px 20px -12px hsl(0 0% 4% / 0.1);
+    --shadow-glow: 0 0 60px hsl(var(--c-primary-glow) / 0.3);
     --shadow-soft: 0 1px 2px hsl(0 0% 4% / 0.04), 0 12px 36px -22px hsl(0 0% 4% / 0.18);
 
     --sidebar-background: 0 0% 100%;
@@ -224,41 +225,41 @@ All colors MUST be HSL.
 
 
   .dark {
-    --background: 240 6% 6%;
-    --foreground: 0 0% 98%;
+    --c-background: 240 6% 6%;
+    --c-foreground: 0 0% 98%;
 
-    --card: 240 5% 9%;
-    --card-foreground: 0 0% 98%;
+    --c-card: 240 5% 9%;
+    --c-card-foreground: 0 0% 98%;
 
-    --popover: 240 5% 10%;
-    --popover-foreground: 0 0% 98%;
+    --c-popover: 240 5% 10%;
+    --c-popover-foreground: 0 0% 98%;
 
-    --primary: 265 92% 66%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 271 91% 74%;
+    --c-primary: 265 92% 66%;
+    --c-primary-foreground: 0 0% 100%;
+    --c-primary-glow: 271 91% 74%;
 
-    --secondary: 240 5% 14%;
-    --secondary-foreground: 0 0% 98%;
-    --secondary-glow: 271 91% 74%;
+    --c-secondary: 240 5% 14%;
+    --c-secondary-foreground: 0 0% 98%;
+    --c-secondary-glow: 271 91% 74%;
 
-    --muted: 240 5% 14%;
-    --muted-foreground: 240 5% 65%;
+    --c-muted: 240 5% 14%;
+    --c-muted-foreground: 240 5% 65%;
 
-    --accent: 265 92% 66%;
-    --accent-foreground: 0 0% 100%;
+    --c-accent: 265 92% 66%;
+    --c-accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 0 0% 100%;
+    --c-destructive: 0 72% 55%;
+    --c-destructive-foreground: 0 0% 100%;
 
-    --border: 240 5% 18%;
-    --input: 240 5% 18%;
-    --ring: 265 92% 66%;
+    --c-border: 240 5% 18%;
+    --c-input: 240 5% 18%;
+    --c-ring: 265 92% 66%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-hero: radial-gradient(1200px 520px at 50% -10%, hsl(var(--primary) / 0.22), transparent 70%), linear-gradient(180deg, hsl(240 6% 6%), hsl(240 6% 8%));
+    --gradient-primary: linear-gradient(135deg, hsl(var(--c-primary)), hsl(var(--c-primary-glow)));
+    --gradient-hero: radial-gradient(1200px 520px at 50% -10%, hsl(var(--c-primary) / 0.22), transparent 70%), linear-gradient(180deg, hsl(240 6% 6%), hsl(240 6% 8%));
     --gradient-surface: linear-gradient(180deg, hsl(240 5% 10%), hsl(240 5% 8%));
-    --shadow-elegant: 0 24px 80px -28px hsl(var(--primary) / 0.45), 0 8px 28px -18px hsl(0 0% 0% / 0.55);
-    --shadow-glow: 0 0 80px hsl(var(--primary-glow) / 0.32);
+    --shadow-elegant: 0 24px 80px -28px hsl(var(--c-primary) / 0.45), 0 8px 28px -18px hsl(0 0% 0% / 0.55);
+    --shadow-glow: 0 0 80px hsl(var(--c-primary-glow) / 0.32);
     --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.4), 0 18px 50px -30px hsl(0 0% 0% / 0.7);
 
     --sidebar-background: 240 6% 7%;
@@ -283,13 +284,13 @@ All colors MUST be HSL.
 
 
   .premium-theme {
-    --background: var(--premium-background);
-    --card: var(--premium-card);
-    --border: var(--premium-border);
-    --primary: var(--premium-gold);
-    --primary-foreground: 42 15% 13%;
-    --primary-glow: var(--premium-gold-light);
-    --accent: var(--premium-gold);
+    --c-background: var(--premium-background);
+    --c-card: var(--premium-card);
+    --c-border: var(--premium-border);
+    --c-primary: var(--premium-gold);
+    --c-primary-foreground: 42 15% 13%;
+    --c-primary-glow: var(--premium-gold-light);
+    --c-accent: var(--premium-gold);
     --gradient-primary: var(--gradient-premium);
     --shadow-elegant: var(--shadow-premium);
   }
@@ -317,8 +318,8 @@ All colors MUST be HSL.
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.18);
-    color: hsl(var(--foreground));
+    background: hsl(var(--c-primary) / 0.18);
+    color: hsl(var(--c-foreground));
   }
 
   ::-webkit-scrollbar {
@@ -329,13 +330,13 @@ All colors MUST be HSL.
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--foreground) / 0.14);
+    background: hsl(var(--c-foreground) / 0.14);
     border: 3px solid transparent;
     border-radius: 999px;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--foreground) / 0.26);
+    background: hsl(var(--c-foreground) / 0.26);
     background-clip: content-box;
   }
 }
@@ -489,7 +490,7 @@ All colors MUST be HSL.
 
 .car-track:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.6);
+  box-shadow: 0 0 0 2px hsl(var(--c-background)), 0 0 0 4px hsl(var(--c-ring) / 0.6);
 }
 
 /* a posição no anel é escrita por quadro pelo componente, então
@@ -524,17 +525,17 @@ All colors MUST be HSL.
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: hsl(var(--card));
-  color: hsl(var(--card-foreground));
-  border: 1px solid hsl(var(--border));
+  background: hsl(var(--c-card));
+  color: hsl(var(--c-card-foreground));
+  border: 1px solid hsl(var(--c-border));
   box-shadow: var(--shadow-soft);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 /* o da frente se destaca só pela primary: borda e sombra tingida */
 .car-slot[data-front="true"] .car-card {
-  border-color: hsl(var(--primary) / 0.7);
-  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.7), var(--shadow-elegant);
+  border-color: hsl(var(--c-primary) / 0.7);
+  box-shadow: 0 0 0 1px hsl(var(--c-primary) / 0.7), var(--shadow-elegant);
 }
 
 .car-body {
@@ -573,29 +574,29 @@ All colors MUST be HSL.
 /* ══ /pricing: paleta da landing (chapters.tsx), tema escuro ══
    Página externa: INK #0B100E, PAPER #F4F1EA, MINT #1FD18A,
    em HSL. Vale só dentro de .pricing-theme e não muda o :root,
-   que ainda serve /support, /changelog e /affiliates. --deep é a
+   que ainda serve /support, /changelog e /affiliates. --c-deep é a
    cor de destaque legível no fundo (aqui MINT). */
 .pricing-theme {
   color-scheme: dark;
-  --background: 156 19% 5%;
-  --foreground: 42 31% 94%;
-  --card: 156 12% 8%;
-  --card-foreground: 42 31% 94%;
-  --popover: 156 12% 8%;
-  --popover-foreground: 42 31% 94%;
-  --primary: 156 74% 47%;
-  --primary-foreground: 156 19% 5%;
-  --primary-glow: 156 74% 58%;
-  --secondary: 156 9% 12%;
-  --secondary-foreground: 42 31% 94%;
-  --muted: 156 9% 12%;
-  --muted-foreground: 42 8% 64%;
-  --accent: 156 74% 47%;
-  --accent-foreground: 156 19% 5%;
-  --border: 156 8% 16%;
-  --input: 156 8% 16%;
-  --ring: 156 74% 47%;
-  --deep: 156 74% 47%;
+  --c-background: 156 19% 5%;
+  --c-foreground: 42 31% 94%;
+  --c-card: 156 12% 8%;
+  --c-card-foreground: 42 31% 94%;
+  --c-popover: 156 12% 8%;
+  --c-popover-foreground: 42 31% 94%;
+  --c-primary: 156 74% 47%;
+  --c-primary-foreground: 156 19% 5%;
+  --c-primary-glow: 156 74% 58%;
+  --c-secondary: 156 9% 12%;
+  --c-secondary-foreground: 42 31% 94%;
+  --c-muted: 156 9% 12%;
+  --c-muted-foreground: 42 8% 64%;
+  --c-accent: 156 74% 47%;
+  --c-accent-foreground: 156 19% 5%;
+  --c-border: 156 8% 16%;
+  --c-input: 156 8% 16%;
+  --c-ring: 156 74% 47%;
+  --c-deep: 156 74% 47%;
   --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.4), 0 18px 50px -30px hsl(0 0% 0% / 0.7);
   --shadow-elegant: 0 40px 90px -40px hsl(156 74% 47% / 0.28), 0 10px 30px -18px hsl(0 0% 0% / 0.7);
 }
@@ -614,7 +615,7 @@ All colors MUST be HSL.
 }
 
 .pricing-theme .car-slot[data-front="true"] .car-card {
-  --card: 156 9% 13%;
+  --c-card: 156 9% 13%;
   border: none;
   box-shadow: none;
 }
@@ -629,39 +630,39 @@ All colors MUST be HSL.
 html.app-theme, html.app-theme.dark {
     /* 60-30-10: 60% fundo preto neutro, 30% superfícies e textos de apoio, 10% verde de destaque */
     /* 60 — fundo */
-    --background: 0 0% 4%;
-    --foreground: 40 20% 95%;
+    --c-background: 0 0% 4%;
+    --c-foreground: 40 20% 95%;
     /* 30 — superfícies, bordas e texto secundário */
-    --card: 0 0% 7%;
-    --card-foreground: 40 20% 95%;
-    --popover: 0 0% 9%;
-    --popover-foreground: 40 20% 95%;
-    --secondary: 0 0% 11%;
-    --secondary-foreground: 40 20% 95%;
-    --secondary-glow: 0 0% 25%;
-    --muted: 0 0% 11%;
-    --muted-foreground: 0 0% 62%;
-    --border: 0 0% 15%;
-    --input: 0 0% 17%;
+    --c-card: 0 0% 7%;
+    --c-card-foreground: 40 20% 95%;
+    --c-popover: 0 0% 9%;
+    --c-popover-foreground: 40 20% 95%;
+    --c-secondary: 0 0% 11%;
+    --c-secondary-foreground: 40 20% 95%;
+    --c-secondary-glow: 0 0% 25%;
+    --c-muted: 0 0% 11%;
+    --c-muted-foreground: 0 0% 62%;
+    --c-border: 0 0% 15%;
+    --c-input: 0 0% 17%;
     /* 10 — destaque (botões principais, seleção, números importantes) */
-    --primary: 156 74% 47%;
-    --primary-foreground: 0 0% 4%;
-    --primary-glow: 156 74% 58%;
-    --accent: 156 74% 47%;
-    --accent-foreground: 0 0% 4%;
-    --ring: 156 74% 47%;
-    --destructive: 10 100% 61%;
-    --destructive-foreground: 0 0% 4%;
-    --warning: 42 70% 68%;
-    --warning-foreground: 0 0% 4%;
+    --c-primary: 156 74% 47%;
+    --c-primary-foreground: 0 0% 4%;
+    --c-primary-glow: 156 74% 58%;
+    --c-accent: 156 74% 47%;
+    --c-accent-foreground: 0 0% 4%;
+    --c-ring: 156 74% 47%;
+    --c-destructive: 10 100% 61%;
+    --c-destructive-foreground: 0 0% 4%;
+    --c-warning: 42 70% 68%;
+    --c-warning-foreground: 0 0% 4%;
 
-    --radius: 0.875rem;
+    --c-radius: 0.875rem;
 
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-hero: linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
-    --gradient-surface: linear-gradient(180deg, hsl(var(--card)), hsl(var(--card)));
+    --gradient-primary: linear-gradient(135deg, hsl(var(--c-primary)), hsl(var(--c-primary-glow)));
+    --gradient-hero: linear-gradient(180deg, hsl(var(--c-background)), hsl(var(--c-background)));
+    --gradient-surface: linear-gradient(180deg, hsl(var(--c-card)), hsl(var(--c-card)));
     --shadow-elegant: 0 24px 70px -34px hsl(0 0% 0% / 0.7);
-    --shadow-glow: 0 0 60px hsl(var(--primary) / 0.18);
+    --shadow-glow: 0 0 60px hsl(var(--c-primary) / 0.18);
     --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.4), 0 18px 50px -30px hsl(0 0% 0% / 0.7);
 
     --sidebar-background: 0 0% 4%;
@@ -684,3 +685,46 @@ html.app-theme, html.app-theme.dark {
 }
 
 html.app-theme { color-scheme: dark !important; }
+
+
+/* ---------- HeroUI v3 com a paleta do +Ctrl ----------
+   As variáveis do HeroUI têm os mesmos nomes que o nosso tema tinha; por isso o nosso
+   virou --c-*. Aqui pintamos o HeroUI (sem camada, vence o tema padrão dele) nas telas
+   da plataforma e no convite do +Share. */
+html.app-theme, .heroui-scope {
+  color-scheme: dark;
+  --background: hsl(0 0% 4%);
+  --foreground: hsl(40 20% 95%);
+  --surface: hsl(0 0% 7%);
+  --surface-foreground: hsl(40 20% 95%);
+  --surface-secondary: hsl(0 0% 11%);
+  --surface-secondary-foreground: hsl(40 20% 95%);
+  --surface-tertiary: hsl(0 0% 14%);
+  --surface-tertiary-foreground: hsl(40 20% 95%);
+  --overlay: hsl(0 0% 9%);
+  --overlay-foreground: hsl(40 20% 95%);
+  --muted: hsl(0 0% 62%);
+  --default: hsl(0 0% 11%);
+  --default-foreground: hsl(40 20% 95%);
+  --accent: #1fd18a;
+  --accent-foreground: hsl(0 0% 4%);
+  --success: #1fd18a;
+  --success-foreground: hsl(0 0% 4%);
+  --warning: hsl(42 70% 68%);
+  --warning-foreground: hsl(0 0% 4%);
+  --danger: hsl(10 100% 61%);
+  --danger-foreground: hsl(0 0% 4%);
+  --field-background: hsl(0 0% 11%);
+  --field-foreground: hsl(40 20% 95%);
+  --field-placeholder: hsl(0 0% 45%);
+  --field-border: transparent;
+  --segment: hsl(0 0% 16%);
+  --segment-foreground: hsl(40 20% 95%);
+  --border: hsl(0 0% 15%);
+  --separator: hsl(0 0% 13%);
+  --focus: #1fd18a;
+  --link: #1fd18a;
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --radius: 0.875rem;
+  --scrollbar-thumb: hsl(0 0% 22%);
+}

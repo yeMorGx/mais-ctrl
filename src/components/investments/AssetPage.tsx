@@ -34,6 +34,10 @@ export const AssetPage = ({ symbol, onBack, onAddToWallet, demo }: Props) => {
   const history = useAssetHistory(symbol, range, !demo);
   const a = demo?.detail ?? detail.data;
   const points = demo?.history ?? history.data?.points ?? [];
+  // Sem a variação de 12 meses da brapi (ex.: FIIs), calcula pelo histórico de 1 ano.
+  const year = useAssetHistory(symbol, "1y", !demo && !!a && a.stats.change52w == null);
+  const yearPoints = demo ? demo.history : year.data?.points ?? (range === "1y" ? points : []);
+  const change12m = a?.stats.change52w != null ? a.stats.change52w * 100 : rangeChange(yearPoints);
 
   if (!a) {
     return (
@@ -53,7 +57,7 @@ export const AssetPage = ({ symbol, onBack, onAddToWallet, demo }: Props) => {
     <div className="space-y-5">
       <BackButton onBack={onBack} />
       <Header a={a} demo={!!demo} onAddToWallet={onAddToWallet} />
-      <Summary a={a} fii={fii} />
+      <Summary a={a} fii={fii} change12m={change12m} />
       <PriceChart points={points} range={range} onRange={setRange} loading={!demo && history.isLoading} />
       {!fii && <Indicators a={a} />}
       <Dividends a={a} fii={fii} />
@@ -204,9 +208,9 @@ const Card = ({ label, value, sub, tone }: { label: string; value: string; sub?:
   </div>
 );
 
-const Summary = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
+const Summary = ({ a, fii, change12m }: { a: AssetDetail; fii: boolean; change12m: number | null }) => {
   const dy = dy12m(a);
-  const ch = a.stats.change52w != null ? a.stats.change52w * 100 : null;
+  const ch = change12m;
   const lastIncome = a.dividends[0]?.rate ?? null;
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

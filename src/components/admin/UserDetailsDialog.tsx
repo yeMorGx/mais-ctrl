@@ -1,4 +1,5 @@
 import { toLocalDate } from "@/lib/dates";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -185,6 +186,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                   <div className="space-y-3">
                     {subscriptions.slice(0, 5).map((sub: any) => (
                       <div key={sub.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/60">
+                        <SubscriptionLogo name={sub.name} size={32} className="mr-3" />
                         <div className="flex-1">
                           <p className="font-medium">{sub.name}</p>
                           <p className="text-xs text-muted-foreground">

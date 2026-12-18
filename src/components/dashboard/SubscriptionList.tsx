@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Share2, FlaskConical, Infinity as InfinityIcon } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,6 @@ import { format, differenceInDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { getSubscriptionLogo, getBrandLogoUrl } from "@/lib/subscriptionLogos";
 import { toLocalDate } from "@/lib/dates";
 import { EditSubscriptionDialog } from "./EditSubscriptionDialog";
 import { EditSharedSubscriptionDialog } from "./EditSharedSubscriptionDialog";
@@ -64,7 +64,6 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     setEditingSubscription(sub);
     setIsEditDialogOpen(true);
   };
-  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
   const handleDelete = async (id: string, name: string, isShared?: boolean) => {
     const confirmed = window.confirm(`Tem certeza que deseja excluir "${name}"?`);
     if (!confirmed) return;
@@ -276,10 +275,6 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
           {renderPremiumCard()}
           {subscriptions.map((sub) => {
 
-            const logo = getSubscriptionLogo(sub.name);
-            const IconComponent = logo.icon;
-            const brandUrl = getBrandLogoUrl(sub.name);
-            const useBrandImage = brandUrl && !failedLogos[sub.id];
             const renewalDate = toLocalDate(sub.renewal_date);
             const daysUntilRenewal = differenceInDays(renewalDate, new Date());
             const isPaymentDay = daysUntilRenewal <= 0; // Mostra botão no dia ou se atrasado
@@ -291,24 +286,10 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
             return (
               <div
                 key={sub.id}
-                className={`flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:shadow-md transition-all gap-4 ${isOnTrial ? 'border-transparent bg-warning/5' : 'border-border'}`}
+                className={`flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl hover:bg-secondary transition-colors gap-4 ${isOnTrial ? 'bg-warning/10' : 'bg-card'}`}
               >
                 <div className="flex items-center gap-4 flex-1">
-                  {useBrandImage ? (
-                    <div className="bg-muted/40 w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden p-2">
-                      <img
-                        src={brandUrl!}
-                        alt={sub.name}
-                        loading="lazy"
-                        className="max-w-full max-h-full object-contain"
-                        onError={() => setFailedLogos((prev) => ({ ...prev, [sub.id]: true }))}
-                      />
-                    </div>
-                  ) : (
-                    <div className={`${logo.bgColor} w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0`}>
-                      <IconComponent className="w-6 h-6" style={{ color: logo.color }} />
-                    </div>
-                  )}
+                  <SubscriptionLogo name={sub.name} size={48} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold truncate">{sub.name}</h4>

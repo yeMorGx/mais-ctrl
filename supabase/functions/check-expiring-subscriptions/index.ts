@@ -13,12 +13,23 @@ const corsHeaders = {
 };
 
 const formatDate = (date: string) => {
-  return new Date(date).toLocaleDateString('pt-BR', {
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00-03:00` : date).toLocaleDateString('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'
   });
 };
+// Dias entre hoje e uma data, no calendário do Brasil (America/Sao_Paulo).
+// Antes usava new Date("AAAA-MM-DD") (meia-noite UTC) com Math.ceil, e o lembrete saía um dia errado conforme a hora do disparo.
+const BR_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
+const dayNumber = (d: string | Date) => {
+  const iso = typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : BR_DAY.format(new Date(d));
+  const [y, m, dd] = iso.split("-").map(Number);
+  return Date.UTC(y, m - 1, dd) / 86_400_000;
+};
+const daysFromToday = (d: string | Date) => dayNumber(d) - dayNumber(new Date());
+
 // Normalize a phone to E.164. Keeps existing country code when input
 // starts with '+'; defaults to Brazil (+55) otherwise.
 const toE164 = (raw: string): string => {
@@ -242,8 +253,7 @@ serve(async (req) => {
 
     for (const sub of premiumSubs || []) {
       const prefs = getUserPrefs(sub.user_id);
-      const endDate = new Date(sub.current_period_end);
-      const daysUntilExpiry = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      const daysUntilExpiry = daysFromToday(sub.current_period_end);
 
       if (prefs.reminder_days.includes(daysUntilExpiry)) {
         const profile = userProfiles.get(sub.user_id);
@@ -252,7 +262,7 @@ serve(async (req) => {
         const emailHtml = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #8B5CF6;">+Ctrl</h1>
+              <h1 style="color: #1FD18A;">+Ctrl</h1>
             </div>
             <h2>Olá ${name}! 👋</h2>
             <div style="background: #FEF3C7; border-radius: 8px; padding: 15px; margin: 20px 0;">
@@ -288,8 +298,7 @@ serve(async (req) => {
 
     for (const sub of personalSubs || []) {
       const prefs = getUserPrefs(sub.user_id);
-      const renewalDate = new Date(sub.renewal_date);
-      const daysUntilRenewal = Math.ceil((renewalDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      const daysUntilRenewal = daysFromToday(sub.renewal_date);
 
       if (prefs.reminder_days.includes(daysUntilRenewal)) {
         const profile = userProfiles.get(sub.user_id);
@@ -298,7 +307,7 @@ serve(async (req) => {
         const emailHtml = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #8B5CF6;">+Ctrl</h1>
+              <h1 style="color: #1FD18A;">+Ctrl</h1>
             </div>
             <h2>Olá ${name}! 👋</h2>
             <div style="background: #DBEAFE; border-radius: 8px; padding: 15px; margin: 20px 0;">
@@ -330,7 +339,7 @@ serve(async (req) => {
         const emailHtml = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #8B5CF6;">+Ctrl</h1>
+              <h1 style="color: #1FD18A;">+Ctrl</h1>
             </div>
             <h2>Olá ${name}! 👋</h2>
             <div style="background: #FEE2E2; border-radius: 8px; padding: 15px; margin: 20px 0;">
@@ -364,8 +373,7 @@ serve(async (req) => {
 
     for (const sub of sharedSubs || []) {
       const prefs = getUserPrefs(sub.user_id);
-      const renewalDate = new Date(sub.renewal_date);
-      const daysUntilRenewal = Math.ceil((renewalDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      const daysUntilRenewal = daysFromToday(sub.renewal_date);
 
       if (prefs.reminder_days.includes(daysUntilRenewal)) {
         const profile = userProfiles.get(sub.user_id);
@@ -374,7 +382,7 @@ serve(async (req) => {
         const emailHtml = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #8B5CF6;">+Ctrl</h1>
+              <h1 style="color: #1FD18A;">+Ctrl</h1>
             </div>
             <h2>Olá ${name}! 👋</h2>
             <div style="background: #E0E7FF; border-radius: 8px; padding: 15px; margin: 20px 0;">

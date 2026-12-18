@@ -7,7 +7,7 @@ import { ptBR } from "date-fns/locale";
 import { ArrowRight, CalendarClock, CreditCard, Landmark, ListChecks, Plus, Repeat } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { BrandBadge } from "@/components/story/brands";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { serif } from "@/components/story/chapters";
 import { cn } from "@/lib/utils";
 import { KIND_META, type BillKind, type UnifiedBill } from "./UnifiedBills";
@@ -183,7 +183,7 @@ const UpcomingList = ({ bills }: { bills: UnifiedBill[] }) => {
           <ul>
             {g.items.map((b) => (
               <li key={b.id} className="flex items-center gap-3.5 px-6 py-2.5">
-                {b.kind === "subscription" ? <BrandBadge name={b.name} size={36} /> : (
+                {b.kind === "subscription" ? <SubscriptionLogo name={b.name} size={36} /> : (
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">{KIND_META[b.kind].icon}</span>
                 )}
                 <div className="min-w-0 flex-1">

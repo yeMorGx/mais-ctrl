@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { serif, sans } from "@/components/story/chapters";
-import { BrandBadge } from "@/components/story/brands";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { SECTIONS, type Section, type SectionKey } from "./sections";
 
 export type Space = "solo" | "couple";
@@ -284,7 +284,7 @@ export const AppShell = (p: Props) => {
               <CommandGroup heading="Assinaturas">
                 {p.searchItems.map((s) => (
                   <CommandItem key={s.id} value={`assinatura ${s.name}`} onSelect={() => go("subscriptions")}>
-                    <BrandBadge name={s.name} size={22} /> <span className="ml-2">{s.name}</span>
+                    <SubscriptionLogo name={s.name} size={22} /> <span className="ml-2">{s.name}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -484,7 +484,7 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
           <ul className="max-h-[320px] overflow-y-auto py-1">
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 px-4 py-2.5">
-                {i.isSubscription ? <BrandBadge name={i.name} size={30} /> : (
+                {i.isSubscription ? <SubscriptionLogo name={i.name} size={30} /> : (
                   <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-secondary text-[11px] font-semibold text-muted-foreground">
                     {i.name.slice(0, 1).toUpperCase()}
                   </span>

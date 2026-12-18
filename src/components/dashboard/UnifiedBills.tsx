@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -238,9 +239,11 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
                   className="flex items-center justify-between gap-3 p-3 rounded-xl bg-secondary/60 hover:bg-secondary transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${km.className}`}>
-                      {km.icon}
-                    </div>
+                    {b.kind === "subscription" ? <SubscriptionLogo name={b.name} size={36} /> : (
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${km.className}`}>
+                        {km.icon}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <p className="font-medium truncate">{b.name}</p>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">

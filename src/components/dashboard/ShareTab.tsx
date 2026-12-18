@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { publicOrigin } from "@/lib/native";
 import { Button } from "@/components/ui/button";
@@ -498,7 +499,10 @@ export const ShareTab = () => {
         <Card key={subscription.id}>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-xl">{subscription.name}</CardTitle>
+              <div className="flex min-w-0 items-center gap-3">
+                <SubscriptionLogo name={subscription.name} size={44} />
+                <CardTitle className="text-xl">{subscription.name}</CardTitle>
+              </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Valor Total</p>
                 <p className="text-2xl font-bold">

@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Calendar } from "@/components/ui/calendar";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
@@ -119,20 +120,13 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
           {paymentsOnDate.length > 0 ? (
             <div className="space-y-3">
               {paymentsOnDate.map((sub) => {
-                const logo = getSubscriptionLogo(sub.name);
-                const LogoIcon = logo.icon;
                 return (
                   <div
                     key={sub.id}
                     className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
                   >
                     <div className="flex items-center gap-3">
-                      <div
-                        className="w-10 h-10 rounded-lg flex items-center justify-center"
-                        style={{ backgroundColor: logo.bgColor }}
-                      >
-                        <LogoIcon className="w-5 h-5" style={{ color: logo.color }} />
-                      </div>
+                      <SubscriptionLogo name={sub.name} size={40} />
                       <div>
                         <p className="font-semibold">{sub.name}</p>
                         <p className="text-xs text-muted-foreground">{sub.payment_method}</p>

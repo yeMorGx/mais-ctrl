@@ -12,6 +12,14 @@ const logStep = (step: string, details?: any) => {
   console.log(`[CHECK-SUBSCRIPTION] ${step}${detailsStr}`);
 };
 
+// Preços do plano +Básico no Stripe (produto prod_VpeGRTuuh7m2r1). Qualquer outro preço pago é Premium.
+const BASIC_PRICE_IDS = new Set([
+  "price_1UnyyQRx6z0kwL9SZJnC7Y6p", // mensal R$ 12,90
+  "price_1UnyyRRx6z0kwL9SH1kmueK5", // anual R$ 99,90
+]);
+const planOfSubscription = (sub: any): 'basic' | 'premium' =>
+  (sub?.items?.data ?? []).some((i: any) => BASIC_PRICE_IDS.has(i?.price?.id)) ? 'basic' : 'premium';
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -220,13 +228,14 @@ serve(async (req) => {
       .select('plan, status')
       .eq('user_id', user.id)
       .maybeSingle();
-    const wasPremium = prevSub?.plan === 'premium' && prevSub?.status === 'active';
+    const subPlan = planOfSubscription(subscription);
+    const wasPremium = prevSub?.plan === subPlan && prevSub?.status === 'active';
 
     // Update user subscription status
     const { error: updateError } = await supabaseClient
       .from('user_subscriptions')
       .update({
-        plan: 'premium',
+        plan: subPlan,
         status: dbStatus,
         stripe_customer_id: customerId,
         stripe_subscription_id: subscription.id,
@@ -240,7 +249,7 @@ serve(async (req) => {
       throw new Error(`Failed to update subscription: ${updateError.message}`);
     }
     
-    logStep("Subscription updated successfully", { plan: 'premium', status: dbStatus });
+    logStep("Subscription updated successfully", { plan: subPlan, status: dbStatus });
 
     // First-time premium activation → send confirmation email (best effort)
     const justActivated = !wasPremium && dbStatus === 'active';
@@ -258,7 +267,7 @@ serve(async (req) => {
             email: user.email,
             data: {
               name: profile?.full_name || user.email?.split('@')[0] || 'Cliente',
-              plan: '+Premium',
+              plan: subPlan === 'basic' ? '+Básico' : '+Premium',
               subscription_end: subscriptionEnd,
             },
           },
@@ -272,7 +281,7 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({
       subscribed: true,
-      plan: 'premium',
+      plan: subPlan,
       status: dbStatus,
       subscription_end: subscriptionEnd,
       is_trialing: isTrialing,

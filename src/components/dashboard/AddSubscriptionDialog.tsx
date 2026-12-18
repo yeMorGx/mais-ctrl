@@ -104,9 +104,9 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
 
   const handleSubmit = async () => {
     if (!user) return;
-    const isFree = userSubscription?.plan === 'free';
-    if (isFree && (subscriptionCount || 0) >= 5) {
-      toast({ title: "Limite atingido", description: "Plano gratuito permite até 5 assinaturas. Faça upgrade para o +Premium.", variant: "destructive" });
+    const cap = userSubscription?.plan === 'free' ? 5 : userSubscription?.plan === 'basic' ? 15 : null;
+    if (cap && (subscriptionCount || 0) >= cap) {
+      toast({ title: "Limite atingido", description: `O plano ${cap === 5 ? "gratuito" : "Básico"} permite até ${cap} assinaturas. Faça upgrade para o +Premium.`, variant: "destructive" });
       return;
     }
     setIsLoading(true);

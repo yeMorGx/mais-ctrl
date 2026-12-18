@@ -131,6 +131,7 @@ export const AdminUsers = () => {
         </Badge>
       );
     }
+    if (plan === "basic") return <Badge variant="secondary">Básico</Badge>;
     return <Badge variant="outline">Free</Badge>;
   };
 

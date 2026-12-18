@@ -12,26 +12,34 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const formatDate = (date: string) => {
-  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00-03:00` : date).toLocaleDateString('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const formatDate = (date: string) =>
+  new Date(ISO_DAY.test(date) ? `${date}T12:00:00-03:00` : date).toLocaleDateString('pt-BR', {
+    timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric',
   });
-};
+const brl = (v: number) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
 // Dias entre hoje e uma data, no calendário do Brasil (America/Sao_Paulo).
-// Antes usava new Date("AAAA-MM-DD") (meia-noite UTC) com Math.ceil, e o lembrete saía um dia errado conforme a hora do disparo.
 const BR_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
 const dayNumber = (d: string | Date) => {
-  const iso = typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : BR_DAY.format(new Date(d));
+  const iso = typeof d === "string" && ISO_DAY.test(d) ? d : BR_DAY.format(new Date(d));
   const [y, m, dd] = iso.split("-").map(Number);
   return Date.UTC(y, m - 1, dd) / 86_400_000;
 };
 const daysFromToday = (d: string | Date) => dayNumber(d) - dayNumber(new Date());
 
-// Normalize a phone to E.164. Keeps existing country code when input
-// starts with '+'; defaults to Brazil (+55) otherwise.
+// Próximo vencimento de algo que vence todo mês num dia fixo (due_day). Dia 31 em mês curto cai no último dia.
+const nextMonthlyDue = (dueDay: number): { iso: string; days: number } => {
+  const [y, m] = BR_DAY.format(new Date()).split("-").map(Number);
+  const make = (yy: number, mm: number) => {
+    const last = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    return `${yy}-${String(mm).padStart(2, "0")}-${String(Math.min(Math.max(dueDay, 1), last)).padStart(2, "0")}`;
+  };
+  let iso = make(y, m);
+  if (daysFromToday(iso) < 0) iso = m === 12 ? make(y + 1, 1) : make(y, m + 1);
+  return { iso, days: daysFromToday(iso) };
+};
+
 const toE164 = (raw: string): string => {
   const trimmed = (raw || "").trim();
   const digits = trimmed.replace(/\D/g, "");
@@ -41,91 +49,42 @@ const toE164 = (raw: string): string => {
   return `+55${digits}`;
 };
 
-// Send SMS via Twilio
-const sendSMS = async (to: string, message: string) => {
+const twilioSend = async (kind: "SMS" | "WhatsApp", to: string, message: string) => {
   const accountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
   const authToken = Deno.env.get("TWILIO_AUTH_TOKEN");
   const fromNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
-
   if (!accountSid || !authToken || !fromNumber) {
-    logStep("Twilio credentials not configured, skipping SMS");
+    logStep(`Twilio credentials not configured, skipping ${kind}`);
     return false;
   }
-
+  const wa = kind === "WhatsApp" ? "whatsapp:" : "";
   try {
-    const response = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "Authorization": "Basic " + btoa(`${accountSid}:${authToken}`),
-        },
-        body: new URLSearchParams({
-          To: toE164(to),
-          From: fromNumber,
-          Body: message,
-        }),
-      }
-    );
-
+    const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Authorization": "Basic " + btoa(`${accountSid}:${authToken}`) },
+      body: new URLSearchParams({ To: `${wa}${toE164(to)}`, From: `${wa}${fromNumber}`, Body: message }),
+    });
     if (!response.ok) {
-      const error = await response.text();
-      logStep("SMS send failed", { error });
+      logStep(`${kind} send failed`, { error: await response.text() });
       return false;
     }
-
-    logStep("SMS sent successfully", { to });
+    logStep(`${kind} sent successfully`, { to });
     return true;
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("SMS error", { error: errorMessage });
+    logStep(`${kind} error`, { error: error instanceof Error ? error.message : String(error) });
     return false;
   }
 };
 
-// Send WhatsApp via Twilio
-const sendWhatsApp = async (to: string, message: string) => {
-  const accountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
-  const authToken = Deno.env.get("TWILIO_AUTH_TOKEN");
-  const fromNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
+const page = (name: string, bg: string, body: string, foot: string) => `
+  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <div style="text-align: center; margin-bottom: 30px;"><h1 style="color: #1FD18A;">+Ctrl</h1></div>
+    <h2>Olá ${name}! 👋</h2>
+    <div style="background: ${bg}; border-radius: 8px; padding: 15px; margin: 20px 0;">${body}</div>
+    <p>${foot}</p><br><p><strong>Equipe +Ctrl</strong></p>
+  </div>`;
 
-  if (!accountSid || !authToken || !fromNumber) {
-    logStep("Twilio credentials not configured, skipping WhatsApp");
-    return false;
-  }
-
-  try {
-    const response = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "Authorization": "Basic " + btoa(`${accountSid}:${authToken}`),
-        },
-        body: new URLSearchParams({
-          To: `whatsapp:${toE164(to)}`,
-          From: `whatsapp:${fromNumber}`,
-          Body: message,
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      const error = await response.text();
-      logStep("WhatsApp send failed", { error });
-      return false;
-    }
-
-    logStep("WhatsApp sent successfully", { to });
-    return true;
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    logStep("WhatsApp error", { error: errorMessage });
-    return false;
-  }
-};
+const whenText = (days: number) => (days === 0 ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -139,19 +98,12 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendKey = Deno.env.get("RESEND_API_KEY");
 
-    if (!supabaseUrl || !supabaseServiceKey) {
-      throw new Error("Missing Supabase environment variables");
-    }
-    if (!resendKey) {
-      throw new Error("RESEND_API_KEY is not set");
-    }
+    if (!supabaseUrl || !supabaseServiceKey) throw new Error("Missing Supabase environment variables");
+    if (!resendKey) throw new Error("RESEND_API_KEY is not set");
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-      auth: { persistSession: false }
-    });
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, { auth: { persistSession: false } });
 
     // Só o agendador pode chamar: segredo compartilhado no header x-cron-secret.
-    // Vale o CRON_SECRET do ambiente, se existir; senão o segredo guardado no banco (private.app_secrets).
     let expected = Deno.env.get("CRON_SECRET");
     if (!expected) {
       const { data: stored } = await supabase.rpc("get_cron_secret");
@@ -160,32 +112,20 @@ serve(async (req) => {
     const cronSecret = req.headers.get("x-cron-secret");
     if (!expected || cronSecret !== expected) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     const resend = new Resend(resendKey);
 
-    const today = new Date();
     const defaultReminderDays = [7, 3, 2, 1];
-    
     let totalNotifications = 0;
 
-    // Get all users with their notification preferences
-    const { data: allProfiles } = await supabase
-      .from('profiles')
-      .select('id, email, full_name');
-
+    const { data: allProfiles } = await supabase.from('profiles').select('id, email, full_name');
     const userProfiles = new Map(allProfiles?.map(p => [p.id, p]) || []);
 
-    // Get all notification preferences
-    const { data: allPrefs } = await supabase
-      .from('user_notification_preferences')
-      .select('*');
-
+    const { data: allPrefs } = await supabase.from('user_notification_preferences').select('*');
     const userPrefs = new Map(allPrefs?.map(p => [p.user_id, p]) || []);
 
-    // Helper to get user preferences or defaults
     const getUserPrefs = (userId: string) => {
       const prefs = userPrefs.get(userId);
       return {
@@ -193,246 +133,146 @@ serve(async (req) => {
         sms_enabled: prefs?.sms_enabled ?? false,
         whatsapp_enabled: prefs?.whatsapp_enabled ?? false,
         phone_number: prefs?.phone_number || null,
-        reminder_days: prefs?.reminder_days || defaultReminderDays,
-        reminder_time: prefs?.reminder_time || 'morning',
+        reminder_days: (prefs?.reminder_days as number[] | null) || defaultReminderDays,
       };
     };
 
-    // Helper to send notifications based on user preferences
-    const sendNotifications = async (
-      userId: string, 
-      subject: string, 
-      emailHtml: string, 
-      smsMessage: string
-    ) => {
+    const sendNotifications = async (userId: string, subject: string, emailHtml: string, smsMessage: string) => {
       const profile = userProfiles.get(userId);
       if (!profile?.email) return 0;
-
       const prefs = getUserPrefs(userId);
       let sent = 0;
 
-      // Send email if enabled
       if (prefs.email_enabled) {
         try {
-          await resend.emails.send({
-            from: '+Ctrl <noreply@maisctrl.com>',
-            to: [profile.email],
-            subject,
-            html: emailHtml,
-          });
+          await resend.emails.send({ from: '+Ctrl <noreply@maisctrl.com>', to: [profile.email], subject, html: emailHtml });
           sent++;
           logStep("Email sent", { email: profile.email });
         } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : String(error);
-          logStep("Email failed", { email: profile.email, error: errorMessage });
+          logStep("Email failed", { email: profile.email, error: error instanceof Error ? error.message : String(error) });
         }
       }
-
-      // Send SMS if enabled and phone number exists
-      if (prefs.sms_enabled && prefs.phone_number) {
-        if (await sendSMS(prefs.phone_number, smsMessage)) {
-          sent++;
-        }
-      }
-
-      // Send WhatsApp if enabled and phone number exists
-      if (prefs.whatsapp_enabled && prefs.phone_number) {
-        if (await sendWhatsApp(prefs.phone_number, smsMessage)) {
-          sent++;
-        }
-      }
-
+      if (prefs.sms_enabled && prefs.phone_number && await twilioSend("SMS", prefs.phone_number, smsMessage)) sent++;
+      if (prefs.whatsapp_enabled && prefs.phone_number && await twilioSend("WhatsApp", prefs.phone_number, smsMessage)) sent++;
       return sent;
     };
 
-    // 1. Check premium subscriptions expiring (user_subscriptions)
+    // Aviso genérico de vencimento: antecipado (dias escolhidos pelo usuário) ou "venceu ontem" (só se allowLate).
+    type Due = { userId: string; label: string; kind: string; days: number; dateIso: string; value?: number | null; allowLate?: boolean; foot?: string };
+    const notifyDue = async (d: Due) => {
+      const prefs = getUserPrefs(d.userId);
+      const name = userProfiles.get(d.userId)?.full_name || 'Cliente';
+      const amount = d.value != null && Number(d.value) > 0 ? ` (${brl(Number(d.value))})` : '';
+      if (prefs.reminder_days.includes(d.days)) {
+        const html = page(name, '#DBEAFE',
+          `<p style="margin: 0; font-size: 16px;"><strong>🔔 Lembrete de vencimento: ${d.kind}</strong></p>
+           <p style="margin: 10px 0 0 0;"><strong>${d.label}</strong>${amount} vence <strong>${whenText(d.days)}</strong>.</p>
+           <p style="margin: 5px 0 0 0;">Data: <strong>${formatDate(d.dateIso)}</strong></p>`,
+          d.foot || 'Acesse seu painel para mais detalhes.');
+        totalNotifications += await sendNotifications(d.userId,
+          `🔔 ${d.label} vence ${whenText(d.days)}`, html,
+          `+Ctrl: ${d.label}${amount} vence ${whenText(d.days)} (${formatDate(d.dateIso)}).`);
+      } else if (d.allowLate && d.days === -1) {
+        const html = page(name, '#FEE2E2',
+          `<p style="margin: 0; font-size: 16px;"><strong>❗ ${d.kind} atrasado(a)</strong></p>
+           <p style="margin: 10px 0 0 0;"><strong>${d.label}</strong>${amount} venceu ontem (${formatDate(d.dateIso)}).</p>`,
+          'Acesse seu painel para regularizar o pagamento.');
+        totalNotifications += await sendNotifications(d.userId,
+          `❗ ${d.label} venceu ontem!`, html,
+          `+Ctrl: ATENÇÃO! ${d.label}${amount} venceu ontem. Regularize o pagamento.`);
+      }
+    };
+
+    // 1. Premium expirando
     logStep("Checking premium subscriptions expiring");
-    
-    // Get all active premium subscriptions
     const { data: premiumSubs } = await supabase
-      .from('user_subscriptions')
-      .select('user_id, current_period_end, plan, status')
-      .eq('plan', 'premium')
-      .eq('status', 'active')
-      .not('current_period_end', 'is', null);
+      .from('user_subscriptions').select('user_id, current_period_end, plan, status')
+      .in('plan', ['premium', 'basic']).eq('status', 'active').not('current_period_end', 'is', null);
 
     for (const sub of premiumSubs || []) {
-      const prefs = getUserPrefs(sub.user_id);
-      const daysUntilExpiry = daysFromToday(sub.current_period_end);
-
-      if (prefs.reminder_days.includes(daysUntilExpiry)) {
-        const profile = userProfiles.get(sub.user_id);
-        const name = profile?.full_name || 'Cliente';
-
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #1FD18A;">+Ctrl</h1>
-            </div>
-            <h2>Olá ${name}! 👋</h2>
-            <div style="background: #FEF3C7; border-radius: 8px; padding: 15px; margin: 20px 0;">
-              <p style="margin: 0; font-size: 18px;"><strong>⚠️ Atenção!</strong></p>
-              <p style="margin: 10px 0 0 0;">Sua assinatura <strong>+Premium</strong> expira em <strong>${daysUntilExpiry} dia(s)</strong>.</p>
-              <p style="margin: 5px 0 0 0;">Data: ${formatDate(sub.current_period_end)}</p>
-            </div>
-            <p>Renove agora para continuar aproveitando todos os recursos premium!</p>
-            <br>
-            <p><strong>Equipe +Ctrl</strong></p>
-          </div>
-        `;
-
-        const smsMessage = `+Ctrl: Sua assinatura Premium expira em ${daysUntilExpiry} dia(s) (${formatDate(sub.current_period_end)}). Renove agora!`;
-
-        totalNotifications += await sendNotifications(
-          sub.user_id,
-          `⚠️ Sua assinatura Premium expira em ${daysUntilExpiry} dia(s)`,
-          emailHtml,
-          smsMessage
-        );
+      const days = daysFromToday(sub.current_period_end);
+      if (getUserPrefs(sub.user_id).reminder_days.includes(days)) {
+        const name = userProfiles.get(sub.user_id)?.full_name || 'Cliente';
+        const planName = sub.plan === 'basic' ? '+Básico' : '+Premium';
+        const html = page(name, '#FEF3C7',
+          `<p style="margin: 0; font-size: 18px;"><strong>⚠️ Atenção!</strong></p>
+           <p style="margin: 10px 0 0 0;">Sua assinatura <strong>${planName}</strong> expira em <strong>${days} dia(s)</strong>.</p>
+           <p style="margin: 5px 0 0 0;">Data: ${formatDate(sub.current_period_end)}</p>`,
+          'Renove agora para continuar aproveitando todos os recursos!');
+        totalNotifications += await sendNotifications(sub.user_id,
+          `⚠️ Sua assinatura ${planName} expira em ${days} dia(s)`, html,
+          `+Ctrl: Sua assinatura ${planName} expira em ${days} dia(s) (${formatDate(sub.current_period_end)}). Renove agora!`);
       }
     }
 
-    // 2. Check dashboard subscriptions expiring
+    // 2. Assinaturas pessoais
     logStep("Checking dashboard subscriptions expiring");
-
-    // Get all active personal subscriptions
-    const { data: personalSubs } = await supabase
-      .from('subscriptions')
-      .select('id, user_id, name, renewal_date')
-      .eq('is_active', true);
-
-    for (const sub of personalSubs || []) {
-      const prefs = getUserPrefs(sub.user_id);
-      const daysUntilRenewal = daysFromToday(sub.renewal_date);
-
-      if (prefs.reminder_days.includes(daysUntilRenewal)) {
-        const profile = userProfiles.get(sub.user_id);
-        const name = profile?.full_name || 'Cliente';
-
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #1FD18A;">+Ctrl</h1>
-            </div>
-            <h2>Olá ${name}! 👋</h2>
-            <div style="background: #DBEAFE; border-radius: 8px; padding: 15px; margin: 20px 0;">
-              <p style="margin: 0; font-size: 16px;"><strong>🔔 Lembrete de Pagamento</strong></p>
-              <p style="margin: 10px 0 0 0;">Sua assinatura <strong>${sub.name}</strong> vence em <strong>${daysUntilRenewal} dia(s)</strong>.</p>
-              <p style="margin: 5px 0 0 0;">Data de renovação: <strong>${formatDate(sub.renewal_date)}</strong></p>
-            </div>
-            <p>Acesse seu painel para mais detalhes.</p>
-            <br>
-            <p><strong>Equipe +Ctrl</strong></p>
-          </div>
-        `;
-
-        const smsMessage = `+Ctrl: ${sub.name} vence em ${daysUntilRenewal} dia(s) (${formatDate(sub.renewal_date)}).`;
-
-        totalNotifications += await sendNotifications(
-          sub.user_id,
-          `🔔 Lembrete: ${sub.name} vence em ${daysUntilRenewal} dia(s)`,
-          emailHtml,
-          smsMessage
-        );
-      }
-
-      // Check for overdue (yesterday)
-      if (daysUntilRenewal === -1) {
-        const profile = userProfiles.get(sub.user_id);
-        const name = profile?.full_name || 'Cliente';
-
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #1FD18A;">+Ctrl</h1>
-            </div>
-            <h2>Olá ${name}! 👋</h2>
-            <div style="background: #FEE2E2; border-radius: 8px; padding: 15px; margin: 20px 0;">
-              <p style="margin: 0; font-size: 16px;"><strong>❗ Pagamento Atrasado</strong></p>
-              <p style="margin: 10px 0 0 0;">Sua assinatura <strong>${sub.name}</strong> venceu ontem (${formatDate(sub.renewal_date)}).</p>
-            </div>
-            <p>Acesse seu painel para regularizar o pagamento.</p>
-            <br>
-            <p><strong>Equipe +Ctrl</strong></p>
-          </div>
-        `;
-
-        const smsMessage = `+Ctrl: ATENÇÃO! ${sub.name} venceu ontem. Regularize o pagamento.`;
-
-        totalNotifications += await sendNotifications(
-          sub.user_id,
-          `❗ Assinatura ${sub.name} venceu ontem!`,
-          emailHtml,
-          smsMessage
-        );
-      }
+    const { data: personalSubs } = await supabase.from('subscriptions').select('id, user_id, name, value, renewal_date').eq('is_active', true);
+    for (const s of personalSubs || []) {
+      await notifyDue({ userId: s.user_id, label: s.name, kind: 'Assinatura', days: daysFromToday(s.renewal_date), dateIso: s.renewal_date, value: s.value, allowLate: true });
     }
 
-    // 3. Check shared subscriptions expiring
+    // 3. Assinaturas compartilhadas (aviso para o responsável)
     logStep("Checking shared subscriptions expiring");
+    const { data: sharedSubs } = await supabase.from('shared_subscriptions').select('id, user_id, name, renewal_date').eq('is_active', true);
+    for (const s of sharedSubs || []) {
+      await notifyDue({ userId: s.user_id, label: `${s.name} (compartilhada)`, kind: 'Assinatura compartilhada', days: daysFromToday(s.renewal_date), dateIso: s.renewal_date,
+        foot: 'Como você é o responsável por esta assinatura compartilhada, lembre-se de efetuar o pagamento.' });
+    }
 
-    const { data: sharedSubs } = await supabase
-      .from('shared_subscriptions')
-      .select('id, user_id, name, renewal_date')
-      .eq('is_active', true);
+    // 4. Faturas de cartão em aberto
+    logStep("Checking card bills");
+    const { data: bills } = await supabase.from('credit_card_bills').select('id, user_id, card_name, amount, due_date').eq('is_paid', false).not('due_date', 'is', null);
+    for (const b of bills || []) {
+      await notifyDue({ userId: b.user_id, label: `Fatura do ${b.card_name}`, kind: 'Fatura do cartão', days: daysFromToday(b.due_date), dateIso: b.due_date, value: b.amount, allowLate: true });
+    }
 
-    for (const sub of sharedSubs || []) {
-      const prefs = getUserPrefs(sub.user_id);
-      const daysUntilRenewal = daysFromToday(sub.renewal_date);
+    // 5. Parcelas de cartão (vencem todo mês no due_day, até a última parcela)
+    logStep("Checking card installments");
+    const { data: installments } = await supabase.from('card_installments')
+      .select('id, user_id, name, card_name, installment_value, total_installments, current_installment, due_day')
+      .eq('is_active', true).eq('alert_enabled', true).not('due_day', 'is', null);
+    for (const i of installments || []) {
+      if (i.current_installment != null && i.total_installments != null && i.current_installment > i.total_installments) continue;
+      const next = nextMonthlyDue(i.due_day);
+      const parc = i.current_installment && i.total_installments ? ` · parcela ${i.current_installment}/${i.total_installments}` : '';
+      await notifyDue({ userId: i.user_id, label: `${i.name}${i.card_name ? ` (${i.card_name})` : ''}${parc}`, kind: 'Parcela', days: next.days, dateIso: next.iso, value: i.installment_value });
+    }
 
-      if (prefs.reminder_days.includes(daysUntilRenewal)) {
-        const profile = userProfiles.get(sub.user_id);
-        const name = profile?.full_name || 'Cliente';
+    // 6. Dívidas que eu devo (com data de pagamento e ainda não pagas)
+    logStep("Checking debts");
+    const { data: debts } = await supabase.from('debts')
+      .select('id, user_id, debt_name, person_name, total_value, is_installment, installment_value, payment_date')
+      .eq('type', 'i_owe').eq('is_paid', false).eq('alert_enabled', true).not('payment_date', 'is', null);
+    for (const d of debts || []) {
+      await notifyDue({ userId: d.user_id, label: `Dívida: ${d.debt_name || d.person_name}`, kind: 'Dívida', days: daysFromToday(d.payment_date), dateIso: d.payment_date,
+        value: d.is_installment ? d.installment_value : d.total_value, allowLate: true });
+    }
 
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #1FD18A;">+Ctrl</h1>
-            </div>
-            <h2>Olá ${name}! 👋</h2>
-            <div style="background: #E0E7FF; border-radius: 8px; padding: 15px; margin: 20px 0;">
-              <p style="margin: 0; font-size: 16px;"><strong>🔔 Lembrete - Assinatura Compartilhada</strong></p>
-              <p style="margin: 10px 0 0 0;">Sua assinatura <strong>${sub.name}</strong> vence em <strong>${daysUntilRenewal} dia(s)</strong>.</p>
-              <p style="margin: 5px 0 0 0;">Data de renovação: <strong>${formatDate(sub.renewal_date)}</strong></p>
-            </div>
-            <p>Como você é o responsável por esta assinatura compartilhada, lembre-se de efetuar o pagamento.</p>
-            <br>
-            <p><strong>Equipe +Ctrl</strong></p>
-          </div>
-        `;
-
-        const smsMessage = `+Ctrl: ${sub.name} (compartilhada) vence em ${daysUntilRenewal} dia(s).`;
-
-        totalNotifications += await sendNotifications(
-          sub.user_id,
-          `🔔 Lembrete: ${sub.name} (compartilhada) vence em ${daysUntilRenewal} dia(s)`,
-          emailHtml,
-          smsMessage
-        );
-      }
+    // 7. Empréstimos e financiamentos (parcela mensal no due_day)
+    logStep("Checking loans and financings");
+    const { data: loans } = await supabase.from('loans').select('id, user_id, name, installment_value, total_installments, paid_installments, due_day').eq('status', 'active').not('due_day', 'is', null);
+    for (const l of loans || []) {
+      if (l.paid_installments != null && l.total_installments != null && l.paid_installments >= l.total_installments) continue;
+      const next = nextMonthlyDue(l.due_day);
+      await notifyDue({ userId: l.user_id, label: `Empréstimo: ${l.name}`, kind: 'Empréstimo', days: next.days, dateIso: next.iso, value: l.installment_value });
+    }
+    const { data: financings } = await supabase.from('financings').select('id, user_id, name, installment_value, due_day').eq('status', 'active').eq('alert_enabled', true).not('due_day', 'is', null);
+    for (const f of financings || []) {
+      const next = nextMonthlyDue(f.due_day);
+      await notifyDue({ userId: f.user_id, label: `Financiamento: ${f.name}`, kind: 'Financiamento', days: next.days, dateIso: next.iso, value: f.installment_value });
     }
 
     logStep("Function completed", { totalNotifications });
-
     return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: `Processed ${totalNotifications} notifications` 
-      }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      JSON.stringify({ success: true, message: `Processed ${totalNotifications} notifications` }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     logStep("ERROR", { message: errorMessage });
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
-    );
+    return new Response(JSON.stringify({ error: errorMessage }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

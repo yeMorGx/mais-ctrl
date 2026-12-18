@@ -29,6 +29,7 @@ export type ShellUser = {
   avatarUrl?: string | null;
   isPremium: boolean;
   isLifetime: boolean;
+  isBasic?: boolean;
   subscriptionCount: number;
   freeLimit: number;
 };
@@ -431,7 +432,7 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-medium">{user.name}</span>
               <span className="block truncate text-[12px] text-muted-foreground">
-                {user.isLifetime ? "Premium vitalício" : user.isPremium ? "Premium" : "Plano Free"}
+                {user.isLifetime ? "Premium vitalício" : user.isPremium ? "Premium" : user.isBasic ? "Básico" : "Plano Free"}
               </span>
             </span>
             <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />

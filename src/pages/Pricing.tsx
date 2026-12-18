@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 
 const MONTHLY_PRICE_ID = "price_1SEa8gRx6z0kwL9Sc54pVBXG";
 const ANNUAL_PRICE_ID = "price_1SEGLYRx6z0kwL9Seel9fua1";
+const BASIC_MONTHLY_PRICE_ID = "price_1UnyyQRx6z0kwL9SZJnC7Y6p";
+const BASIC_ANNUAL_PRICE_ID = "price_1UnyyRRx6z0kwL9SH1kmueK5";
 
 /* dias de teste grátis no Premium anual */
 const TRIAL_DAYS = 14;
@@ -58,8 +60,10 @@ const Pricing = () => {
   const handleSubscribe = async () => {
     try {
       setLoading(true);
-      const priceId = isAnnual ? ANNUAL_PRICE_ID : MONTHLY_PRICE_ID;
-      const trialDays = isAnnual ? TRIAL_DAYS : 0;
+      const priceId = isPremium
+        ? (isAnnual ? ANNUAL_PRICE_ID : MONTHLY_PRICE_ID)
+        : (isAnnual ? BASIC_ANNUAL_PRICE_ID : BASIC_MONTHLY_PRICE_ID);
+      const trialDays = isPremium && isAnnual ? TRIAL_DAYS : 0;
 
       const { data, error } = await supabase.functions.invoke('create-checkout', {
         body: { priceId, trialDays }
@@ -228,7 +232,7 @@ const Pricing = () => {
                 size="lg"
                 className="h-12 w-full rounded-full text-[15px] font-semibold"
                 onClick={handleSubscribe}
-                disabled={loading || !isPremium}
+                disabled={loading}
               >
                 {loading ? (
                   <>
@@ -243,10 +247,10 @@ const Pricing = () => {
                 )}
               </Button>
               <p className="text-center text-xs text-muted-foreground">
-                {!isPremium
-                  ? "O Básico ainda não está aberto para assinatura."
+                {isAnnual && isPremium
+                  ? `${brl(sel.annualTotal)} cobrados só depois dos ${TRIAL_DAYS} dias grátis. Cancele antes e não paga nada.`
                   : isAnnual
-                    ? `${brl(sel.annualTotal)} cobrados só depois dos ${TRIAL_DAYS} dias grátis. Cancele antes e não paga nada.`
+                    ? `${brl(sel.annualTotal)} por ano, sem fidelidade. Cancele quando quiser.`
                     : `${brl(sel.monthly)} por mês, sem fidelidade. Cancele quando quiser.`}
               </p>
             </div>

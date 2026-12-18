@@ -43,6 +43,7 @@ import { useAllSubscriptions } from "@/hooks/useAllSubscriptions";
 import { useSession } from "@/hooks/useSession";
 
 const FREE_LIMIT = 5;
+const BASIC_LIMIT = 15;
 
 const Dashboard = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -142,6 +143,10 @@ const Dashboard = () => {
   const pollSubscriptionAfterPayment = async () => {
     for (let attempt = 0; attempt < 6; attempt++) {
       const result = await handleCheckSubscription(attempt > 0);
+      if (result?.plan === 'basic') {
+        toast({ title: "🎉 Bem-vindo ao +Básico!", description: "Seu plano foi ativado. Enviamos um e-mail de confirmação." });
+        break;
+      }
       if (result?.plan === 'premium' || result?.plan === 'lifetime') {
         toast({
           title: "🎉 Bem-vindo ao +Premium!",
@@ -239,8 +244,12 @@ const Dashboard = () => {
      (userSubscription?.status === "canceled" && !isSubscriptionExpired)));
   
   const isOwner = user?.id === OWNER_ID;
+  // +Básico: até 15 assinaturas; recursos só do Premium continuam travados (usam isPremium)
+  const isBasic = !isPremium && userSubscription?.plan === "basic" &&
+    (userSubscription?.status === "active" || (userSubscription?.status === "canceled" && !isSubscriptionExpired));
   const isFreeUser = !isPremium;
-  const hasReachedLimit = isFreeUser && subscriptions.length >= FREE_LIMIT;
+  const planLimit = isBasic ? BASIC_LIMIT : FREE_LIMIT;
+  const hasReachedLimit = isFreeUser && subscriptions.length >= planLimit;
 
   // Virtual +Premium subscription card injected into "Suas assinaturas"
   const premiumPlanCard = isPremium ? {
@@ -298,7 +307,8 @@ const Dashboard = () => {
     isPremium,
     isLifetime,
     subscriptionCount: subscriptions.length,
-    freeLimit: FREE_LIMIT,
+    isBasic,
+    freeLimit: planLimit,
   };
   const access = {
     canShare: isPremium && (isAdmin || isOwner),
@@ -330,7 +340,7 @@ const Dashboard = () => {
       variant={hasReachedLimit ? "outline" : "default"}
     >
       {hasReachedLimit ? <Lock className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
-      {hasReachedLimit ? `Limite de ${FREE_LIMIT} no plano Free` : "Nova assinatura"}
+      {hasReachedLimit ? `Limite de ${planLimit} no plano ${isBasic ? "Básico" : "Free"}` : "Nova assinatura"}
     </Button>
   );
 
@@ -430,7 +440,7 @@ const Dashboard = () => {
       {user && (
         <PlanTicketGate
           userId={user.id}
-          plan={isPremium ? (isLifetime ? "lifetime" : userSubscription?.plan) : null}
+          plan={isPremium ? (isLifetime ? "lifetime" : userSubscription?.plan) : isBasic ? "basic" : null}
           subscriptionKey={userSubscription?.stripe_subscription_id}
           ticketId={userSubscription?.id}
           endDate={userSubscription?.current_period_end}

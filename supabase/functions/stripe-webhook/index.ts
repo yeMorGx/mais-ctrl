@@ -7,6 +7,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
 };
 
+const BASIC_PRICE_IDS = new Set(["price_1UnyyQRx6z0kwL9SZJnC7Y6p", "price_1UnyyRRx6z0kwL9SH1kmueK5"]);
+
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[STRIPE-WEBHOOK] ${step}${detailsStr}`);
@@ -16,14 +18,15 @@ const sendSubscriptionEmail = async (
   resend: Resend,
   email: string,
   type: 'cancelled' | 'renewed' | 'created',
-  customerName?: string
+  customerName?: string,
+  plan: 'basic' | 'premium' = 'premium'
 ) => {
   const name = customerName || 'Cliente';
   
   const subjects = {
     cancelled: 'Sua assinatura foi cancelada - +Ctrl',
     renewed: 'Sua assinatura foi renovada - +Ctrl',
-    created: 'Bem-vindo ao +Ctrl Premium!',
+    created: plan === 'basic' ? 'Bem-vindo ao +Ctrl Básico!' : 'Bem-vindo ao +Ctrl Premium!',
   };
 
   const messages = {
@@ -44,7 +47,19 @@ const sendSubscriptionEmail = async (
       <p>Obrigado por continuar conosco!</p>
       <p>Equipe +Ctrl</p>
     `,
-    created: `
+    created: plan === 'basic' ? `
+      <h1>Bem-vindo ao +Básico, ${name}! 🎉</h1>
+      <p>Sua assinatura foi ativada com sucesso!</p>
+      <p>Agora você tem acesso a:</p>
+      <ul>
+        <li>✅ Até 15 assinaturas</li>
+        <li>✅ Calendário de vencimentos e alertas</li>
+        <li>✅ Cartões e parcelas</li>
+        <li>✅ Dívidas e empréstimos</li>
+      </ul>
+      <br>
+      <p>Equipe +Ctrl</p>
+    ` : `
       <h1>Bem-vindo ao +Premium, ${name}! 🎉</h1>
       <p>Sua assinatura foi ativada com sucesso!</p>
       <p>Agora você tem acesso a:</p>
@@ -136,7 +151,8 @@ serve(async (req) => {
         const customer = await stripe.customers.retrieve(subscription.customer as string) as Stripe.Customer;
         
         if (customer.email) {
-          await sendSubscriptionEmail(resend, customer.email, 'created', customer.name || undefined);
+          await sendSubscriptionEmail(resend, customer.email, 'created', customer.name || undefined,
+            (subscription.items?.data ?? []).some((i) => BASIC_PRICE_IDS.has(i.price?.id)) ? 'basic' : 'premium');
         }
         break;
       }

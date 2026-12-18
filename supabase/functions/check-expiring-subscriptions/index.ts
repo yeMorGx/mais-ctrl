@@ -135,16 +135,6 @@ serve(async (req) => {
   try {
     logStep("Function started");
 
-    // Require a shared CRON secret so this can only be triggered by the scheduler
-    const cronSecret = req.headers.get("x-cron-secret");
-    const expected = Deno.env.get("CRON_SECRET");
-    if (!expected || cronSecret !== expected) {
-      return new Response(JSON.stringify({ error: "Forbidden" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendKey = Deno.env.get("RESEND_API_KEY");
@@ -159,6 +149,21 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey, {
       auth: { persistSession: false }
     });
+
+    // Só o agendador pode chamar: segredo compartilhado no header x-cron-secret.
+    // Vale o CRON_SECRET do ambiente, se existir; senão o segredo guardado no banco (private.app_secrets).
+    let expected = Deno.env.get("CRON_SECRET");
+    if (!expected) {
+      const { data: stored } = await supabase.rpc("get_cron_secret");
+      expected = (stored as string | null) ?? undefined;
+    }
+    const cronSecret = req.headers.get("x-cron-secret");
+    if (!expected || cronSecret !== expected) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const resend = new Resend(resendKey);
 
     const today = new Date();

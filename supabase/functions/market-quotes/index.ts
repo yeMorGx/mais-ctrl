@@ -13,8 +13,17 @@ const json = (body: unknown, status = 200) =>
 type Quote = { price: number | null; changePct: number | null; name: string | null; logo: string | null; updatedAt: string };
 type Fixed = { id: string; mode: "cdi" | "selic" | "pre" | "ipca"; rate: number; start: string };
 
-const STOCK_TTL = 15 * 60_000;
-const CRYPTO_TTL = 10 * 60_000;
+// Bolsa aberta (dias úteis, 10h–18h de Brasília): cotação nova a cada STOCK_TTL_SECONDS (padrão 5 min).
+// Fechada: 30 min, porque o preço não muda. O plano grátis da brapi tem limite mensal de chamadas.
+const marketOpen = () => {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "numeric", hour12: false }).formatToParts(new Date());
+  const wd = parts.find((p) => p.type === "weekday")?.value;
+  const h = Number(parts.find((p) => p.type === "hour")?.value);
+  return wd !== "Sat" && wd !== "Sun" && h >= 10 && h < 18;
+};
+const STOCK_TTL = () => (marketOpen() ? Number(Deno.env.get("STOCK_TTL_SECONDS") || 300) * 1000 : 30 * 60_000);
+const CRYPTO_TTL = 2 * 60_000;
+const FX_TTL = 60_000;
 const SERIES_TTL = 6 * 60 * 60_000;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -44,11 +53,12 @@ Deno.serve(async (req) => {
       (plan.plan === "lifetime" && plan.status === "active") ||
       (plan.plan === "premium" && (plan.status === "active" || (plan.status === "canceled" && notExpired)))
     );
-    if (!premium) return json({ error: "Investimentos fazem parte do Premium." }, 403);
+    if (!premium) return json({ error: "O +Invest faz parte do Premium." }, 403);
 
     const body = await req.json().catch(() => ({}));
     const stocks = [...new Set((Array.isArray(body?.stocks) ? body.stocks : [])
-      .map((s: unknown) => String(s).trim().toUpperCase()).filter((s: string) => /^[A-Z0-9.]{3,12}$/.test(s)))].slice(0, 40) as string[];
+      .map((s: unknown) => String(s).trim().toUpperCase()).filter((s: string) => /^\^?[A-Z0-9.]{3,12}$/.test(s)))].slice(0, 40) as string[];
+    const wantFx = body?.fx === true;
     const cryptos = [...new Set((Array.isArray(body?.cryptos) ? body.cryptos : [])
       .map((s: unknown) => String(s).trim().toLowerCase()).filter((s: string) => /^[a-z0-9-]{2,60}$/.test(s)))].slice(0, 30) as string[];
     const fixed = (Array.isArray(body?.fixed) ? body.fixed : [])
@@ -57,7 +67,7 @@ Deno.serve(async (req) => {
       .slice(0, 60) as Fixed[];
 
     // ---------- cache ----------
-    const keys = [...stocks.map((s) => `stock:${s}`), ...cryptos.map((c) => `crypto:${c}`)];
+    const keys = [...stocks.map((s) => `stock:${s}`), ...cryptos.map((c) => `crypto:${c}`), ...(wantFx ? ["fx:USD", "fx:EUR"] : [])];
     const cached = new Map<string, { price: number | null; change_pct: number | null; name: string | null; logo_url: string | null; updated_at: string; payload: unknown }>();
     if (keys.length) {
       const { data } = await admin.from("market_quotes").select("key, price, change_pct, name, logo_url, updated_at, payload").in("key", keys);
@@ -77,7 +87,7 @@ Deno.serve(async (req) => {
     // ---------- ações (brapi, um ativo por chamada no plano grátis) ----------
     const token = Deno.env.get("BRAPI_TOKEN");
     await Promise.all(stocks.map(async (s) => {
-      const hit = fresh(`stock:${s}`, STOCK_TTL);
+      const hit = fresh(`stock:${s}`, STOCK_TTL());
       if (hit) { quotes[`stock:${s}`] = toQuote(hit); return; }
       try {
         const res = await fetch(`https://brapi.dev/api/quote/${encodeURIComponent(s)}${token ? `?token=${token}` : ""}`);
@@ -116,6 +126,29 @@ Deno.serve(async (req) => {
         }
       } catch (_) { /* cai no cache antigo */ }
       for (const c of needCrypto) if (!quotes[`crypto:${c}`] && cached.get(`crypto:${c}`)) quotes[`crypto:${c}`] = toQuote(cached.get(`crypto:${c}`)!);
+    }
+
+    // ---------- dólar e euro (AwesomeAPI) ----------
+    if (wantFx) {
+      const hits = ["USD", "EUR"].map((c) => fresh(`fx:${c}`, FX_TTL));
+      if (hits.every(Boolean)) {
+        hits.forEach((h, i) => { quotes[`fx:${["USD", "EUR"][i]}`] = toQuote(h!); });
+      } else {
+        try {
+          const res = await fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL");
+          const j = res.ok ? await res.json() : {};
+          for (const c of ["USD", "EUR"]) {
+            const r = j?.[`${c}BRL`];
+            if (r && Number.isFinite(Number(r.bid))) {
+              const row = { key: `fx:${c}`, price: Number(r.bid), change_pct: Number(r.pctChange ?? 0), name: c === "USD" ? "Dólar" : "Euro", logo_url: null, payload: null, updated_at: new Date().toISOString() };
+              upserts.push(row);
+              quotes[`fx:${c}`] = toQuote(row);
+            } else if (cached.get(`fx:${c}`)) quotes[`fx:${c}`] = toQuote(cached.get(`fx:${c}`)!);
+          }
+        } catch (_) {
+          for (const c of ["USD", "EUR"]) if (cached.get(`fx:${c}`)) quotes[`fx:${c}`] = toQuote(cached.get(`fx:${c}`)!);
+        }
+      }
     }
 
     // ---------- séries do Banco Central ----------
@@ -192,7 +225,7 @@ Deno.serve(async (req) => {
 
     if (upserts.length) await admin.from("market_quotes").upsert(upserts, { onConflict: "key" });
 
-    return json({ quotes, factors, indices, brapiToken: !!token });
+    return json({ quotes, factors, indices, brapiToken: !!token, marketOpen: marketOpen() });
   } catch (e) {
     console.error("market-quotes error", e);
     return json({ error: e instanceof Error ? e.message : "Erro desconhecido" }, 500);

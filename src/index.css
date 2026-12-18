@@ -775,3 +775,12 @@ html.app-theme input:-webkit-autofill:focus {
 .toggle-button, .toggle-button-group, .button {
   --c-muted: 0 0% 62%;
 }
+
+/* +Invest: faixa de cotações correndo (duas cópias lado a lado; anda metade e recomeça sem pulo). */
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker-scroll 60s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-track > [aria-hidden="true"] { display: none; }
+  [role="marquee"] { overflow-x: auto; }
+}

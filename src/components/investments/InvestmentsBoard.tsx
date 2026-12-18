@@ -4,11 +4,13 @@ import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketData } from "@/hooks/useMarketData";
+import { useLiveCrypto } from "@/hooks/useLiveCrypto";
+import { MarketTicker, tickerItems } from "./MarketTicker";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  brl, investedOf, pct, summarize, typeInfo, valueOf, INVESTMENT_TYPES,
+  binancePair, brl, investedOf, pct, summarize, typeInfo, valueOf, INVESTMENT_TYPES, WATCH_CRYPTO, WATCH_STOCKS,
   type Investment, type MarketData, type Valued,
 } from "@/lib/investments";
 import { InvestmentDialog, type InvestmentDraft } from "./InvestmentDialog";
@@ -53,10 +55,18 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
   });
   const items = demo ? demo.items : rows;
 
-  const market = useMarketData(items, live && !demo);
+  // Faixa e carteira: ações do usuário + as mais negociadas; cripto ao vivo pela Binance.
+  const heldStocks = useMemo(() => [...new Set(items.filter((i) => typeInfo(i.type).pricing === "market" && i.ticker).map((i) => i.ticker!.trim().toUpperCase()))], [items]);
+  const cryptoPairs = useMemo(() => [...new Set([...WATCH_CRYPTO, ...items
+    .filter((i) => typeInfo(i.type).pricing === "crypto" && i.ticker)
+    .map((i) => binancePair(i.ticker!.trim().toLowerCase())).filter((p): p is string => !!p)])], [items]);
+  const market = useMarketData(items, live && !demo, { stocks: ["^BVSP", ...WATCH_STOCKS], fx: true });
   const marketData = demo?.market ?? market.data;
+  const { ticks, connected } = useLiveCrypto(cryptoPairs, live);
 
-  const valued = useMemo(() => items.map((i) => valueOf(i, marketData)), [items, marketData]);
+  const valued = useMemo(() => items.map((i) => valueOf(i, marketData, ticks)), [items, marketData, ticks]);
+  const tape = useMemo(() => tickerItems(marketData, ticks, cryptoPairs, [...heldStocks, ...WATCH_STOCKS.filter((s) => !heldStocks.includes(s))]),
+    [marketData, ticks, cryptoPairs, heldStocks]);
   const sum = useMemo(() => summarize(valued), [valued]);
 
   // Guarda o último valor calculado em current_amount, para os totais de outras telas (ex.: resumo do +2) baterem.
@@ -110,6 +120,13 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
 
   return (
     <div className="space-y-6">
+      {live && (
+        <MarketTicker
+          items={tape}
+          note={`${connected ? "Cripto ao vivo (Binance)" : "Cripto conectando…"} · Ações, Ibovespa e dólar ${marketData?.marketOpen === false ? "com o último preço (bolsa fechada)" : "com atraso de alguns minutos"}`}
+        />
+      )}
+
       {/* Resumo */}
       <div className="grid gap-3 sm:grid-cols-3">
         <Tile label="Patrimônio hoje" value={brl(sum.current)} big />
@@ -127,7 +144,7 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
           {idx?.cdi != null && <span>CDI {idx.cdi.toLocaleString("pt-BR")}% a.a.</span>}
           {idx?.selic != null && <span>Selic {idx.selic.toLocaleString("pt-BR")}% a.a.</span>}
           {idx?.ipca12m != null && <span>IPCA 12 meses {idx.ipca12m.toLocaleString("pt-BR")}%</span>}
-          {!live && <span>Cotações automáticas fazem parte do Premium. Os valores abaixo são os que você digitou.</span>}
+          {!live && <span>Cotações automáticas do +Invest fazem parte do Premium. Os valores abaixo são os que você digitou.</span>}
           {live && market.isError && <span className="text-warning">Não deu para buscar as cotações agora. Mostrando os últimos valores digitados.</span>}
           {live && marketData && marketData.brapiToken === false && <span className="text-warning">Cotação de ações ainda sem chave da brapi: só PETR4, VALE3, ITUB4 e MGLU3 atualizam.</span>}
         </div>
@@ -179,7 +196,14 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
           {groups.map(([type, list]) => (
             <div key={type} className="rounded-3xl bg-card p-2">
               <div className="flex items-center justify-between px-4 pb-1 pt-3">
-                <span className="text-sm font-semibold">{typeInfo(type).label}</span>
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  {typeInfo(type).label}
+                  {type === "cripto" && live && connected && (
+                    <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />ao vivo
+                    </span>
+                  )}
+                </span>
                 <span className="text-sm text-muted-foreground">{brl(list.reduce((s, i) => s + i.value, 0))}</span>
               </div>
               <ul>
@@ -190,7 +214,7 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
             </div>
           ))}
           <p className="px-1 text-xs text-muted-foreground">
-            Renda fixa: valor estimado pelo índice desde a data de início, bruto (sem IR, IOF ou taxas). Cotações podem ter atraso de até 15 minutos.
+            Renda fixa: valor estimado pelo índice desde a data de início, bruto (sem IR, IOF ou taxas). Cripto ao vivo; ações e FIIs com atraso de alguns minutos.
           </p>
         </div>
       )}

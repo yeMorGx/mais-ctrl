@@ -48,13 +48,17 @@ export const RATE_MODES: { id: RateMode; label: string; hint: string }[] = [
   { id: "ipca", label: "IPCA + (% a.a.)", hint: "ex.: 6,2" },
 ];
 
-export type Quote = { price: number | null; changePct: number | null; name: string | null; logo: string | null; updatedAt: string };
+export type Quote = { price: number | null; changePct: number | null; name: string | null; logo: string | null; updatedAt: string; live?: boolean };
 export type MarketData = {
   quotes: Record<string, Quote>;
   factors: Record<string, number | null>;
   indices: { cdi: number | null; selic: number | null; ipca12m: number | null };
   brapiToken?: boolean;
+  marketOpen?: boolean;
 };
+
+/** Preço ao vivo de um par da Binance. */
+export type LiveTick = { price: number; changePct: number; at: number };
 
 export const quoteKey = (inv: Investment) => {
   const p = typeInfo(inv.type).pricing;
@@ -96,10 +100,14 @@ export const investedOf = (i: Investment) => {
   return 0;
 };
 
-export const valueOf = (i: Investment, data: MarketData | undefined): Valued => {
+export const valueOf = (i: Investment, data: MarketData | undefined, live?: Record<string, LiveTick>): Valued => {
   const p = typeInfo(i.type).pricing;
   const key = quoteKey(i);
-  const quote = key && data ? data.quotes[key] ?? null : null;
+  let quote = key && data ? data.quotes[key] ?? null : null;
+  // Cripto: o preço ao vivo da Binance vence a cotação guardada.
+  const pair = p === "crypto" && i.ticker ? binancePair(i.ticker.trim().toLowerCase()) : null;
+  const tick = pair && live ? live[pair] : undefined;
+  if (tick) quote = { price: tick.price, changePct: tick.changePct, name: quote?.name ?? null, logo: quote?.logo ?? null, updatedAt: new Date(tick.at).toISOString(), live: true };
   if ((p === "market" || p === "crypto") && quote?.price != null && i.quantity != null) {
     return { ...i, value: Number(i.quantity) * quote.price, source: "quote", quote };
   }
@@ -128,20 +136,27 @@ export const LEGACY_TYPE: Record<string, string> = { reserva: "reserva", tesouro
 export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
-/** Criptos mais comuns: nome → id da CoinGecko (usado como "ticker"). */
-export const CRYPTO_IDS: { name: string; id: string; symbol: string }[] = [
-  { name: "Bitcoin", id: "bitcoin", symbol: "BTC" },
-  { name: "Ethereum", id: "ethereum", symbol: "ETH" },
-  { name: "Solana", id: "solana", symbol: "SOL" },
-  { name: "USDT (Tether)", id: "tether", symbol: "USDT" },
-  { name: "USDC", id: "usd-coin", symbol: "USDC" },
-  { name: "BNB", id: "binancecoin", symbol: "BNB" },
-  { name: "XRP", id: "ripple", symbol: "XRP" },
-  { name: "Cardano", id: "cardano", symbol: "ADA" },
-  { name: "Dogecoin", id: "dogecoin", symbol: "DOGE" },
-  { name: "Litecoin", id: "litecoin", symbol: "LTC" },
-  { name: "Polygon", id: "matic-network", symbol: "MATIC" },
-  { name: "Chainlink", id: "chainlink", symbol: "LINK" },
-  { name: "Avalanche", id: "avalanche-2", symbol: "AVAX" },
-  { name: "Polkadot", id: "polkadot", symbol: "DOT" },
+/** Criptos mais comuns: id da CoinGecko (usado como "ticker") e par em real na Binance (preço ao vivo). */
+export const CRYPTO_IDS: { name: string; id: string; symbol: string; binance: string }[] = [
+  { name: "Bitcoin", id: "bitcoin", symbol: "BTC", binance: "BTCBRL" },
+  { name: "Ethereum", id: "ethereum", symbol: "ETH", binance: "ETHBRL" },
+  { name: "Solana", id: "solana", symbol: "SOL", binance: "SOLBRL" },
+  { name: "USDT (Tether)", id: "tether", symbol: "USDT", binance: "USDTBRL" },
+  { name: "USDC", id: "usd-coin", symbol: "USDC", binance: "USDCBRL" },
+  { name: "BNB", id: "binancecoin", symbol: "BNB", binance: "BNBBRL" },
+  { name: "XRP", id: "ripple", symbol: "XRP", binance: "XRPBRL" },
+  { name: "Cardano", id: "cardano", symbol: "ADA", binance: "ADABRL" },
+  { name: "Dogecoin", id: "dogecoin", symbol: "DOGE", binance: "DOGEBRL" },
+  { name: "Litecoin", id: "litecoin", symbol: "LTC", binance: "LTCBRL" },
+  { name: "Polygon (POL)", id: "polygon-ecosystem-token", symbol: "POL", binance: "POLBRL" },
+  { name: "Chainlink", id: "chainlink", symbol: "LINK", binance: "LINKBRL" },
+  { name: "Avalanche", id: "avalanche-2", symbol: "AVAX", binance: "AVAXBRL" },
+  { name: "Polkadot", id: "polkadot", symbol: "DOT", binance: "DOTBRL" },
 ];
+export const binancePair = (coingeckoId: string) => CRYPTO_IDS.find((c) => c.id === coingeckoId)?.binance ?? null;
+
+/** Ações que sempre aparecem na faixa de cotações (sem chave da brapi, só as 4 primeiras atualizam). */
+export const WATCH_STOCKS = ["PETR4", "VALE3", "ITUB4", "MGLU3", "BBDC4", "BBAS3", "WEGE3", "ABEV3"];
+export const FREE_STOCKS = new Set(["PETR4", "VALE3", "ITUB4", "MGLU3"]);
+/** Criptos que sempre aparecem na faixa. */
+export const WATCH_CRYPTO = ["BTCBRL", "ETHBRL", "SOLBRL", "USDTBRL"];

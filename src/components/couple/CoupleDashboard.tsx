@@ -178,7 +178,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
           <TabsTrigger value="incomes">Receitas</TabsTrigger>
           <TabsTrigger value="expenses">Despesas</TabsTrigger>
           <TabsTrigger value="dreams">Sonhos</TabsTrigger>
-          <TabsTrigger value="investments">Investimentos</TabsTrigger>
+          <TabsTrigger value="investments">+Invest</TabsTrigger>
           <TabsTrigger value="assets">Patrimônio</TabsTrigger>
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
           <TabsTrigger value="checkin">Check-in</TabsTrigger>

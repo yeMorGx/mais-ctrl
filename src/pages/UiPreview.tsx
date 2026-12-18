@@ -63,10 +63,17 @@ const MARKET: MarketData = {
     "stock:PETR4": { price: 36.85, changePct: 1.42, name: "Petrobras PN", logo: "https://icons.brapi.dev/icons/PETR4.svg", updatedAt: new Date().toISOString() },
     "stock:HGLG11": { price: 151.3, changePct: -0.35, name: "CSHG Logística", logo: null, updatedAt: new Date().toISOString() },
     "crypto:bitcoin": { price: 259667, changePct: -2.1, name: "Bitcoin", logo: "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png", updatedAt: new Date().toISOString() },
+    "stock:^BVSP": { price: 158432, changePct: 0.62, name: "Ibovespa", logo: null, updatedAt: new Date().toISOString() },
+    "stock:VALE3": { price: 61.2, changePct: -0.8, name: "Vale", logo: null, updatedAt: new Date().toISOString() },
+    "stock:ITUB4": { price: 39.9, changePct: 0.4, name: "Itaú", logo: null, updatedAt: new Date().toISOString() },
+    "stock:MGLU3": { price: 9.12, changePct: 2.3, name: "Magalu", logo: null, updatedAt: new Date().toISOString() },
+    "fx:USD": { price: 5.6562, changePct: -0.24, name: "Dólar", logo: null, updatedAt: new Date().toISOString() },
+    "fx:EUR": { price: 6.21, changePct: 0.11, name: "Euro", logo: null, updatedAt: new Date().toISOString() },
   },
   factors: { i4: 1.156, i5: 1.072 },
   indices: { cdi: 13.65, selic: 13.75, ipca12m: 4.47 },
   brapiToken: true,
+  marketOpen: true,
 };
 
 export default function UiPreview() {

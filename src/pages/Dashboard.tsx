@@ -397,9 +397,9 @@ const Dashboard = () => {
             {header()}
             {isPremium && user ? <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live /> : (
               <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
-                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Investimentos fazem parte do Premium</p>
+                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> O +Invest faz parte do Premium</p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Cadastre ações, FIIs, cripto, CDB e Tesouro. O valor de hoje vem das cotações e dos índices do Banco Central.
+                  Cadastre ações, FIIs, cripto, CDB e Tesouro e acompanhe as cotações na hora: cripto ao vivo, ações e dólar atualizados a cada poucos minutos.
                 </p>
                 <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
               </div>

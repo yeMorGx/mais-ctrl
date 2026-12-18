@@ -368,7 +368,7 @@ export const AdminPayments = () => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={payment.plan === "premium" ? "default" : "outline"}>
+                        <Badge variant={payment.plan === "premium" ? "default" : "outline-solid"}>
                           {payment.plan === "premium" ? "Premium" : "Free"}
                         </Badge>
                       </TableCell>

@@ -96,7 +96,7 @@ export default function Invite() {
   const renewal = info?.renewal_date ? toLocalDate(info.renewal_date) : null;
 
   return (
-    <div className="relative min-h-[100svh] overflow-hidden" style={{ background: INK, color: PAPER, ...sans }}>
+    <div className="relative min-h-svh overflow-hidden" style={{ background: INK, color: PAPER, ...sans }}>
       {/* fundo */}
       <div className="pointer-events-none absolute inset-0 opacity-80">
         <Silk color={DEEP} sheenColor={MINT} speed={0.4} scale={1.2} rotation={-0.4} />
@@ -106,7 +106,7 @@ export default function Invite() {
         style={{ background: "radial-gradient(110% 80% at 50% 50%, rgba(11,16,14,.15), rgba(11,16,14,.8) 80%)" }}
       />
 
-      <div className="relative flex min-h-[100svh] flex-col px-5 py-6 sm:px-10">
+      <div className="relative flex min-h-svh flex-col px-5 py-6 sm:px-10">
         <header className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <LogoMark className="h-7 w-7" />
@@ -129,13 +129,13 @@ export default function Invite() {
               intensity={0.12}
               spotlightSize={320}
               borderGlow={0.7}
-              className="!p-0"
+              className="p-0!"
               style={{ ["--spotlight-card-surface" as string]: "rgba(17,17,17,.82)", backdropFilter: "blur(18px)" }}
             >
               {state === "loading" && <LoadingBody />}
               {state === "invalid" && <InvalidBody />}
               {state === "ready" && info && freq && (
-                <div className="relative z-[2] px-7 pb-7 pt-8 sm:px-9">
+                <div className="relative z-2 px-7 pb-7 pt-8 sm:px-9">
                   <div className="text-center">
                     <ShinyText
                       text="Convite para dividir"
@@ -299,13 +299,13 @@ const Actions = ({
 };
 
 const LoadingBody = () => (
-  <div className="relative z-[2] grid place-items-center px-9 py-24">
+  <div className="relative z-2 grid place-items-center px-9 py-24">
     <Loader2 className="h-7 w-7 animate-spin" style={{ color: MINT }} />
   </div>
 );
 
 const InvalidBody = () => (
-  <div className="relative z-[2] px-9 py-14 text-center">
+  <div className="relative z-2 px-9 py-14 text-center">
     <span className="mx-auto grid h-14 w-14 place-items-center rounded-full" style={{ background: "rgba(244,241,234,.06)" }}>
       <Link2Off className="h-6 w-6" style={{ color: muted }} />
     </span>

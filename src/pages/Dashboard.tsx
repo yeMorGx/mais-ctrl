@@ -354,7 +354,7 @@ const Dashboard = () => {
       onClick={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
       className="h-10 rounded-full px-5 font-semibold"
       style={hasReachedLimit ? undefined : { background: "#1FD18A", color: "#0B100E" }}
-      variant={hasReachedLimit ? "outline" : "default"}
+      variant={hasReachedLimit ? "outline-solid" : "default"}
     >
       {hasReachedLimit ? <Lock className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
       {hasReachedLimit ? `Limite de ${planLimit} no plano ${isBasic ? "Básico" : "Free"}` : "Nova assinatura"}

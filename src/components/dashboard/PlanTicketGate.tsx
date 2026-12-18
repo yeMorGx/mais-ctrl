@@ -195,7 +195,7 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
       role="dialog"
       aria-modal="true"
       aria-labelledby="plan-ticket-title"
-      className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-8 overflow-y-auto px-5 py-10"
+      className="fixed inset-0 z-200 flex flex-col items-center justify-center gap-8 overflow-y-auto px-5 py-10"
       style={{ background: "rgba(5,7,6,.86)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
     >
       <div className="text-center" style={{ color: PAPER }}>

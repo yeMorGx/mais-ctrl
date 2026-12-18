@@ -107,7 +107,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
     return (
       <Card className="mx-auto max-w-xl animate-fade-in border-border bg-card">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary shadow-lg">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-br from-primary to-primary shadow-lg">
             <Heart className="h-7 w-7 fill-primary-foreground text-primary-foreground" />
           </div>
           <CardTitle className="text-2xl">Crie seu espaço +2</CardTitle>

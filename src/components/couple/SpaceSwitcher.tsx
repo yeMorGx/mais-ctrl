@@ -15,7 +15,7 @@ export const SpaceSwitcher = ({ space, onChange }: Props) => {
         className={cn(
           "flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-all",
           space === "solo"
-            ? "bg-foreground text-background shadow-sm"
+            ? "bg-foreground text-background shadow-xs"
             : "text-muted-foreground hover:text-foreground",
         )}
       >
@@ -28,7 +28,7 @@ export const SpaceSwitcher = ({ space, onChange }: Props) => {
         className={cn(
           "flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-all",
           space === "couple"
-            ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+            ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
             : "text-muted-foreground hover:text-foreground",
         )}
       >

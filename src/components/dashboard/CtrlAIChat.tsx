@@ -400,7 +400,7 @@ export const CtrlAIChat = () => {
               <XCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">Não foi possível conectar</p>
-                <p className="text-xs text-muted-foreground break-words">
+                <p className="text-xs text-muted-foreground wrap-break-word">
                   {connectionError || "Falha ao carregar o widget. Verifique sua conexão ou desative bloqueadores de script."}
                 </p>
               </div>
@@ -499,7 +499,7 @@ export const CtrlAIChat = () => {
                 <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                   m.role === "user"
                     ? "bg-gradient-primary text-primary-foreground"
-                    : "bg-muted/60 backdrop-blur"
+                    : "bg-muted/60 backdrop-blur-sm"
                 }`}>
                   <div className={`prose prose-sm dark:prose-invert max-w-none
                     [&>*:first-child]:mt-0 [&>*:last-child]:mb-0
@@ -509,13 +509,13 @@ export const CtrlAIChat = () => {
                     [&_table]:my-2 [&_table]:text-xs
                     [&_code]:text-xs [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-foreground/10
                     [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground
-                    ${m.role === "user" ? "[&_*]:text-primary-foreground" : ""}
+                    ${m.role === "user" ? "**:text-primary-foreground" : ""}
                   `}>
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
                   </div>
                   {m.limitReached && (
                     <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-2">
-                      <Button onClick={() => navigate("/pricing")} className="bg-gradient-to-r from-warning to-warning hover:opacity-90 text-warning-foreground shadow-glow">
+                      <Button onClick={() => navigate("/pricing")} className="bg-linear-to-r from-warning to-warning hover:opacity-90 text-warning-foreground shadow-glow">
                         <Crown className="h-4 w-4 mr-2" /> Fazer upgrade para Premium
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => navigate("/pricing")}>

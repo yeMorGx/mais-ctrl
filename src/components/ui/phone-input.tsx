@@ -133,7 +133,7 @@ export function PhoneInput({
   return (
     <div className={cn("flex gap-2", className)}>
       <Select value={countryCode} onValueChange={handleCountryChange} disabled={disabled}>
-        <SelectTrigger className="w-[120px] flex-shrink-0">
+        <SelectTrigger className="w-[120px] shrink-0">
           <SelectValue>
             <span className="flex items-center gap-2">
               <span>{selectedCountry.flag}</span>

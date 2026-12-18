@@ -34,7 +34,7 @@ export const FooterBig = () => (
         <span>Marcas citadas pertencem aos seus donos e não têm parceria com o +Ctrl.</span>
       </div>
     </div>
-    <p aria-hidden className="pointer-events-none mt-6 select-none whitespace-nowrap text-center leading-[0.78] tracking-[-0.05em]"
+    <p aria-hidden className="pointer-events-none mt-6 select-none whitespace-nowrap text-center leading-[0.78] tracking-tighter"
       style={{ ...serif, fontSize: "clamp(5rem, 22vw, 22rem)", background: `linear-gradient(180deg, ${PAPER}26, transparent 85%)`, WebkitBackgroundClip: "text", color: "transparent" }}>
       MaisCtrl
     </p>

@@ -48,7 +48,7 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
   };
 
   return (
-    <header className="h-16 border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10 px-6">
+    <header className="h-16 border-b bg-card/50 backdrop-blur-xs sticky top-0 z-10 px-6">
       <div className="h-full flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button

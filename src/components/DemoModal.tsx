@@ -32,13 +32,13 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
 
         <div className="space-y-6 py-4">
           {/* Video Demo */}
-          <div className="rounded-lg border border-primary/30 overflow-hidden bg-gradient-to-br from-primary/5 to-secondary/5">
+          <div className="rounded-lg border border-primary/30 overflow-hidden bg-linear-to-br from-primary/5 to-secondary/5">
             {!showVideo ? (
               <div 
-                className="aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center cursor-pointer group relative overflow-hidden"
+                className="aspect-video bg-linear-to-br from-primary/20 to-secondary/20 flex items-center justify-center cursor-pointer group relative overflow-hidden"
                 onClick={() => setShowVideo(true)}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-background/80 to-transparent" />
                 <div className="relative z-10 text-center space-y-4">
                   <div className="w-20 h-20 mx-auto bg-gradient-primary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform shadow-glow">
                     <Play className="w-10 h-10 text-primary-foreground ml-1" />
@@ -64,8 +64,8 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
             )}
           </div>
           {/* Feature 1 */}
-          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
-            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
+          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-linear-to-r from-primary/5 to-transparent">
+            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shrink-0">
               <CreditCard className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
@@ -78,8 +78,8 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
           </div>
 
           {/* Feature 2 */}
-          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
-            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
+          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-linear-to-r from-primary/5 to-transparent">
+            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shrink-0">
               <Bell className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
@@ -92,8 +92,8 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
           </div>
 
           {/* Feature 3 */}
-          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
-            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
+          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-linear-to-r from-primary/5 to-transparent">
+            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shrink-0">
               <BarChart3 className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
@@ -106,8 +106,8 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
           </div>
 
           {/* Feature 4 */}
-          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
-            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
+          <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/20 bg-linear-to-r from-primary/5 to-transparent">
+            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shrink-0">
               <Calendar className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
@@ -121,7 +121,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
 
           {/* Feature 5 - Premium */}
           <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/50 bg-gradient-primary/10">
-            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shrink-0">
               <Share2 className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
@@ -139,8 +139,8 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
           </div>
 
           {/* Screenshot Placeholder */}
-          <div className="rounded-lg border border-border overflow-hidden bg-gradient-to-br from-primary/5 to-secondary/5 p-8">
-            <div className="aspect-video bg-gradient-to-br from-primary/10 to-secondary/10 rounded-lg flex items-center justify-center">
+          <div className="rounded-lg border border-border overflow-hidden bg-linear-to-br from-primary/5 to-secondary/5 p-8">
+            <div className="aspect-video bg-linear-to-br from-primary/10 to-secondary/10 rounded-lg flex items-center justify-center">
               <div className="text-center space-y-4">
                 <TrendingUp className="w-16 h-16 mx-auto text-primary" />
                 <p className="text-lg font-medium">Interface intuitiva e moderna</p>

@@ -68,7 +68,7 @@ const TYPE_META: Record<LoanType, { label: string; icon: React.ElementType }> = 
   other: { label: "Outro", icon: HandCoins },
 };
 
-const STATUS_META: Record<LoanStatus, { label: string; variant: "default" | "secondary" | "outline" }> = {
+const STATUS_META: Record<LoanStatus, { label: string; variant: "default" | "secondary" | "outline-solid" }> = {
   active: { label: "Em pagamento", variant: "default" },
   paused: { label: "Pausado", variant: "outline" },
   paid_off: { label: "Quitado", variant: "secondary" },

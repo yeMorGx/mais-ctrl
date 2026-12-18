@@ -61,7 +61,7 @@ export const ScreensShowcase = () => {
             <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#171a19" }}>
               {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}
             </div>
-            <div className="relative aspect-[16/10]" style={{ background: "#0f1110" }}>
+            <div className="relative aspect-16/10" style={{ background: "#0f1110" }}>
               {SCREENS.map((s, i) => (
                 <div key={s.img} className="ss-shot absolute inset-0 grid place-items-center overflow-hidden p-6" style={{ zIndex: i, background: "#0f1110" }}>
                   <img src={s.img} alt={`Tela do app: ${s.k}`} className="max-h-full w-full rounded-lg object-contain" draggable={false} />
@@ -80,15 +80,15 @@ export const ScreensCarousel = () => (
   <section className="py-20" style={{ background: PAPER, color: INK, ...sans }}>
     <div className="px-5">
       <p className="mb-4 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}><span style={{ color: DEEP }}>03</span> · O app, de verdade</p>
-      <h2 className="text-[2.5rem] leading-[1] tracking-[-0.02em]" style={serif}>
+      <h2 className="text-[2.5rem] leading-none tracking-[-0.02em]" style={serif}>
         Arrasta pro lado <span style={{ color: DEEP, fontStyle: "italic" }}>e veja as telas.</span>
       </h2>
     </div>
-    <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 [scrollbar-width:none]">
+    <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 scrollbar-none">
       {SCREENS.map((s) => (
         <figure key={s.mob} className="w-[74vw] max-w-[300px] shrink-0 snap-center">
           <div className="overflow-hidden rounded-[1.75rem] border" style={{ borderColor: "rgba(11,16,14,.12)" }}>
-            <img src={s.mob} alt={`Tela do app: ${s.k}`} className="block aspect-[9/17] w-full object-cover object-top" loading="lazy" draggable={false} />
+            <img src={s.mob} alt={`Tela do app: ${s.k}`} className="block aspect-9/17 w-full object-cover object-top" loading="lazy" draggable={false} />
           </div>
           <figcaption className="mt-4">
             <p className="text-sm font-medium" style={{ color: DEEP }}>{s.k}</p>

@@ -28,7 +28,7 @@ export const WordReveal = () => {
         <div className="mb-8 flex items-center gap-3 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(244,241,234,.55)" }}>
           <span style={{ color: CORAL }}>05</span><span className="h-px w-10 bg-current opacity-40" /><span>O mês seguinte</span>
         </div>
-        <p className="text-[clamp(2.4rem,7vw,6.8rem)] leading-[1] tracking-[-0.025em]" style={serif}>
+        <p className="text-[clamp(2.4rem,7vw,6.8rem)] leading-none tracking-tight" style={serif}>
           {words.map((w, i) => (
             <span key={i} className="wr-w inline-block pr-[0.25em]" style={i > 3 ? { color: MINT, fontStyle: "italic" } : undefined}>{w}</span>
           ))}

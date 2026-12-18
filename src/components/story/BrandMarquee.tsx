@@ -52,7 +52,7 @@ const Row = ({ icons, dir, dark }: { icons: SimpleIcon[]; dir: 1 | -1; dark: boo
 };
 
 export const BrandMarquee = ({ dark = false }: { dark?: boolean }) => (
-  <div className="relative [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+  <div className="relative mask-[linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
     <Row icons={ROW_A} dir={-1} dark={dark} />
     <Row icons={ROW_B} dir={1} dark={dark} />
   </div>

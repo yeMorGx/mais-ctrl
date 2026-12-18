@@ -26,7 +26,7 @@ interface Props { couple: Couple; }
 interface CardData { icon: React.ElementType; label: string; value: string; hint?: string; accent?: string; }
 
 const StatCard = ({ icon: Icon, label, value, hint, accent }: CardData) => (
-  <Card className="group overflow-hidden border-border/60 bg-card/60 backdrop-blur transition-all hover:-translate-y-0.5 hover:shadow-lg">
+  <Card className="group overflow-hidden border-border/60 bg-card/60 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:shadow-lg">
     <CardContent className="space-y-1.5 p-4">
       <div className={cn("inline-flex h-9 w-9 items-center justify-center rounded-lg", accent || "bg-muted")}>
         <Icon className="h-4 w-4" />
@@ -102,7 +102,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
             type="button"
             onClick={() => setMembersOpen(true)}
             title="Ver visão individual de cada um"
-            className="group flex -space-x-3 rounded-full outline-none ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-destructive"
+            className="group flex -space-x-3 rounded-full outline-hidden ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-destructive"
           >
             {memberProfiles.slice(0, 2).map((p) => (
               <Avatar key={p.id} className="h-12 w-12 border-2 border-background transition group-hover:border-destructive/40">

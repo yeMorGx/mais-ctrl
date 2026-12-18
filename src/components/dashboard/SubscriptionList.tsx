@@ -130,7 +130,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     return (
       <div className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl gap-4 bg-card">
         <div className="flex items-center gap-4 flex-1">
-          <div className="bg-secondary w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+          <div className="bg-secondary w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
             <LogoMark className="h-7 w-7" />
           </div>
           <div className="flex-1 min-w-0">

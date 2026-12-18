@@ -165,7 +165,7 @@ export const TeamManagement = () => {
     }
   };
 
-  const getRoleBadgeVariant = (role: string): "default" | "secondary" | "outline" | "destructive" => {
+  const getRoleBadgeVariant = (role: string): "default" | "secondary" | "outline-solid" | "destructive" => {
     switch (role) {
       case 'admin':
         return 'destructive';
@@ -174,11 +174,11 @@ export const TeamManagement = () => {
       case 'technology':
         return 'secondary';
       case 'marketing':
-        return 'outline';
+        return 'outline-solid';
       case 'management':
         return 'default';
       default:
-        return 'outline';
+        return 'outline-solid';
     }
   };
 
@@ -275,7 +275,7 @@ export const TeamManagement = () => {
                   className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg gap-4 bg-secondary/60"
                 >
                   <div className="flex items-start gap-3 flex-1">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-primary-foreground flex-shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-linear-to-br from-primary to-primary/80 flex items-center justify-center text-primary-foreground shrink-0">
                       {user.roles.includes('admin') ? (
                         <Crown className="h-5 w-5" />
                       ) : user.roles.includes('support') ? (

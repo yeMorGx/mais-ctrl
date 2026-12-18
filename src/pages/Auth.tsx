@@ -76,7 +76,7 @@ const Auth = () => {
           </p>
         )}
 
-        <PrimaryButton type="submit" disabled={loading} className="!mt-7">
+        <PrimaryButton type="submit" disabled={loading} className="mt-7!">
           {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Entrando</> : "Entrar"}
         </PrimaryButton>
       </form>

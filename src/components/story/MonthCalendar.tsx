@@ -48,13 +48,13 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
 
   return (
     <section ref={root} style={{ background: INK, color: PAPER, ...sans }}>
-      <div className={`mc-pin flex h-[100svh] items-center ${compact ? "px-4" : "px-10"}`}>
+      <div className={`mc-pin flex h-svh items-center ${compact ? "px-4" : "px-10"}`}>
         <div className={`mx-auto grid w-full max-w-7xl items-center ${compact ? "gap-5" : "grid-cols-[0.8fr_1.4fr] gap-16"}`}>
           <div>
             <div className="mb-5 flex items-center gap-3 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(244,241,234,.55)" }}>
               <span style={{ color: CORAL }}>01</span><span className="h-px w-10 bg-current opacity-40" /><span>O mês</span>
             </div>
-            <h2 className={`${compact ? "text-[2.1rem]" : "text-[clamp(2.4rem,4.4vw,4.4rem)]"} leading-[1] tracking-[-0.02em]`} style={serif}>
+            <h2 className={`${compact ? "text-[2.1rem]" : "text-[clamp(2.4rem,4.4vw,4.4rem)]"} leading-none tracking-[-0.02em]`} style={serif}>
               Cada assinatura cai num dia diferente.
             </h2>
             <p className={`${compact ? "mt-4" : "mt-10"} text-xs uppercase tracking-[0.22em]`} style={{ color: "rgba(244,241,234,.5)" }}>Total de dezembro</p>

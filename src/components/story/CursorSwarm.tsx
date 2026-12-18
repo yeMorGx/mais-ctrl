@@ -83,7 +83,7 @@ export const CursorSwarm = () => {
       <div className="cs-pin flex h-screen flex-col justify-center overflow-hidden px-10">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-8 flex items-end justify-between gap-8">
-            <h2 className="max-w-2xl text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1] tracking-[-0.02em]" style={serif}>
+            <h2 className="max-w-2xl text-[clamp(2.2rem,4.4vw,4.2rem)] leading-none tracking-[-0.02em]" style={serif}>
               Cada cadastro <span style={{ color: DEEP, fontStyle: "italic" }}>vira painel.</span>
             </h2>
             <p className="cs-done invisible max-w-xs translate-y-4 text-[15px] leading-relaxed" style={{ color: "rgba(11,16,14,.65)" }}>

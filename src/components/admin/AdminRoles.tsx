@@ -320,7 +320,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
               key={role} 
               className={`relative transition-all duration-300 hover:shadow-lg hover:-translate-y-1 animate-fade-in ${
                 role === 'owner' 
-                  ? 'border-2 border-warning/50 bg-gradient-to-br from-warning to-warning dark:from-warning/20 dark:to-warning/20 shadow-warning/20' 
+                  ? 'border-2 border-warning/50 bg-linear-to-br from-warning to-warning dark:from-warning/20 dark:to-warning/20 shadow-warning/20' 
                   : 'hover:border-primary/50'
               }`}
             >
@@ -329,7 +329,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg transition-all duration-300 ${
                       role === 'owner' 
-                        ? 'bg-gradient-to-br from-warning to-warning' 
+                        ? 'bg-linear-to-br from-warning to-warning' 
                         : 'bg-primary/10 hover:bg-primary/20'
                     }`}>
                       {role === 'owner' ? (
@@ -344,7 +344,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                       }`}>
                         {roleLabels[role] || role}
                         {role === 'owner' && (
-                          <Badge className="bg-gradient-to-r from-warning to-warning text-warning-foreground border-0">
+                          <Badge className="bg-linear-to-r from-warning to-warning text-warning-foreground border-0">
                             Rei
                           </Badge>
                         )}

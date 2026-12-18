@@ -537,7 +537,7 @@ export const PageHeader = ({ section, sub, onSub, actions, showTitle = true }: {
     {showTitle && (
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[2.3rem] leading-[1] tracking-[-0.015em] text-foreground sm:text-[2.75rem]" style={serif}>{section.label}</h1>
+          <h1 className="text-[2.3rem] leading-none tracking-[-0.015em] text-foreground sm:text-[2.75rem]" style={serif}>{section.label}</h1>
           {section.hint && <p className="mt-2 text-[15px] text-muted-foreground">{section.hint}</p>}
         </div>
         {actions}

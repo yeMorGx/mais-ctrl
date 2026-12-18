@@ -647,7 +647,7 @@ export default function TearTicket({
     return () => {
       window.removeEventListener('pointermove', move);
       document.removeEventListener('pointerleave', resetTilt);
-      window.removeEventListener('blur', resetTilt);
+      window.removeEventListener('blur-sm', resetTilt);
     };
   }, [tilt, reduce, disabled, tiltMax, tiltReach, tiltX, tiltY]);
 

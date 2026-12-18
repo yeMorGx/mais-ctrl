@@ -310,7 +310,7 @@ const Support = () => {
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/20">
+            <Card className="bg-linear-to-br from-primary/10 to-secondary/10 border-primary/20">
               <CardContent className="pt-6">
                 <p className="text-sm text-center mb-4">
                   💡 <strong>Dica:</strong> Descreva seu problema com detalhes para um atendimento mais rápido!

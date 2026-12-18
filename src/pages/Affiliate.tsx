@@ -121,7 +121,7 @@ const Affiliate = () => {
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; label: string }> = {
+    const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline-solid"; label: string }> = {
       pending: { variant: "secondary", label: "Pendente" },
       available: { variant: "default", label: "Disponível" },
       paid: { variant: "outline", label: "Pago" },

@@ -53,7 +53,7 @@ export const FinancialTips = () => {
               className="p-4 rounded-2xl bg-card transition-colors hover:bg-secondary"
             >
               <div className="flex items-start gap-3">
-                <div className={`w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-primary flex-shrink-0`}>
+                <div className={`w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-primary shrink-0`}>
                   {tip.icon}
                 </div>
                 <div className="flex-1">

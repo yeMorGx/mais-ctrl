@@ -163,7 +163,7 @@ export const FeedbackWidget = () => {
                       className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border px-1 py-2 transition-all hover:-translate-y-0.5 ${
                         selectedEmoji === value
                           ? "border-[#1FD18A]/60 bg-[#1FD18A]/10"
-                          : "border-white/5 bg-white/[.03] hover:bg-white/[.07]"
+                          : "border-white/5 bg-white/3 hover:bg-white/[.07]"
                       }`}
                     >
                       <AnimatedEmoji name={value} fallback={emoji} active={hovered === value} />
@@ -180,7 +180,7 @@ export const FeedbackWidget = () => {
                       placeholder="Quer adicionar mais detalhes? (opcional)"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      className="resize-none border-white/10 bg-white/[.04] text-[#F4F1EA] placeholder:text-white/35 focus-visible:ring-[#1FD18A]/50"
+                      className="resize-none border-white/10 bg-white/4 text-[#F4F1EA] placeholder:text-white/35 focus-visible:ring-[#1FD18A]/50"
                       rows={3}
                     />
                     <Button

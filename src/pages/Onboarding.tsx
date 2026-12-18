@@ -91,7 +91,7 @@ const Onboarding = () => {
   const progress = i / (STEPS.length - 1);
 
   return (
-    <div className="flex min-h-[100svh] flex-col" style={{ background: INK, color: PAPER, ...sans }}>
+    <div className="flex min-h-svh flex-col" style={{ background: INK, color: PAPER, ...sans }}>
       {/* topo: voltar, progresso, sair */}
       <header className="sticky top-0 z-20 px-4 pt-4 sm:px-8 sm:pt-6" style={{ background: INK }}>
         <div className="mx-auto flex max-w-6xl items-center gap-4">
@@ -309,7 +309,7 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
                 aria-label={`Valor de ${s.name}`}
                 defaultValue={s.value.toFixed(2).replace(".", ",")}
                 onChange={(e) => set(s.name, { value: parseBRL(e.target.value) })}
-                className="h-11 w-20 bg-transparent text-base tabular-nums outline-none"
+                className="h-11 w-20 bg-transparent text-base tabular-nums outline-hidden"
               />
             </label>
             <div className="flex items-center rounded-xl border" style={{ borderColor: "rgba(244,241,234,.12)" }}>
@@ -464,7 +464,7 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
         <Field label="Repita a senha" htmlFor="confirm" hint={confirm && pass !== confirm && <p className="text-xs text-[#FF5B3A]">As senhas não são iguais</p>}>
           <PasswordInput id="confirm" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </Field>
-        <PrimaryButton type="submit" disabled={loading || !strong || pass !== confirm} className="!mt-7">
+        <PrimaryButton type="submit" disabled={loading || !strong || pass !== confirm} className="mt-7!">
           {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Criando conta</> : "Criar conta grátis"}
         </PrimaryButton>
       </form>

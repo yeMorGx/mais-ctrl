@@ -51,7 +51,7 @@ export const Navigation = () => {
 
   return (
     <nav
-      className="fixed left-0 right-0 z-50 border-b border-border/70 bg-background/72 backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60"
+      className="fixed left-0 right-0 z-50 border-b border-border/70 bg-background/72 backdrop-blur-2xl supports-backdrop-filter:bg-background/60"
       style={{ top: "var(--development-banner-height, 0px)" }}
     >
       <div className="container mx-auto px-4">

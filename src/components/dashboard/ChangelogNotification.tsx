@@ -124,7 +124,7 @@ export const ChangelogNotification = () => {
                   className="p-4 rounded-lg bg-muted/30"
                 >
                   <div className="flex items-start gap-3">
-                    <div className={`p-2 rounded-full ${config.color} text-white flex-shrink-0`}>
+                    <div className={`p-2 rounded-full ${config.color} text-white shrink-0`}>
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">

@@ -315,7 +315,7 @@ export function AndroidPhoneMockup({ className = "" }: AndroidPhoneMockupProps) 
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
       {webglUnavailable && (
-        <div className="absolute inset-0 grid place-items-center rounded-[2rem] border border-border/70 bg-card/80 p-8 text-center text-sm text-muted-foreground">
+        <div className="absolute inset-0 grid place-items-center rounded-4xl border border-border/70 bg-card/80 p-8 text-center text-sm text-muted-foreground">
           <div>
             <p className="font-semibold text-foreground">MaisCtrl para Android</p>
             <p className="mt-2">Ative a aceleração gráfica para visualizar o mockup 3D.</p>

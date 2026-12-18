@@ -73,7 +73,7 @@ export const DevelopmentBanner = () => {
   return (
     <div ref={bannerRef} className="relative z-50 bg-primary px-4 py-2.5 text-primary-foreground">
       <div className="mx-auto flex items-center justify-center gap-3 px-8 text-sm">
-        <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+        <AlertTriangle className="w-4 h-4 shrink-0" />
         <span className="text-center">
           <strong>Site em desenvolvimento constante.</strong>{" "}
           Encontrou um bug?{" "}

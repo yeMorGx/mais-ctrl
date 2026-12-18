@@ -94,7 +94,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
                 <InputOTP maxLength={4} value={code} onChange={setCode}>
                   <InputOTPGroup className="gap-2">
                     {[0, 1, 2, 3].map((i) => (
-                      <InputOTPSlot key={i} index={i} className="h-14 w-14 rounded-xl border border-white/10 bg-white/[.04] text-xl first:rounded-xl last:rounded-xl" />
+                      <InputOTPSlot key={i} index={i} className="h-14 w-14 rounded-xl border border-white/10 bg-white/4 text-xl first:rounded-xl last:rounded-xl" />
                     ))}
                   </InputOTPGroup>
                 </InputOTP>

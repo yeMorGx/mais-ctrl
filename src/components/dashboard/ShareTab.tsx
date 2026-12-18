@@ -380,7 +380,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
         <Card className="border-dashed border-2 border-border bg-card">
           <CardContent className="py-16 text-center">
             <div className="relative w-48 h-32 mx-auto mb-8">
-              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse">
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-linear-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse">
                 <Users className="h-6 w-6" />
               </div>
               
@@ -388,7 +388,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
                 <Users className="h-6 w-6" />
               </div>
               
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse" style={{ animationDelay: '1s' }}>
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-linear-to-br from-primary to-primary-glow flex items-center justify-center text-primary-foreground shadow-lg animate-pulse" style={{ animationDelay: '1s' }}>
                 <Users className="h-6 w-6" />
               </div>
               
@@ -595,7 +595,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
         <CardContent>
           <ol className="space-y-4">
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 1
               </div>
               <div className="flex-1">
@@ -610,7 +610,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 2
               </div>
               <div className="flex-1">
@@ -625,7 +625,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 3
               </div>
               <div className="flex-1">
@@ -640,7 +640,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 4
               </div>
               <div className="flex-1">
@@ -655,7 +655,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
             </li>
             
             <li className="flex gap-4 items-start group hover:bg-primary/5 p-3 rounded-lg transition-colors">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
+              <div className="shrink-0 w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md group-hover:shadow-glow transition-shadow">
                 5
               </div>
               <div className="flex-1">

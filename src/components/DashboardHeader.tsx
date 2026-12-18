@@ -98,7 +98,7 @@ export const DashboardHeader = () => {
   };
 
   return (
-    <header className="border-b border-border/70 bg-background/72 backdrop-blur-2xl sticky top-0 z-40 supports-[backdrop-filter]:bg-background/60">
+    <header className="border-b border-border/70 bg-background/72 backdrop-blur-2xl sticky top-0 z-40 supports-backdrop-filter:bg-background/60">
       <div className="container mx-auto px-4 h-16">
         <div className="flex items-center justify-between h-full">
           <Logo />

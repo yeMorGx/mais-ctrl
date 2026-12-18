@@ -157,7 +157,7 @@ export default function ShareInvite() {
     : subscription.total_value;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-background">
+    <div className="min-h-screen bg-linear-to-br from-background via-primary/5 to-background">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto">
           <div className="mb-8 text-center">

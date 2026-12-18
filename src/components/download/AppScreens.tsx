@@ -11,7 +11,7 @@ const card = { background: "rgba(244,241,234,.05)", border: "1px solid rgba(244,
 export const Screen = ({ children, glow = MINT, className = "" }: { children: ReactNode; glow?: string; className?: string }) => (
   <div className={`relative mx-auto w-full max-w-[400px] lg:max-w-[440px] ${className}`}>
     <div aria-hidden className="absolute -inset-10 rounded-full opacity-60 blur-3xl" style={{ background: `radial-gradient(circle, ${glow}40, transparent 65%)` }} />
-    <div className="relative overflow-hidden rounded-[2rem] pb-5"
+    <div className="relative overflow-hidden rounded-4xl pb-5"
       style={{ background: "#0E1412", border: "1px solid rgba(244,241,234,.12)", boxShadow: "0 60px 120px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06)" }}>
       {children}
     </div>

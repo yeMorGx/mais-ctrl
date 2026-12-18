@@ -8,8 +8,8 @@ import { DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters
 
 /** Moldura das telas de conta: formulário à esquerda, painel real do app à direita (só no computador). */
 export const AuthShell = ({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) => (
-  <div className="min-h-[100svh] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" style={{ background: INK, color: PAPER, ...sans }}>
-    <div className="flex min-h-[100svh] flex-col px-6 py-6 sm:px-10">
+  <div className="min-h-svh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" style={{ background: INK, color: PAPER, ...sans }}>
+    <div className="flex min-h-svh flex-col px-6 py-6 sm:px-10">
       <header className="flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
           <LogoMark className="h-7 w-7" />
@@ -21,7 +21,7 @@ export const AuthShell = ({ title, subtitle, children, footer }: { title: string
       </header>
 
       <main className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-8">
-        <h1 className="text-[2.75rem] leading-[1] tracking-[-0.02em] sm:text-[3.25rem]" style={serif}>{title}</h1>
+        <h1 className="text-[2.75rem] leading-none tracking-[-0.02em] sm:text-[3.25rem]" style={serif}>{title}</h1>
         <p className="mt-3 text-[15px]" style={{ color: "rgba(244,241,234,.6)" }}>{subtitle}</p>
         <div className="mt-9">{children}</div>
         {footer && <div className="mt-8 text-sm" style={{ color: "rgba(244,241,234,.6)" }}>{footer}</div>}
@@ -39,7 +39,7 @@ export const AuthShell = ({ title, subtitle, children, footer }: { title: string
 );
 
 const ProductPanel = () => (
-  <aside className="relative m-3 hidden overflow-hidden rounded-[2rem] lg:block" style={{ background: DEEP }}>
+  <aside className="relative m-3 hidden overflow-hidden rounded-4xl lg:block" style={{ background: DEEP }}>
     <div className="absolute inset-0 opacity-70">
       <Silk color={DEEP} sheenColor={MINT} speed={0.5} scale={1.1} rotation={-0.35} />
     </div>
@@ -77,7 +77,7 @@ const Chip = ({ className, children }: { className: string; children: ReactNode 
 /* ---------- campos ---------- */
 
 export const fieldClass =
-  "h-12 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 text-base text-[#F4F1EA] md:text-[15px] outline-none transition placeholder:text-white/30 focus:border-[#1FD18A]/60 focus:bg-white/[.06] focus:ring-4 focus:ring-[#1FD18A]/10 disabled:opacity-50";
+  "h-12 w-full rounded-xl border border-white/10 bg-white/4 px-4 text-base text-[#F4F1EA] md:text-[15px] outline-hidden transition placeholder:text-white/30 focus:border-[#1FD18A]/60 focus:bg-white/6 focus:ring-4 focus:ring-[#1FD18A]/10 disabled:opacity-50";
 
 export const Field = ({ label, htmlFor, aside, children, hint }: { label: string; htmlFor: string; aside?: ReactNode; children: ReactNode; hint?: ReactNode }) => (
   <div className="space-y-2">

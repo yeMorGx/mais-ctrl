@@ -410,7 +410,7 @@ export function TodoList() {
               {filteredTasks.map((task) => (
                 <div
                   key={task.id}
-                  className={`flex items-start gap-3 p-4 rounded-lg border transition-all hover:shadow-sm ${
+                  className={`flex items-start gap-3 p-4 rounded-lg border transition-all hover:shadow-xs ${
                     task.completed ? "bg-muted/50 opacity-75" : "bg-card"
                   }`}
                 >

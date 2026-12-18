@@ -313,7 +313,7 @@ export const DebtoList = () => {
           </CardContent>
         </Card>
 
-        <Card className={`bg-gradient-to-br ${overdueCount > 0 ? 'from-card to-card' : 'from-card to-card'}`}>
+        <Card className={`bg-linear-to-br ${overdueCount > 0 ? 'from-card to-card' : 'from-card to-card'}`}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <div className={`p-3 rounded-full ${overdueCount > 0 ? 'bg-warning/20' : 'bg-muted'}`}>
@@ -469,7 +469,7 @@ export const DebtoList = () => {
 
                       {debt.description && (
                         <p className="text-sm text-muted-foreground mt-3 flex items-start gap-1">
-                          <FileText className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                          <FileText className="h-3 w-3 mt-0.5 shrink-0" />
                           {debt.description}
                         </p>
                       )}
@@ -500,7 +500,7 @@ export const DebtoList = () => {
             <div className="grid grid-cols-2 gap-3">
               <Button
                 type="button"
-                variant={formData.type === "i_owe" ? "default" : "outline"}
+                variant={formData.type === "i_owe" ? "default" : "outline-solid"}
                 className={formData.type === "i_owe" ? "bg-destructive hover:bg-destructive" : ""}
                 onClick={() => setFormData({ ...formData, type: "i_owe" })}
               >
@@ -509,7 +509,7 @@ export const DebtoList = () => {
               </Button>
               <Button
                 type="button"
-                variant={formData.type === "they_owe" ? "default" : "outline"}
+                variant={formData.type === "they_owe" ? "default" : "outline-solid"}
                 className={formData.type === "they_owe" ? "bg-primary hover:bg-primary" : ""}
                 onClick={() => setFormData({ ...formData, type: "they_owe" })}
               >

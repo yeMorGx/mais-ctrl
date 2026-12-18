@@ -125,13 +125,13 @@ export const Hero = ({ bg }: { bg?: React.ReactNode }) => {
   return (
     <section
       ref={ref}
-      className="relative flex min-h-[100svh] items-center overflow-hidden px-5 md:px-10"
+      className="relative flex min-h-svh items-center overflow-hidden px-5 md:px-10"
       style={{ background: INK, color: PAPER, ...sans }}
     >
       <div className="pointer-events-none absolute inset-0">{bg}</div>
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-40 top-1/3 h-[46rem] w-[46rem] rounded-full blur-3xl"
+        className="pointer-events-none absolute -right-40 top-1/3 h-184 w-184 rounded-full blur-3xl"
         style={{ background: `radial-gradient(circle, ${DEEP} 0%, transparent 65%)`, opacity: 0.9 }}
       />
       <motion.div style={{ y, opacity }} className="relative mx-auto w-full max-w-7xl pt-24">
@@ -207,11 +207,11 @@ export const Month = () => {
 
   return (
     <section ref={ref} className="relative h-[420vh]" style={{ background: INK, color: PAPER, ...sans }}>
-      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden px-5 md:px-10">
+      <div className="sticky top-0 flex h-svh items-center overflow-hidden px-5 md:px-10">
         <div className="mx-auto grid w-full max-w-7xl gap-6 pt-14 md:grid-cols-[1.05fr_1fr] md:gap-16 md:pt-0">
           <div className="flex flex-col justify-center">
             <Chapter n="01" label="O mês" dark />
-            <h2 className="text-[clamp(2.2rem,5.5vw,5rem)] leading-[1] tracking-[-0.02em]" style={serif}>
+            <h2 className="text-[clamp(2.2rem,5.5vw,5rem)] leading-none tracking-[-0.02em]" style={serif}>
               Nada aqui é caro.
               <br />
               <span style={{ color: CORAL, fontStyle: "italic" }}>É o conjunto.</span>
@@ -323,7 +323,7 @@ export const Turn = () => {
     <section ref={ref} className="relative overflow-hidden" style={{ background: INK, ...sans }}>
       <motion.div
         style={{ clipPath: clip, background: PAPER, color: INK }}
-        className="flex min-h-[100svh] items-center justify-center px-5 py-32 md:px-10"
+        className="flex min-h-svh items-center justify-center px-5 py-32 md:px-10"
       >
         <div className="mx-auto max-w-5xl text-center">
           <Chapter n="03" label="A virada" />
@@ -353,7 +353,7 @@ export const Dashboard = () => {
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Chapter n="04" label="O +Ctrl" />
-          <h2 className="max-w-3xl text-[clamp(2.2rem,5.5vw,5rem)] leading-[1] tracking-[-0.02em]" style={serif}>
+          <h2 className="max-w-3xl text-[clamp(2.2rem,5.5vw,5rem)] leading-none tracking-[-0.02em]" style={serif}>
             Assinaturas, cartões, parcelas e dívidas. <span style={{ color: DEEP, fontStyle: "italic" }}>Num lugar só.</span>
           </h2>
         </Reveal>
@@ -361,7 +361,7 @@ export const Dashboard = () => {
         <div ref={ref} className="mt-16" style={{ perspective: 1400 }}>
           <motion.div
             style={{ rotateX, scale, background: INK, color: PAPER, transformOrigin: "50% 0%" }}
-            className="rounded-[2rem] p-5 shadow-[0_60px_120px_-40px_rgba(12,59,44,.55)] md:p-8"
+            className="rounded-4xl p-5 shadow-[0_60px_120px_-40px_rgba(12,59,44,.55)] md:p-8"
           >
             <div className="mb-6 flex items-center justify-between">
               <span className="text-sm" style={{ color: "rgba(244,241,234,.6)" }}>
@@ -492,7 +492,7 @@ export const After = () => (
     <div className="mx-auto max-w-5xl">
       <Reveal>
         <Chapter n="06" label="O mês seguinte" dark />
-        <p className="text-[clamp(2.2rem,6vw,5.6rem)] leading-[1] tracking-[-0.025em]" style={serif}>
+        <p className="text-[clamp(2.2rem,6vw,5.6rem)] leading-none tracking-tight" style={serif}>
           Mesmo salário. Mesma vida.
           <br />
           <span style={{ color: MINT, fontStyle: "italic" }}>Só que agora você sabe pra onde ele vai.</span>
@@ -546,7 +546,7 @@ export const Pricing = () => {
     <section id="planos" className="px-5 py-32 md:px-10 md:py-40" style={{ background: PAPER, color: INK, ...sans }}>
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <h2 className="max-w-2xl text-[clamp(2.2rem,5vw,4.6rem)] leading-[1] tracking-[-0.02em]" style={serif}>
+          <h2 className="max-w-2xl text-[clamp(2.2rem,5vw,4.6rem)] leading-none tracking-[-0.02em]" style={serif}>
             Grátis pra começar. Premium quando precisar de mais.
           </h2>
         </Reveal>

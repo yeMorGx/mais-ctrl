@@ -33,7 +33,7 @@ const Affiliates = () => {
       
       {/* Hero Section */}
       <section className="pt-24 pb-16 px-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10" />
+        <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-secondary/10" />
         <div className="container mx-auto max-w-5xl relative z-10">
           <div className="text-center space-y-6">
             <Badge variant="secondary" className="px-4 py-2 text-sm font-medium">
@@ -142,7 +142,7 @@ const Affiliates = () => {
       </section>
 
       {/* Earnings Example */}
-      <section className="py-16 px-4 bg-gradient-to-br from-primary/5 to-accent/5">
+      <section className="py-16 px-4 bg-linear-to-br from-primary/5 to-accent/5">
         <div className="container mx-auto max-w-5xl">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
             Quanto dá pra ganhar
@@ -305,7 +305,7 @@ const Affiliates = () => {
             ))}
           </div>
           
-          <Card className="mt-8 border-0 bg-gradient-to-r from-primary/10 to-accent/10">
+          <Card className="mt-8 border-0 bg-linear-to-r from-primary/10 to-accent/10">
             <CardContent className="p-6 text-center">
               <p className="text-lg">
                 Se você conhece alguém que vive no susto do boleto,
@@ -371,7 +371,7 @@ const Affiliates = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 px-4 bg-gradient-to-br from-primary/10 via-background to-accent/10">
+      <section className="py-20 px-4 bg-linear-to-br from-primary/10 via-background to-accent/10">
         <div className="container mx-auto max-w-3xl text-center">
           <Badge variant="default" className="mb-6 px-4 py-2">
             <Sparkles className="w-4 h-4 mr-2" />

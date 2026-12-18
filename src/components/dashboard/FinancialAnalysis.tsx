@@ -170,7 +170,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
           <CardContent className="space-y-4">
             {insights.map((insight, i) => (
               <div key={i} className="flex gap-3 p-4 bg-muted/50 rounded-lg">
-                <insight.icon className={`h-5 w-5 ${insight.color} flex-shrink-0 mt-0.5`} />
+                <insight.icon className={`h-5 w-5 ${insight.color} shrink-0 mt-0.5`} />
                 <div>
                   <h4 className="font-semibold mb-1">{insight.title}</h4>
                   <p className="text-sm text-muted-foreground">{insight.description}</p>

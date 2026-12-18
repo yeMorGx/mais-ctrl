@@ -169,7 +169,7 @@ const Download = () => {
         <section className="px-5 py-16 md:px-10 md:py-24" style={{ background: PAPER, color: INK }}>
           <div className="mx-auto max-w-6xl">
             <p className="text-xs uppercase tracking-[0.2em]" style={{ color: CORAL }}>Instalação</p>
-            <h2 className="mt-3 text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[1] tracking-[-0.02em]" style={serif}>Três passos, menos de um minuto.</h2>
+            <h2 className="mt-3 text-[clamp(2.2rem,4.6vw,3.8rem)] leading-none tracking-[-0.02em]" style={serif}>Três passos, menos de um minuto.</h2>
             <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
               {STEPS.map((s, k) => (
                 <li key={s.t} className="border-t pt-6" style={{ borderColor: "rgba(11,16,14,.15)" }}>
@@ -187,7 +187,7 @@ const Download = () => {
       <section className="px-5 py-16 md:px-10 md:py-24">
         <div className="mx-auto max-w-3xl">
           <p className="text-xs uppercase tracking-[0.2em]" style={{ color: MINT }}>Dúvidas</p>
-          <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] leading-[1]" style={serif}>Antes de baixar</h2>
+          <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] leading-none" style={serif}>Antes de baixar</h2>
           <div className="mt-6 border-t" style={{ borderColor: line }}>
             {FAQ.map((f) => <Accordion key={f.q} {...f} />)}
           </div>
@@ -197,8 +197,8 @@ const Download = () => {
       {/* fechamento */}
       {platform !== "ios" && (
         <section className="px-5 pb-24 md:px-10">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-6 py-16 text-center md:py-24" style={{ background: DEEP }}>
-            <h2 className="mx-auto max-w-3xl text-[clamp(2.2rem,5vw,4.4rem)] leading-[1] tracking-[-0.02em]" style={serif}>
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-4xl px-6 py-16 text-center md:py-24" style={{ background: DEEP }}>
+            <h2 className="mx-auto max-w-3xl text-[clamp(2.2rem,5vw,4.4rem)] leading-none tracking-[-0.02em]" style={serif}>
               A próxima cobrança <i style={{ color: MINT }}>não vai</i> te pegar de surpresa.
             </h2>
             <div className="mt-10 flex justify-center"><ApkButton /></div>

@@ -274,7 +274,7 @@ function TotalPill({ label, value, icon, tone }: { label: string; value: number;
     emerald: "from-card to-card text-primary",
   }[tone];
   return (
-    <div className={`p-3 rounded-xl bg-gradient-to-br ${toneClass} border`}>
+    <div className={`p-3 rounded-xl bg-linear-to-br ${toneClass} border`}>
       <div className="flex items-center gap-2 text-xs opacity-80">{icon}<span>{label}</span></div>
       <p className="text-xl font-bold mt-1">{(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
     </div>

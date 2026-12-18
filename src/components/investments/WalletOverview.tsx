@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Loader2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Loader2, Plus, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { brl, investedOf, pct, typeInfo, type Valued } from "@/lib/investments";
 import { usePortfolioHistory } from "@/hooks/usePortfolioHistory";
@@ -16,8 +16,11 @@ const short = (n: number) =>
 type Summary = { invested: number; current: number; result: number; resultPct: number; byType: { type: string; value: number }[] };
 
 /** Painel visual da carteira: patrimônio, hoje, evolução em 30 dias, distribuição, destaques e resultado por ativo. */
-export const WalletOverview = ({ items, sum, live, demoHistory }: {
+export const WalletOverview = ({ items, sum, live, demoHistory, onAdd, refresh }: {
   items: Valued[]; sum: Summary; live: boolean; demoHistory?: { t: number; v: number }[];
+  onAdd?: () => void;
+  /** Atualizar cotações: hora da última e se está buscando. */
+  refresh?: { at: string | null; busy: boolean; run: () => void };
 }) => {
   const hist = usePortfolioHistory(items, live && !demoHistory);
   const points = demoHistory ?? hist.points;
@@ -35,11 +38,13 @@ export const WalletOverview = ({ items, sum, live, demoHistory }: {
   }, [items]);
 
   const perf = useMemo(() => items
-    .map((i) => { const inv = investedOf(i); return { id: i.id, name: i.ticker?.toUpperCase() && typeInfo(i.type).pricing === "market" ? i.ticker.toUpperCase() : i.name, inv, res: i.value - inv, pct: inv > 0 ? ((i.value - inv) / inv) * 100 : 0, type: i.type }; })
+    .map((i) => { const inv = investedOf(i); return { id: i.id, name: i.ticker?.toUpperCase() && typeInfo(i.type).pricing === "market" ? i.ticker.toUpperCase() : i.name, inv, res: i.value - inv, pct: inv > 0 ? ((i.value - inv) / inv) * 100 : 0, type: i.type, logo: i.quote?.logo ?? null }; })
     .filter((p) => p.inv > 0)
     .sort((a, b) => b.pct - a.pct), [items]);
-  const best = perf[0], worst = perf.length > 1 ? perf[perf.length - 1] : null;
-  const bars = [...perf].sort((a, b) => Math.abs(b.res) - Math.abs(a.res)).slice(0, 8).sort((a, b) => b.res - a.res);
+  // Comparar só faz sentido com 2 ou mais ativos e algum resultado diferente de zero.
+  const compare = perf.length >= 2 && perf.some((p) => Math.abs(p.res) >= 0.01);
+  const best = compare ? perf[0] : null, worst = compare ? perf[perf.length - 1] : null;
+  const bars = compare ? [...perf].sort((a, b) => Math.abs(b.res) - Math.abs(a.res)).slice(0, 8).sort((a, b) => b.res - a.res) : [];
 
   const period = points.length >= 2 ? points[points.length - 1].v - points[0].v : null;
   const periodPct = period != null && points[0].v > 0 ? (period / points[0].v) * 100 : null;
@@ -50,7 +55,25 @@ export const WalletOverview = ({ items, sum, live, demoHistory }: {
       {/* Patrimônio + evolução */}
       <div className="relative overflow-hidden rounded-[20px] bg-card p-6 lg:col-span-2">
         <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: up ? MINT : RED }} />
-        <p className="text-sm text-muted-foreground">Patrimônio investido</p>
+        <div className="relative flex items-start justify-between gap-3">
+          <p className="text-sm text-muted-foreground">Patrimônio investido</p>
+          <div className="flex items-center gap-1.5">
+            {refresh && (
+              <button type="button" onClick={refresh.run} disabled={refresh.busy}
+                title={refresh.at ? `Cotações de ${new Date(refresh.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Toque para atualizar.` : "Atualizar cotações"}
+                className="grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground disabled:opacity-60"
+                aria-label="Atualizar cotações">
+                <RefreshCw className={cn("h-4 w-4", refresh.busy && "animate-spin")} />
+              </button>
+            )}
+            {onAdd && (
+              <button type="button" onClick={onAdd}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold" style={{ background: MINT, color: "#0B100E" }}>
+                <Plus className="h-4 w-4" />Novo
+              </button>
+            )}
+          </div>
+        </div>
         <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">{brl(sum.current)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Chip up={up} label={`${up ? "+" : "−"}${brl(Math.abs(sum.result))} (${pct(sum.resultPct)}) desde a compra`} />
@@ -124,8 +147,8 @@ export const WalletOverview = ({ items, sum, live, demoHistory }: {
       {/* Destaques */}
       {best && (
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-1 lg:grid-cols-1">
-          <Highlight title="Maior alta" p={best} />
-          {worst && worst.id !== best.id && <Highlight title="Maior queda" p={worst} />}
+          <Highlight title="Melhor resultado" p={best} />
+          {worst && worst.id !== best.id && <Highlight title="Pior resultado" p={worst} />}
         </div>
       )}
 
@@ -158,13 +181,26 @@ const Chip = ({ up, label }: { up: boolean; label: string }) => (
   </span>
 );
 
-const Highlight = ({ title, p }: { title: string; p: { name: string; res: number; pct: number; type: string } }) => {
+const Mark = ({ name, logo, type }: { name: string; logo: string | null; type: string }) => {
+  const [broken, setBroken] = useState(false);
+  if (logo && !broken && !/BRAPI\.svg$/i.test(logo)) {
+    return <img src={logo} alt="" onError={() => setBroken(true)} className="h-10 w-10 shrink-0 rounded-xl bg-secondary object-contain p-1" />;
+  }
+  return (
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-xs font-bold" style={{ color: typeInfo(type).color }}>
+      {name.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "•"}
+    </span>
+  );
+};
+
+const Highlight = ({ title, p }: { title: string; p: { name: string; res: number; pct: number; type: string; logo: string | null } }) => {
   const up = p.res >= 0;
   return (
     <div className="rounded-[20px] bg-card p-5">
-      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{title} <span className="normal-case tracking-normal">desde a compra</span></p>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <div className="min-w-0">
+        <Mark name={p.name} logo={p.logo} type={p.type} />
+        <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{p.name}</p>
           <p className="text-xs text-muted-foreground">{typeInfo(p.type).label}</p>
         </div>

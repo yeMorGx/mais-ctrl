@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketData } from "@/hooks/useMarketData";
@@ -8,6 +8,7 @@ import { useLiveCrypto } from "@/hooks/useLiveCrypto";
 import { WalletOverview } from "./WalletOverview";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import {
   binancePair, brl, investedOf, pct, summarize, typeInfo, valueOf, INVESTMENT_TYPES, WATCH_CRYPTO, WATCH_STOCKS,
@@ -115,37 +116,19 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
     qc.invalidateQueries({ queryKey });
   };
 
-  const idx = marketData?.indices;
   const lastQuote = valued.map((v) => v.quote?.updatedAt).filter(Boolean).sort().pop();
+  const add = () => { setEditing(null); setOpen(true); };
+  const notice = !live ? "Cotações automáticas do +Invest fazem parte do Premium. Os valores abaixo são os que você digitou."
+    : market.isError ? "Não deu para buscar as cotações agora. Mostrando os últimos valores digitados." : null;
 
   return (
     <div className="space-y-6">
       {/* Painel visual */}
-      {items.length > 0 && <WalletOverview items={valued} sum={sum} live={live} demoHistory={demo?.history} />}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          {idx?.cdi != null && <span>CDI {idx.cdi.toLocaleString("pt-BR")}% a.a.</span>}
-          {idx?.selic != null && <span>Selic {idx.selic.toLocaleString("pt-BR")}% a.a.</span>}
-          {idx?.ipca12m != null && <span>IPCA 12 meses {idx.ipca12m.toLocaleString("pt-BR")}%</span>}
-          {!live && <span>Cotações automáticas do +Invest fazem parte do Premium. Os valores abaixo são os que você digitou.</span>}
-          {live && market.isError && <span className="text-warning">Não deu para buscar as cotações agora. Mostrando os últimos valores digitados.</span>}
-          {live && marketData && marketData.brapiToken === false && <span className="text-warning">Cotação de ações ainda sem chave da brapi: só PETR4, VALE3, ITUB4 e MGLU3 atualizam.</span>}
-        </div>
-        <div className="flex items-center gap-2">
-          {live && !demo && (
-            <Button variant="ghost" size="sm" className="rounded-full text-muted-foreground" disabled={market.isFetching}
-              onClick={() => market.refetch()}>
-              <RefreshCw className={cn("mr-1.5 h-3.5 w-3.5", market.isFetching && "animate-spin")} />
-              {lastQuote ? `Cotações de ${new Date(lastQuote).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "Atualizar"}
-            </Button>
-          )}
-          <Button className="h-10 rounded-full px-5 font-semibold" style={{ background: "#1FD18A", color: "#0B100E" }}
-            onClick={() => { setEditing(null); setOpen(true); }}>
-            <Plus className="mr-2 h-4 w-4" />Novo investimento
-          </Button>
-        </div>
-      </div>
+      {items.length > 0 && (
+        <WalletOverview items={valued} sum={sum} live={live} demoHistory={demo?.history} onAdd={add}
+          refresh={live && !demo ? { at: lastQuote ?? null, busy: market.isFetching, run: () => market.refetch() } : undefined} />
+      )}
+      {notice && <p className="text-xs text-warning">{notice}</p>}
 
       {/* Lista */}
       {isLoading && !demo ? (
@@ -154,12 +137,15 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
         <div className="rounded-[20px] bg-card p-8 text-center">
           <p className="font-medium">Nenhum investimento ainda</p>
           <p className="mt-1 text-sm text-muted-foreground">Cadastre ações, FIIs, cripto, CDB, Tesouro ou o que tiver guardado.</p>
+          <Button className="mt-5 h-10 rounded-full px-5 font-semibold" style={{ background: "#1FD18A", color: "#0B100E" }} onClick={add}>
+            <Plus className="mr-2 h-4 w-4" />Novo investimento
+          </Button>
         </div>
       ) : (
         <div className="space-y-6">
           {groups.map(([type, list]) => (
             <div key={type} className="rounded-[20px] bg-card p-2">
-              <div className="flex items-center justify-between px-4 pb-1 pt-3">
+              <div className="grid grid-cols-[1fr_auto_2rem] items-center gap-3 px-3 pb-1 pt-3">
                 <span className="flex items-center gap-2 text-sm font-semibold">
                   {typeInfo(type).label}
                   {type === "cripto" && live && connected && (
@@ -168,7 +154,8 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
                     </span>
                   )}
                 </span>
-                <span className="text-sm text-muted-foreground">{brl(list.reduce((s, i) => s + i.value, 0))}</span>
+                <span className="text-right text-sm text-muted-foreground tabular-nums">{brl(list.reduce((s, i) => s + i.value, 0))}</span>
+                <span aria-hidden />
               </div>
               <ul>
                 {list.map((i) => (
@@ -230,9 +217,10 @@ const Row = ({ item, onEdit, onDelete, onOpen }: { item: Valued; onEdit: () => v
   })();
 
   return (
-    <li className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-secondary/60">
+    <li className="grid grid-cols-[1fr_auto_2rem] items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-secondary/60">
+      <div className={cn("flex min-w-0 items-center gap-3", onOpen && "cursor-pointer")} onClick={onOpen} role={onOpen ? "link" : undefined}>
       <Logo item={item} />
-      <div className={cn("min-w-0 flex-1", onOpen && "cursor-pointer")} onClick={onOpen} role={onOpen ? "link" : undefined}>
+      <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{item.name}</p>
         <p className="truncate text-xs text-muted-foreground">
           {detail}
@@ -242,18 +230,24 @@ const Row = ({ item, onEdit, onDelete, onOpen }: { item: Valued; onEdit: () => v
           )}
         </p>
       </div>
+      </div>
       <div className="text-right">
-        <p className="font-semibold">{brl(item.value)}</p>
+        <p className="font-semibold tabular-nums">{brl(item.value)}</p>
         {invested > 0 && (
           <p className={cn("text-xs", result > 0 ? "text-primary" : result < 0 ? "text-destructive" : "text-muted-foreground")}>
             {pct(resultPct)}
           </p>
         )}
       </div>
-      <div className="flex shrink-0 gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onEdit} aria-label={`Editar ${item.name}`}><Pencil className="h-4 w-4 text-primary" /></Button>
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onDelete} aria-label={`Excluir ${item.name}`}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={`Opções de ${item.name}`}><MoreHorizontal className="h-4 w-4" /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={onEdit} className="cursor-pointer"><Pencil className="mr-2 h-4 w-4" />Editar</DropdownMenuItem>
+          <DropdownMenuItem onClick={onDelete} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />Excluir</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </li>
   );
 };

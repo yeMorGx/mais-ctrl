@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DateInput } from "@/components/hero/DateInput";
-import { brl, CRYPTO_IDS, INVESTMENT_TYPES, RATE_MODES, typeInfo, type Investment, type RateMode } from "@/lib/investments";
+import { binancePair, brl, CRYPTO_IDS, INVESTMENT_TYPES, RATE_MODES, typeInfo, type Investment, type RateMode } from "@/lib/investments";
 
 export type InvestmentDraft = Omit<Investment, "id" | "notes">;
 
@@ -17,6 +18,26 @@ type Form = {
 const blank: Form = {
   type: "acao", name: "", institution: "", ticker: "", quantity: "", avg_price: "",
   invested: "", current: "", rate_mode: "cdi", rate_value: "", start_date: "", maturity_date: "",
+};
+
+/** Cotação de hoje: Binance para cripto conhecida, senão a função market-quotes (ações/FIIs/ETFs/BDRs e outras criptos). */
+const fetchPrice = async (kind: "market" | "crypto", ticker: string): Promise<number | null> => {
+  try {
+    if (kind === "crypto") {
+      const pair = binancePair(ticker);
+      if (pair) {
+        const r = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${pair}`);
+        const p = r.ok ? Number((await r.json())?.price) : NaN;
+        if (Number.isFinite(p)) return p;
+      }
+    }
+    const body = kind === "crypto" ? { cryptos: [ticker] } : { stocks: [ticker] };
+    const { data } = await supabase.functions.invoke("market-quotes", { body });
+    const q = data?.quotes?.[kind === "crypto" ? `crypto:${ticker}` : `stock:${ticker}`];
+    return typeof q?.price === "number" ? q.price : null;
+  } catch {
+    return null;
+  }
 };
 
 const num = (s: string) => {
@@ -35,9 +56,13 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
   const [f, setF] = useState<Form>(blank);
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<Form>) => setF((x) => ({ ...x, ...patch }));
+  // Preço de hoje do código digitado. Preenche o preço médio enquanto a pessoa não digitar outro.
+  const [today, setToday] = useState<{ ticker: string; price: number | null; loading: boolean } | null>(null);
+  const autoPm = useRef<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    autoPm.current = null;
     setF(initial ? {
       type: initial.type, name: initial.name, institution: initial.institution ?? "", ticker: initial.ticker ?? "",
       quantity: initial.quantity != null ? String(initial.quantity) : "", avg_price: initial.avg_price != null ? String(initial.avg_price) : "",
@@ -53,6 +78,31 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
   const q = num(f.quantity), pm = num(f.avg_price);
   const marketInvested = q != null && pm != null ? q * pm : null;
   const cryptoKnown = CRYPTO_IDS.some((c) => c.id === f.ticker);
+
+  useEffect(() => {
+    if (!open || initial || !isMarket) { setToday(null); return; }
+    const t = pricing === "market" ? f.ticker.trim().toUpperCase() : f.ticker.trim().toLowerCase();
+    const ok = pricing === "market" ? /^[A-Z0-9]{4,12}$/.test(t) && /\d$/.test(t) : t.length >= 2;
+    if (!ok) { setToday(null); return; }
+    let alive = true;
+    setToday({ ticker: t, price: null, loading: true });
+    const timer = window.setTimeout(async () => {
+      const price = await fetchPrice(pricing as "market" | "crypto", t);
+      if (!alive) return;
+      setToday({ ticker: t, price, loading: false });
+      if (price != null) {
+        setF((x) => {
+          // Só troca se o campo está vazio ou ainda com o valor que nós mesmos pusemos.
+          if (x.avg_price !== "" && x.avg_price !== autoPm.current) return x;
+          const v = String(Math.round(price * (price < 1 ? 1e6 : 100)) / (price < 1 ? 1e6 : 100));
+          autoPm.current = v;
+          return { ...x, avg_price: v };
+        });
+      }
+    }, 500);
+    return () => { alive = false; window.clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initial, f.ticker, f.type]);
 
   const valid = (() => {
     if (isMarket) return !!f.ticker.trim() && q != null && q > 0 && pm != null && pm >= 0;
@@ -141,9 +191,12 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
                 <Label htmlFor="inv-pm">Preço médio (R$)</Label>
                 <Input id="inv-pm" type="number" step="any" min="0" placeholder="por unidade" value={f.avg_price} onChange={(e) => set({ avg_price: e.target.value })} />
               </div>
-              {marketInvested != null && (
-                <p className="col-span-2 text-xs text-muted-foreground">Total investido: {brl(marketInvested)}</p>
-              )}
+              <p className="col-span-2 text-xs text-muted-foreground">
+                {today?.loading ? "Buscando a cotação de hoje…"
+                  : today && today.price != null ? <>Cotação de hoje: {brl(today.price)}{f.avg_price === autoPm.current ? " (já preenchida; troque se você pagou outro valor)" : <> · <button type="button" className="font-medium text-primary" onClick={() => { const v = String(today.price); autoPm.current = v; set({ avg_price: v }); }}>usar</button></>}</>
+                  : today && !today.loading ? "Não achamos a cotação desse código. Informe o preço que você pagou." : null}
+                {marketInvested != null && <span className="block">Total investido: {brl(marketInvested)}</span>}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">

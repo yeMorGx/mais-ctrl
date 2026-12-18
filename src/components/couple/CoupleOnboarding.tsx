@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Heart, Copy, Mail, Loader2, Check } from "lucide-react";
 import { publicOrigin } from "@/lib/native";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { CORAL, FloatingHearts, InviteCard, TwoHearts } from "./CoupleLove";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +28,18 @@ export const CoupleOnboarding = ({ couple }: Props) => {
   const [inviteeEmail, setInviteeEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Nome e foto de quem está criando, para o par de avatares
+  const { data: me } = useQuery({
+    queryKey: ["couple-me", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("full_name, avatar_url").eq("id", user!.id).maybeSingle();
+      return data;
+    },
+    enabled: !!user,
+  });
+  const myName = me?.full_name || user?.email?.split("@")[0] || "Você";
+  const firstName = myName.split(" ")[0];
 
   const { data: invite } = useQuery({
     queryKey: ["couple-invite", couple?.id],
@@ -103,81 +116,94 @@ export const CoupleOnboarding = ({ couple }: Props) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const shell = (children: React.ReactNode) => (
+    <div className="relative mx-auto max-w-xl overflow-hidden rounded-[2rem] bg-card animate-fade-in">
+      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(120% 70% at 50% 0%, ${CORAL}1f, transparent 60%)` }} />
+      <FloatingHearts />
+      <div className="relative space-y-6 px-6 pb-7 pt-8 sm:px-10">{children}</div>
+    </div>
+  );
+
   if (!couple) {
-    return (
-      <Card className="mx-auto max-w-xl animate-fade-in border-border bg-card">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-linear-to-br from-primary to-primary shadow-lg">
-            <Heart className="h-7 w-7 fill-primary-foreground text-primary-foreground" />
-          </div>
-          <CardTitle className="text-2xl">Crie seu espaço +2</CardTitle>
-          <CardDescription>Mais controle para dois — organize as finanças com quem você ama.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>Nome do casal</Label>
-            <Input
-              placeholder="Ex.: Gabriel & Maria"
-              value={coupleName}
-              onChange={(e) => setCoupleName(e.target.value)}
-            />
-          </div>
-          <Button
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 hover:opacity-90"
-            disabled={!coupleName.trim() || create.isPending}
-            onClick={() => create.mutate(coupleName.trim())}
-          >
-            {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Começar"}
+    const name = coupleName.trim();
+    const closeness = Math.min(name.length / 10, 1);
+    return shell(
+      <>
+        <TwoHearts me={{ name: myName, avatarUrl: me?.avatar_url }} closeness={closeness} />
+        <div className="text-center">
+          <h2 className="text-2xl font-semibold tracking-tight">Um espaço só de vocês dois</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">Contas da casa, metas e sonhos do casal no mesmo lugar, cada um com a sua parte.</p>
+        </div>
+        <InviteCard
+          title={name}
+          placeholder={`${firstName} & ...`}
+          footer={`desde ${format(new Date(), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}`}
+        />
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name && !create.isPending) create.mutate(name);
+          }}
+        >
+          <label htmlFor="couple-name" className="text-sm font-medium">Como vocês querem se chamar?</label>
+          <Input
+            id="couple-name"
+            placeholder={`Ex.: ${firstName} & Maria`}
+            value={coupleName}
+            maxLength={60}
+            onChange={(e) => setCoupleName(e.target.value)}
+            className="h-12 text-base"
+          />
+          <Button type="submit" className="h-12 w-full text-base" disabled={!name || create.isPending}>
+            {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Criar nosso espaço <Heart className="ml-1 h-4 w-4" fill="currentColor" /></>}
           </Button>
-        </CardContent>
-      </Card>
+        </form>
+      </>,
     );
   }
 
-  // Couple exists, but pending partner
+  // Espaço criado, esperando o par aceitar
   if (couple.status === "pending") {
-    return (
-      <Card className="mx-auto max-w-xl animate-fade-in border-destructive/20">
-        <CardHeader>
-          <div className="mb-2 flex items-center gap-2">
-            <Heart className="h-5 w-5 fill-destructive text-destructive" />
-            <CardTitle>Convide seu par</CardTitle>
+    return shell(
+      <>
+        <TwoHearts me={{ name: myName, avatarUrl: me?.avatar_url }} closeness={0.55} />
+        <InviteCard
+          title={couple.couple_name}
+          placeholder=""
+          footer={<span>falta só o seu par aceitar</span>}
+        />
+        <div className="space-y-2">
+          <label htmlFor="partner-email" className="text-sm font-medium">E-mail de quem você quer chamar</label>
+          <div className="flex gap-2">
+            <Input
+              id="partner-email"
+              type="email"
+              placeholder="par@exemplo.com"
+              value={inviteeEmail}
+              onChange={(e) => setInviteeEmail(e.target.value)}
+              className="h-12"
+            />
+            <Button onClick={sendInvite} disabled={sending} className="h-12 px-5">
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Mail className="mr-1.5 h-4 w-4" />Enviar</>}
+            </Button>
           </div>
-          <CardDescription>
-            O espaço <strong>{couple.couple_name}</strong> está aguardando alguém para completar. Envie o convite.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>E-mail do parceiro(a)</Label>
+        </div>
+        {invite && (
+          <div className="space-y-2 rounded-2xl bg-secondary/60 p-3">
+            <p className="text-xs text-muted-foreground">Ou mande o link direto:</p>
             <div className="flex gap-2">
-              <Input
-                type="email"
-                placeholder="par@exemplo.com"
-                value={inviteeEmail}
-                onChange={(e) => setInviteeEmail(e.target.value)}
-              />
-              <Button onClick={sendInvite} disabled={sending} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+              <Input value={inviteLink} readOnly className="text-xs" />
+              <Button variant="outline" size="icon" onClick={copyLink} aria-label="Copiar link">
+                {copied ? <Check className="h-4 w-4" style={{ color: CORAL }} /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
           </div>
-          {invite && (
-            <div className="space-y-2 rounded-lg border bg-muted/40 p-3">
-              <Label className="text-xs text-muted-foreground">Ou compartilhe o link direto:</Label>
-              <div className="flex gap-2">
-                <Input value={inviteLink} readOnly className="text-xs" />
-                <Button variant="outline" size="icon" onClick={copyLink}>
-                  {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
-                </Button>
-              </div>
-            </div>
-          )}
-          <p className="text-xs text-muted-foreground">
-            Enquanto aguarda, você já pode começar a cadastrar seus dados — tudo será compartilhado assim que aceito.
-          </p>
-        </CardContent>
-      </Card>
+        )}
+        <p className="text-center text-xs text-muted-foreground">
+          Enquanto espera, você já pode cadastrar as contas do casal. Tudo aparece para o seu par assim que o convite for aceito.
+        </p>
+      </>,
     );
   }
 

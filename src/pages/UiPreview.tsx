@@ -7,6 +7,7 @@ import { DateInput } from "@/components/hero/DateInput";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Input } from "@/components/ui/input";
+import { CoupleOnboarding } from "@/components/couple/CoupleOnboarding";
 
 const ds = (d: number) => {
   const x = new Date(); x.setDate(x.getDate() + d);
@@ -46,6 +47,9 @@ export default function UiPreview() {
     <div className="min-h-screen bg-background p-6 text-foreground">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <CoupleOnboarding couple={null} />
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        <CoupleOnboarding couple={{ id: "c1", couple_name: "Ana & Bruno", status: "pending" } as any} />
         <div className="grid gap-4 rounded-3xl bg-card p-5 sm:grid-cols-3">
           <div className="space-y-2"><p className="text-sm">Data</p><DateInput value={date} onChange={(e) => setDate(e.target.value)} /><p className="text-xs text-muted-foreground">{date}</p></div>
           <div className="space-y-2"><p className="text-sm">Frequência</p><HeroSelect value={freq} onChange={setFreq} options={[{ value: "monthly", label: "Mensal" }, { value: "yearly", label: "Anual" }]} /></div>

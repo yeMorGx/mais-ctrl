@@ -72,7 +72,7 @@ const Pricing = () => {
     <ul className="mt-4 space-y-2 border-t border-border pt-4 text-[13px] leading-snug">
       {premiumFeatures.map((feature) => (
         <li key={feature} className="flex items-start gap-2.5">
-          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--deep))]" />
           <span>{feature}</span>
         </li>
       ))}
@@ -91,7 +91,7 @@ const Pricing = () => {
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">{o.name}</p>
         {o.tag && (
-          <span className="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+          <span className="whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">
             {o.tag}
           </span>
         )}
@@ -153,12 +153,12 @@ const Pricing = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-hero">
+    <div className="pricing-theme min-h-screen bg-background text-foreground">
       <DashboardHeader />
 
       <main className="mx-auto w-full max-w-3xl overflow-x-clip px-5 pb-28 pt-14 md:px-10 md:pt-20" style={sans}>
         <header className="text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-primary">Premium</p>
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[hsl(var(--deep))]">Premium</p>
           <h1 className="mt-4 text-[clamp(2.4rem,7vw,4.6rem)] leading-[1] tracking-[-0.02em]" style={serif}>
             Escolha seu plano
           </h1>
@@ -217,7 +217,7 @@ const Pricing = () => {
                 "Acesso completo por 3 dias",
               ].map((t) => (
                 <li key={t} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--deep))]" />
                   <span>{t}</span>
                 </li>
               ))}

@@ -430,6 +430,55 @@ All colors MUST be HSL.
   }
 }
 
+/* ══ /pricing: paleta da landing (chapters.tsx), tema escuro ══
+   Página externa: INK #0B100E, PAPER #F4F1EA, MINT #1FD18A,
+   em HSL. Vale só dentro de .pricing-theme e não muda o :root,
+   que ainda serve /support, /changelog e /affiliates. --deep é a
+   cor de destaque legível no fundo (aqui MINT). */
+.pricing-theme {
+  color-scheme: dark;
+  --background: 156 19% 5%;
+  --foreground: 42 31% 94%;
+  --card: 156 12% 8%;
+  --card-foreground: 42 31% 94%;
+  --popover: 156 12% 8%;
+  --popover-foreground: 42 31% 94%;
+  --primary: 156 74% 47%;
+  --primary-foreground: 156 19% 5%;
+  --primary-glow: 156 74% 58%;
+  --secondary: 156 9% 12%;
+  --secondary-foreground: 42 31% 94%;
+  --muted: 156 9% 12%;
+  --muted-foreground: 42 8% 64%;
+  --accent: 156 74% 47%;
+  --accent-foreground: 156 19% 5%;
+  --border: 156 8% 16%;
+  --input: 156 8% 16%;
+  --ring: 156 74% 47%;
+  --deep: 156 74% 47%;
+  --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.4), 0 18px 50px -30px hsl(0 0% 0% / 0.7);
+  --shadow-elegant: 0 40px 90px -40px hsl(156 74% 47% / 0.28), 0 10px 30px -18px hsl(0 0% 0% / 0.7);
+}
+
+/* a logo do topo fica clara, com ou sem .dark no <html> */
+.pricing-theme img[src="/assets/logo.svg"] {
+  filter: brightness(0) invert(1) !important;
+}
+
+/* flat: nenhum card com borda nem sombra; o da frente se destaca
+   só por ser uma superfície mais clara */
+.pricing-theme .car-card {
+  border: none;
+  box-shadow: none;
+  transition: background-color 0.25s ease;
+}
+
+.pricing-theme .car-slot[data-front="true"] .car-card {
+  --card: 156 9% 13%;
+  border: none;
+  box-shadow: none;
+}
+
 /* Additional ornate details */
 .premium-avatar-frame .avatar {
   position: relative;

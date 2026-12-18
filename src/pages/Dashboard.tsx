@@ -33,6 +33,7 @@ import { useAffiliate } from "@/hooks/useAffiliate";
 import { CoupleSpace } from "@/components/couple/CoupleSpace";
 import { Logo } from "@/components/Logo";
 import { SuccessAnimation } from "@/components/SuccessAnimation";
+import { PlanTicketGate } from "@/components/dashboard/PlanTicketGate";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -426,6 +427,17 @@ const Dashboard = () => {
   return (
     <>
       <SuccessAnimation show={showSuccessAnimation} onComplete={() => setShowSuccessAnimation(false)} />
+      {user && (
+        <PlanTicketGate
+          userId={user.id}
+          plan={isPremium ? (isLifetime ? "lifetime" : userSubscription?.plan) : null}
+          subscriptionKey={userSubscription?.stripe_subscription_id}
+          ticketId={userSubscription?.id}
+          endDate={userSubscription?.current_period_end}
+          name={dashProfile?.full_name || user.email?.split("@")[0] || ""}
+          blocked={showSuccessAnimation}
+        />
+      )}
       <AppShell
         section={section}
         space={space}

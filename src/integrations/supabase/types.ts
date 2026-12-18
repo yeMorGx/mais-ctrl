@@ -1387,6 +1387,24 @@ export type Database = {
           },
         ]
       }
+      plan_ticket_seen: {
+        Row: {
+          seen_at: string
+          signature: string
+          user_id: string
+        }
+        Insert: {
+          seen_at?: string
+          signature: string
+          user_id: string
+        }
+        Update: {
+          seen_at?: string
+          signature?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

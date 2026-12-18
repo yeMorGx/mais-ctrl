@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowRight, Check, Scissors } from "lucide-react";
 import TearTicket from "@/components/reactbits/TearTicket";
 import { LogoMark } from "@/components/Logo";
+import { supabase } from "@/integrations/supabase/client";
 
 /* ══ Ticket de plano ativado ═══════════════════════════════
    Toda vez que a conta passa a ter um plano pago (comprado no
@@ -10,10 +11,11 @@ import { LogoMark } from "@/components/Logo";
    painel. Ele só sai quando a pessoa rasga o canhoto: aí vira
    "Plano ativado" e ela segue para o painel.
 
-   "Já viu" fica guardado por plano + assinatura do Stripe, então
-   o ticket volta se o plano mudar (ex.: Premium → vitalício) ou
-   se a pessoa assinar de novo depois de cancelar. Fica neste
-   aparelho (localStorage) até existir um campo no banco. */
+   "Já viu" fica no banco (tabela plan_ticket_seen, uma linha por
+   conta) com plano + assinatura do Stripe, então o ticket volta
+   se o plano mudar (ex.: Premium → vitalício) ou se a pessoa
+   assinar de novo depois de cancelar. O localStorage é só cópia
+   de reserva, caso o banco não responda. */
 
 const INK = "#0B100E";
 const PAPER = "#F4F1EA";
@@ -45,19 +47,44 @@ const storageKey = (userId: string) => `ctrl.planTicket.${userId}`;
 export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDate, name, blocked }: Props) {
   const paid = !!plan && plan !== "free";
   const signature = paid ? `${plan}:${subscriptionKey || "sem-stripe"}` : null;
-  const [seen, setSeen] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(storageKey(userId));
-    } catch {
-      return null;
-    }
-  });
+  const [seen, setSeen] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [torn, setTorn] = useState(false);
   const [closed, setClosed] = useState(false);
   const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.innerWidth < 600);
   const root = useRef<HTMLDivElement | null>(null);
 
-  const open = !!signature && signature !== seen && !closed && !blocked;
+  /* lê o que já foi rasgado: do banco, ou do aparelho se o banco falhar */
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      let value: string | null = null;
+      try {
+        const { data, error } = await supabase
+          .from("plan_ticket_seen")
+          .select("signature")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (error) throw error;
+        value = data?.signature ?? null;
+      } catch {
+        try {
+          value = localStorage.getItem(storageKey(userId));
+        } catch {
+          value = null;
+        }
+      }
+      if (alive) {
+        setSeen(value);
+        setLoaded(true);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
+
+  const open = loaded && !!signature && signature !== seen && !closed && !blocked;
   const visible = open || (torn && !closed);
 
   useEffect(() => {
@@ -90,6 +117,13 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
     }
     setSeen(signature);
     setTorn(true);
+    /* grava no banco; se falhar, o aparelho já lembra */
+    void supabase
+      .from("plan_ticket_seen")
+      .upsert({ user_id: userId, signature, seen_at: new Date().toISOString() }, { onConflict: "user_id" })
+      .then(({ error }) => {
+        if (error) console.warn("plan_ticket_seen: não gravou", error.message);
+      });
   };
 
   const planName = PLAN_NAME[plan ?? ""] ?? "Plano pago";

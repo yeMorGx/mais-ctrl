@@ -422,7 +422,7 @@ export const AdminAffiliates = () => {
           </CardContent>
         </Card>
 
-        <Card className={stats.pendingPayouts > 0 ? "border-warning/50" : ""}>
+        <Card className={stats.pendingPayouts > 0 ? "border-transparent" : ""}>
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
               <div className="p-3 rounded-full bg-foreground/5">

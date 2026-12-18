@@ -291,7 +291,7 @@ export const ProfileTab = () => {
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className={isPremium ? 'border-primary/50 hover:border-primary' : ''}
+                className={isPremium ? 'border-transparent hover:border-primary' : ''}
               >
                 {uploading ? (
                   <>

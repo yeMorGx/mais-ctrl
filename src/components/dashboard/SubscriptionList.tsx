@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Share2, FlaskConical, Crown, Infinity as InfinityIcon } from "lucide-react";
+import { Share2, FlaskConical, Infinity as InfinityIcon } from "lucide-react";
+import { LogoMark } from "@/components/Logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -130,8 +131,8 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     return (
       <div className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl gap-4 bg-card">
         <div className="flex items-center gap-4 flex-1">
-          <div className="bg-gradient-primary w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-            <Crown className="w-6 h-6 text-primary-foreground" />
+          <div className="bg-secondary w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+            <LogoMark className="h-7 w-7" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -140,7 +141,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                 {statusLabel}
               </Badge>
               {premiumPlan.isLifetime && (
-                <Badge variant="outline" className="text-xs flex items-center gap-1 border-primary/40">
+                <Badge variant="outline" className="text-xs flex items-center gap-1 border-transparent">
                   <InfinityIcon className="w-3 h-3" />
                   Vitalícia
                 </Badge>
@@ -151,7 +152,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         </div>
         <div className="flex items-center justify-end gap-3">
           {onViewPlan && (
-            <Button variant="outline" size="sm" className="border-primary/40" onClick={onViewPlan}>
+            <Button variant="outline" size="sm" className="border-transparent" onClick={onViewPlan}>
               Ver plano
             </Button>
           )}
@@ -162,7 +163,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
   if (subscriptions.length === 0 && !premiumPlan) {
     return (
-      <Card className="border-border">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-primary" />
@@ -263,7 +264,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
   const totalCount = subscriptions.length + (premiumPlan ? 1 : 0);
 
   return (
-    <Card className="border-border">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CreditCard className="w-5 h-5 text-primary" />
@@ -290,7 +291,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
             return (
               <div
                 key={sub.id}
-                className={`flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:shadow-md transition-all gap-4 ${isOnTrial ? 'border-warning/50 bg-warning/5' : 'border-border'}`}
+                className={`flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg hover:shadow-md transition-all gap-4 ${isOnTrial ? 'border-transparent bg-warning/5' : 'border-border'}`}
               >
                 <div className="flex items-center gap-4 flex-1">
                   {useBrandImage ? (
@@ -312,7 +313,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold truncate">{sub.name}</h4>
                       {isOnTrial && (
-                        <Badge className="text-xs flex items-center gap-1 bg-warning/15 text-warning dark:text-warning border border-warning/30 hover:bg-warning/20">
+                        <Badge className="text-xs flex items-center gap-1 bg-warning/15 text-warning dark:text-warning border border-transparent hover:bg-warning/20">
                           <FlaskConical className="w-3 h-3" />
                           Em teste{trialDaysLeft > 0 ? ` · ${trialDaysLeft}d` : ''}
                         </Badge>
@@ -347,7 +348,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
                   <div className="flex gap-2">
                     {isPaid ? (
-                      <Badge className="bg-primary/10 text-primary dark:text-primary border-primary/30 hover:bg-primary/20">
+                      <Badge className="bg-primary/10 text-primary dark:text-primary border-transparent hover:bg-primary/20">
                         <CheckCircle2 className="h-3 w-3 mr-1" />
                         Paga
                       </Badge>

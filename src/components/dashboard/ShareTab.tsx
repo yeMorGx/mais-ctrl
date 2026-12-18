@@ -664,7 +664,7 @@ export const ShareTab = () => {
       })}
 
       {/* How It Works */}
-      <Card className="border-primary/10">
+      <Card className="border-transparent">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" />

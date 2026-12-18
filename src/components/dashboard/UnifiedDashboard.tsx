@@ -263,7 +263,7 @@ export const UnifiedDashboard = ({
               </div>
             </div>
             <Link to="/affiliate">
-              <Button variant="outline" className="border-primary/50 hover:bg-primary/10 group">
+              <Button variant="outline" className="border-transparent hover:bg-primary/10 group">
                 Quero ser afiliado
                 <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Button>

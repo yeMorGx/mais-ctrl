@@ -368,7 +368,7 @@ export const CtrlAIChat = () => {
             <ShieldCheck className="h-4 w-4 text-primary" />
             Status da conexão Open Finance
           </h3>
-          <Badge variant="outline" className="gap-1 border-primary/40 text-primary dark:text-primary">
+          <Badge variant="outline" className="gap-1 border-transparent text-primary dark:text-primary">
             <ShieldCheck className="h-3 w-3" /> Conexão real (bancos oficiais)
           </Badge>
         </div>

@@ -11,6 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import { brandSlugs, getBrandLogoUrl, getSubscriptionLogo } from "@/lib/subscriptionLogos";
 import { Check, ChevronsUpDown, ImageOff, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface Subscription {
   id: string;
@@ -277,10 +278,9 @@ export const EditSubscriptionDialog = ({
 
           <div className="space-y-2">
             <Label htmlFor="renewal-date">Data de renovação</Label>
-            <Input
+            <DateInput
               id="renewal-date"
               name="renewal-date"
-              type="date"
               defaultValue={subscription.renewal_date}
               required
             />

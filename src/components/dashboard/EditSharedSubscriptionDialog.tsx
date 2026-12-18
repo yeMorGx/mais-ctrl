@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Trash2, Equal } from "lucide-react";
 import { equalSplitCents } from "@/lib/shareSplit";
 import { Card } from "@/components/ui/card";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface Partner {
   id: string;
@@ -207,9 +208,8 @@ export const EditSharedSubscriptionDialog = ({
 
               <div className="space-y-2">
                 <Label htmlFor="edit-renewal-date">Data de Renovação</Label>
-                <Input
+                <DateInput
                   id="edit-renewal-date"
-                  type="date"
                   value={renewalDate}
                   onChange={(e) => setRenewalDate(e.target.value)}
                 />

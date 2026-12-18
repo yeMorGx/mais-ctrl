@@ -728,3 +728,41 @@ html.app-theme, .heroui-scope {
   --radius: 0.875rem;
   --scrollbar-thumb: hsl(0 0% 22%);
 }
+
+/* ---------- Controles do navegador dentro da plataforma ---------- */
+/* Campos de número sem as setinhas do navegador */
+html.app-theme input[type="number"]::-webkit-outer-spin-button,
+html.app-theme input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+html.app-theme input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+/* Barra de rolagem fina, no tom das superfícies */
+html.app-theme {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(0 0% 22%) transparent;
+}
+html.app-theme ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.app-theme ::-webkit-scrollbar-track { background: transparent; }
+html.app-theme ::-webkit-scrollbar-thumb {
+  background: hsl(0 0% 20%);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+html.app-theme ::-webkit-scrollbar-thumb:hover { background: hsl(0 0% 30%); background-clip: padding-box; }
+html.app-theme ::-webkit-scrollbar-corner { background: transparent; }
+/* Seleção de texto e foco no verde da marca */
+html.app-theme ::selection { background: rgb(31 209 138 / 0.28); color: inherit; }
+/* Autopreenchimento do navegador sem o fundo amarelo/azul */
+html.app-theme input:-webkit-autofill,
+html.app-theme input:-webkit-autofill:hover,
+html.app-theme input:-webkit-autofill:focus {
+  -webkit-text-fill-color: hsl(40 20% 95%);
+  -webkit-box-shadow: 0 0 0 1000px hsl(0 0% 11%) inset;
+  caret-color: hsl(40 20% 95%);
+  transition: background-color 9999s ease-in-out 0s;
+}

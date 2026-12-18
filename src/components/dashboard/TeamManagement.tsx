@@ -165,7 +165,7 @@ export const TeamManagement = () => {
     }
   };
 
-  const getRoleBadgeVariant = (role: string): "default" | "secondary" | "outline-solid" | "destructive" => {
+  const getRoleBadgeVariant = (role: string): "default" | "secondary" | "outline" | "destructive" => {
     switch (role) {
       case 'admin':
         return 'destructive';
@@ -174,11 +174,11 @@ export const TeamManagement = () => {
       case 'technology':
         return 'secondary';
       case 'marketing':
-        return 'outline-solid';
+        return 'outline';
       case 'management':
         return 'default';
       default:
-        return 'outline-solid';
+        return 'outline';
     }
   };
 

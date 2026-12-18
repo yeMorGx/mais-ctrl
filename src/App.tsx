@@ -25,6 +25,9 @@ import NotFound from "./pages/NotFound";
 import Download from "./pages/Download";
 import { NativeBridge } from "./components/NativeBridge";
 import { AppThemeScope } from "./components/AppThemeScope";
+import { I18nProvider } from "@heroui/react";
+import { ConfirmProvider } from "./components/hero/ConfirmDialog";
+import { AppContextMenu } from "./components/hero/AppContextMenu";
 
 const queryClient = new QueryClient();
 
@@ -32,9 +35,12 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <TooltipProvider>
+        <I18nProvider locale="pt-BR">
+        <ConfirmProvider>
         <BrowserRouter>
           <NativeBridge />
           <AppThemeScope />
+          <AppContextMenu />
           <DevelopmentBanner />
           <Toaster />
           <Sonner />
@@ -52,6 +58,7 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/share/invite/:subscriptionId" element={<ShareInvite />} />
             <Route path="/invite" element={<Invite />} />
+            <Route path="/convite/:token" element={<Invite />} />
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/affiliates" element={<Affiliates />} />
             <Route path="/affiliate" element={<Affiliate />} />
@@ -60,6 +67,8 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
+        </ConfirmProvider>
+        </I18nProvider>
       </TooltipProvider>
     </ThemeProvider>
   </QueryClientProvider>

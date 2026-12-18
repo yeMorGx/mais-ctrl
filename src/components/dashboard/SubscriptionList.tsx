@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import { toLocalDate } from "@/lib/dates";
 import { EditSubscriptionDialog } from "./EditSubscriptionDialog";
 import { EditSharedSubscriptionDialog } from "./EditSharedSubscriptionDialog";
+import { useConfirm } from "@/components/hero/ConfirmDialog";
 
 interface Subscription {
   id: string;
@@ -42,6 +43,7 @@ interface SubscriptionListProps {
 
 
 export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, premiumPlan = null, onViewPlan }: SubscriptionListProps) => {
+  const confirmDialog = useConfirm();
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingShared, setEditingShared] = useState<any | null>(null);
@@ -65,7 +67,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     setIsEditDialogOpen(true);
   };
   const handleDelete = async (id: string, name: string, isShared?: boolean) => {
-    const confirmed = window.confirm(`Tem certeza que deseja excluir "${name}"?`);
+    const confirmed = await confirmDialog({ title: `Excluir "${name}"?`, description: "Essa ação não pode ser desfeita.", confirmLabel: "Excluir" });
     if (!confirmed) return;
 
     // Extrair o UUID real removendo prefixos

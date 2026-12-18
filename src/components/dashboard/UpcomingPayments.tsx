@@ -1,12 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar } from "@heroui/react";
+import { getLocalTimeZone, today, type CalendarDate } from "@internationalized/date";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { format, parseISO, isSameDay } from "date-fns";
+import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { getSubscriptionLogo } from "@/lib/subscriptionLogos";
-import { DollarSign } from "lucide-react";
 
 interface Subscription {
   id: string;
@@ -21,21 +20,14 @@ interface UpcomingPaymentsProps {
 }
 
 export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selected, setSelected] = useState<CalendarDate>(today(getLocalTimeZone()));
+  const selectedDate = selected.toDate(getLocalTimeZone());
+  const key = (v: string) => v.slice(0, 10);
 
-  // Encontrar assinaturas na data selecionada
-  const paymentsOnDate = selectedDate
-    ? subscriptions.filter((sub) => {
-        const renewalDate = parseISO(sub.renewal_date);
-        // Comparar apenas ano, mês e dia, ignorando horas
-        return renewalDate.getFullYear() === selectedDate.getFullYear() &&
-               renewalDate.getMonth() === selectedDate.getMonth() &&
-               renewalDate.getDate() === selectedDate.getDate();
-      })
-    : [];
-
-  // Destacar datas com pagamentos no calendário
-  const datesWithPayments = subscriptions.map((sub) => parseISO(sub.renewal_date));
+  // Assinaturas que renovam no dia escolhido (compara só AAAA-MM-DD, sem fuso)
+  const paymentsOnDate = subscriptions.filter((sub) => key(sub.renewal_date) === selected.toString());
+  // Dias com cobrança ganham um ponto verde no calendário
+  const daysWithPayments = new Set(subscriptions.map((sub) => key(sub.renewal_date)));
 
   return (
     <div className="grid md:grid-cols-2 gap-6">
@@ -45,70 +37,35 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
           <CardDescription>Selecione uma data para ver os pagamentos</CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center">
-          <div className="relative">
-            <Calendar
-              mode="single"
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-              locale={ptBR}
-              className="rounded-md border-0"
-              modifiers={{
-                payment: datesWithPayments,
-              }}
-              modifiersClassNames={{
-                payment: "payment-day",
-              }}
-            />
-            <style>{`
-              .payment-day {
-                position: relative;
-                background-color: transparent !important;
-                color: hsl(var(--c-foreground)) !important;
-                font-weight: 600 !important;
-              }
-              .payment-day::after {
-                content: '';
-                position: absolute;
-                bottom: 2px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 4px;
-                height: 4px;
-                background: hsl(var(--c-primary));
-                border-radius: 50%;
-                animation: payment-pulse 2s ease-in-out infinite;
-              }
-              .payment-day::before {
-                content: '$';
-                position: absolute;
-                top: 1px;
-                right: 1px;
-                font-size: 8px;
-                font-weight: 700;
-                color: hsl(var(--c-primary));
-                opacity: 0.7;
-              }
-              @keyframes payment-pulse {
-                0%, 100% {
-                  opacity: 0.5;
-                  transform: translateX(-50%) scale(0.8);
-                }
-                50% {
-                  opacity: 1;
-                  transform: translateX(-50%) scale(1.2);
-                }
-              }
-            `}</style>
-          </div>
+          <Calendar aria-label="Calendário de pagamentos" value={selected} onChange={(d) => d && setSelected(d as CalendarDate)}>
+            <Calendar.Header>
+              <Calendar.NavButton slot="previous" />
+              <Calendar.Heading />
+              <Calendar.NavButton slot="next" />
+            </Calendar.Header>
+            <Calendar.Grid>
+              <Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
+              <Calendar.GridBody>
+                {(date) => (
+                  <Calendar.Cell date={date}>
+                    {({ formattedDate }) => (
+                      <>
+                        {formattedDate}
+                        {daysWithPayments.has(date.toString()) && <Calendar.CellIndicator />}
+                      </>
+                    )}
+                  </Calendar.Cell>
+                )}
+              </Calendar.GridBody>
+            </Calendar.Grid>
+          </Calendar>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
           <CardTitle>
-            {selectedDate
-              ? format(selectedDate, "d 'de' MMMM", { locale: ptBR })
-              : "Selecione uma data"}
+            {format(selectedDate, "d 'de' MMMM", { locale: ptBR })}
           </CardTitle>
           <CardDescription>
             {paymentsOnDate.length > 0

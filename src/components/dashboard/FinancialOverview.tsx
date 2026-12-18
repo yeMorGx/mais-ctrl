@@ -346,7 +346,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
               <Button
                 key={s.key}
                 size="sm"
-                variant={isOn(s.key) ? "secondary" : "outline-solid"}
+                variant={isOn(s.key) ? "secondary" : "outline"}
                 className="h-7 rounded-full text-xs"
                 onClick={() => toggle(s.key)}
               >

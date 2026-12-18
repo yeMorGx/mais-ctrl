@@ -10,6 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
+import { DateInput } from "@/components/hero/DateInput";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -82,7 +83,7 @@ export const CoupleSettings = ({ couple }: Props) => {
           </div>
           <div>
             <Label>Data de início</Label>
-            <Input type="date" value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />
+            <DateInput value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />
           </div>
 
           <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">

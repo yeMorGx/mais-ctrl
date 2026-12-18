@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useConfirm } from "@/components/hero/ConfirmDialog";
 
 declare global {
   interface Window { PluggyConnect: any; }
@@ -58,6 +59,7 @@ const normalize = (s: string) =>
 export const CtrlAIChat = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const confirmDialog = useConfirm();
   const qc = useQueryClient();
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: "Oi! Eu sou a **Ctrl AI** ✨\n\nPosso te ajudar com **dicas de economia, análise de assinaturas e organização financeira** mesmo sem conectar nenhuma conta.\n\n> 💡 Para análises **muito mais precisas** (gastos reais, padrões e duplicatas), conecte sua conta via **Open Finance** no botão acima." },
@@ -239,7 +241,7 @@ export const CtrlAIChat = () => {
   };
 
   const handleRemove = async (id: string) => {
-    if (!confirm("Remover este banco conectado? As transações importadas também serão apagadas.")) return;
+    if (!(await confirmDialog({ title: "Remover este banco conectado?", description: "As transações importadas também serão apagadas.", confirmLabel: "Remover" }))) return;
     await supabase.from("pluggy_items").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["pluggy-items"] });
     qc.invalidateQueries({ queryKey: ["pluggy-accounts"] });
@@ -261,12 +263,12 @@ export const CtrlAIChat = () => {
       const list = subs.filter((s: any) => rec.subIds.includes(s.id));
       const cheapest = list.reduce((m: any, x: any) => (Number(x.value) < Number(m.value) ? x : m), list[0]);
       const toCancel = list.filter((s: any) => s.id !== cheapest.id);
-      if (!confirm(`Cancelar ${toCancel.length} assinatura(s) e manter ${cheapest.name}?`)) return;
+      if (!(await confirmDialog({ title: `Cancelar ${toCancel.length} assinatura(s)?`, description: `${cheapest.name} continua ativa.`, confirmLabel: "Cancelar assinaturas", cancelLabel: "Voltar" }))) return;
       for (const s of toCancel) await cancelSubscription(s.id);
     } else {
       const s = subs.find((x: any) => x.id === rec.subIds[0]);
       if (!s) return;
-      if (!confirm(`Cancelar "${s.name}"?`)) return;
+      if (!(await confirmDialog({ title: `Cancelar "${s.name}"?`, confirmLabel: "Cancelar assinatura", cancelLabel: "Voltar" }))) return;
       await cancelSubscription(s.id);
     }
     setDismissed((d) => new Set([...d, rec.id]));

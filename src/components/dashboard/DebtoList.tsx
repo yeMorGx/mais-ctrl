@@ -57,6 +57,7 @@ import {
 } from "lucide-react";
 import { format, parseISO, differenceInDays, isPast, isToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface Debt {
   id: string;
@@ -500,7 +501,7 @@ export const DebtoList = () => {
             <div className="grid grid-cols-2 gap-3">
               <Button
                 type="button"
-                variant={formData.type === "i_owe" ? "default" : "outline-solid"}
+                variant={formData.type === "i_owe" ? "default" : "outline"}
                 className={formData.type === "i_owe" ? "bg-destructive hover:bg-destructive" : ""}
                 onClick={() => setFormData({ ...formData, type: "i_owe" })}
               >
@@ -509,7 +510,7 @@ export const DebtoList = () => {
               </Button>
               <Button
                 type="button"
-                variant={formData.type === "they_owe" ? "default" : "outline-solid"}
+                variant={formData.type === "they_owe" ? "default" : "outline"}
                 className={formData.type === "they_owe" ? "bg-primary hover:bg-primary" : ""}
                 onClick={() => setFormData({ ...formData, type: "they_owe" })}
               >
@@ -591,18 +592,16 @@ export const DebtoList = () => {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="debt_date">Data da dívida</Label>
-                <Input
+                <DateInput
                   id="debt_date"
-                  type="date"
                   value={formData.debt_date}
                   onChange={(e) => setFormData({ ...formData, debt_date: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="payment_date">Data de pagamento</Label>
-                <Input
+                <DateInput
                   id="payment_date"
-                  type="date"
                   value={formData.payment_date}
                   onChange={(e) => setFormData({ ...formData, payment_date: e.target.value })}
                 />
@@ -717,16 +716,14 @@ export const DebtoList = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Data da dívida</Label>
-                  <Input
-                    type="date"
+                  <DateInput
                     value={selectedDebt.debt_date}
                     onChange={(e) => setSelectedDebt({ ...selectedDebt, debt_date: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>Data de pagamento</Label>
-                  <Input
-                    type="date"
+                  <DateInput
                     value={selectedDebt.payment_date}
                     onChange={(e) => setSelectedDebt({ ...selectedDebt, payment_date: e.target.value })}
                   />

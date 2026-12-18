@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { format, addMonths, startOfMonth, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { getBrandLogoUrl } from "@/lib/subscriptionLogos";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface CardBill {
   id: string;
@@ -232,8 +233,7 @@ export function CardBills() {
                       </div>
                       <div className="space-y-2">
                         <Label>Vencimento</Label>
-                        <Input
-                          type="date"
+                        <DateInput
                           value={form.due_date}
                           onChange={(e) => setForm({ ...form, due_date: e.target.value })}
                         />

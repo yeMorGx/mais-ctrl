@@ -16,6 +16,7 @@ import { useCoupleList, logCoupleActivity, brl } from "@/hooks/useCouple";
 import { useCoupleMembers, memberFirstName } from "@/hooks/useCoupleMembers";
 import { useAuth } from "@/hooks/useAuth";
 import { ImportFromPersonal } from "../ImportFromPersonal";
+import { DateInput } from "@/components/hero/DateInput";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -193,7 +194,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
             <div className="col-span-2"><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
             <div><Label>Categoria</Label><Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Casa, Lazer..." /></div>
             <div><Label>Valor</Label><Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
-            <div><Label>Data</Label><Input type="date" value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })} /></div>
+            <div><Label>Data</Label><DateInput value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })} /></div>
             <div><Label>Tipo</Label>
               <Select value={isFixed(form.recurrence) ? "fixed" : "one_time"} onValueChange={(v) => setForm({ ...form, recurrence: v === "fixed" ? "monthly" : "one_time" })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>

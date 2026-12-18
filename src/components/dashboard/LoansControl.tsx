@@ -37,6 +37,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { DateInput } from "@/components/hero/DateInput";
 
 type LoanType = "personal" | "bank" | "consigned" | "friend" | "overdraft" | "other";
 type LoanStatus = "active" | "paused" | "paid_off";
@@ -68,7 +69,7 @@ const TYPE_META: Record<LoanType, { label: string; icon: React.ElementType }> = 
   other: { label: "Outro", icon: HandCoins },
 };
 
-const STATUS_META: Record<LoanStatus, { label: string; variant: "default" | "secondary" | "outline-solid" }> = {
+const STATUS_META: Record<LoanStatus, { label: string; variant: "default" | "secondary" | "outline" }> = {
   active: { label: "Em pagamento", variant: "default" },
   paused: { label: "Pausado", variant: "outline" },
   paid_off: { label: "Quitado", variant: "secondary" },
@@ -393,7 +394,7 @@ export function LoansControl() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="loan-start">Início</Label>
-                <Input id="loan-start" type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
+                <DateInput id="loan-start" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
               </div>
               <div className="grid gap-2 sm:col-span-2">
                 <Label>Situação</Label>

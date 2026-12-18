@@ -11,6 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useCoupleList, logCoupleActivity, brl } from "@/hooks/useCouple";
 import { useAuth } from "@/hooks/useAuth";
+import { DateInput } from "@/components/hero/DateInput";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -119,7 +120,7 @@ export const DreamsSection = ({ coupleId }: Props) => {
             <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Japão, Casa..." /></div>
             <div><Label>URL da imagem (opcional)</Label><Input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." /></div>
             <div><Label>Valor desejado</Label><Input type="number" value={form.target_amount} onChange={(e) => setForm({ ...form, target_amount: e.target.value })} /></div>
-            <div><Label>Prazo</Label><Input type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></div>
+            <div><Label>Prazo</Label><DateInput value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>

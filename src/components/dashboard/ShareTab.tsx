@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarGroup, Button as HButton, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { equalSplitCents, brl } from "@/lib/shareSplit";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { EditSharedSubscriptionDialog } from "./EditSharedSubscriptionDialog";
 import { InvitesListDialog } from "./InvitesListDialog";
+import { DateInput } from "@/components/hero/DateInput";
+import { HeroSelect } from "@/components/hero/HeroSelect";
 
 /** canCreate: pode criar divisões. isPremium: falso mostra o aviso de assinar (convidado sem plano). */
 export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: boolean; isPremium?: boolean }) => {
@@ -64,7 +66,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
       return "";
     }
 
-    return `${publicOrigin()}/invite?assinatura=${subscriptionId}&de=${user.id}&token=${token}`;
+    return `${publicOrigin()}/convite/${token}`;
   };
 
   const copyInviteLink = async (subscriptionId: string) => {
@@ -82,12 +84,14 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
     const link = await generateInviteLink(subscription.id);
     if (!link) return;
     
-    const totalValue = subscription.total_value || subscription.totalValue || 0;
+    const total = Number(subscription.total_value || 0);
+    const people = (subscription.shared_subscription_partners?.length || 1) + 1;
+    const per = subscription.frequency === 'yearly' || subscription.frequency === 'annual' ? 'por ano' : 'por mês';
+    const part = subscription.split_mode === 'custom'
+      ? `O total é ${brl(total)} ${per} e eu defino a parte de cada um.`
+      : `Sua parte fica ${brl(Math.floor((total * 100) / people) / 100)} ${per}.`;
     const message = encodeURIComponent(
-      `🎉 Você foi convidado para dividir a assinatura de *${subscription.name}*!\n\n` +
-      `💰 Valor: ${(parseFloat(totalValue)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\n` +
-      `👥 Participe e economize junto!\n\n` +
-      `Clique no link para aceitar: ${link}`
+      `Bora dividir o *${subscription.name}* comigo no +Ctrl? ${part}\n\nAceita por aqui: ${link}`
     );
     window.open(`https://wa.me/?text=${message}`, '_blank');
   };
@@ -307,9 +311,8 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
 
                       <div className="space-y-2">
                         <Label htmlFor="renewal-date">Data de Renovação</Label>
-                        <Input
+                        <DateInput
                           id="renewal-date"
-                          type="date"
                           value={newSubscription.renewalDate}
                           onChange={(e) => setNewSubscription({ ...newSubscription, renewalDate: e.target.value })}
                         />
@@ -319,30 +322,32 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="payment-method">Método de Pagamento</Label>
-                        <select
+                        <HeroSelect
                           id="payment-method"
-                          className="w-full h-10 rounded-md bg-background px-3 py-2"
+                          aria-label="Método de pagamento"
                           value={newSubscription.paymentMethod}
-                          onChange={(e) => setNewSubscription({ ...newSubscription, paymentMethod: e.target.value })}
-                        >
-                          <option value="credit">Crédito</option>
-                          <option value="debit">Débito</option>
-                          <option value="pix">PIX</option>
-                          <option value="boleto">Boleto</option>
-                        </select>
+                          onChange={(v) => setNewSubscription({ ...newSubscription, paymentMethod: v })}
+                          options={[
+                            { value: "credit", label: "Crédito" },
+                            { value: "debit", label: "Débito" },
+                            { value: "pix", label: "PIX" },
+                            { value: "boleto", label: "Boleto" },
+                          ]}
+                        />
                       </div>
 
                       <div className="space-y-2">
                         <Label htmlFor="frequency">Frequência</Label>
-                        <select
+                        <HeroSelect
                           id="frequency"
-                          className="w-full h-10 rounded-md bg-background px-3 py-2"
+                          aria-label="Frequência"
                           value={newSubscription.frequency}
-                          onChange={(e) => setNewSubscription({ ...newSubscription, frequency: e.target.value })}
-                        >
-                          <option value="monthly">Mensal</option>
-                          <option value="yearly">Anual</option>
-                        </select>
+                          onChange={(v) => setNewSubscription({ ...newSubscription, frequency: v })}
+                          options={[
+                            { value: "monthly", label: "Mensal" },
+                            { value: "yearly", label: "Anual" },
+                          ]}
+                        />
                       </div>
                     </div>
                   </div>
@@ -435,147 +440,105 @@ export const ShareTab = ({ canCreate = true, isPremium = true }: { canCreate?: b
         const owner = partners.find((p: any) => p.user_id === subscription.user_id);
         const sumCents = partners.reduce((t: number, p: any) => t + Math.round(Number(p.value || 0) * 100), 0);
         const off = Math.round(totalValue * 100) - sumCents;
+        const openEdit = () => { setEditingSubscription(subscription); setIsEditDialogOpen(true); };
 
         return (
         <Card key={subscription.id}>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <SubscriptionLogo name={subscription.name} size={44} />
-                <div className="min-w-0">
-                  <CardTitle className="truncate text-xl">{subscription.name}</CardTitle>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {isMine ? "Você é o dono" : `Dividida com ${owner?.name?.split(" ")[0] || "o dono"}`}
-                  </p>
-                </div>
+          <CardContent className="space-y-4 p-4 sm:p-5">
+            {/* topo: assinatura, quem divide e valores */}
+            <div className="flex items-center gap-3">
+              <SubscriptionLogo name={subscription.name} size={40} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{subscription.name}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {isMine ? "Você é o dono" : `Dividida com ${owner?.name?.split(" ")[0] || "o dono"}`}
+                  {" · "}{partners.length} {partners.length === 1 ? "pessoa" : "pessoas"}
+                </p>
               </div>
               <div className="text-right">
-                <p className="text-sm text-muted-foreground">{isMine ? "Valor Total" : "Sua parte"}</p>
-                <p className="text-2xl font-bold tabular-nums">{brl(isMine ? totalValue : Number(me?.value || 0))}</p>
-                {!isMine && <p className="text-xs text-muted-foreground">de {brl(totalValue)}</p>}
+                <p className="text-lg font-bold tabular-nums leading-tight">{brl(isMine ? totalValue : Number(me?.value || 0))}</p>
+                <p className="text-xs text-muted-foreground">{isMine ? "total" : `sua parte de ${brl(totalValue)}`}</p>
               </div>
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {isMine && (
-              <Card className="bg-card">
-                <CardContent className="pt-4 space-y-3">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <Link2 className="h-4 w-4 text-primary" />
-                    Link de Convite
-                  </Label>
-                  <div className="text-xs text-muted-foreground mb-2">
-                    Compartilhe este link para convidar pessoas
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" className="flex-1" onClick={() => shareViaWhatsApp(subscription)}>
-                      <MessageCircle className="h-4 w-4 mr-2 text-primary" />
-                      Compartilhar no WhatsApp
-                    </Button>
-                    <Button variant="outline" className="flex-1" onClick={() => copyInviteLink(subscription.id)}>
-                      <Copy className="h-4 w-4 mr-2" />
-                      Copiar Link
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+
+            {/* participantes empilhados + modo de divisão */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <AvatarGroup size="sm" max={5} role="group" aria-label="Participantes">
+                {partners.map((p: any) => (
+                  <Avatar key={p.id}>
+                    {p.avatar_url && <Avatar.Image alt={p.name} src={p.avatar_url} />}
+                    <Avatar.Fallback>{(p.name || "?")[0].toUpperCase()}</Avatar.Fallback>
+                  </Avatar>
+                ))}
+              </AvatarGroup>
+              {isMine ? (
+                <ToggleButtonGroup
+                  size="sm"
+                  selectionMode="single"
+                  disallowEmptySelection
+                  aria-label="Modo de divisão"
+                  selectedKeys={new Set([mode])}
+                  onSelectionChange={(keys) => {
+                    const k = [...keys][0];
+                    if (k === 'equal' && mode !== 'equal') applyEqualSplit(subscription);
+                    if (k === 'custom') openEdit();
+                  }}
+                >
+                  <ToggleButton id="equal"><Equal className="h-3.5 w-3.5" />Igual</ToggleButton>
+                  <ToggleButton id="custom"><ToggleButtonGroup.Separator /><SlidersHorizontal className="h-3.5 w-3.5" />Personalizar</ToggleButton>
+                </ToggleButtonGroup>
+              ) : (
+                <span className="text-xs text-muted-foreground">{mode === 'equal' ? 'Divisão igual' : 'Divisão personalizada'}</span>
               )}
+            </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Users className="h-4 w-4" />
-                  <span>{partners.length} {partners.length === 1 ? "participante" : "participantes"}</span>
-                </div>
-                {isMine ? (
-                  <div className="flex rounded-full bg-secondary p-1 text-xs font-medium">
-                    <button
-                      type="button"
-                      onClick={() => applyEqualSplit(subscription)}
-                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${mode === 'equal' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                    >
-                      <Equal className="h-3.5 w-3.5" /> Dividir igual
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setEditingSubscription(subscription); setIsEditDialogOpen(true); }}
-                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${mode === 'custom' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                    >
-                      <SlidersHorizontal className="h-3.5 w-3.5" /> Personalizar
-                    </button>
-                  </div>
-                ) : (
-                  <Badge variant="outline">{mode === 'equal' ? 'Divisão igual' : 'Divisão personalizada'}</Badge>
-                )}
-              </div>
-
+            {/* quanto cada um paga */}
+            <div className="grid gap-2 sm:grid-cols-2">
               {partners.map((partner: any) => {
                 const isOwnerRow = partner.user_id === subscription.user_id;
                 const isMe = partner.user_id === user?.id;
                 return (
-                <div key={partner.id} className="flex items-center justify-between gap-3 rounded-2xl bg-secondary/60 p-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      {partner.avatar_url && <AvatarImage src={partner.avatar_url} alt="" className="object-cover" />}
-                      <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
-                        {(partner.name || "?")[0].toUpperCase()}
-                      </AvatarFallback>
+                  <div key={partner.id} className="flex h-12 items-center gap-2.5 rounded-xl bg-secondary/60 px-3">
+                    <Avatar size="sm">
+                      {partner.avatar_url && <Avatar.Image alt={partner.name} src={partner.avatar_url} />}
+                      <Avatar.Fallback>{(partner.name || "?")[0].toUpperCase()}</Avatar.Fallback>
                     </Avatar>
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">
-                        {partner.name}
-                        {isMe && <span className="ml-1.5 text-xs font-normal text-muted-foreground">(você)</span>}
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <p className="truncate text-sm font-medium">
+                        {partner.name}{isMe && <span className="ml-1 text-xs font-normal text-muted-foreground">(você)</span>}
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}
-                      </p>
+                      <p className="text-[11px] text-muted-foreground">{isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}</p>
                     </div>
+                    <span className="text-sm font-semibold tabular-nums">{brl(Number(partner.value || 0))}</span>
                   </div>
-                  <span className="shrink-0 rounded-full bg-background px-3 py-1 text-sm font-semibold tabular-nums">
-                    {brl(Number(partner.value || 0))}
-                  </span>
-                </div>
                 );
               })}
-
-              {isMine && off !== 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning/10 px-4 py-3 text-sm">
-                  <span>
-                    A soma das partes ({brl(sumCents / 100)}) não fecha com o total ({brl(totalValue)}).
-                  </span>
-                  <Button size="sm" variant="outline" onClick={() => { setEditingSubscription(subscription); setIsEditDialogOpen(true); }}>
-                    Ajustar valores
-                  </Button>
-                </div>
-              )}
-
-              {isMine && (
-              <div className="flex gap-2 pt-2">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    setEditingSubscription(subscription);
-                    setIsEditDialogOpen(true);
-                  }}
-                >
-                  <Settings className="h-4 w-4 mr-2" />
-                  Gerenciar
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    setInvitesSubscription(subscription);
-                    setIsInvitesDialogOpen(true);
-                  }}
-                >
-                  <Mail className="h-4 w-4 mr-2" />
-                  Ver Convites
-                </Button>
-              </div>
-              )}
             </div>
+
+            {isMine && off !== 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning/10 px-3 py-2 text-xs">
+                <span>A soma ({brl(sumCents / 100)}) não fecha com o total ({brl(totalValue)}).</span>
+                <HButton size="sm" variant="secondary" onPress={openEdit}>Ajustar</HButton>
+              </div>
+            )}
+
+            {isMine && (
+              <div className="flex flex-wrap gap-2">
+                <HButton size="sm" variant="secondary" onPress={() => shareViaWhatsApp(subscription)}>
+                  <MessageCircle className="h-4 w-4" />Convidar no WhatsApp
+                </HButton>
+                <HButton size="sm" variant="secondary" onPress={() => copyInviteLink(subscription.id)}>
+                  <Copy className="h-4 w-4" />Copiar link
+                </HButton>
+                <span className="flex-1" />
+                <HButton size="sm" variant="ghost" onPress={() => { setInvitesSubscription(subscription); setIsInvitesDialogOpen(true); }}>
+                  <Mail className="h-4 w-4" />Convites
+                </HButton>
+                <HButton size="sm" variant="ghost" onPress={openEdit}>
+                  <Settings className="h-4 w-4" />Gerenciar
+                </HButton>
+              </div>
+            )}
           </CardContent>
         </Card>
         );

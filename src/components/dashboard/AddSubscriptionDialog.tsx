@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Gift, ChevronLeft, ChevronRight, Check, Sparkles, CreditCard, FlaskConical, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface AddSubscriptionDialogProps {
   open: boolean;
@@ -222,7 +223,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="renewal" className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />Data de renovação</Label>
-                    <Input id="renewal" type="date" value={renewalDate} onChange={(e) => setRenewalDate(e.target.value)} />
+                    <DateInput id="renewal" value={renewalDate} onChange={(e) => setRenewalDate(e.target.value)} />
                     {renewalLabel && (
                       <div className="flex items-center gap-2 text-sm text-primary font-medium bg-primary/10 rounded-md px-3 py-2">
                         <CalendarDays className="h-4 w-4" />{renewalLabel}
@@ -279,9 +280,8 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                       >
                         <div className="p-4 rounded-lg border border-dashed border-primary/40 bg-primary/5 space-y-3">
                           <Label htmlFor="trial-end">Quando termina o período de teste?</Label>
-                          <Input
+                          <DateInput
                             id="trial-end"
-                            type="date"
                             value={trialEndDate}
                             onChange={(e) => setTrialEndDate(e.target.value)}
                             min={new Date().toISOString().split('T')[0]}

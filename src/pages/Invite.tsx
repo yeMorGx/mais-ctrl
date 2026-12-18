@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -41,7 +41,8 @@ export default function Invite() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const token = searchParams.get("token");
+  const { token: tokenParam } = useParams();
+  const token = tokenParam ?? searchParams.get("token");
 
   const [info, setInfo] = useState<InviteInfo | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "invalid">("loading");
@@ -67,7 +68,7 @@ export default function Invite() {
   }, [authLoading, user?.id, load]);
 
   const goLogin = () =>
-    navigate("/auth?redirect=" + encodeURIComponent("/invite?" + searchParams.toString()));
+    navigate("/auth?redirect=" + encodeURIComponent(tokenParam ? `/convite/${tokenParam}` : "/invite?" + searchParams.toString()));
 
   const accept = async () => {
     if (!user) return goLogin();

@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { format, isToday, isTomorrow, isPast, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface Task {
   id: string;
@@ -307,9 +308,8 @@ export function TodoList() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="due_date">Data de Vencimento</Label>
-                <Input
+                <DateInput
                   id="due_date"
-                  type="date"
                   value={formData.due_date}
                   onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
                 />
@@ -328,9 +328,8 @@ export function TodoList() {
               {formData.reminder_enabled && (
                 <div className="space-y-2">
                   <Label htmlFor="reminder_date">Data do Lembrete</Label>
-                  <Input
+                  <DateInput
                     id="reminder_date"
-                    type="date"
                     value={formData.reminder_date}
                     onChange={(e) => setFormData({ ...formData, reminder_date: e.target.value })}
                   />

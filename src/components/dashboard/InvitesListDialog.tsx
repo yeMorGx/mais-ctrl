@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { Loader2, Mail, CheckCircle, Clock, XCircle, Trash2 } from "lucide-react";
 import { format } from "date-fns";
+import { useConfirm } from "@/components/hero/ConfirmDialog";
 
 interface InvitesListDialogProps {
   open: boolean;
@@ -28,6 +29,7 @@ export const InvitesListDialog = ({
   subscriptionName,
 }: InvitesListDialogProps) => {
   const { user } = useAuth();
+  const confirmDialog = useConfirm();
   const [invites, setInvites] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +59,7 @@ export const InvitesListDialog = ({
   };
 
   const handleDeleteInvite = async (inviteId: string) => {
-    if (!confirm("Deseja realmente excluir este convite?")) return;
+    if (!(await confirmDialog({ title: "Excluir este convite?", description: "O link deixa de funcionar.", confirmLabel: "Excluir" }))) return;
 
     try {
       const { error } = await supabase

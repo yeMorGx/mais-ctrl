@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { format, addMonths, parseISO, isBefore, isAfter, startOfMonth, endOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface Installment {
   id: string;
@@ -334,9 +335,8 @@ export function CardInstallments() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="start_date">Data da 1ª Parcela *</Label>
-                  <Input
+                  <DateInput
                     id="start_date"
-                    type="date"
                     value={formData.start_date}
                     onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
                   />

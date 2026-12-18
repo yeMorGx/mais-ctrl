@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { DateInput } from "@/components/hero/DateInput";
 
 interface ManageSubscriptionFormProps {
   user: any;
@@ -191,8 +192,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
               <Label>
                 {isTrial ? "Data final do teste (+Premium Trial)" : "Data de expiração personalizada (opcional)"}
               </Label>
-              <Input
-                type="date"
+              <DateInput
                 min={new Date().toISOString().slice(0, 10)}
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}

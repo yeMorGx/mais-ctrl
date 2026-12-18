@@ -32,6 +32,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { DateInput } from "@/components/hero/DateInput";
 
 type AssetType = "home" | "vehicle" | "land" | "business" | "education" | "other";
 type FinancingStatus = "active" | "paused" | "paid_off";
@@ -474,7 +475,7 @@ export function FinancingControl() {
             </div>
             <div className="space-y-2">
               <Label>Data de início</Label>
-              <Input type="date" value={formData.start_date} onChange={(e) => setFormData({ ...formData, start_date: e.target.value })} />
+              <DateInput value={formData.start_date} onChange={(e) => setFormData({ ...formData, start_date: e.target.value })} />
             </div>
             <div className="space-y-2">
               <Label>Dia de vencimento</Label>

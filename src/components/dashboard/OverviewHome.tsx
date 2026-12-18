@@ -77,10 +77,10 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
   const empty = bills.length === 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* ---------- o mês ---------- */}
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+      <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="rounded-3xl bg-card p-6 sm:p-8">
           <p className="text-[13px] font-medium text-muted-foreground">{monthName}</p>
           <h1 className="mt-4 text-[3.2rem] leading-[0.95] tracking-[-0.02em] tabular-nums sm:text-[4.2rem]" style={serif}>
             {brl(m.total)}
@@ -114,7 +114,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
 
           {m.overdue.length > 0 && (
             <button type="button" onClick={() => onGo("bills", "calendar")}
-              className="mt-7 flex w-full items-center justify-between rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-left text-[14px]">
+              className="mt-7 flex w-full items-center justify-between rounded-2xl bg-warning/10 px-4 py-3 text-left text-[14px]">
               <span><b className="font-semibold">{m.overdue.length} {m.overdue.length === 1 ? "conta atrasada" : "contas atrasadas"}</b>
                 <span className="text-muted-foreground"> somando </span><b className="font-semibold tabular-nums">{brl(m.overdue.reduce((s, b) => s + b.value, 0))}</b></span>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -136,9 +136,9 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
       {empty ? (
         <EmptyStart onAddSubscription={onAddSubscription} onGo={onGo} />
       ) : (
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           {/* ---------- próximas cobranças ---------- */}
-          <div className="rounded-3xl border border-border bg-card">
+          <div className="rounded-3xl bg-card">
             <div className="flex items-center justify-between px-6 pb-2 pt-5">
               <h2 className="text-[17px] font-semibold">Próximos 30 dias</h2>
               <button type="button" onClick={() => onGo("bills", "calendar")} className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline">
@@ -154,7 +154,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
 
           {/* ---------- atalhos ---------- */}
           <div className="grid grid-cols-2 gap-3 self-start">
-            <Tile icon={Repeat} label="Assinaturas" value={brl(m.subsMonthly)} note={`${subscriptionCount} ${subscriptionCount === 1 ? "ativa" : "ativas"} · por mês`} onClick={() => onGo("subscriptions")} />
+            <Tile wide icon={Repeat} label="Assinaturas" value={brl(m.subsMonthly)} note={`${subscriptionCount} ${subscriptionCount === 1 ? "ativa" : "ativas"} · por mês`} onClick={() => onGo("subscriptions")} />
             <Tile icon={CreditCard} label="Parcelas" value={brl(m.installmentsMonthly)} note={`${m.installmentsCount} ${m.installmentsCount === 1 ? "compra" : "compras"} · por mês`} onClick={() => onGo("cards", "installments")} />
             <Tile icon={Landmark} label="Dívidas" value={brl(m.owe)} note="você paga por mês" onClick={() => onGo("debts")} />
             <Tile icon={ListChecks} label="Tarefas" value={String(pendingTasks.length)} note={pendingTasks[0]?.title ?? "nenhuma pendente"} onClick={() => onGo("tasks")} />
@@ -205,7 +205,7 @@ const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date
   const byDay = (d: Date) => bills.filter((b) => isSameDay(b.dueDate, d));
   const busiest = Math.max(1, ...days.map((d) => byDay(d).reduce((s, b) => s + b.value, 0)));
   return (
-    <div className="rounded-3xl border border-border bg-card p-6">
+    <div className="rounded-3xl bg-card p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-[17px] font-semibold">Quando vence</h2>
         <button type="button" onClick={onOpen} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Abrir calendário">
@@ -240,9 +240,9 @@ const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date
   );
 };
 
-const Tile = ({ icon: Icon, label, value, note, onClick }: { icon: typeof Repeat; label: string; value: string; note: string; onClick: () => void }) => (
+const Tile = ({ icon: Icon, label, value, note, onClick, wide }: { wide?: boolean; icon: typeof Repeat; label: string; value: string; note: string; onClick: () => void }) => (
   <button type="button" onClick={onClick}
-    className="group flex min-h-[132px] flex-col rounded-3xl border border-border bg-card p-5 text-left transition-colors hover:border-foreground/20">
+    className={cn("group flex min-h-[132px] flex-col rounded-3xl bg-card p-5 text-left transition-colors hover:bg-secondary", wide && "col-span-2")}>
     <span className="flex items-center justify-between">
       <span className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground"><Icon className="h-4 w-4" /> {label}</span>
       <ArrowRight className="h-4 w-4 -translate-x-1 text-muted-foreground opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />

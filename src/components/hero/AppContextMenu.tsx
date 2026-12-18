@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Copy, Home, Link2, RotateCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Copy, Eye, EyeOff, Home, Link2, RotateCw } from "lucide-react";
+import { setTickerHidden } from "@/lib/tickerPref";
 import { toast } from "sonner";
 
 /**
@@ -17,7 +18,7 @@ export function AppContextMenu() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const inApp = APP_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
-  const [pos, setPos] = useState<{ x: number; y: number; selection: string } | null>(null);
+  const [pos, setPos] = useState<{ x: number; y: number; selection: string; ticker: "top" | "invest" | null } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -25,7 +26,10 @@ export function AppContextMenu() {
     const onMenu = (e: MouseEvent) => {
       if (isEditable(e.target) || e.shiftKey) return; // Shift + botão direito abre o do navegador
       e.preventDefault();
-      setPos({ x: e.clientX, y: e.clientY, selection: window.getSelection()?.toString().trim() ?? "" });
+      // Faixa de cotações: o menu ganha a opção de ocultar do topo (ou voltar a mostrar).
+      const zone = (e.target as HTMLElement | null)?.closest?.("[data-ctx]")?.getAttribute("data-ctx");
+      setPos({ x: e.clientX, y: e.clientY, selection: window.getSelection()?.toString().trim() ?? "",
+        ticker: zone === "ticker-top" ? "top" : zone === "ticker-invest" ? "invest" : null });
     };
     document.addEventListener("contextmenu", onMenu);
     return () => document.removeEventListener("contextmenu", onMenu);
@@ -63,6 +67,11 @@ export function AppContextMenu() {
   };
 
   const items: Item[] = [
+    ...(pos.ticker === "top" ? [{ key: "ticker-hide", label: "Ocultar cotações do topo", icon: EyeOff, run: () => {
+      setTickerHidden(true);
+      toast.success("Cotações ocultas do topo", { description: "Elas continuam no +Invest." });
+    } }] : []),
+    ...(pos.ticker === "invest" ? [{ key: "ticker-show", label: "Mostrar cotações no topo", icon: Eye, run: () => setTickerHidden(false) }] : []),
     ...(pos.selection ? [{ key: "copy", label: "Copiar", icon: Copy, hint: "Ctrl+C", run: () => copy(pos.selection, "Texto copiado") }] : []),
     { key: "back", label: "Voltar", icon: ArrowLeft, hint: "Alt+←", run: () => window.history.back() },
     { key: "forward", label: "Avançar", icon: ArrowRight, hint: "Alt+→", run: () => window.history.forward() },

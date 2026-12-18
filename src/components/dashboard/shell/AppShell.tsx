@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { serif, sans } from "@/components/story/chapters";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
+import { useTickerHidden } from "@/lib/tickerPref";
 import { SECTIONS, type Section, type SectionKey } from "./sections";
 
 export type Space = "solo" | "couple";
@@ -110,6 +111,7 @@ export const AppShell = (p: Props) => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const tickerHidden = useTickerHidden();
   const go = (key: SectionKey, sub?: string) => {
     if (space === "couple") onSpaceChange("solo");
     onNavigate(key, sub);
@@ -179,7 +181,7 @@ export const AppShell = (p: Props) => {
         <div className="flex min-w-0 flex-1 flex-col">
           {/* ---------- topo (computador e celular) ---------- */}
           <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
-            <GlobalTicker premium={user.isPremium} />
+            {!tickerHidden && <GlobalTicker premium={user.isPremium} />}
             <div className="mx-auto flex h-16 w-full max-w-[1560px] items-center gap-3 px-3 sm:px-4 lg:px-6">
               <Link to="/dashboard" className="flex items-center gap-2 lg:hidden" aria-label="MaisCtrl">
                 <LogoMark className="h-6 w-6" />

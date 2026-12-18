@@ -83,6 +83,9 @@ const MARKET: MarketData = {
   marketOpen: true,
 };
 
+// 30 dias fictícios de patrimônio, só para a prévia.
+const DEMO_HISTORY = Array.from({ length: 22 }, (_, k) => ({ t: Date.now() - (21 - k) * 86_400_000 * 1.4, v: 19800 + k * 45 + Math.sin(k / 2) * 260 }));
+
 export default function UiPreview() {
   const confirm = useConfirm();
   const [date, setDate] = useState(ds(5));
@@ -102,6 +105,7 @@ export default function UiPreview() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div id="topo"><GlobalTicker premium={false} /></div>
+      <div id="topo-pill" className="p-6 pb-0"><GlobalTicker premium={false} pill /></div>
       <div className="p-6">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
@@ -135,7 +139,7 @@ export default function UiPreview() {
             onPayout={async () => true}
           />
         </div>
-        <div id="investimentos"><InvestmentsBoard scope={null} live demo={{ items: INV, market: MARKET }} /></div>
+        <div id="investimentos"><InvestmentsBoard scope={null} live demo={{ items: INV, market: MARKET, history: DEMO_HISTORY }} /></div>
         <div id="subs" className="space-y-4">
           <Button onPress={() => setAddOpen(true)}>Nova assinatura (teste)</Button>
           <AddSubscriptionDialog open={addOpen} onOpenChange={setAddOpen} onSuccess={() => {}} />

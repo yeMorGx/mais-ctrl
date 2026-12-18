@@ -33,6 +33,8 @@ import { AssetPage } from "@/components/investments/AssetPage";
 import { WatchlistTab } from "@/components/investments/WatchlistTab";
 import { InvestmentDialog } from "@/components/investments/InvestmentDialog";
 import { isFii } from "@/lib/assets";
+import { GlobalTicker } from "@/components/investments/GlobalTicker";
+import { useTickerHidden } from "@/lib/tickerPref";
 import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
 import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
@@ -92,6 +94,7 @@ const Dashboard = () => {
     next.delete("ativo");
     setSearchParams(next);
   };
+  const tickerHidden = useTickerHidden();
   const [walletPreset, setWalletPreset] = useState<{ type: string; ticker: string; name?: string } | null>(null);
 
   const changeSpace = (s: "solo" | "couple") => {
@@ -418,6 +421,7 @@ const Dashboard = () => {
         return (
           <>
             {!(ativo && isPremium) && header()}
+            {tickerHidden && <div className="mb-6"><GlobalTicker premium={isPremium} pill /></div>}
             {ativo && isPremium ? (
               <AssetPage symbol={ativo} onBack={closeAsset}
                 onAddToWallet={(a) => setWalletPreset({ type: isFii(a) ? "fii" : /3[2-9]$/.test(a.symbol) ? "bdr" : "acao", ticker: a.symbol, name: a.symbol })} />

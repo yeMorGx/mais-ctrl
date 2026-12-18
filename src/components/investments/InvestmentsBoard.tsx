@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketData } from "@/hooks/useMarketData";
 import { useLiveCrypto } from "@/hooks/useLiveCrypto";
+import { WalletOverview } from "./WalletOverview";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ type Props = {
   /** Avisado depois de criar/editar/excluir (o +2 registra na atividade do casal). */
   onChanged?: (action: "adicionou" | "editou" | "removeu", name: string) => void;
   /** Prévia local com dados fictícios. */
-  demo?: { items: Investment[]; market?: MarketData };
+  demo?: { items: Investment[]; market?: MarketData; history?: { t: number; v: number }[] };
   /** Abre a página do ativo (ações, FIIs, ETFs e BDRs). */
   onOpenAsset?: (symbol: string) => void;
 };
@@ -119,17 +120,8 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
 
   return (
     <div className="space-y-6">
-      {/* Resumo */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Tile label="Patrimônio hoje" value={brl(sum.current)} big />
-        <Tile label="Total investido" value={brl(sum.invested)} />
-        <Tile
-          label="Resultado"
-          value={`${sum.result >= 0 ? "+" : "−"}${brl(Math.abs(sum.result))}`}
-          sub={sum.invested > 0 ? pct(sum.resultPct) : undefined}
-          tone={sum.result > 0 ? "up" : sum.result < 0 ? "down" : undefined}
-        />
-      </div>
+      {/* Painel visual */}
+      {items.length > 0 && <WalletOverview items={valued} sum={sum} live={live} demoHistory={demo?.history} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -154,26 +146,6 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
           </Button>
         </div>
       </div>
-
-      {/* Distribuição */}
-      {sum.current > 0 && (
-        <div className="rounded-3xl bg-card p-5">
-          <div className="flex h-3 overflow-hidden rounded-full bg-secondary">
-            {sum.byType.map((t) => (
-              <div key={t.type} style={{ width: `${(t.value / sum.current) * 100}%`, background: typeInfo(t.type).color }} title={typeInfo(t.type).label} />
-            ))}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            {sum.byType.map((t) => (
-              <span key={t.type} className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: typeInfo(t.type).color }} />
-                <span className="text-muted-foreground">{typeInfo(t.type).label}</span>
-                <span className="font-medium">{((t.value / sum.current) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Lista */}
       {isLoading && !demo ? (
@@ -221,15 +193,6 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
     </div>
   );
 };
-
-const Tile = ({ label, value, sub, big, tone }: { label: string; value: string; sub?: string; big?: boolean; tone?: "up" | "down" }) => (
-  <div className="rounded-3xl bg-card p-5">
-    <p className="text-sm text-muted-foreground">{label}</p>
-    <p className={cn("mt-2 font-semibold tracking-tight", big ? "text-3xl" : "text-2xl",
-      tone === "up" && "text-primary", tone === "down" && "text-destructive")}>{value}</p>
-    {sub && <p className={cn("mt-1 text-sm", tone === "up" ? "text-primary" : tone === "down" ? "text-destructive" : "text-muted-foreground")}>{sub}</p>}
-  </div>
-);
 
 const Logo = ({ item }: { item: Valued }) => {
   const [broken, setBroken] = useState(false);

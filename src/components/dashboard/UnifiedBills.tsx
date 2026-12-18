@@ -9,10 +9,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { format, parseISO, isAfter, differenceInDays, startOfMonth, endOfMonth, addMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-type BillKind = "subscription" | "installment" | "financing" | "debt" | "card";
+export type BillKind = "subscription" | "installment" | "financing" | "debt" | "card";
 type Nature = "fixed" | "variable";
 
-interface UnifiedBill {
+export interface UnifiedBill {
   id: string;
   name: string;
   value: number;
@@ -24,7 +24,7 @@ interface UnifiedBill {
   receivable?: boolean;
 }
 
-const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
+export const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
   subscription: { label: "Assinatura", icon: <CreditCard className="w-4 h-4" />, className: "text-foreground bg-foreground/5" },
   installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-primary bg-primary/10" },
   financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-primary bg-primary/10" },
@@ -55,9 +55,9 @@ interface UnifiedBillsProps {
   subscriptions: any[];
 }
 
-export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
+/** Junta assinaturas, parcelas, financiamentos, dívidas e faturas numa lista só, por data. */
+export function useUnifiedBills(subscriptions: any[]) {
   const { user } = useAuth();
-  const [view, setView] = useState<"all" | "fixed" | "variable">("all");
 
   const { data: installments = [] } = useQuery({
     queryKey: ["card_installments", user?.id],
@@ -175,6 +175,13 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
 
     return list.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
   }, [subscriptions, installments, financings, debts, cardBills]);
+
+  return bills;
+}
+
+export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
+  const [view, setView] = useState<"all" | "fixed" | "variable">("all");
+  const bills = useUnifiedBills(subscriptions);
 
   const filtered = view === "all" ? bills : bills.filter(b => b.nature === view);
 

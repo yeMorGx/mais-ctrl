@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useOnboardingImport } from "@/hooks/useOnboardingImport";
 import { Button } from "@/components/ui/button";
-import { Plus, LayoutDashboard, TrendingUp, Calendar, Bell, User, Share2, Settings, HelpCircle, CreditCard, Menu, Headphones, Users, MessageSquare, Globe, Building2, Sparkles, Crown, HandCoins } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Plus, Lock } from "lucide-react";
 import { SubscriptionList } from "@/components/dashboard/SubscriptionList";
 import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDialog";
 import { FinancialAnalysis } from "@/components/dashboard/FinancialAnalysis";
@@ -19,13 +16,21 @@ import { TeamManagement } from "@/components/dashboard/TeamManagement";
 import { PlanManagement } from "@/components/dashboard/PlanManagement";
 import { LiveChatTab } from "@/components/dashboard/LiveChatTab";
 import { SiteManagement } from "@/components/dashboard/SiteManagement";
-import { UnifiedDashboard } from "@/components/dashboard/UnifiedDashboard";
+import { OverviewHome } from "@/components/dashboard/OverviewHome";
+import { FinancialOverview } from "@/components/dashboard/FinancialOverview";
+import { BudgetPlanner } from "@/components/dashboard/BudgetPlanner";
+import { useUnifiedBills, KIND_META } from "@/components/dashboard/UnifiedBills";
 import { FinancingControl } from "@/components/dashboard/FinancingControl";
 import { LoansControl } from "@/components/dashboard/LoansControl";
 import { CtrlAIChat } from "@/components/dashboard/CtrlAIChat";
-import { SpaceSwitcher } from "@/components/couple/SpaceSwitcher";
+import { CardBills } from "@/components/dashboard/CardBills";
+import { CardInstallments } from "@/components/dashboard/CardInstallments";
+import { DebtoList } from "@/components/dashboard/DebtoList";
+import { TodoList } from "@/components/dashboard/TodoList";
+import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
+import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
+import { useAffiliate } from "@/hooks/useAffiliate";
 import { CoupleSpace } from "@/components/couple/CoupleSpace";
-import { DashboardHeader } from "@/components/DashboardHeader";
 import { Logo } from "@/components/Logo";
 import { SuccessAnimation } from "@/components/SuccessAnimation";
 import { useAuth } from "@/hooks/useAuth";
@@ -36,10 +41,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useAllSubscriptions } from "@/hooks/useAllSubscriptions";
 import { useSession } from "@/hooks/useSession";
 
+const FREE_LIMIT = 5;
+
 const Dashboard = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("overview");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [space, setSpace] = useState<"solo" | "couple">(() => {
     if (typeof window === "undefined") return "solo";
     const url = new URL(window.location.href);
@@ -50,7 +55,27 @@ const Dashboard = () => {
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
   const { user, signOut, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const current = resolveTab(searchParams.get("tab"), searchParams.get("sub"));
+  const { affiliate } = useAffiliate();
+
+  const goTo = (section: SectionKey, sub?: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("success");
+    if (section === "overview") next.delete("tab"); else next.set("tab", section);
+    if (sub) next.set("sub", sub); else next.delete("sub");
+    setSearchParams(next);
+    window.scrollTo({ top: 0 });
+  };
+
+  const changeSpace = (s: "solo" | "couple") => {
+    setSpace(s);
+    try { localStorage.setItem("ctrl.space", s); } catch { /* modo privado */ }
+    const url = new URL(window.location.href);
+    if (s === "couple") url.searchParams.set("space", "couple");
+    else url.searchParams.delete("space");
+    window.history.replaceState(window.history.state, "", url.toString());
+  };
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { invokeFunction } = useSession();
@@ -138,11 +163,6 @@ const Dashboard = () => {
       window.history.replaceState({}, '', '/dashboard');
       setTimeout(() => { pollSubscriptionAfterPayment(); }, 1500);
     }
-
-    const tab = searchParams.get('tab');
-    if (tab) {
-      setActiveTab(tab);
-    }
   }, [searchParams]);
 
   // Silent sync on dashboard load so Stripe status reflects automatically
@@ -166,6 +186,7 @@ const Dashboard = () => {
 
   // Fetch all subscriptions (normal + shared)
   const { data: subscriptions = [], refetch } = useAllSubscriptions();
+  const bills = useUnifiedBills(subscriptions);
   // traz pro painel o que a pessoa marcou no onboarding do "Começar grátis"
   const refetchAll = useCallback(() => { refetch(); queryClient.invalidateQueries(); }, [refetch, queryClient]);
   useOnboardingImport(user?.id, refetchAll);
@@ -218,7 +239,7 @@ const Dashboard = () => {
   
   const isOwner = user?.id === OWNER_ID;
   const isFreeUser = !isPremium;
-  const hasReachedLimit = isFreeUser && subscriptions.length >= 5;
+  const hasReachedLimit = isFreeUser && subscriptions.length >= FREE_LIMIT;
 
   // Virtual +Premium subscription card injected into "Suas assinaturas"
   const premiumPlanCard = isPremium ? {
@@ -263,356 +284,170 @@ const Dashboard = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-hero">
-      <SuccessAnimation 
-        show={showSuccessAnimation} 
-        onComplete={() => setShowSuccessAnimation(false)}
-      />
-      <DashboardHeader />
+  const in7 = new Date(); in7.setHours(23, 59, 59, 999); in7.setDate(in7.getDate() + 7);
+  const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
+  const dueSoon = bills
+    .filter((b) => !b.receivable && b.dueDate >= startToday && b.dueDate <= in7)
+    .map((b) => ({ id: b.id, name: b.name, value: b.value, dueDate: b.dueDate, kindLabel: KIND_META[b.kind].label, isSubscription: b.kind === "subscription" }));
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-6 flex justify-center lg:justify-end">
-          <SpaceSwitcher
-            space={space}
-            onChange={(s) => {
-              setSpace(s);
-              try { localStorage.setItem("ctrl.space", s); } catch {}
-              const url = new URL(window.location.href);
-              if (s === "couple") url.searchParams.set("space", "couple");
-              else url.searchParams.delete("space");
-              window.history.replaceState({}, "", url.toString());
-            }}
+  const shellUser = {
+    name: dashProfile?.full_name || user.email?.split("@")[0] || "Você",
+    email: user.email || "",
+    avatarUrl: dashProfile?.avatar_url,
+    isPremium,
+    isLifetime,
+    subscriptionCount: subscriptions.length,
+    freeLimit: FREE_LIMIT,
+  };
+  const access = {
+    canShare: isPremium && (isAdmin || isOwner),
+    isOwner,
+    isAdmin,
+    isLiveChatAgent,
+    isAffiliate: !!affiliate,
+  };
+  // telas que só aparecem pra quem tem acesso; quem cair nelas pelo link volta pra visão geral
+  const allowed: Record<string, boolean> = {
+    share: access.canShare,
+    team: isOwner,
+    "site-management": isOwner,
+    "live-chat": isLiveChatAgent,
+    "support-admin": isAdmin,
+  };
+  const section: SectionKey = allowed[current.section] === false ? "overview" : current.section;
+  const meta = SECTIONS[section] as Section;
+  const sub = current.sub;
+  const header = (props: { actions?: React.ReactNode; showTitle?: boolean } = {}) => (
+    <PageHeader section={meta} sub={sub} onSub={(s) => goTo(section, s)} {...props} />
+  );
+
+  const addButton = (
+    <Button
+      onClick={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
+      className="h-10 rounded-full px-5 font-semibold"
+      style={hasReachedLimit ? undefined : { background: "#1FD18A", color: "#0B100E" }}
+      variant={hasReachedLimit ? "outline" : "default"}
+    >
+      {hasReachedLimit ? <Lock className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
+      {hasReachedLimit ? `Limite de ${FREE_LIMIT} no plano Free` : "Nova assinatura"}
+    </Button>
+  );
+
+  const renderSection = () => {
+    switch (section) {
+      case "overview":
+        return (
+          <OverviewHome
+            bills={bills}
+            subscriptionCount={subscriptions.length}
+            onGo={(t, sb) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub); }}
+            onAddSubscription={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
           />
-        </div>
-
-        {space === "couple" ? (
-          <CoupleSpace />
-        ) : (
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          {/* Mobile Menu */}
-          <div className="flex items-center justify-between mb-6 lg:hidden">
-            <h1 className="text-2xl font-bold">Dashboard</h1>
-            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[280px] glass-panel">
-                <nav className="flex flex-col gap-2 mt-8">
-                  <Button
-                    variant={activeTab === "overview" ? "default" : "ghost"}
-                    className="justify-start"
-                    onClick={() => { setActiveTab("overview"); setMobileMenuOpen(false); }}
-                  >
-                    <LayoutDashboard className="h-4 w-4 mr-2" />
-                    Dashboard
-                  </Button>
-                  
-                  <Button
-                    variant={activeTab === "financings" ? "default" : "ghost"}
-                    className="justify-start"
-                    onClick={() => { setActiveTab("financings"); setMobileMenuOpen(false); }}
-                  >
-                    <Building2 className="h-4 w-4 mr-2" />
-                    Financiamentos
-                  </Button>
-
-                  <Button
-                    variant={activeTab === "loans" ? "default" : "ghost"}
-                    className="justify-start"
-                    onClick={() => { setActiveTab("loans"); setMobileMenuOpen(false); }}
-                  >
-                    <HandCoins className="h-4 w-4 mr-2" />
-                    Empréstimos
-                  </Button>
-
-                  <Button
-                    variant={activeTab === "ctrl-ai" ? "default" : "ghost"}
-                    className="justify-start"
-                    onClick={() => { setActiveTab("ctrl-ai"); setMobileMenuOpen(false); }}
-                  >
-                    <Sparkles className="h-4 w-4 mr-2" />
-                    Ctrl AI
-                  </Button>
-
-                  <Button
-                    variant={activeTab === "profile" ? "default" : "ghost"}
-                    className="justify-start"
-                    onClick={() => { setActiveTab("profile"); setMobileMenuOpen(false); }}
-                  >
-                    <User className="h-4 w-4 mr-2" />
-                    Perfil
-                  </Button>
-                  
-                  {(isPremium && (isAdmin || isOwner)) && (
-                    <Button
-                      variant={activeTab === "share" ? "default" : "ghost"}
-                      className="justify-start"
-                      onClick={() => { setActiveTab("share"); setMobileMenuOpen(false); }}
-                    >
-                      <Share2 className="h-4 w-4 mr-2" />
-                      +Share
-                    </Button>
-                  )}
-                  
-                  {isOwner && (
-                    <>
-                      <Button
-                        variant={activeTab === "team" ? "default" : "ghost"}
-                        className="justify-start"
-                        onClick={() => { setActiveTab("team"); setMobileMenuOpen(false); }}
-                      >
-                        <Users className="h-4 w-4 mr-2" />
-                        Equipe
-                      </Button>
-                      <Button
-                        variant={activeTab === "site-management" ? "default" : "ghost"}
-                        className="justify-start"
-                        onClick={() => { setActiveTab("site-management"); setMobileMenuOpen(false); }}
-                      >
-                        <Globe className="h-4 w-4 mr-2" />
-                        Gerenciar Site
-                      </Button>
-                    </>
-                  )}
-
-                  {isLiveChatAgent && (
-                    <Button
-                      variant={activeTab === "live-chat" ? "default" : "ghost"}
-                      className="justify-start"
-                      onClick={() => { setActiveTab("live-chat"); setMobileMenuOpen(false); }}
-                    >
-                      <MessageSquare className="h-4 w-4 mr-2" />
-                      Chat ao Vivo
-                    </Button>
-                  )}
-                  
-                  <Button
-                    variant={activeTab === "support-admin" ? "default" : "ghost"}
-                    className="justify-start"
-                    onClick={() => { setActiveTab("support-admin"); setMobileMenuOpen(false); }}
-                  >
-                    <Headphones className="h-4 w-4 mr-2" />
-                    Suporte Admin
-                  </Button>
-                </nav>
-              </SheetContent>
-            </Sheet>
-          </div>
-
-
-          {/* Desktop Tabs */}
-          {(() => {
-            const tabCount =
-              6 +
-              (isPremium ? 1 : 0) +
-              (isPremium && (isAdmin || isOwner) ? 1 : 0) +
-              (isOwner ? 2 : 0);
-            return (
-              <TabsList
-                className="hidden lg:grid w-full mb-8 rounded-2xl bg-card/70 p-1.5 shadow-soft backdrop-blur-xl"
-                style={{ gridTemplateColumns: `repeat(${tabCount}, minmax(0, 1fr))` }}
-              >
-                <TabsTrigger value="overview" className="flex items-center gap-2">
-                  <LayoutDashboard className="h-4 w-4" />
-                  <span className="hidden sm:inline">Dashboard</span>
-                </TabsTrigger>
-                {isPremium && (
-                  <TabsTrigger value="analysis" className="flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4" />
-                    <span className="hidden sm:inline">Análise</span>
-                  </TabsTrigger>
-                )}
-                <TabsTrigger value="calendar" className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  <span className="hidden sm:inline">Calendário</span>
-                </TabsTrigger>
-                <TabsTrigger value="alerts" className="flex items-center gap-2">
-                  <Bell className="h-4 w-4" />
-                  <span className="hidden sm:inline">Alertas</span>
-                </TabsTrigger>
-                <TabsTrigger value="financings" className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Financiamentos</span>
-                </TabsTrigger>
-                <TabsTrigger value="loans" className="flex items-center gap-2">
-                  <HandCoins className="h-4 w-4" />
-                  <span className="hidden sm:inline">Empréstimos</span>
-                </TabsTrigger>
-                <TabsTrigger value="ctrl-ai" className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4" />
-                  <span className="hidden sm:inline">Ctrl AI</span>
-                </TabsTrigger>
-                {(isPremium && (isAdmin || isOwner)) && (
-                  <TabsTrigger value="share" className="flex items-center gap-2">
-                    <Share2 className="h-4 w-4" />
-                    <span className="hidden sm:inline">+Share</span>
-                  </TabsTrigger>
-                )}
-                {isOwner && (
-                  <>
-                    <TabsTrigger value="team" className="flex items-center gap-2">
-                      <Users className="h-4 w-4" />
-                      <span className="hidden sm:inline">Equipe</span>
-                    </TabsTrigger>
-                    <TabsTrigger value="site-management" className="flex items-center gap-2">
-                      <Globe className="h-4 w-4" />
-                      <span className="hidden sm:inline">Site</span>
-                    </TabsTrigger>
-                  </>
-                )}
-              </TabsList>
-            );
-          })()}
-
-
-          {/* Overview Tab - Unified Dashboard */}
-          <TabsContent value="overview" className="space-y-8">
-            <UnifiedDashboard 
-              subscriptions={subscriptions}
-              onAddSubscription={() => setIsAddDialogOpen(true)}
-              onRefetch={refetch}
-              isPremium={isPremium}
-              hasReachedLimit={hasReachedLimit}
-              onTabChange={setActiveTab}
-              premiumPlan={premiumPlanCard}
-            />
-
-          </TabsContent>
-
-          {/* Financial Analysis Tab - Premium Only */}
-          {isPremium && (
-            <TabsContent value="analysis">
-              <h1 className="text-3xl font-bold mb-6">Análise Financeira</h1>
-              <FinancialAnalysis subscriptions={subscriptions} />
-            </TabsContent>
-          )}
-
-          {/* Calendar Tab */}
-          <TabsContent value="calendar">
-            <h1 className="text-3xl font-bold mb-6">Calendário de Pagamentos</h1>
-            <UpcomingPayments subscriptions={subscriptions} />
-          </TabsContent>
-
-          {/* Alerts Tab */}
-          <TabsContent value="alerts">
-            <h1 className="text-3xl font-bold mb-6">Alertas de Renovação</h1>
-            <AlertsPanel subscriptions={subscriptions} />
-          </TabsContent>
-
-          <TabsContent value="financings">
-            <FinancingControl />
-          </TabsContent>
-
-          <TabsContent value="loans">
-            <LoansControl />
-          </TabsContent>
-
-          <TabsContent value="ctrl-ai">
-            <CtrlAIChat />
-          </TabsContent>
-
-          {/* Subscriptions Tab */}
-          <TabsContent value="subscriptions">
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-3xl font-bold">Gerenciar Assinaturas</h1>
-              <Button
-                className="bg-gradient-primary"
-                onClick={() => setIsAddDialogOpen(true)}
-              >
-                <Plus className="w-5 h-5 mr-2" />
-                Nova assinatura
-              </Button>
+        );
+      case "subscriptions":
+        return (
+          <>
+            {header({ actions: addButton })}
+            <SubscriptionList subscriptions={subscriptions} onUpdate={refetch} showEdit premiumPlan={premiumPlanCard} onViewPlan={() => goTo("account", "profile")} />
+          </>
+        );
+      case "cards":
+        return <>{header()}{sub === "installments" ? <CardInstallments /> : <CardBills />}</>;
+      case "bills":
+        return <>{header()}{sub === "alerts" ? <AlertsPanel subscriptions={subscriptions} /> : <UpcomingPayments subscriptions={subscriptions} />}</>;
+      case "debts":
+        return (
+          <>
+            {header()}
+            {sub === "loans" ? <LoansControl /> : sub === "financings" ? <FinancingControl /> : <DebtoList />}
+          </>
+        );
+      case "tasks":
+        return <>{header()}<TodoList /></>;
+      case "ctrl-ai":
+        return <CtrlAIChat />;
+      case "analysis":
+        return (
+          <>
+            {header()}
+            <div className="space-y-8">
+              <FinancialOverview subscriptions={subscriptions} />
+              <BudgetPlanner subscriptions={subscriptions} />
+              {isPremium ? <FinancialAnalysis subscriptions={subscriptions} /> : (
+                <div className="max-w-xl rounded-2xl border border-border p-6">
+                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do Premium</p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Mostra o total mensal das suas assinaturas e quanto cada uma representa nesse total.
+                  </p>
+                  <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
+                </div>
+              )}
             </div>
-            <SubscriptionList subscriptions={subscriptions} onUpdate={refetch} showEdit premiumPlan={premiumPlanCard} onViewPlan={() => setActiveTab("profile")} />
-          </TabsContent>
+          </>
+        );
+      case "share":
+        return <>{header()}<ShareTab /></>;
+      case "account":
+        return (
+          <>
+            {header()}
+            {sub === "settings" ? <SettingsTab /> : sub === "help" ? <HelpTab /> : (
+              <>
+                <ProfileTab />
+                <div className="mt-10">
+                  <div className="mb-6 flex items-center justify-between">
+                    <h2 className="text-2xl font-semibold">Meu plano</h2>
+                    <Button variant="outline" onClick={() => handleCheckSubscription(false)} disabled={isCheckingSubscription}>
+                      {isCheckingSubscription ? "Verificando..." : "Verificar status"}
+                    </Button>
+                  </div>
+                  <PlanManagement
+                    isPremium={userSubscription?.plan === "premium"}
+                    subscriptionEnd={userSubscription?.current_period_end}
+                    status={userSubscription?.status}
+                    hasStripeSubscription={!!userSubscription?.stripe_subscription_id || !!userSubscription?.stripe_customer_id}
+                  />
+                </div>
+              </>
+            )}
+          </>
+        );
+      case "team":
+        return <>{header()}<TeamManagement /></>;
+      case "site-management":
+        return <SiteManagement />;
+      case "live-chat":
+        return <LiveChatTab />;
+      case "support-admin":
+        return <SupportAdminTab />;
+    }
+  };
 
-          {/* Profile Tab (inclui Plano) */}
-          <TabsContent value="profile">
-            <h1 className="text-3xl font-bold mb-6">Perfil</h1>
-            <ProfileTab />
-
-            <div className="mt-10">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold">Meu Plano</h2>
-                <Button
-                  variant="outline"
-                  onClick={() => handleCheckSubscription(false)}
-                  disabled={isCheckingSubscription}
-                >
-                  {isCheckingSubscription ? "Verificando..." : "Verificar Status"}
-                </Button>
-              </div>
-              <PlanManagement
-                isPremium={userSubscription?.plan === "premium"}
-                subscriptionEnd={userSubscription?.current_period_end}
-                status={userSubscription?.status}
-                hasStripeSubscription={!!userSubscription?.stripe_subscription_id || !!userSubscription?.stripe_customer_id}
-              />
-            </div>
-          </TabsContent>
-
-          {/* Share Tab - Premium Only */}
-          {(isPremium && (isAdmin || isOwner)) && (
-            <TabsContent value="share">
-              <ShareTab />
-            </TabsContent>
-          )}
-
-          {/* Settings Tab (via dropdown) */}
-          <TabsContent value="settings">
-            <h1 className="text-3xl font-bold mb-6">Configurações</h1>
-            <SettingsTab />
-          </TabsContent>
-
-          {/* Help Tab (via dropdown) */}
-          <TabsContent value="help">
-            <h1 className="text-3xl font-bold mb-6">Central de Ajuda</h1>
-            <HelpTab />
-          </TabsContent>
-
-
-          {/* Team Management Tab - Owner Only */}
-          {isOwner && (
-            <>
-              <TabsContent value="team">
-                <h1 className="text-3xl font-bold mb-6">Gerenciamento de Equipe</h1>
-                <TeamManagement />
-              </TabsContent>
-              
-              <TabsContent value="site-management">
-                <SiteManagement />
-              </TabsContent>
-            </>
-          )}
-
-          {/* Live Chat Tab - Agents Only */}
-          {isLiveChatAgent && (
-            <TabsContent value="live-chat">
-              <LiveChatTab />
-            </TabsContent>
-          )}
-
-          {/* Support Admin Tab - Admins Only */}
-          {isAdmin && (
-            <TabsContent value="support-admin">
-              <SupportAdminTab />
-            </TabsContent>
-          )}
-        </Tabs>
-        )}
-      </main>
-
-      {/* Add Subscription Dialog */}
-      <AddSubscriptionDialog
-        open={isAddDialogOpen}
-        onOpenChange={setIsAddDialogOpen}
-        onSuccess={refetch}
-      />
-    </div>
+  return (
+    <>
+      <SuccessAnimation show={showSuccessAnimation} onComplete={() => setShowSuccessAnimation(false)} />
+      <AppShell
+        section={section}
+        space={space}
+        user={shellUser}
+        access={access}
+        counts={{ subscriptions: subscriptions.length, bills: dueSoon.length || undefined, tasks: undefined }}
+        dueSoon={dueSoon}
+        searchItems={subscriptions.map((x: { id: string; name: string }) => ({ id: x.id, name: x.name }))}
+        onNew={(w) => {
+          if (w === "subscription") return hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true);
+          if (w === "installment") return goTo("cards", "installments");
+          if (w === "debt") return goTo("debts", "debto");
+          goTo("tasks");
+        }}
+        onNavigate={(s, sb) => goTo(s, sb)}
+        onSpaceChange={changeSpace}
+        onSignOut={signOut}
+      >
+        {space === "couple" ? <CoupleSpace /> : renderSection()}
+      </AppShell>
+      <AddSubscriptionDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={refetch} />
+    </>
   );
 };
 

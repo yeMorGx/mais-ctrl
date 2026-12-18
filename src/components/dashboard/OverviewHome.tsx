@@ -1,0 +1,273 @@
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  addDays, eachDayOfInterval, endOfMonth, format, isSameDay, isToday, isTomorrow, startOfDay, startOfMonth, startOfWeek, endOfWeek, isSameMonth,
+} from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { ArrowRight, CalendarClock, CreditCard, Landmark, ListChecks, Plus, Repeat } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { BrandBadge } from "@/components/story/brands";
+import { serif } from "@/components/story/chapters";
+import { cn } from "@/lib/utils";
+import { KIND_META, type BillKind, type UnifiedBill } from "./UnifiedBills";
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Cores do mês: verde de destaque em tons, aviso só para dívida. */
+const KIND_COLOR: Record<BillKind, string> = {
+  subscription: "hsl(var(--primary))",
+  card: "hsl(var(--primary) / .62)",
+  installment: "hsl(var(--primary) / .38)",
+  financing: "hsl(var(--foreground) / .28)",
+  debt: "hsl(var(--warning))",
+};
+const KIND_ORDER: BillKind[] = ["subscription", "card", "installment", "financing", "debt"];
+const KIND_PLURAL: Record<BillKind, string> = {
+  subscription: "Assinaturas", card: "Faturas", installment: "Parcelas", financing: "Financiamentos", debt: "Dívidas",
+};
+
+type Props = {
+  bills: UnifiedBill[];
+  subscriptionCount: number;
+  onGo: (tab: string, sub?: string) => void;
+  onAddSubscription: () => void;
+};
+
+export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription }: Props) => {
+  const { user } = useAuth();
+  const { data: tasks = [] } = useQuery({
+    queryKey: ["tasks", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("tasks").select("*").eq("user_id", user!.id).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+
+  const today = startOfDay(new Date());
+  const monthStart = startOfMonth(today);
+  const monthEnd = endOfMonth(today);
+
+  const m = useMemo(() => {
+    const spend = bills.filter((b) => !b.receivable);
+    const month = spend.filter((b) => b.dueDate >= today && b.dueDate <= monthEnd);
+    const byKind = KIND_ORDER.map((k) => ({ kind: k, total: month.filter((b) => b.kind === k).reduce((s, b) => s + b.value, 0) }))
+      .filter((x) => x.total > 0);
+    const total = month.reduce((s, b) => s + b.value, 0);
+    const next30 = spend.filter((b) => b.dueDate >= today && b.dueDate <= addDays(today, 30));
+    const overdue = spend.filter((b) => b.dueDate < today);
+    const receivable = bills.filter((b) => b.receivable).reduce((s, b) => s + b.value, 0);
+    const perKindMonthly = (k: BillKind) => spend.filter((b) => b.kind === k).reduce((s, b) => s + b.value, 0);
+    return {
+      month, byKind, total, next30, receivable, overdue,
+      subsMonthly: perKindMonthly("subscription"),
+      installmentsMonthly: perKindMonthly("installment"),
+      installmentsCount: spend.filter((b) => b.kind === "installment").length,
+      owe: perKindMonthly("debt") + perKindMonthly("financing"),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bills]);
+
+  const pendingTasks = tasks.filter((t) => !t.completed);
+  const monthName = cap(format(today, "MMMM 'de' yyyy", { locale: ptBR }));
+  const daysLeft = Math.round((monthEnd.getTime() - today.getTime()) / 86_400_000) + 1;
+  const empty = bills.length === 0;
+
+  return (
+    <div className="space-y-6">
+      {/* ---------- o mês ---------- */}
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+          <p className="text-[13px] font-medium text-muted-foreground">{monthName}</p>
+          <h1 className="mt-4 text-[3.2rem] leading-[0.95] tracking-[-0.02em] tabular-nums sm:text-[4.2rem]" style={serif}>
+            {brl(m.total)}
+          </h1>
+          <p className="mt-3 text-[15px] text-muted-foreground">
+            {m.month.length === 0
+              ? "Nada mais vence até o fim do mês."
+              : <>ainda vence até {format(monthEnd, "d/MM")} em <b className="font-medium text-foreground">{m.month.length} {m.month.length === 1 ? "cobrança" : "cobranças"}</b>. Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"} pro mês acabar.</>}
+          </p>
+
+          {m.byKind.length > 0 && (
+            <>
+              <div className="mt-8 flex h-3 gap-[3px] overflow-hidden rounded-full" role="img" aria-label="Divisão do que vence no mês por tipo">
+                {m.byKind.map((x) => (
+                  <div key={x.kind} style={{ width: `${(x.total / m.total) * 100}%`, background: KIND_COLOR[x.kind] }} />
+                ))}
+              </div>
+              <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+                {m.byKind.map((x) => (
+                  <li key={x.kind} className="flex items-start gap-2.5">
+                    <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: KIND_COLOR[x.kind] }} />
+                    <span>
+                      <span className="block text-[13px] text-muted-foreground">{KIND_PLURAL[x.kind]}</span>
+                      <span className="block text-[15px] font-semibold tabular-nums">{brl(x.total)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {m.overdue.length > 0 && (
+            <button type="button" onClick={() => onGo("bills", "calendar")}
+              className="mt-7 flex w-full items-center justify-between rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-left text-[14px]">
+              <span><b className="font-semibold">{m.overdue.length} {m.overdue.length === 1 ? "conta atrasada" : "contas atrasadas"}</b>
+                <span className="text-muted-foreground"> somando </span><b className="font-semibold tabular-nums">{brl(m.overdue.reduce((s, b) => s + b.value, 0))}</b></span>
+              <ArrowRight className="h-4 w-4 text-muted-foreground" />
+            </button>
+          )}
+
+          {m.receivable > 0 && (
+            <button type="button" onClick={() => onGo("debts", "debto")}
+              className="mt-3 flex w-full items-center justify-between rounded-2xl bg-secondary px-4 py-3 text-left text-[14px] transition-colors hover:bg-secondary/70">
+              <span><span className="text-muted-foreground">Te devem </span><b className="font-semibold tabular-nums">{brl(m.receivable)}</b><span className="text-muted-foreground"> (não entra na conta acima)</span></span>
+              <ArrowRight className="h-4 w-4 text-muted-foreground" />
+            </button>
+          )}
+        </div>
+
+        <MonthDots bills={m.month} today={today} onOpen={() => onGo("bills", "calendar")} />
+      </section>
+
+      {empty ? (
+        <EmptyStart onAddSubscription={onAddSubscription} onGo={onGo} />
+      ) : (
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+          {/* ---------- próximas cobranças ---------- */}
+          <div className="rounded-3xl border border-border bg-card">
+            <div className="flex items-center justify-between px-6 pb-2 pt-5">
+              <h2 className="text-[17px] font-semibold">Próximos 30 dias</h2>
+              <button type="button" onClick={() => onGo("bills", "calendar")} className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline">
+                Ver todos <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            {m.next30.length === 0 ? (
+              <p className="px-6 pb-6 pt-2 text-sm text-muted-foreground">Nenhuma cobrança nos próximos 30 dias.</p>
+            ) : (
+              <UpcomingList bills={m.next30.slice(0, 8)} />
+            )}
+          </div>
+
+          {/* ---------- atalhos ---------- */}
+          <div className="grid grid-cols-2 gap-3 self-start">
+            <Tile icon={Repeat} label="Assinaturas" value={brl(m.subsMonthly)} note={`${subscriptionCount} ${subscriptionCount === 1 ? "ativa" : "ativas"} · por mês`} onClick={() => onGo("subscriptions")} />
+            <Tile icon={CreditCard} label="Parcelas" value={brl(m.installmentsMonthly)} note={`${m.installmentsCount} ${m.installmentsCount === 1 ? "compra" : "compras"} · por mês`} onClick={() => onGo("cards", "installments")} />
+            <Tile icon={Landmark} label="Dívidas" value={brl(m.owe)} note="você paga por mês" onClick={() => onGo("debts")} />
+            <Tile icon={ListChecks} label="Tarefas" value={String(pendingTasks.length)} note={pendingTasks[0]?.title ?? "nenhuma pendente"} onClick={() => onGo("tasks")} />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
+
+/* ---------- peças ---------- */
+
+const dayLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" : cap(format(d, "EEEE, d 'de' MMMM", { locale: ptBR })));
+
+const UpcomingList = ({ bills }: { bills: UnifiedBill[] }) => {
+  const groups: { day: Date; items: UnifiedBill[] }[] = [];
+  bills.forEach((b) => {
+    const g = groups.find((x) => isSameDay(x.day, b.dueDate));
+    if (g) g.items.push(b); else groups.push({ day: b.dueDate, items: [b] });
+  });
+  return (
+    <div className="pb-3">
+      {groups.map((g) => (
+        <div key={g.day.toISOString()}>
+          <p className="px-6 pb-1 pt-4 text-[12px] font-medium text-muted-foreground">{dayLabel(g.day)}</p>
+          <ul>
+            {g.items.map((b) => (
+              <li key={b.id} className="flex items-center gap-3.5 px-6 py-2.5">
+                {b.kind === "subscription" ? <BrandBadge name={b.name} size={36} /> : (
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">{KIND_META[b.kind].icon}</span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-medium">{b.name}</p>
+                  <p className="truncate text-[13px] text-muted-foreground">{KIND_META[b.kind].label}{b.meta ? ` · ${b.meta}` : ""}</p>
+                </div>
+                <p className="text-[15px] font-semibold tabular-nums">{brl(b.value)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date; onOpen: () => void }) => {
+  const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(today)), end: endOfWeek(endOfMonth(today)) });
+  const byDay = (d: Date) => bills.filter((b) => isSameDay(b.dueDate, d));
+  const busiest = Math.max(1, ...days.map((d) => byDay(d).reduce((s, b) => s + b.value, 0)));
+  return (
+    <div className="rounded-3xl border border-border bg-card p-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-[17px] font-semibold">Quando vence</h2>
+        <button type="button" onClick={onOpen} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Abrir calendário">
+          <CalendarClock className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="mt-5 grid grid-cols-7 gap-1.5 text-center">
+        {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
+          <span key={i} className="pb-1 text-[11px] font-medium text-muted-foreground/70">{d}</span>
+        ))}
+        {days.map((d) => {
+          const list = byDay(d);
+          const sum = list.reduce((s, b) => s + b.value, 0);
+          const inMonth = isSameMonth(d, today);
+          const past = d < today;
+          return (
+            <div key={d.toISOString()} title={list.length ? `${format(d, "d/MM")}: ${list.map((b) => b.name).join(", ")} · ${brl(sum)}` : undefined}
+              className={cn(
+                "relative grid aspect-square place-items-center rounded-lg text-[13px] tabular-nums",
+                !inMonth && "opacity-0",
+                past && "text-muted-foreground/40",
+                isToday(d) && "ring-1 ring-foreground/40",
+              )}
+              style={list.length ? { background: `hsl(var(--primary) / ${0.12 + 0.5 * (sum / busiest)})`, color: "hsl(var(--foreground))", fontWeight: 600 } : undefined}>
+              {format(d, "d")}
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-[13px] text-muted-foreground">Quanto mais forte o verde, mais sai naquele dia.</p>
+    </div>
+  );
+};
+
+const Tile = ({ icon: Icon, label, value, note, onClick }: { icon: typeof Repeat; label: string; value: string; note: string; onClick: () => void }) => (
+  <button type="button" onClick={onClick}
+    className="group flex min-h-[132px] flex-col rounded-3xl border border-border bg-card p-5 text-left transition-colors hover:border-foreground/20">
+    <span className="flex items-center justify-between">
+      <span className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground"><Icon className="h-4 w-4" /> {label}</span>
+      <ArrowRight className="h-4 w-4 -translate-x-1 text-muted-foreground opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+    </span>
+    <span className="mt-auto pt-4 text-[1.45rem] font-semibold leading-tight tracking-tight tabular-nums">{value}</span>
+    <span className="mt-0.5 truncate text-[12.5px] text-muted-foreground">{note}</span>
+  </button>
+);
+
+const EmptyStart = ({ onAddSubscription, onGo }: { onAddSubscription: () => void; onGo: (tab: string, sub?: string) => void }) => (
+  <section className="rounded-3xl border border-dashed border-border p-8">
+    <h2 className="text-[1.9rem] leading-tight" style={serif}>Cadastre o que você paga todo mês</h2>
+    <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">
+      Com as assinaturas e as parcelas do cartão aqui, o painel mostra quanto ainda sai no mês e avisa antes de cada cobrança.
+    </p>
+    <div className="mt-6 flex flex-wrap gap-2">
+      <button type="button" onClick={onAddSubscription} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-[14px] font-semibold text-primary-foreground">
+        <Plus className="h-4 w-4" /> Assinatura
+      </button>
+      <button type="button" onClick={() => onGo("cards", "installments")} className="inline-flex h-10 items-center rounded-xl border border-border px-4 text-[14px] font-medium hover:bg-secondary">
+        Compra parcelada
+      </button>
+      <button type="button" onClick={() => onGo("debts")} className="inline-flex h-10 items-center rounded-xl border border-border px-4 text-[14px] font-medium hover:bg-secondary">
+        Dívida
+      </button>
+    </div>
+  </section>
+);

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Check, Loader2, Minus } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Carousel, type CarouselItem } from "@/components/reactbits/Carousel";
 import { DashboardHeader } from "@/components/DashboardHeader";
@@ -26,19 +27,22 @@ const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = {
   premium: { monthly: 29.9, annualTotal: 179.9 },
 };
 
-/* o que entra em cada plano; Premium = tudo do Básico e mais */
-const FEATURES: { label: string; basic: boolean }[] = [
-  { label: "Assinaturas ilimitadas", basic: true },
-  { label: "Cartões e parcelas", basic: true },
-  { label: "Calendário de vencimentos", basic: true },
-  { label: "Alertas antes de vencer", basic: true },
-  { label: "Dívidas e empréstimos", basic: true },
-  { label: "Ctrl AI", basic: false },
-  { label: "+Share e +Couple", basic: false },
-  { label: "Análise e gráficos", basic: false },
-  { label: "Relatórios em PDF e Excel", basic: false },
-  { label: "Backup automático", basic: false },
-  { label: "Suporte prioritário", basic: false },
+/* o que entra em cada plano. true = incluso, false = não, texto = valor.
+   Limite de assinaturas: conta grátis 5, Básico 15, Premium ilimitadas. */
+const FREE_LIMIT = 5;
+const BASIC_LIMIT = 15;
+const FEATURES: { label: string; basic: boolean | string; premium: boolean | string }[] = [
+  { label: "Assinaturas", basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
+  { label: "Cartões e parcelas", basic: true, premium: true },
+  { label: "Calendário de vencimentos", basic: true, premium: true },
+  { label: "Alertas antes de vencer", basic: true, premium: true },
+  { label: "Dívidas e empréstimos", basic: true, premium: true },
+  { label: "Ctrl AI", basic: false, premium: true },
+  { label: "+Share e +Couple", basic: false, premium: true },
+  { label: "Análise e gráficos", basic: false, premium: true },
+  { label: "Relatórios em PDF e Excel", basic: false, premium: true },
+  { label: "Backup automático", basic: false, premium: true },
+  { label: "Suporte prioritário", basic: false, premium: true },
 ];
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -88,8 +92,7 @@ const Pricing = () => {
     return { perMonth, annualTotal: p.annualTotal, monthly: p.monthly, savings };
   };
 
-  const included = (id: PlanId) => FEATURES.filter((f) => id === "premium" || f.basic);
-
+  /* o card só escolhe: nome, frase, preço e o principal; o resto está na tabela */
   const face = (id: PlanId) => {
     const pr = priceOf(id);
     const premium = id === "premium";
@@ -106,7 +109,9 @@ const Pricing = () => {
           )}
         </div>
         <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
-          {premium ? "Tudo do Básico, mais IA, +Share, +Couple e relatórios." : "O essencial para não perder nenhum vencimento."}
+          {premium
+            ? "Assinaturas ilimitadas, Ctrl AI, +Share, +Couple e relatórios."
+            : `Até ${BASIC_LIMIT} assinaturas e o essencial para não perder vencimento.`}
         </p>
         <div className="mt-auto">
           <p className="text-[3.4rem] leading-none tabular-nums tracking-tight" style={serif}>
@@ -116,38 +121,13 @@ const Pricing = () => {
             por mês{isAnnual ? ` · ${brl(pr.annualTotal)} por ano` : ""}
           </p>
         </div>
-        <div className="mt-auto space-y-1">
-          {premium && isAnnual ? (
-            <p className="text-sm font-semibold text-[hsl(var(--deep))]">{TRIAL_DAYS} dias grátis pra testar</p>
-          ) : (
-            <p className="text-sm font-semibold">{isAnnual ? `${pr.savings}% a menos que no mensal` : "Sem fidelidade"}</p>
-          )}
-          <p className="text-xs text-muted-foreground">{included(id).length} recursos incluídos</p>
-        </div>
-        <p className="mt-5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground/70">Toque para ver tudo</p>
-      </div>
-    );
-  };
-
-  const details = (id: PlanId) => {
-    const pr = priceOf(id);
-    return (
-      <div style={sans}>
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          {id === "premium" ? "Premium" : "Básico"} {isAnnual ? "anual" : "mensal"}
+        <p className={`mt-auto text-sm font-semibold ${premium && isAnnual ? "text-[hsl(var(--deep))]" : ""}`}>
+          {premium && isAnnual
+            ? `${TRIAL_DAYS} dias grátis pra testar`
+            : isAnnual
+              ? `${pr.savings}% a menos que no mensal`
+              : "Sem fidelidade"}
         </p>
-        <p className="mt-3 text-4xl leading-none tabular-nums tracking-tight" style={serif}>
-          {brl(pr.perMonth)}
-          <span className="ml-1.5 align-middle text-sm text-muted-foreground" style={sans}>/mês</span>
-        </p>
-        <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm leading-snug">
-          {included(id).map((f) => (
-            <li key={f.label} className="flex items-start gap-2.5">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--deep))]" />
-              <span>{f.label}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     );
   };
@@ -156,8 +136,16 @@ const Pricing = () => {
     id,
     label: `${id === "premium" ? "Premium" : "Básico"}, ${brl(priceOf(id).perMonth)} por mês`,
     content: face(id),
-    expanded: details(id),
   }));
+
+  const cell = (v: boolean | string, on: boolean) =>
+    typeof v === "string" ? (
+      <span className={`text-xs font-medium ${on ? "text-foreground" : "text-muted-foreground"}`}>{v}</span>
+    ) : v ? (
+      <Check className="h-4 w-4 text-[hsl(var(--deep))]" aria-label="incluso" />
+    ) : (
+      <Minus className="h-4 w-4 text-muted-foreground/50" aria-label="não incluso" />
+    );
 
   const sel = priceOf(plan);
   const planName = isPremium ? "Premium" : "Básico";
@@ -166,21 +154,13 @@ const Pricing = () => {
     <div className="pricing-theme min-h-screen bg-background text-foreground">
       <DashboardHeader />
 
-      <main className="mx-auto w-full max-w-[1320px] overflow-x-clip px-5 pb-28 pt-14 md:px-10 md:pt-20" style={sans}>
-        <header className="text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[hsl(var(--deep))]">Planos</p>
-          <h1 className="mt-4 text-[clamp(2.4rem,7vw,4.6rem)] leading-[1] tracking-[-0.02em]" style={serif}>
-            Escolha seu plano
-          </h1>
-          <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-            Dois planos, cobrança por mês ou por ano. Arraste os cards para trocar.
-          </p>
-
-          {/* Mensal | Anual */}
+      <main className="mx-auto w-full max-w-6xl overflow-x-clip px-5 pb-24 pt-10 md:px-10 md:pt-14" style={sans}>
+        {/* Mensal | Anual: o destaque desliza até a opção escolhida */}
+        <div className="flex justify-center">
           <div
             role="radiogroup"
             aria-label="Cobrança"
-            className="mx-auto mt-8 inline-flex items-center gap-1 rounded-full border border-border bg-card p-1"
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1"
           >
             {(["monthly", "annual"] as Billing[]).map((b) => {
               const on = billing === b;
@@ -191,34 +171,41 @@ const Pricing = () => {
                   role="radio"
                   aria-checked={on}
                   onClick={() => setBilling(b)}
-                  className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${
-                    on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  className={`relative rounded-full px-6 py-2.5 text-sm font-medium transition-colors duration-300 ${
+                    on ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {b === "monthly" ? "Mensal" : "Anual"}
-                  {b === "annual" && (
-                    <span className={`ml-2 text-xs ${on ? "opacity-80" : "text-[hsl(var(--deep))]"}`}>
-                      até {priceOf("premium").savings}% off
-                    </span>
+                  {on && (
+                    <motion.span
+                      layoutId="billing-thumb"
+                      className="absolute inset-0 rounded-full bg-primary"
+                      transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.9 }}
+                    />
                   )}
+                  <span className="relative">
+                    {b === "monthly" ? "Mensal" : "Anual"}
+                    {b === "annual" && (
+                      <span className={`ml-2 text-xs ${on ? "opacity-80" : "text-[hsl(var(--deep))]"}`}>
+                        até {priceOf("premium").savings}% off
+                      </span>
+                    )}
+                  </span>
                 </button>
               );
             })}
           </div>
-        </header>
+        </div>
 
-        <div className="mt-10 grid items-center gap-6 md:grid-cols-2 lg:mt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,480px)_minmax(0,1fr)] xl:gap-8">
-          {/* cardão: Básico e Premium */}
-          <div className="md:col-span-2 xl:order-2 xl:col-span-1">
+        <div className="mt-10 grid items-center gap-10 md:grid-cols-2 md:gap-8 lg:mt-14">
+          {/* direita: só os cards para escolher */}
+          <div className="md:order-2">
             <Carousel
               items={planItems}
               value={plan}
               onChange={(id) => setPlan(id === "basic" ? "basic" : "premium")}
               label="Escolha do plano"
               cardWidth={276}
-              cardHeight={392}
-              expandedWidth={320}
-              expandedHeight={500}
+              cardHeight={380}
             />
             <div className="mx-auto mt-6 flex max-w-sm flex-col items-center gap-3">
               <Button
@@ -243,69 +230,38 @@ const Pricing = () => {
                 {!isPremium
                   ? "O Básico ainda não está aberto para assinatura."
                   : isAnnual
-                    ? `${brl(sel.annualTotal)} cobrados só depois dos ${TRIAL_DAYS} dias grátis.`
-                    : `${brl(sel.monthly)} por mês. Cancele quando quiser.`}
+                    ? `${brl(sel.annualTotal)} cobrados só depois dos ${TRIAL_DAYS} dias grátis. Cancele antes e não paga nada.`
+                    : `${brl(sel.monthly)} por mês, sem fidelidade. Cancele quando quiser.`}
               </p>
             </div>
           </div>
 
           {/* esquerda: o que entra em cada plano */}
-          <section className="h-full rounded-3xl border border-border bg-card p-6 xl:h-auto xl:order-1">
-            <h2 className="text-2xl leading-tight tracking-[-0.01em]" style={serif}>O que entra em cada plano</h2>
-            <div className="mt-5 grid grid-cols-[1fr_auto_auto] items-center gap-x-5 gap-y-2 text-[13.5px]">
+          <section className="rounded-3xl border border-border bg-card p-6 md:order-1 md:p-8">
+            <h2 className="text-[1.75rem] leading-tight tracking-[-0.01em]" style={serif}>O que entra em cada plano</h2>
+            <div className="mt-6 grid grid-cols-[1fr_5.5rem_5.5rem] items-center gap-y-2.5 text-sm">
               <span />
-              <span className={`text-xs font-medium ${!isPremium ? "text-[hsl(var(--deep))]" : "text-muted-foreground"}`}>Básico</span>
-              <span className={`text-xs font-medium ${isPremium ? "text-[hsl(var(--deep))]" : "text-muted-foreground"}`}>Premium</span>
+              {(["basic", "premium"] as PlanId[]).map((id) => (
+                <span
+                  key={id}
+                  className={`text-center text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                    plan === id ? "text-[hsl(var(--deep))]" : "text-muted-foreground"
+                  }`}
+                >
+                  {id === "premium" ? "Premium" : "Básico"}
+                </span>
+              ))}
               {FEATURES.map((f) => (
                 <div key={f.label} className="contents">
-                  <span className="leading-snug">{f.label}</span>
-                  <span className="flex justify-center">
-                    {f.basic ? (
-                      <Check className="h-4 w-4 text-[hsl(var(--deep))]" aria-label="incluso" />
-                    ) : (
-                      <Minus className="h-4 w-4 text-muted-foreground/50" aria-label="não incluso" />
-                    )}
-                  </span>
-                  <span className="flex justify-center">
-                    <Check className="h-4 w-4 text-[hsl(var(--deep))]" aria-label="incluso" />
-                  </span>
+                  <span className="border-t border-border/60 pt-2.5 leading-snug">{f.label}</span>
+                  <span className="flex justify-center border-t border-border/60 pt-2.5">{cell(f.basic, plan === "basic")}</span>
+                  <span className="flex justify-center border-t border-border/60 pt-2.5">{cell(f.premium, plan === "premium")}</span>
                 </div>
               ))}
             </div>
-          </section>
-
-          {/* direita: como funciona a cobrança do que está selecionado */}
-          <section className="h-full rounded-3xl border border-border bg-card p-6 xl:h-auto xl:order-3">
-            <h2 className="text-2xl leading-tight tracking-[-0.01em]" style={serif}>Como funciona a cobrança</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {planName} {isAnnual ? "anual" : "mensal"}
+            <p className="mt-6 text-xs text-muted-foreground">
+              Sem plano pago, a conta grátis guarda até {FREE_LIMIT} assinaturas.
             </p>
-            <ul className="mt-5 space-y-3.5 text-sm leading-relaxed">
-              {(isPremium && isAnnual
-                ? [
-                    `${TRIAL_DAYS} dias grátis com tudo liberado.`,
-                    `Depois do teste, ${brl(sel.annualTotal)} por ano (${brl(sel.annualTotal / 12)} por mês).`,
-                    "Cancele antes do fim do teste e não paga nada.",
-                    "O cartão é pedido no início, mas só é cobrado depois do teste.",
-                  ]
-                : isAnnual
-                  ? [
-                      `${brl(sel.annualTotal)} por ano, ${sel.savings}% a menos que pagar mês a mês.`,
-                      "Cobrança única no início de cada ano.",
-                      "Cancele quando quiser, sem multa.",
-                    ]
-                  : [
-                      `${brl(sel.monthly)} por mês, sem fidelidade.`,
-                      "Cobrança todo mês no mesmo dia.",
-                      "Cancele quando quiser, sem multa.",
-                    ]
-              ).map((t) => (
-                <li key={t} className="flex items-start gap-2.5">
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-[hsl(var(--deep))]" />
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ul>
           </section>
         </div>
       </main>

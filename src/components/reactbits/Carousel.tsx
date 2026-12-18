@@ -301,6 +301,9 @@ export function Carousel({
     toward(found);
   }, [found, n, toward]);
 
+  /* só expande quem tem conteúdo expandido */
+  const canOpen = (i: number) => latest.current.items[i]?.expanded != null;
+
   const down = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     cancelAnimationFrame(raf.current);
@@ -352,7 +355,7 @@ export function Carousel({
         return;
       }
       glide(aim.current);
-      if (g.hit === front) setOpen((o) => !o);
+      if (g.hit === front && canOpen(front)) setOpen((o) => !o);
       return;
     }
     const carry = clamp((-g.vx * TOSS) / PULL, -MOST, MOST);
@@ -372,7 +375,7 @@ export function Carousel({
       glide(Math.round(aim.current) + (e.key === "ArrowRight" ? 1 : -1));
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      setOpen((o) => !o);
+      if (canOpen(selected)) setOpen((o) => !o);
     } else if (e.key === "Escape" && open) {
       e.preventDefault();
       setOpen(false);

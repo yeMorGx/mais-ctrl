@@ -29,12 +29,14 @@ type Props = {
   onChanged?: (action: "adicionou" | "editou" | "removeu", name: string) => void;
   /** Prévia local com dados fictícios. */
   demo?: { items: Investment[]; market?: MarketData };
+  /** Abre a página do ativo (ações, FIIs, ETFs e BDRs). */
+  onOpenAsset?: (symbol: string) => void;
 };
 
 const fmtDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const qty = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 8 });
 
-export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
+export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: Props) => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const confirm = useConfirm();
@@ -198,7 +200,8 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
               </div>
               <ul>
                 {list.map((i) => (
-                  <Row key={i.id} item={i} onEdit={() => { setEditing(i); setOpen(true); }} onDelete={() => remove(i)} />
+                  <Row key={i.id} item={i} onEdit={() => { setEditing(i); setOpen(true); }} onDelete={() => remove(i)}
+                    onOpen={onOpenAsset && typeInfo(i.type).pricing === "market" && i.ticker ? () => onOpenAsset(i.ticker!.trim().toUpperCase()) : undefined} />
                 ))}
               </ul>
             </div>
@@ -243,7 +246,7 @@ const Logo = ({ item }: { item: Valued }) => {
   );
 };
 
-const Row = ({ item, onEdit, onDelete }: { item: Valued; onEdit: () => void; onDelete: () => void }) => {
+const Row = ({ item, onEdit, onDelete, onOpen }: { item: Valued; onEdit: () => void; onDelete: () => void; onOpen?: () => void }) => {
   const invested = investedOf(item);
   const result = item.value - invested;
   const resultPct = invested > 0 ? (result / invested) * 100 : 0;
@@ -266,7 +269,7 @@ const Row = ({ item, onEdit, onDelete }: { item: Valued; onEdit: () => void; onD
   return (
     <li className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-secondary/60">
       <Logo item={item} />
-      <div className="min-w-0 flex-1">
+      <div className={cn("min-w-0 flex-1", onOpen && "cursor-pointer")} onClick={onOpen} role={onOpen ? "link" : undefined}>
         <p className="truncate font-medium">{item.name}</p>
         <p className="truncate text-xs text-muted-foreground">
           {detail}

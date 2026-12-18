@@ -30,7 +30,7 @@ export const SECTIONS = {
   },
   investments: {
     key: "investments", label: "+Invest", icon: TrendingUp, hint: "Ações, FIIs, cripto e renda fixa com o valor de hoje.",
-    subs: [{ key: "wallet", label: "Carteira" }, { key: "calculators", label: "Calculadoras" }],
+    subs: [{ key: "wallet", label: "Carteira" }, { key: "watchlist", label: "Favoritos" }, { key: "calculators", label: "Calculadoras" }],
   },
   tasks: { key: "tasks", label: "Tarefas", icon: ListChecks, hint: "Lembretes de pagar, cancelar ou conferir." },
   "ctrl-ai": { key: "ctrl-ai", label: "Ctrl AI", icon: Sparkles },

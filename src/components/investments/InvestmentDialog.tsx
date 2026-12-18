@@ -24,10 +24,12 @@ const num = (s: string) => {
   return Number.isFinite(n) ? n : null;
 };
 
-export const InvestmentDialog = ({ open, onOpenChange, initial, onSave }: {
+export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial: Investment | null;
+  /** Cadastro novo já preenchido (ex.: a partir da página do ativo). */
+  preset?: { type: string; ticker: string; name?: string };
   onSave: (draft: InvestmentDraft) => void | Promise<void>;
 }) => {
   const [f, setF] = useState<Form>(blank);
@@ -42,7 +44,8 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, onSave }: {
       invested: initial.invested_amount ? String(initial.invested_amount) : "", current: initial.current_amount ? String(initial.current_amount) : "",
       rate_mode: initial.rate_mode ?? "cdi", rate_value: initial.rate_value != null ? String(initial.rate_value) : "",
       start_date: initial.start_date ?? "", maturity_date: initial.maturity_date ?? "",
-    } : blank);
+    } : preset ? { ...blank, type: preset.type, ticker: preset.ticker, name: preset.name ?? "" } : blank);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
 
   const pricing = typeInfo(f.type).pricing;

@@ -17,6 +17,10 @@ import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionD
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { InvestCalculators } from "@/components/investments/InvestCalculators";
+import { AssetPage } from "@/components/investments/AssetPage";
+import { WatchlistTab } from "@/components/investments/WatchlistTab";
+import type { AssetDetail, HistoryPoint } from "@/lib/assets";
+import ASSETS from "./uiPreviewAssets.json";
 import { AffiliateJoin, AffiliatePanel } from "@/pages/Affiliate";
 import type { Investment, MarketData } from "@/lib/investments";
 
@@ -87,6 +91,7 @@ export default function UiPreview() {
   const [bname, setBname] = useState("");
   const [bsite, setBsite] = useState("");
   const [addOpen, setAddOpen] = useState(false);
+  const [asset, setAsset] = useState("BBAS3");
   const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
@@ -100,6 +105,21 @@ export default function UiPreview() {
       <div className="p-6">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div id="ativo">
+          <AssetPage key={asset} symbol={asset} onBack={() => setAsset(asset === "BBAS3" ? "HGLG11" : "BBAS3")}
+            demo={{ detail: (ASSETS as unknown as Record<string, AssetDetail & { history: HistoryPoint[] }>)[asset], history: (ASSETS as unknown as Record<string, { history: HistoryPoint[] }>)[asset].history }} />
+        </div>
+        <div id="favoritos">
+          <WatchlistTab onOpen={setAsset} demo={{
+            symbols: ["BBAS3", "HGLG11"], targets: { BBAS3: 18.5 },
+            market: { quotes: {
+              "stock:BBAS3": { price: 15.03, changePct: -0.92, name: "Banco do Brasil S.A.", logo: null, updatedAt: "" },
+              "stock:HGLG11": { price: 144.2, changePct: 1.58, name: "Patria Log", logo: null, updatedAt: "" },
+            }, factors: {}, indices: { cdi: null, selic: null, ipca12m: null } },
+            search: [{ symbol: "BBAS3", name: "Banco do Brasil S.A.", logo: null, price: 15.03, changePct: -0.92, type: "stock", sector: null },
+              { symbol: "HGLG11", name: "Patria Log", logo: null, price: 144.2, changePct: 1.58, type: "fund", sector: null }],
+          }} />
+        </div>
         <div id="calculadoras"><InvestCalculators /></div>
         <div id="afiliado-join"><AffiliateJoin onJoin={() => {}} busy={false} /></div>
         <div id="afiliado-painel">

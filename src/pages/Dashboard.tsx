@@ -29,6 +29,10 @@ import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
 import { InvestCalculators } from "@/components/investments/InvestCalculators";
+import { AssetPage } from "@/components/investments/AssetPage";
+import { WatchlistTab } from "@/components/investments/WatchlistTab";
+import { InvestmentDialog } from "@/components/investments/InvestmentDialog";
+import { isFii } from "@/lib/assets";
 import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
 import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
@@ -66,11 +70,29 @@ const Dashboard = () => {
   const goTo = (section: SectionKey, sub?: string) => {
     const next = new URLSearchParams(searchParams);
     next.delete("success");
+    next.delete("ativo");
     if (section === "overview") next.delete("tab"); else next.set("tab", section);
     if (sub) next.set("sub", sub); else next.delete("sub");
     setSearchParams(next);
     window.scrollTo({ top: 0 });
   };
+
+  // +Invest: página de um ativo (?tab=investments&ativo=PETR4).
+  const ativo = searchParams.get("ativo")?.toUpperCase() ?? null;
+  const openAsset = (symbol: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", "investments");
+    if (!next.get("sub")) next.set("sub", "wallet");
+    next.set("ativo", symbol);
+    setSearchParams(next);
+    window.scrollTo({ top: 0 });
+  };
+  const closeAsset = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("ativo");
+    setSearchParams(next);
+  };
+  const [walletPreset, setWalletPreset] = useState<{ type: string; ticker: string; name?: string } | null>(null);
 
   const changeSpace = (s: "solo" | "couple") => {
     setSpace(s);
@@ -395,8 +417,13 @@ const Dashboard = () => {
       case "investments":
         return (
           <>
-            {header()}
-            {sub === "calculators" ? <InvestCalculators /> : isPremium && user ? <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live /> : (
+            {!(ativo && isPremium) && header()}
+            {ativo && isPremium ? (
+              <AssetPage symbol={ativo} onBack={closeAsset}
+                onAddToWallet={(a) => setWalletPreset({ type: isFii(a) ? "fii" : /3[2-9]$/.test(a.symbol) ? "bdr" : "acao", ticker: a.symbol, name: a.symbol })} />
+            ) : sub === "calculators" ? <InvestCalculators />
+            : isPremium && user ? (sub === "watchlist" ? <WatchlistTab onOpen={openAsset} />
+              : <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live onOpenAsset={openAsset} />) : (
               <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
                 <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> O +Invest faz parte do Premium</p>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -407,6 +434,17 @@ const Dashboard = () => {
                   <Button variant="outline" className="rounded-full" onClick={() => goTo("investments", "calculators")}>Usar as calculadoras</Button>
                 </div>
               </div>
+            )}
+            {user && (
+              <InvestmentDialog open={!!walletPreset} onOpenChange={(o) => { if (!o) setWalletPreset(null); }} initial={null} preset={walletPreset ?? undefined}
+                onSave={async (draft) => {
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  const { error } = await (supabase as any).from("investments").insert({ ...draft, user_id: user.id });
+                  if (error) { toast({ title: "Erro ao salvar", description: error.message, variant: "destructive" }); return; }
+                  toast({ title: "Adicionado à carteira", description: draft.name });
+                  queryClient.invalidateQueries({ queryKey: ["investments", user.id] });
+                  setWalletPreset(null);
+                }} />
             )}
           </>
         );

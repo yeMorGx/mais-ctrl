@@ -30,7 +30,7 @@ drop policy if exists "investments_own" on public.investments;
 create policy "investments_own" on public.investments for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-create or replace function public.investments_touch_updated_at() returns trigger language plpgsql as $$
+create or replace function public.investments_touch_updated_at() returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at := now(); return new; end $$;
 drop trigger if exists investments_updated on public.investments;
 create trigger investments_updated before update on public.investments

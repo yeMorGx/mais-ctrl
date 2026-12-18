@@ -204,7 +204,7 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo }: Props) => {
             </div>
           ))}
           <p className="px-1 text-xs text-muted-foreground">
-            Renda fixa: valor estimado pelo índice desde a data de início, bruto (sem IR, IOF ou taxas). Cripto ao vivo; ações e FIIs com atraso de alguns minutos.
+            Renda fixa: valor estimado pelo índice desde a data de início, bruto (sem IR, IOF ou taxas).
           </p>
         </div>
       )}

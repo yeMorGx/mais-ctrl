@@ -465,11 +465,18 @@ All colors MUST be HSL.
   filter: brightness(0) invert(1) !important;
 }
 
-/* o plano da frente se destaca pela borda MINT e um card um pouco mais claro */
+/* flat: nenhum card com borda nem sombra; o da frente se destaca
+   só por ser uma superfície mais clara */
+.pricing-theme .car-card {
+  border: none;
+  box-shadow: none;
+  transition: background-color 0.25s ease;
+}
+
 .pricing-theme .car-slot[data-front="true"] .car-card {
-  --card: 156 11% 10%;
-  border-color: hsl(156 74% 47% / 0.55);
-  box-shadow: 0 0 0 1px hsl(156 74% 47% / 0.55), var(--shadow-elegant);
+  --card: 156 9% 13%;
+  border: none;
+  box-shadow: none;
 }
 
 /* Additional ornate details */

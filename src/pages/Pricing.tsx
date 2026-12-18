@@ -30,18 +30,18 @@ const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = {
    Limite de assinaturas: conta grátis 5, Básico 15, Premium ilimitadas. */
 const FREE_LIMIT = 5;
 const BASIC_LIMIT = 15;
-const FEATURES: { label: string; basic: boolean | string; premium: boolean | string }[] = [
-  { label: "Assinaturas", basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
-  { label: "Cartões e parcelas", basic: true, premium: true },
-  { label: "Calendário de vencimentos", basic: true, premium: true },
-  { label: "Alertas antes de vencer", basic: true, premium: true },
-  { label: "Dívidas e empréstimos", basic: true, premium: true },
-  { label: "Ctrl AI", basic: false, premium: true },
-  { label: "+Share e +Couple", basic: false, premium: true },
-  { label: "Análise e gráficos", basic: false, premium: true },
-  { label: "Relatórios em PDF e Excel", basic: false, premium: true },
-  { label: "Backup automático", basic: false, premium: true },
-  { label: "Suporte prioritário", basic: false, premium: true },
+const FEATURES: { label: string; free: boolean | string; basic: boolean | string; premium: boolean | string }[] = [
+  { label: "Assinaturas", free: `Até ${FREE_LIMIT}`, basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
+  { label: "Calendário de vencimentos", free: true, basic: true, premium: true },
+  { label: "Alertas antes de vencer", free: true, basic: true, premium: true },
+  { label: "Cartões e parcelas", free: false, basic: true, premium: true },
+  { label: "Dívidas e empréstimos", free: false, basic: true, premium: true },
+  { label: "Ctrl AI", free: false, basic: false, premium: true },
+  { label: "+Share e +Couple", free: false, basic: false, premium: true },
+  { label: "Análise e gráficos", free: false, basic: false, premium: true },
+  { label: "Relatórios em PDF e Excel", free: false, basic: false, premium: true },
+  { label: "Backup automático", free: false, basic: false, premium: true },
+  { label: "Suporte prioritário", free: false, basic: false, premium: true },
 ];
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -157,7 +157,7 @@ const Pricing = () => {
           <div
             role="radiogroup"
             aria-label="Cobrança"
-            className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1"
+            className="inline-flex items-center gap-1 rounded-full bg-card p-1"
           >
             {(["monthly", "annual"] as Billing[]).map((b) => {
               const on = billing === b;
@@ -234,31 +234,29 @@ const Pricing = () => {
           </div>
 
           {/* esquerda: o que entra em cada plano */}
-          <section className="rounded-3xl border border-border bg-card p-6 md:order-1 md:p-8">
+          <section className="rounded-3xl bg-card p-6 md:order-1 md:p-8">
             <h2 className="text-[1.75rem] leading-tight tracking-[-0.01em]" style={serif}>O que entra em cada plano</h2>
-            <div className="mt-6 grid grid-cols-[1fr_5.5rem_5.5rem] items-center gap-y-2.5 text-sm">
+            <div className="mt-6 grid grid-cols-[1fr_repeat(3,4.25rem)] items-center gap-y-2.5 text-sm sm:grid-cols-[1fr_repeat(3,5.25rem)]">
               <span />
-              {(["basic", "premium"] as PlanId[]).map((id) => (
+              {(["free", "basic", "premium"] as const).map((id) => (
                 <span
                   key={id}
-                  className={`text-center text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                  className={`text-center text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                     plan === id ? "text-[hsl(var(--deep))]" : "text-muted-foreground"
                   }`}
                 >
-                  {id === "premium" ? "Premium" : "Básico"}
+                  {id === "premium" ? "Premium" : id === "basic" ? "Básico" : "Grátis"}
                 </span>
               ))}
               {FEATURES.map((f) => (
                 <div key={f.label} className="contents">
                   <span className="border-t border-border/60 pt-2.5 leading-snug">{f.label}</span>
+                  <span className="flex justify-center border-t border-border/60 pt-2.5">{cell(f.free, false)}</span>
                   <span className="flex justify-center border-t border-border/60 pt-2.5">{cell(f.basic, plan === "basic")}</span>
                   <span className="flex justify-center border-t border-border/60 pt-2.5">{cell(f.premium, plan === "premium")}</span>
                 </div>
               ))}
             </div>
-            <p className="mt-6 text-xs text-muted-foreground">
-              Sem plano pago, a conta grátis guarda até {FREE_LIMIT} assinaturas.
-            </p>
           </section>
         </div>
       </main>

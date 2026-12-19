@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useMonthlyIncome } from "@/hooks/useMonthlyIncome";
+import { averageMonthlySpend, useStatement } from "@/hooks/useStatement";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -286,6 +287,8 @@ const Emergency = ({ committed }: { committed: number }) => {
   const [saved, setSaved] = useState("");
   const [monthly, setMonthly] = useState("");
   const reserve = useReserveSaved();
+  const { items: statement } = useStatement();
+  const realSpend = averageMonthlySpend(statement);
 
   const B = base === "salary" ? income : parseNum(expenses);
   const M = Math.max(0, Math.round(parseNum(months))), S = parseNum(saved), A = parseNum(monthly);
@@ -300,6 +303,7 @@ const Emergency = ({ committed }: { committed: number }) => {
         {base === "salary" ? <IncomeField id="e-income" /> : (
           <div className="space-y-2">
             <Field id="e-exp" label="Gasto mensal" prefix="R$" value={expenses} onChange={setExpenses} placeholder="Quanto você gasta por mês" />
+            {realSpend && <Suggest label={`Média do seu extrato (últimos ${realSpend.months} ${realSpend.months === 1 ? "mês" : "meses"}, sem transferências)`} value={Math.round(realSpend.value)} onUse={() => setExpenses(String(Math.round(realSpend.value)))} />}
             <Suggest label="Seus compromissos no painel (assinaturas, parcelas, dívidas)" value={Math.round(committed)} onUse={() => setExpenses(String(Math.round(committed)))} />
           </div>
         )}

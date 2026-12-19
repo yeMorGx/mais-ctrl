@@ -17,6 +17,7 @@ import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionD
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { InvestCalculators } from "@/components/investments/InvestCalculators";
+import { StatementTab } from "@/components/statement/StatementTab";
 import { AssetPage } from "@/components/investments/AssetPage";
 import { WatchlistTab } from "@/components/investments/WatchlistTab";
 import type { AssetDetail, HistoryPoint } from "@/lib/assets";
@@ -86,6 +87,14 @@ const MARKET: MarketData = {
 // 30 dias fictícios de patrimônio, só para a prévia.
 const DEMO_HISTORY = Array.from({ length: 22 }, (_, k) => ({ t: Date.now() - (21 - k) * 86_400_000 * 1.4, v: 19800 + k * 45 + Math.sin(k / 2) * 260 }));
 
+const mk = (id: number, d: string, description: string, amount: number, category: string) => ({ id: String(id), source: "Nubank conta 12345-6", posted_on: d, description, amount, category });
+const DEMO_STATEMENT = [
+  mk(1, "2026-12-05", "SALARIO EMPRESA XYZ", 5000, "Renda"), mk(2, "2026-12-03", "IFOOD *RESTAURANTE", -58.9, "Alimentação"),
+  mk(3, "2026-12-04", "Pix enviado Aluguel", -1500, "Moradia"), mk(4, "2026-12-06", "Spotify", -21.9, "Assinaturas"),
+  mk(5, "2026-12-07", "Uber *TRIP", -23.4, "Transporte"), mk(6, "2026-11-05", "SALARIO EMPRESA XYZ", 5000, "Renda"),
+  mk(7, "2026-11-06", "Spotify", -21.9, "Assinaturas"), mk(8, "2026-10-06", "Spotify", -21.9, "Assinaturas"), mk(9, "2026-09-06", "Spotify", -21.9, "Assinaturas"),
+];
+
 export default function UiPreview() {
   const confirm = useConfirm();
   const [date, setDate] = useState(ds(5));
@@ -124,6 +133,7 @@ export default function UiPreview() {
               { symbol: "HGLG11", name: "Patria Log", logo: null, price: 144.2, changePct: 1.58, type: "fund", sector: null }],
           }} />
         </div>
+        <div id="extrato"><StatementTab demo={DEMO_STATEMENT} /></div>
         <div id="calculadoras"><InvestCalculators committedMonthly={1850} /></div>
         <div id="afiliado-join"><AffiliateJoin onJoin={() => {}} busy={false} /></div>
         <div id="afiliado-painel">

@@ -1,0 +1,17 @@
+{
+  "name": "MaisCtrl",
+  "short_name": "MaisCtrl",
+  "description": "Assinaturas, cartões e parcelas num painel só.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B100E",
+  "theme_color": "#0B100E",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -58,10 +58,16 @@ const STEPS = [
   { t: "Instale e entre", d: "Toque em Instalar e abra o MaisCtrl. Ele aparece junto com os seus outros apps." },
 ];
 
+const IOS_STEPS = [
+  { t: "Abra no Safari", d: "No iPhone, entre em mais-ctrl.vercel.app pelo Safari." },
+  { t: "Toque em Compartilhar", d: "É o quadrado com a seta pra cima. Em alguns iPhones ele fica dentro do menu “…”." },
+  { t: "Adicione à Tela de Início", d: "Toque em “Adicionar à Tela de Início” e depois em Adicionar. O MaisCtrl aparece junto com os seus outros apps." },
+];
+
 const FAQ = [
   { q: "Por que não está na Play Store?", a: "O app ainda está em teste e por enquanto é distribuído só por aqui. Quando entrar na Play Store, esta página vai levar pra lá." },
-  { q: "Tem pra iPhone?", a: "Ainda não. No iPhone, use o MaisCtrl pelo navegador." },
-  { q: "Como atualizo?", a: "O próprio app avisa quando sai uma versão nova e mostra o botão pra baixar." },
+  { q: "Tem pra iPhone?", a: "Tem, sem App Store: abra o site no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”." },
+  { q: "Como atualizo?", a: "No Android, o próprio app avisa quando sai uma versão nova e mostra o botão pra baixar. No iPhone, ele já abre sempre na versão atual." },
   { q: "Quanto custa?", a: "É grátis pra até 5 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano." },
 ];
 
@@ -95,7 +101,7 @@ const Download = () => {
   }, []);
   useSmoothScroll();
 
-  useEffect(() => { document.title = "Baixar o MaisCtrl para Android"; }, []);
+  useEffect(() => { document.title = platform === "ios" ? "MaisCtrl no iPhone" : "Baixar o MaisCtrl para Android"; }, [platform]);
   // no celular, a barra de baixar só aparece depois que o botão do topo sai da tela
   const [bar, setBar] = useState(false);
   useEffect(() => {
@@ -121,7 +127,7 @@ const Download = () => {
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_.9fr]">
           <div>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: "rgba(244,241,234,.16)", color: "rgba(244,241,234,.75)" }}>
-              <Smartphone className="h-3.5 w-3.5" style={{ color: MINT }} /> App para Android
+              <Smartphone className="h-3.5 w-3.5" style={{ color: MINT }} /> {platform === "ios" ? "App para iPhone" : "App para Android"}
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
               className="mt-6 text-[clamp(2.7rem,6.4vw,5.6rem)] leading-[0.95] tracking-[-0.03em]" style={serif}>
@@ -136,8 +142,8 @@ const Download = () => {
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }} className="mt-9">
               {platform === "ios" ? (
                 <div className="max-w-md rounded-3xl border p-5" style={{ borderColor: line, background: "rgba(244,241,234,.03)" }}>
-                  <p className="flex items-center gap-2 font-semibold"><Apple className="h-5 w-5" /> Ainda não tem app pra iPhone</p>
-                  <p className="mt-1.5 text-sm" style={{ color: muted }}>Use pelo navegador. Se quiser, adicione o site à tela de início pelo botão de compartilhar.</p>
+                  <p className="flex items-center gap-2 font-semibold"><Apple className="h-5 w-5" /> Instale no iPhone sem App Store</p>
+                  <p className="mt-1.5 text-sm" style={{ color: muted }}>No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
                   <Link to="/comecar" className="mt-4 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold" style={{ background: MINT, color: INK }}>
                     Usar no navegador <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -165,13 +171,12 @@ const Download = () => {
       <DownloadStory desktop={desktop} />
 
       {/* como instalar */}
-      {platform !== "ios" && (
-        <section className="px-5 py-16 md:px-10 md:py-24" style={{ background: PAPER, color: INK }}>
+      <section className="px-5 py-16 md:px-10 md:py-24" style={{ background: PAPER, color: INK }}>
           <div className="mx-auto max-w-6xl">
             <p className="text-xs uppercase tracking-[0.2em]" style={{ color: CORAL }}>Instalação</p>
             <h2 className="mt-3 text-[clamp(2.2rem,4.6vw,3.8rem)] leading-none tracking-[-0.02em]" style={serif}>Três passos, menos de um minuto.</h2>
             <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
-              {STEPS.map((s, k) => (
+              {(platform === "ios" ? IOS_STEPS : STEPS).map((s, k) => (
                 <li key={s.t} className="border-t pt-6" style={{ borderColor: "rgba(11,16,14,.15)" }}>
                   <span className="text-5xl" style={{ ...serif, color: DEEP }}>0{k + 1}</span>
                   <p className="mt-4 text-lg font-semibold">{s.t}</p>
@@ -181,7 +186,6 @@ const Download = () => {
             </ol>
           </div>
         </section>
-      )}
 
       {/* perguntas */}
       <section className="px-5 py-16 md:px-10 md:py-24">

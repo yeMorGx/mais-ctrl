@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { Resend } from "https://esm.sh/resend@4.0.0";
+import { box, button, esc, FROM, greeting, p, shell, SITE, type Tone } from "../_shared/emailKit.ts";
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -76,13 +77,17 @@ const twilioSend = async (kind: "SMS" | "WhatsApp", to: string, message: string)
   }
 };
 
-const page = (name: string, bg: string, body: string, foot: string) => `
-  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="text-align: center; margin-bottom: 30px;"><h1 style="color: #1FD18A;">+Ctrl</h1></div>
-    <h2>Olá ${name}! 👋</h2>
-    <div style="background: ${bg}; border-radius: 8px; padding: 15px; margin: 20px 0;">${body}</div>
-    <p>${foot}</p><br><p><strong>Equipe +Ctrl</strong></p>
-  </div>`;
+// Visual compartilhado (supabase/functions/_shared/emailKit.ts). `tone` escolhe a cor da caixa de destaque.
+const TONE: Record<string, Tone> = { '#DBEAFE': 'info', '#FEF3C7': 'warning', '#FEE2E2': 'danger', '#DCFCE7': 'success' };
+const page = (name: string, bg: string, body: string, foot: string) => {
+  const m = body.match(/<strong>([^<]*)<\/strong>([\s\S]*)/);
+  const title = (m ? m[1] : '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const rest = (m ? m[2] : body).replace(/<\/?p[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return shell({
+    title: title || 'Lembrete', preheader: rest.replace(/<[^>]+>/g, ''),
+    content: `${greeting(name)}${box(TONE[bg] ?? 'info', title, rest)}${p(foot, { muted: true })}${button('Abrir meu painel', `${SITE}/dashboard`)}`,
+  });
+};
 
 const whenText = (days: number) => (days === 0 ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`);
 
@@ -145,7 +150,7 @@ serve(async (req) => {
 
       if (prefs.email_enabled) {
         try {
-          await resend.emails.send({ from: '+Ctrl <noreply@maisctrl.com>', to: [profile.email], subject, html: emailHtml });
+          await resend.emails.send({ from: FROM, to: [profile.email], subject, html: emailHtml });
           sent++;
           logStep("Email sent", { email: profile.email });
         } catch (error) {
@@ -166,7 +171,7 @@ serve(async (req) => {
       const amount = d.value != null && Number(d.value) > 0 ? ` (${brl(Number(d.value))})` : '';
       if (d.cancel && prefs.reminder_days.includes(d.days)) {
         const html = page(name, '#FEF3C7',
-          `<p style="margin: 0; font-size: 16px;"><strong>✋ Hora de cancelar: ${d.label}</strong></p>
+          `<p style="margin: 0; font-size: 16px;"><strong>✋ Hora de cancelar: ${esc(d.label)}</strong></p>
            <p style="margin: 10px 0 0 0;">Você marcou que ia só testar. A próxima cobrança${amount} é <strong>${whenText(d.days)}</strong> (${formatDate(d.dateIso)}).</p>
            <p style="margin: 5px 0 0 0;">Cancele antes dessa data para não ser cobrado.</p>`,
           'Se resolveu continuar, desmarque essa opção na assinatura dentro do +Ctrl.');
@@ -178,7 +183,7 @@ serve(async (req) => {
       } else if (prefs.reminder_days.includes(d.days)) {
         const html = page(name, '#DBEAFE',
           `<p style="margin: 0; font-size: 16px;"><strong>🔔 Lembrete de vencimento: ${d.kind}</strong></p>
-           <p style="margin: 10px 0 0 0;"><strong>${d.label}</strong>${amount} vence <strong>${whenText(d.days)}</strong>.</p>
+           <p style="margin: 10px 0 0 0;"><strong>${esc(d.label)}</strong>${amount} vence <strong>${whenText(d.days)}</strong>.</p>
            <p style="margin: 5px 0 0 0;">Data: <strong>${formatDate(d.dateIso)}</strong></p>`,
           d.foot || 'Acesse seu painel para mais detalhes.');
         totalNotifications += await sendNotifications(d.userId,
@@ -187,7 +192,7 @@ serve(async (req) => {
       } else if (d.allowLate && d.days === -1) {
         const html = page(name, '#FEE2E2',
           `<p style="margin: 0; font-size: 16px;"><strong>❗ ${d.kind} atrasado(a)</strong></p>
-           <p style="margin: 10px 0 0 0;"><strong>${d.label}</strong>${amount} venceu ontem (${formatDate(d.dateIso)}).</p>`,
+           <p style="margin: 10px 0 0 0;"><strong>${esc(d.label)}</strong>${amount} venceu ontem (${formatDate(d.dateIso)}).</p>`,
           'Acesse seu painel para regularizar o pagamento.');
         totalNotifications += await sendNotifications(d.userId,
           `❗ ${d.label} venceu ontem!`, html,

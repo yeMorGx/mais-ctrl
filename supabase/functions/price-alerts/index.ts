@@ -2,6 +2,7 @@
 // Cada alvo avisa uma vez; editar o alvo no app arma o aviso de novo.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { Resend } from "https://esm.sh/resend@4.0.0";
+import { box, button, esc, FROM, greeting, p, shell, SITE } from "../_shared/emailKit.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -93,16 +94,11 @@ Deno.serve(async (req) => {
       if ((pr?.email_enabled ?? true) && profile?.email) {
         try {
           await resend.emails.send({
-            from: "+Ctrl <noreply@maisctrl.com>", to: [profile.email], subject: `🎯 ${h.symbol} chegou ao preço-alvo`,
-            html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-              <div style="text-align: center; margin-bottom: 30px;"><h1 style="color: #1FD18A;">+Ctrl</h1></div>
-              <h2>Olá ${name}!</h2>
-              <div style="background: #DCFCE7; border-radius: 8px; padding: 15px; margin: 20px 0;">
-                <p style="margin: 0; font-size: 16px;"><strong>🎯 ${h.symbol} chegou ao preço-alvo</strong></p>
-                <p style="margin: 10px 0 0 0;">${text}</p>
-              </div>
-              <p>Para receber de novo, defina um novo alvo no +Invest. Informativo, não é recomendação de investimento.</p>
-              <br><p><strong>Equipe +Ctrl</strong></p></div>`,
+            from: FROM, to: [profile.email], subject: `${h.symbol} chegou ao preço-alvo`,
+            html: shell({
+              title: `${h.symbol} chegou ao preço-alvo`, preheader: text,
+              content: `${greeting(name)}${box('success', `${h.symbol} chegou ao preço-alvo`, esc(text))}${p('Para receber um novo aviso, defina outro preço-alvo no +Invest. Informativo, não é recomendação de investimento.', { muted: true })}${button('Abrir o +Invest', `${SITE}/dashboard?tab=investments&ativo=${encodeURIComponent(h.symbol)}`)}`,
+            }),
           });
           sent++;
         } catch (e) { log("email failed", { e: String(e) }); }

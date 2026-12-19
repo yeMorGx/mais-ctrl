@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { box, button, FROM, greeting, list, p, shell, SITE } from "../_shared/emailKit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,61 +25,48 @@ const sendSubscriptionEmail = async (
   const name = customerName || 'Cliente';
   
   const subjects = {
-    cancelled: 'Sua assinatura foi cancelada - +Ctrl',
-    renewed: 'Sua assinatura foi renovada - +Ctrl',
-    created: plan === 'basic' ? 'Bem-vindo ao +Ctrl Básico!' : 'Bem-vindo ao +Ctrl Premium!',
+    cancelled: 'Sua assinatura foi cancelada',
+    renewed: 'Sua assinatura foi renovada',
+    created: plan === 'basic' ? 'Bem-vindo ao MaisCtrl Básico' : 'Bem-vindo ao MaisCtrl Premium',
   };
 
+  const dash = button('Abrir meu painel', `${SITE}/dashboard`);
   const messages = {
-    cancelled: `
-      <h1>Olá ${name},</h1>
-      <p>Sua assinatura do plano +Premium foi cancelada.</p>
-      <p>Você ainda terá acesso aos recursos premium até o fim do período atual.</p>
-      <p>Se mudou de ideia, você pode renovar sua assinatura a qualquer momento acessando seu painel.</p>
-      <br>
-      <p>Sentiremos sua falta! 💔</p>
-      <p>Equipe +Ctrl</p>
-    `,
-    renewed: `
-      <h1>Olá ${name},</h1>
-      <p>Sua assinatura do plano +Premium foi renovada com sucesso! 🎉</p>
-      <p>Continue aproveitando todos os recursos premium do +Ctrl.</p>
-      <br>
-      <p>Obrigado por continuar conosco!</p>
-      <p>Equipe +Ctrl</p>
-    `,
-    created: plan === 'basic' ? `
-      <h1>Bem-vindo ao +Básico, ${name}! 🎉</h1>
-      <p>Sua assinatura foi ativada com sucesso!</p>
-      <p>Agora você tem acesso a:</p>
-      <ul>
-        <li>✅ Até 15 assinaturas</li>
-        <li>✅ Calendário de vencimentos e alertas</li>
-        <li>✅ Cartões e parcelas</li>
-        <li>✅ Dívidas e empréstimos</li>
-      </ul>
-      <br>
-      <p>Equipe +Ctrl</p>
-    ` : `
-      <h1>Bem-vindo ao +Premium, ${name}! 🎉</h1>
-      <p>Sua assinatura foi ativada com sucesso!</p>
-      <p>Agora você tem acesso a:</p>
-      <ul>
-        <li>✅ Assinaturas ilimitadas</li>
-        <li>✅ Relatórios detalhados</li>
-        <li>✅ Análise financeira avançada</li>
-        <li>✅ +Share - Divida assinaturas</li>
-        <li>✅ Suporte prioritário</li>
-      </ul>
-      <br>
-      <p>Aproveite!</p>
-      <p>Equipe +Ctrl</p>
-    `,
+    cancelled: shell({
+      title: subjects.cancelled, preheader: 'Você ainda tem acesso até o fim do período atual.',
+      content: `${greeting(name)}
+        ${p('Sua assinatura do plano +Premium foi cancelada.')}
+        ${box('info', 'O acesso continua', 'Você ainda usa os recursos premium até o fim do período atual.')}
+        ${p('Se mudar de ideia, dá para assinar de novo a qualquer momento pelo painel.')}
+        ${dash}`,
+    }),
+    renewed: shell({
+      title: subjects.renewed, preheader: 'Sua assinatura Premium foi renovada.',
+      content: `${greeting(name)}
+        ${box('success', 'Assinatura renovada', 'Seu plano +Premium foi renovado com sucesso.')}
+        ${p('Obrigado por continuar com o MaisCtrl.')}
+        ${dash}`,
+    }),
+    created: plan === 'basic' ? shell({
+      title: subjects.created, preheader: 'Seu plano +Básico está ativo.',
+      content: `${greeting(name)}
+        ${box('success', 'Plano +Básico ativo', 'Sua assinatura foi ativada com sucesso.')}
+        ${p('Agora você tem acesso a:')}
+        ${list(['Até 15 assinaturas', 'Calendário de vencimentos e alertas', 'Cartões e parcelas', 'Dívidas e empréstimos'])}
+        ${dash}`,
+    }) : shell({
+      title: subjects.created, preheader: 'Seu plano +Premium está ativo.',
+      content: `${greeting(name)}
+        ${box('success', 'Plano +Premium ativo', 'Sua assinatura foi ativada com sucesso.')}
+        ${p('Agora você tem acesso a:')}
+        ${list(['Assinaturas ilimitadas', 'Relatórios detalhados', 'Análise financeira avançada', '+Share: divida assinaturas', '+Invest: carteira e cotações', 'Suporte prioritário'])}
+        ${dash}`,
+    }),
   };
 
   try {
     const { error } = await resend.emails.send({
-      from: '+Ctrl <noreply@maisctrl.com>',
+      from: FROM,
       to: [email],
       subject: subjects[type],
       html: messages[type],

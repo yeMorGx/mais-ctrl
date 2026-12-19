@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@4.0.0";
+import { box, FROM, greeting, p, shell } from "../_shared/emailKit.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 // Normalize a phone number to E.164. If input already has '+', trust the
@@ -88,24 +89,16 @@ serve(async (req) => {
         const resend = new Resend(resendKey);
         
         const { error } = await resend.emails.send({
-          from: '+Ctrl <noreply@maisctrl.com>',
+          from: FROM,
           to: [email],
-          subject: '✅ Teste de Notificação - +Ctrl',
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-              <div style="text-align: center; margin-bottom: 30px;">
-                <h1 style="color: #8B5CF6;">+Ctrl</h1>
-              </div>
-              <h2>Olá ${name}! 👋</h2>
-              <div style="background: #DCFCE7; border-radius: 8px; padding: 15px; margin: 20px 0;">
-                <p style="margin: 0; font-size: 18px;"><strong>✅ Teste de E-mail bem-sucedido!</strong></p>
-                <p style="margin: 10px 0 0 0;">Suas notificações por e-mail estão configuradas corretamente.</p>
-              </div>
-              <p>Você receberá lembretes de pagamento neste e-mail.</p>
-              <br>
-              <p><strong>Equipe +Ctrl</strong></p>
-            </div>
-          `,
+          subject: 'Teste de notificação',
+          html: shell({
+            title: "Teste de notificação",
+            preheader: "Seu e-mail de lembretes está funcionando.",
+            content: `${greeting(name)}
+              ${box("success", "Teste feito com sucesso", "Suas notificações por e-mail estão configuradas corretamente.")}
+              ${p("Os lembretes de pagamento vão chegar neste e-mail.")}`,
+          }),
         });
 
         if (error) throw new Error(error.message);

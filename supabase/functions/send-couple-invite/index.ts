@@ -1,5 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
+import { box, button, esc, FROM, p, shell } from "../_shared/emailKit.ts";
+
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
 interface Body {
@@ -27,37 +29,21 @@ Deno.serve(async (req) => {
       });
     }
 
-    const who = sender_name ? `<strong>${sender_name}</strong>` : "Alguém especial";
-    const name = couple_name ? ` <em>${couple_name}</em>` : "";
+    const who = sender_name ? `<strong>${esc(sender_name)}</strong>` : "Alguém especial";
+    const name = couple_name ? ` <em>${esc(couple_name)}</em>` : "";
+    const safeLink = esc(link);
 
-    const html = `<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Convite +2</title></head>
-<body style="margin:0;padding:0;background:#0b0b0d;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0d;padding:40px 16px;">
-    <tr><td align="center">
-      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:linear-gradient(180deg,#151517 0%,#0f0f11 100%);border:1px solid rgba(244,63,94,0.25);border-radius:20px;overflow:hidden;">
-        <tr><td style="padding:36px 32px 8px;text-align:center;">
-          <div style="display:inline-block;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f43f5e,#ec4899);line-height:64px;font-size:32px;">❤️</div>
-          <h1 style="margin:20px 0 4px;font-size:26px;color:#fff;">Você foi convidado(a) para o +2</h1>
-          <p style="margin:0;color:#a1a1aa;font-size:14px;">Mais controle para dois.</p>
-        </td></tr>
-        <tr><td style="padding:24px 32px;color:#e4e4e7;font-size:15px;line-height:1.6;">
-          <p>${who} está criando um espaço compartilhado${name} no <strong>+Ctrl</strong> para organizar as finanças do casal — contas, sonhos, investimentos e patrimônio, tudo em um lugar.</p>
-          <p>Clique no botão abaixo para aceitar o convite e entrar no espaço:</p>
-          <div style="text-align:center;margin:28px 0;">
-            <a href="${link}" style="display:inline-block;padding:14px 32px;background:linear-gradient(135deg,#f43f5e,#ec4899);color:#fff;text-decoration:none;border-radius:12px;font-weight:600;font-size:16px;">Aceitar convite ❤️</a>
-          </div>
-          <p style="color:#71717a;font-size:13px;">Ou copie e cole este link no navegador:<br/><span style="word-break:break-all;color:#a1a1aa;">${link}</span></p>
-        </td></tr>
-        <tr><td style="padding:20px 32px 32px;border-top:1px solid rgba(255,255,255,0.06);color:#71717a;font-size:12px;text-align:center;">
-          Se você não esperava este convite, pode ignorar este e-mail.<br/>
-          © +Ctrl · maisctrl.com
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
+    const html = shell({
+      title: "Convite para o +2",
+      preheader: "Aceite o convite para entrar no espaço do casal.",
+      content: `
+        <h1 style="margin:0 0 14px 0;font-size:24px;line-height:1.3;font-weight:700;color:#141414;">Você foi convidado(a) para o +2</h1>
+        ${p(`${who} está criando um espaço compartilhado${name} no MaisCtrl para organizar as finanças do casal: contas, sonhos, investimentos e patrimônio, tudo em um lugar.`)}
+        ${p("Aceite o convite para entrar no espaço:")}
+        ${button("Aceitar convite", link)}
+        <p style="margin:0 0 16px 0;font-size:12px;line-height:1.6;color:#8A8A86;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="${safeLink}" style="color:#0E9F68;word-break:break-all;">${safeLink}</a></p>`,
+      footer: "Se você não esperava este convite, pode ignorar este e-mail.",
+    });
 
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -66,9 +52,9 @@ Deno.serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "+Ctrl <noreply@maisctrl.com>",
+        from: FROM,
         to: [email],
-        subject: "❤️ Você foi convidado(a) para o +2 no +Ctrl",
+        subject: "Você foi convidado(a) para o +2 no MaisCtrl",
         html,
       }),
     });

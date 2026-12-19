@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { box, button, FROM, list, shell, SITE } from "../_shared/emailKit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,190 +72,27 @@ interface NotificationRequest {
   };
 }
 
-// Base email template with modern design
-const getBaseTemplate = (content: string, preheader: string) => `
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>+Ctrl</title>
-  <!--[if mso]>
-  <noscript>
-    <xml>
-      <o:OfficeDocumentSettings>
-        <o:PixelsPerInch>96</o:PixelsPerInch>
-      </o:OfficeDocumentSettings>
-    </xml>
-  </noscript>
-  <![endif]-->
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #0f0f23;
-      color: #ffffff;
-      line-height: 1.6;
-    }
-    
-    .preheader {
-      display: none !important;
-      visibility: hidden;
-      mso-hide: all;
-      font-size: 1px;
-      line-height: 1px;
-      max-height: 0;
-      max-width: 0;
-      opacity: 0;
-      overflow: hidden;
-    }
-  </style>
-</head>
-<body style="margin: 0; padding: 0; background-color: #0f0f23;">
-  <span class="preheader">${preheader}</span>
-  
-  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color: #0f0f23;">
-    <tr>
-      <td align="center" style="padding: 40px 20px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background: linear-gradient(135deg, #1a1a2e 0%, #16162a 100%); border-radius: 16px; border: 1px solid rgba(139, 92, 246, 0.2); overflow: hidden;">
-          
-          <!-- Header with Logo -->
-          <tr>
-            <td style="padding: 40px 40px 30px; text-align: center; background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.1) 100%);">
-              <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                <tr>
-                  <td align="center">
-                    <div style="display: inline-flex; align-items: center; gap: 8px;">
-                      <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                        <span style="color: white; font-size: 24px; font-weight: 700;">+</span>
-                      </div>
-                      <span style="font-size: 28px; font-weight: 700; background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Ctrl</span>
-                    </div>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          
-          <!-- Content -->
-          <tr>
-            <td style="padding: 30px 40px 40px;">
-              ${content}
-            </td>
-          </tr>
-          
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 30px 40px; background-color: rgba(0, 0, 0, 0.2); border-top: 1px solid rgba(139, 92, 246, 0.1);">
-              <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-                <tr>
-                  <td align="center">
-                    <p style="color: #9CA3AF; font-size: 13px; margin-bottom: 15px;">
-                      Feito com 💜 pela equipe +Ctrl
-                    </p>
-                    <p style="color: #6B7280; font-size: 12px; margin: 0;">
-                      © ${new Date().getFullYear()} +Ctrl. Todos os direitos reservados.
-                    </p>
-                    <p style="color: #6B7280; font-size: 11px; margin-top: 10px;">
-                      Gerencie suas assinaturas com inteligência
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-`;
+// Modelo visual compartilhado (supabase/functions/_shared/emailKit.ts).
+const getBaseTemplate = (content: string, preheader: string) => shell({ title: 'MaisCtrl', preheader, content });
 
-// Reusable components
-const createButton = (text: string, url: string = 'https://maisctrl.com/dashboard') => `
-  <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 25px 0;">
-    <tr>
-      <td style="background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%); border-radius: 10px; padding: 14px 32px;">
-        <a href="${url}" style="color: #ffffff; text-decoration: none; font-weight: 600; font-size: 15px; display: inline-block;">
-          ${text}
-        </a>
-      </td>
-    </tr>
-  </table>
-`;
-
-const createInfoBox = (icon: string, title: string, content: string, bgColor: string = 'rgba(139, 92, 246, 0.1)', borderColor: string = 'rgba(139, 92, 246, 0.3)') => `
-  <div style="background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: 12px; padding: 20px; margin: 20px 0;">
-    <p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #ffffff;">
-      ${icon} ${title}
-    </p>
-    <p style="margin: 0; color: #D1D5DB; font-size: 14px; line-height: 1.6;">
-      ${content}
-    </p>
-  </div>
-`;
-
-const createFeatureList = (features: string[]) => `
-  <div style="margin: 20px 0;">
-    ${features.map(feature => `
-      <div style="display: flex; align-items: center; margin-bottom: 12px;">
-        <span style="color: #10B981; font-size: 18px; margin-right: 12px;">✓</span>
-        <span style="color: #E5E7EB; font-size: 14px;">${feature}</span>
-      </div>
-    `).join('')}
-  </div>
-`;
-
-const createWarningBox = (icon: string, title: string, content: string) => `
-  <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 20px; margin: 20px 0;">
-    <p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #FBBF24;">
-      ${icon} ${title}
-    </p>
-    <p style="margin: 0; color: #FDE68A; font-size: 14px; line-height: 1.6;">
-      ${content}
-    </p>
-  </div>
-`;
-
-const createDangerBox = (icon: string, title: string, content: string) => `
-  <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 20px; margin: 20px 0;">
-    <p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #F87171;">
-      ${icon} ${title}
-    </p>
-    <p style="margin: 0; color: #FCA5A5; font-size: 14px; line-height: 1.6;">
-      ${content}
-    </p>
-  </div>
-`;
-
-const createSuccessBox = (icon: string, title: string, content: string) => `
-  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 20px; margin: 20px 0;">
-    <p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #10B981;">
-      ${icon} ${title}
-    </p>
-    <p style="margin: 0; color: #6EE7B7; font-size: 14px; line-height: 1.6;">
-      ${content}
-    </p>
-  </div>
-`;
+const createButton = (text: string, url: string = `${SITE}/dashboard`) => button(text, url);
+const createInfoBox = (_icon: string, title: string, content: string) => box('info', title, content);
+const createFeatureList = (features: string[]) => list(features);
+const createWarningBox = (_icon: string, title: string, content: string) => box('warning', title, content);
+const createDangerBox = (_icon: string, title: string, content: string) => box('danger', title, content);
+const createSuccessBox = (_icon: string, title: string, content: string) => box('success', title, content);
 
 const getEmailTemplate = (type: NotificationType, name: string, data?: NotificationRequest['data']): { subject: string; html: string } => {
-  const greeting = `<h2 style="color: #ffffff; font-size: 24px; font-weight: 600; margin-bottom: 20px;">Olá, ${name}! 👋</h2>`;
+  const greeting = `<h2 style="margin: 0 0 14px 0; font-size: 22px; line-height: 1.3; font-weight: 700; color: #141414;">Olá, ${name}</h2>`;
   
   const templates: Record<NotificationType, { subject: string; content: string; preheader: string }> = {
     welcome: {
-      subject: '🎉 Bem-vindo ao +Ctrl! Sua jornada começa agora',
+      subject: '🎉 Bem-vindo ao MaisCtrl! Sua jornada começa agora',
       preheader: 'Comece a organizar suas assinaturas de forma inteligente',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Que alegria ter você conosco! 🎉 O <strong style="color: #8B5CF6;">+Ctrl</strong> foi criado para simplificar sua vida financeira.
+          Que alegria ter você conosco! 🎉 O <strong style="color: #8B5CF6;">MaisCtrl</strong> foi criado para simplificar sua vida financeira.
         </p>
         
         ${createSuccessBox('🚀', 'Conta criada com sucesso!', 'Sua conta está pronta. Agora você pode começar a organizar todas as suas assinaturas em um só lugar.')}
@@ -271,18 +109,18 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Acessar Meu Painel')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Qualquer dúvida, estamos sempre à disposição! 💜
+          Qualquer dúvida, estamos sempre à disposição!
         </p>
       `,
     },
     
     subscription_created: {
-      subject: '💎 Parabéns! Você agora é Premium no +Ctrl',
+      subject: '💎 Parabéns! Você agora é Premium no MaisCtrl',
       preheader: 'Aproveite todos os recursos exclusivos do plano Premium',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Você acaba de desbloquear o melhor do <strong style="color: #8B5CF6;">+Ctrl</strong>! 
+          Você acaba de desbloquear o melhor do <strong style="color: #8B5CF6;">MaisCtrl</strong>! 
           Sua assinatura <strong style="color: #10B981;">Premium</strong> está ativa.
         </p>
         
@@ -303,13 +141,13 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Explorar Recursos Premium')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Obrigado por confiar no +Ctrl! Estamos aqui para ajudar você. 💜
+          Obrigado por confiar no MaisCtrl! Estamos aqui para ajudar você.
         </p>
       `,
     },
     
     subscription_cancelled: {
-      subject: '😢 Sua assinatura Premium foi cancelada - +Ctrl',
+      subject: '😢 Sua assinatura Premium foi cancelada',
       preheader: 'Sentiremos sua falta! Você ainda pode aproveitar até o fim do período',
       content: `
         ${greeting}
@@ -334,13 +172,13 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Renovar Assinatura')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Agradecemos por ter feito parte da nossa família Premium! 💜
+          Agradecemos por ter feito parte da nossa família Premium!
         </p>
       `,
     },
     
     subscription_expiring: {
-      subject: `⚠️ Sua assinatura expira em ${data?.daysRemaining || 'poucos'} dias - +Ctrl`,
+      subject: `⚠️ Sua assinatura expira em ${data?.daysRemaining || 'poucos'} dias`,
       preheader: `Renove agora para não perder seus benefícios Premium`,
       content: `
         ${greeting}
@@ -363,18 +201,18 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Renovar Agora')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Não perca acesso aos seus recursos favoritos! 💜
+          Não perca acesso aos seus recursos favoritos!
         </p>
       `,
     },
     
     password_changed: {
-      subject: '🔐 Senha alterada com sucesso - +Ctrl',
+      subject: '🔐 Senha alterada com sucesso',
       preheader: 'Sua senha foi atualizada. Se não foi você, entre em contato.',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Sua senha foi alterada com sucesso no <strong style="color: #8B5CF6;">+Ctrl</strong>.
+          Sua senha foi alterada com sucesso no <strong style="color: #8B5CF6;">MaisCtrl</strong>.
         </p>
         
         ${createSuccessBox('✅', 'Alteração realizada!', 'Sua nova senha já está ativa e você pode usá-la para fazer login.')}
@@ -395,12 +233,12 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
     },
     
     account_deleted: {
-      subject: '👋 Até logo! Sua conta foi excluída - +Ctrl',
+      subject: '👋 Até logo! Sua conta foi excluída',
       preheader: 'Todos os seus dados foram removidos permanentemente',
       content: `
         <h2 style="color: #ffffff; font-size: 24px; font-weight: 600; margin-bottom: 20px;">Até logo, ${name}! 👋</h2>
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Sua conta no <strong style="color: #8B5CF6;">+Ctrl</strong> foi excluída com sucesso.
+          Sua conta no <strong style="color: #8B5CF6;">MaisCtrl</strong> foi excluída com sucesso.
         </p>
         
         ${createInfoBox('🗑️', 'Dados removidos', 'Todos os seus dados foram permanentemente excluídos de nossos servidores, incluindo:')}
@@ -416,13 +254,13 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createInfoBox('💜', 'Sentiremos sua falta!', 'Se mudar de ideia, você sempre pode criar uma nova conta. Estaremos aqui esperando!')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Agradecemos por ter usado o +Ctrl. Desejamos tudo de bom! 🙏
+          Agradecemos por ter usado o MaisCtrl. Desejamos tudo de bom! 🙏
         </p>
       `,
     },
     
     payment_reminder: {
-      subject: `🔔 Lembrete: ${data?.subscriptionName} vence em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''} - +Ctrl`,
+      subject: `🔔 Lembrete: ${data?.subscriptionName} vence em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''}`,
       preheader: `Não esqueça: ${data?.subscriptionName} vence em breve`,
       content: `
         ${greeting}
@@ -440,16 +278,16 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           💡 <em>Dica: Verifique se há saldo suficiente para evitar cobranças indesejadas.</em>
         </p>
         
-        ${createButton('Ver Detalhes no +Ctrl')}
+        ${createButton('Ver Detalhes no MaisCtrl')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Você pode gerenciar seus alertas nas configurações do +Ctrl. 💜
+          Você pode gerenciar seus alertas nas configurações do MaisCtrl.
         </p>
       `,
     },
     
     trial_started: {
-      subject: '🎁 Seu período de teste Premium começou! - +Ctrl',
+      subject: '🎁 Seu período de teste Premium começou!',
       preheader: 'Aproveite 7 dias grátis de todos os recursos Premium',
       content: `
         ${greeting}
@@ -473,13 +311,13 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createInfoBox('💡', 'Dica', 'Ao final do período de teste, você pode continuar com o Premium ou voltar ao plano gratuito. Sem compromisso!')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Aproveite ao máximo! 💜
+          Aproveite ao máximo!
         </p>
       `,
     },
     
     trial_ending: {
-      subject: `⏰ Seu trial Premium termina em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''} - +Ctrl`,
+      subject: `⏰ Seu trial Premium termina em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''}`,
       preheader: 'Não perca acesso aos recursos Premium',
       content: `
         ${greeting}
@@ -502,13 +340,13 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Assinar Premium Agora')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Não perca seus recursos favoritos! 💜
+          Não perca seus recursos favoritos!
         </p>
       `,
     },
     
     trial_ended: {
-      subject: '📋 Seu período de teste terminou - +Ctrl',
+      subject: '📋 Seu período de teste terminou',
       preheader: 'Obrigado por experimentar o Premium! Veja como continuar',
       content: `
         ${greeting}
@@ -516,7 +354,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           Seu período de teste <strong style="color: #8B5CF6;">Premium</strong> chegou ao fim.
         </p>
         
-        ${createInfoBox('📋', 'Trial Finalizado', 'Sua conta agora está no plano gratuito. Você ainda pode usar o +Ctrl com recursos básicos.')}
+        ${createInfoBox('📋', 'Trial Finalizado', 'Sua conta agora está no plano gratuito. Você ainda pode usar o MaisCtrl com recursos básicos.')}
         
         <p style="color: #E5E7EB; font-size: 15px; margin: 25px 0 15px;">
           No plano gratuito você tem:
@@ -532,13 +370,13 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Assinar Premium')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Obrigado por experimentar o +Ctrl Premium! 💜
+          Obrigado por experimentar o MaisCtrl Premium!
         </p>
       `,
     },
     
     debt_reminder: {
-      subject: `💰 Lembrete de dívida: ${data?.debtName || 'Pagamento'} - +Ctrl`,
+      subject: `💰 Lembrete de dívida: ${data?.debtName || 'Pagamento'}`,
       preheader: `${data?.debtType === 'i_owe' ? 'Você deve' : 'Te devem'}: ${data?.debtValue}`,
       content: `
         ${greeting}
@@ -564,7 +402,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Ver no Debto')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Mantenha suas finanças organizadas com o +Ctrl! 💜
+          Mantenha suas finanças organizadas com o MaisCtrl!
         </p>
       `,
     },
@@ -590,10 +428,10 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           Continue compartilhando seu link de afiliado para ganhar mais!
         </p>
         
-        ${createButton('Ver Meu Painel de Afiliado', 'https://maisctrl.com/affiliate')}
+        ${createButton('Ver Meu Painel de Afiliado', `${SITE}/affiliate`)}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Obrigado por fazer parte do CTRL 20! 💜
+          Obrigado por fazer parte do CTRL 20!
         </p>
       `,
     },
@@ -619,10 +457,10 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         
         ${data?.notes ? createInfoBox('📝', 'Observações', data.notes) : ''}
         
-        ${createButton('Ver Histórico de Saques', 'https://maisctrl.com/affiliate')}
+        ${createButton('Ver Histórico de Saques', `${SITE}/affiliate`)}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Continue indicando e ganhando comissões! 💜
+          Continue indicando e ganhando comissões!
         </p>
       `,
     },
@@ -647,10 +485,10 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           Se você acredita que houve um engano ou precisa de mais informações, entre em contato com nosso suporte.
         </p>
         
-        ${createButton('Entrar em Contato', 'https://maisctrl.com/support')}
+        ${createButton('Entrar em Contato', `${SITE}/support`)}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Estamos aqui para ajudar! 💜
+          Estamos aqui para ajudar!
         </p>
       `,
     },
@@ -721,7 +559,7 @@ serve(async (req) => {
     const template = getEmailTemplate(type, safeName, safeData as NotificationRequest['data']);
 
     const { error } = await resend.emails.send({
-      from: '+Ctrl <noreply@maisctrl.com>',
+      from: FROM,
       to: [email],
       subject: template.subject,
       html: template.html,

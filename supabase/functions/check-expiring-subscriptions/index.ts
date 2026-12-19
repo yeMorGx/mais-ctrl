@@ -174,7 +174,7 @@ serve(async (req) => {
           `<p style="margin: 0; font-size: 16px;"><strong>✋ Hora de cancelar: ${esc(d.label)}</strong></p>
            <p style="margin: 10px 0 0 0;">Você marcou que ia só testar. A próxima cobrança${amount} é <strong>${whenText(d.days)}</strong> (${formatDate(d.dateIso)}).</p>
            <p style="margin: 5px 0 0 0;">Cancele antes dessa data para não ser cobrado.</p>`,
-          'Se resolveu continuar, desmarque essa opção na assinatura dentro do +Ctrl.');
+          'Se resolveu continuar, desmarque essa opção na assinatura dentro do MaisCtrl.');
         totalNotifications += await sendNotifications(d.userId,
           `✋ Cancele ${d.label} antes de ${whenText(d.days)}`, html,
           `+Ctrl: você ia só testar ${d.label}. A cobrança${amount} é ${whenText(d.days)} (${formatDate(d.dateIso)}). Cancele antes para não pagar.`);

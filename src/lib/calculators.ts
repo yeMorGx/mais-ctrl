@@ -67,3 +67,18 @@ export const parseNum = (s: string) => {
   const n = Number(norm);
   return Number.isFinite(n) ? n : 0;
 };
+
+/** Financiamento. Price: parcela fixa. SAC: amortização fixa, parcela começa maior e cai. Sem seguros nem tarifas. */
+export const financingPlan = (principal: number, i: number, n: number, system: "price" | "sac") => {
+  if (principal <= 0 || n <= 0) return null;
+  if (system === "price") {
+    const pmt = i === 0 ? principal / n : (principal * i) / (1 - Math.pow(1 + i, -n));
+    return { first: pmt, last: pmt, total: pmt * n, interest: pmt * n - principal };
+  }
+  const amort = principal / n;
+  const interest = i * amort * ((n * (n + 1)) / 2);
+  return { first: amort + principal * i, last: amort + amort * i, total: principal + interest, interest };
+};
+
+/** Divide a renda em essenciais, desejos e investir. */
+export const split503020 = (income: number) => ({ needs: income * 0.5, wants: income * 0.3, savings: income * 0.2 });

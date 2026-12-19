@@ -1,25 +1,34 @@
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Building2, LifeBuoy, Sprout, Target } from "lucide-react";
+import { Building2, Home, LifeBuoy, PieChart as PieIcon, Sprout, Target } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useMonthlyIncome } from "@/hooks/useMonthlyIncome";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import {
-  brl, duration, futureValue, growth, magicNumber, monthlyForGoal, monthlyRate, monthsToGoal, parseNum,
+  brl, duration, financingPlan, futureValue, growth, magicNumber, monthlyForGoal, monthlyRate, monthsToGoal, parseNum, split503020,
 } from "@/lib/calculators";
 
 const MINT = "#1FD18A";
 
-type CalcKey = "compound" | "million" | "emergency" | "magic";
+type CalcKey = "compound" | "million" | "emergency" | "rule" | "financing" | "magic";
 const CALCS: { key: CalcKey; label: string; icon: typeof Sprout; hint: string }[] = [
   { key: "compound", label: "Juros compostos", icon: Sprout, hint: "Quanto o dinheiro vira com aportes e uma taxa fixa." },
   { key: "million", label: "Primeiro milhão", icon: Target, hint: "Em quanto tempo chega à meta, ou quanto aportar para chegar no prazo." },
   { key: "emergency", label: "Reserva de emergência", icon: LifeBuoy, hint: "Quanto guardar para cobrir seus gastos por alguns meses." },
+  { key: "rule", label: "Regra 50/30/20", icon: PieIcon, hint: "Quanto da sua renda vai para essenciais, desejos e investir." },
+  { key: "financing", label: "Financiamento", icon: Home, hint: "Parcela, juros e total pago de um financiamento (Price ou SAC)." },
   { key: "magic", label: "Magic Number (FII)", icon: Building2, hint: "Quantas cotas para o rendimento comprar uma cota nova todo mês." },
 ];
 
 /** Calculadoras do +Invest. Livres para todos os planos e sem nenhuma API. */
-export const InvestCalculators = () => {
+export const InvestCalculators = ({ committedMonthly = 0 }: {
+  /** Assinaturas, parcelas, dívidas e financiamentos do painel, por mês. Preenche os campos sem a pessoa digitar de novo. */
+  committedMonthly?: number;
+}) => {
   const [calc, setCalc] = useState<CalcKey>("compound");
   const info = CALCS.find((c) => c.key === calc)!;
   return (
@@ -40,7 +49,9 @@ export const InvestCalculators = () => {
       <p className="text-sm text-muted-foreground">{info.hint}</p>
       {calc === "compound" && <Compound />}
       {calc === "million" && <Million />}
-      {calc === "emergency" && <Emergency />}
+      {calc === "emergency" && <Emergency committed={committedMonthly} />}
+      {calc === "rule" && <Rule committed={committedMonthly} />}
+      {calc === "financing" && <Financing />}
       {calc === "magic" && <Magic />}
       <p className="text-xs text-muted-foreground">Simulação com taxa constante e aporte no fim de cada mês, sem imposto nem inflação. Não é recomendação de investimento.</p>
     </div>
@@ -229,38 +240,89 @@ const Million = () => {
   );
 };
 
+/* ---------- renda e valores do painel ---------- */
+
+/** Renda mensal única (a mesma do Planejador 50/30/20). */
+const IncomeField = ({ id = "income", label = "Seu salário (renda mensal)" }: { id?: string; label?: string }) => {
+  const [income, setIncome] = useMonthlyIncome();
+  const [text, setText] = useState(income ? String(income) : "");
+  // Se a renda mudar em outra tela, acompanha.
+  const shown = parseNum(text) === income ? text : income ? String(income) : text;
+  return (
+    <div className="space-y-2">
+      <Field id={id} label={label} prefix="R$" value={shown} placeholder="ex.: 5000"
+        onChange={(v) => { setText(v); setIncome(parseNum(v)); }} />
+      <p className="text-xs text-muted-foreground">Fica salvo e vale também no Planejador do painel.</p>
+    </div>
+  );
+};
+
+/** O que a pessoa já tem guardado como reserva na carteira do +Invest. */
+const useReserveSaved = () => {
+  const { user } = useAuth();
+  const { data } = useQuery({
+    queryKey: ["reserve-saved", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (supabase as any).from("investments").select("type, current_amount, invested_amount").in("type", ["reserva", "caixinha", "poupanca"]);
+      return ((data ?? []) as { current_amount: number; invested_amount: number }[]).reduce((s, r) => s + (Number(r.current_amount) || Number(r.invested_amount) || 0), 0);
+    },
+  });
+  return data ?? 0;
+};
+
+const Suggest = ({ label, value, onUse }: { label: string; value: number; onUse: () => void }) => value > 0 ? (
+  <button type="button" onClick={onUse} className="text-left text-xs text-primary hover:underline">{label}: {brl(value)}. Usar</button>
+) : null;
+
 /* ---------- reserva de emergência ---------- */
 
-const Emergency = () => {
+const Emergency = ({ committed }: { committed: number }) => {
+  const [income] = useMonthlyIncome();
+  const [base, setBase] = useState<"salary" | "expenses">("salary");
   const [expenses, setExpenses] = useState("");
-  const [months, setMonths] = useState("6");
-  const [saved, setSaved] = useState("0");
+  const [months, setMonths] = useState("3");
+  const [saved, setSaved] = useState("");
   const [monthly, setMonthly] = useState("");
+  const reserve = useReserveSaved();
 
-  const E = parseNum(expenses), M = Math.max(0, Math.round(parseNum(months))), S = parseNum(saved), A = parseNum(monthly);
-  const goal = E * M;
+  const B = base === "salary" ? income : parseNum(expenses);
+  const M = Math.max(0, Math.round(parseNum(months))), S = parseNum(saved), A = parseNum(monthly);
+  const goal = B * M;
   const missing = Math.max(0, goal - S);
   const pctDone = goal > 0 ? Math.min(100, (S / goal) * 100) : 0;
 
   return (
     <Panel
       form={<>
-        <Field id="e-exp" label="Gasto mensal" prefix="R$" value={expenses} onChange={setExpenses} placeholder="Quanto você gasta por mês" />
+        <Toggle value={base} onChange={setBase} options={[["salary", "Sobre o salário"], ["expenses", "Sobre os gastos"]]} />
+        {base === "salary" ? <IncomeField id="e-income" /> : (
+          <div className="space-y-2">
+            <Field id="e-exp" label="Gasto mensal" prefix="R$" value={expenses} onChange={setExpenses} placeholder="Quanto você gasta por mês" />
+            <Suggest label="Seus compromissos no painel (assinaturas, parcelas, dívidas)" value={Math.round(committed)} onUse={() => setExpenses(String(Math.round(committed)))} />
+          </div>
+        )}
         <div className="space-y-2">
           <Label>Meses de cobertura</Label>
           <div className="flex flex-wrap gap-2">
             {["3", "6", "9", "12"].map((m) => (
               <button key={m} type="button" onClick={() => setMonths(m)} aria-pressed={months === m}
                 className={cn("rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                  months === m ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground hover:text-foreground")}>{m} meses</button>
+                  months === m ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground hover:text-foreground")}>
+                {m} meses{m === "3" && <span className="ml-1.5 text-[11px] opacity-80">recomendado</span>}
+              </button>
             ))}
           </div>
         </div>
-        <Field id="e-saved" label="Quanto já tem guardado" prefix="R$" value={saved} onChange={setSaved} />
+        <div className="space-y-2">
+          <Field id="e-saved" label="Quanto já tem guardado" prefix="R$" value={saved} onChange={setSaved} placeholder="0" />
+          <Suggest label="Reserva, poupança e caixinha da sua carteira" value={Math.round(reserve)} onUse={() => setSaved(String(Math.round(reserve)))} />
+        </div>
         <Field id="e-monthly" label="Quanto consegue guardar por mês (opcional)" prefix="R$" value={monthly} onChange={setMonthly} />
       </>}
-      result={goal <= 0 ? <Empty text="Informe quanto você gasta por mês." /> : <>
-        <Big label={`Reserva para ${M} meses`} value={brl(goal)} tone="mint" />
+      result={goal <= 0 ? <Empty text={base === "salary" ? "Informe o seu salário para ver a reserva recomendada." : "Informe quanto você gasta por mês."} /> : <>
+        <Big label={base === "salary" ? `Reserva recomendada: ${M}× o salário` : `Reserva para ${M} meses de gastos`} value={brl(goal)} tone="mint" />
         <div className="mt-6">
           <div className="flex justify-between text-sm"><span className="text-muted-foreground">Guardado</span><span className="font-medium">{pctDone.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%</span></div>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-secondary">
@@ -271,6 +333,93 @@ const Emergency = () => {
           <Small label="Falta" value={missing > 0 ? brl(missing) : "Nada, reserva completa"} />
           <Small label="Tempo para completar" value={missing <= 0 ? "—" : A > 0 ? duration(Math.ceil(missing / A)) : "Informe o valor por mês"} />
         </div>
+      </>}
+    />
+  );
+};
+
+/* ---------- regra 50/30/20 ---------- */
+
+const Rule = ({ committed }: { committed: number }) => {
+  const [income] = useMonthlyIncome();
+  const r = split503020(income);
+  const over = committed > r.needs && r.needs > 0;
+  const Row = ({ label, pct, value, note }: { label: string; pct: number; value: number; note: string }) => (
+    <div className="rounded-2xl bg-secondary/60 p-4">
+      <div className="flex items-baseline justify-between">
+        <p className="font-medium">{label} <span className="text-xs text-muted-foreground">{pct}%</span></p>
+        <p className="text-xl font-semibold tabular-nums">{brl(value)}</p>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+    </div>
+  );
+  return (
+    <Panel
+      form={<><IncomeField id="r-income" label="Sua renda mensal (líquida)" /></>}
+      result={income <= 0 ? <Empty text="Informe a sua renda mensal para dividir." /> : <>
+        <div className="space-y-3">
+          <Row label="Essenciais" pct={50} value={r.needs} note="Moradia, contas, mercado, transporte, saúde, dívidas." />
+          <Row label="Desejos" pct={30} value={r.wants} note="Lazer, restaurantes, assinaturas de entretenimento, compras." />
+          <Row label="Investir" pct={20} value={r.savings} note="Reserva de emergência, investimentos, dívidas além do mínimo." />
+        </div>
+        {committed > 0 && (
+          <p className={cn("mt-4 rounded-2xl p-3 text-sm", over ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary")}>
+            Seus compromissos do painel (assinaturas, parcelas, dívidas e financiamentos) somam {brl(committed)} por mês,
+            {" "}{((committed / income) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% da renda.
+            {over ? " Já passa da fatia de essenciais." : " Cabe na fatia de essenciais."}
+          </p>
+        )}
+      </>}
+    />
+  );
+};
+
+/* ---------- financiamento ---------- */
+
+const Financing = () => {
+  const [price, setPrice] = useState("");
+  const [down, setDown] = useState("");
+  const [rate, setRate] = useState("");
+  const [per, setPer] = useState<"year" | "month">("year");
+  const [term, setTerm] = useState("");
+  const [unit, setUnit] = useState<"year" | "month">("month");
+  const [system, setSystem] = useState<"price" | "sac">("price");
+  const [income] = useMonthlyIncome();
+
+  const principal = Math.max(0, parseNum(price) - parseNum(down));
+  const n = Math.min(600, Math.round(unit === "year" ? parseNum(term) * 12 : parseNum(term)));
+  const ready = principal > 0 && n > 0 && rate.trim() !== "";
+  const plan = ready ? financingPlan(principal, monthlyRate(parseNum(rate), per), n, system) : null;
+
+  return (
+    <Panel
+      form={<>
+        <Field id="f-price" label="Valor do bem" prefix="R$" value={price} onChange={setPrice} placeholder="ex.: 300000" />
+        <Field id="f-down" label="Entrada" prefix="R$" value={down} onChange={setDown} placeholder="0" />
+        <Field id="f-rate" label="Taxa de juros" value={rate} onChange={setRate} placeholder="ex.: 11"
+          suffix={<Toggle value={per} onChange={setPer} options={[["year", "% a.a."], ["month", "% a.m."]]} />} />
+        <Field id="f-term" label="Prazo" value={term} onChange={setTerm} placeholder="ex.: 360"
+          suffix={<Toggle value={unit} onChange={setUnit} options={[["month", "meses"], ["year", "anos"]]} />} />
+        <div className="space-y-2">
+          <Label>Sistema de amortização</Label>
+          <Toggle value={system} onChange={setSystem} options={[["price", "Price (parcela fixa)"], ["sac", "SAC (parcela cai)"]]} />
+        </div>
+      </>}
+      result={!plan ? <Empty text="Informe o valor, a taxa e o prazo para simular." /> : <>
+        <Big label={system === "price" ? "Parcela mensal" : "Primeira parcela"} value={brl(plan.first)} tone="mint"
+          sub={system === "sac" ? `A última parcela é de ${brl(plan.last)}.` : `${n} parcelas iguais.`} />
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <Small label="Valor financiado" value={brl(principal)} />
+          <Small label="Total pago" value={brl(plan.total + parseNum(down))} />
+          <Small label="Juros" value={brl(plan.interest)} />
+          <Small label="Prazo" value={duration(n)} />
+        </div>
+        {income > 0 && (
+          <p className="mt-4 rounded-2xl bg-secondary/60 p-3 text-sm">
+            A {system === "price" ? "parcela" : "primeira parcela"} pesa {((plan.first / income) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% da sua renda de {brl(income)}.
+          </p>
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">Não inclui seguros, tarifas nem correção. O custo real (CET) costuma ser maior.</p>
       </>}
     />
   );

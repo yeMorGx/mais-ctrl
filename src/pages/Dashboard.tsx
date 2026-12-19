@@ -425,7 +425,7 @@ const Dashboard = () => {
             {ativo && isPremium ? (
               <AssetPage symbol={ativo} onBack={closeAsset}
                 onAddToWallet={(a) => setWalletPreset({ type: isFii(a) ? "fii" : /3[2-9]$/.test(a.symbol) ? "bdr" : "acao", ticker: a.symbol, name: a.symbol })} />
-            ) : sub === "calculators" ? <InvestCalculators />
+            ) : sub === "calculators" ? <InvestCalculators committedMonthly={bills.filter((b) => !b.receivable && b.kind !== "card").reduce((t, b) => t + b.value, 0)} />
             : isPremium && user ? (sub === "watchlist" ? <WatchlistTab onOpen={openAsset} />
               : <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live onOpenAsset={openAsset} />) : (
               <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">

@@ -9,6 +9,7 @@ import { PiggyBank, Target, Sparkles, AlertTriangle, CheckCircle2 } from "lucide
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { patchBudget, readBudget, useMonthlyIncome } from "@/hooks/useMonthlyIncome";
 
 type MethodId = "70_20_10" | "80_10_10" | "50_30_20" | "custom";
 
@@ -45,27 +46,19 @@ interface BudgetPlannerProps {
 
 export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
   const { user } = useAuth();
-  const storageKey = user?.id ? `budgetPlanner_${user.id}` : "budgetPlanner";
 
-  const [income, setIncome] = useState<number>(0);
+  // A renda é a mesma das calculadoras do +Invest: digitou aqui, aparece lá.
+  const [income, setIncome] = useMonthlyIncome();
   const [method, setMethod] = useState<MethodId>("50_30_20");
   const [custom, setCustom] = useState({ needs: 60, wants: 20, savings: 20 });
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        setIncome(parsed.income ?? 0);
-        setMethod(parsed.method ?? "50_30_20");
-        if (parsed.custom) setCustom(parsed.custom);
-      }
-    } catch {}
-  }, [storageKey]);
+    const saved = readBudget(user?.id) as { method?: MethodId; custom?: typeof custom };
+    if (saved.method) setMethod(saved.method);
+    if (saved.custom) setCustom(saved.custom);
+  }, [user?.id]);
 
-  useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify({ income, method, custom }));
-  }, [income, method, custom, storageKey]);
+  useEffect(() => { patchBudget(user?.id, { method, custom }); }, [method, custom, user?.id]);
 
   const { data: installments = [] } = useQuery({
     queryKey: ["card_installments", user?.id],

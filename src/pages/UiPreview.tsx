@@ -124,7 +124,7 @@ export default function UiPreview() {
               { symbol: "HGLG11", name: "Patria Log", logo: null, price: 144.2, changePct: 1.58, type: "fund", sector: null }],
           }} />
         </div>
-        <div id="calculadoras"><InvestCalculators /></div>
+        <div id="calculadoras"><InvestCalculators committedMonthly={1850} /></div>
         <div id="afiliado-join"><AffiliateJoin onJoin={() => {}} busy={false} /></div>
         <div id="afiliado-painel">
           <AffiliatePanel

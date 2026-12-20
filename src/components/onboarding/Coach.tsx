@@ -14,7 +14,7 @@ export const Coach = ({ id, text, children, source, autoScroll = true }: { id: s
     setTyping(true);
     const t = setTimeout(() => {
       setTyping(false);
-      // no celular a resposta fica embaixo das opções: rola até ela quando a pessoa responde
+      // on phones the answer sits below the options: scroll to it when the person answers
       if (autoScroll && !id.endsWith("-0") && window.innerWidth < 1024) {
         setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 350);
       }
@@ -54,8 +54,8 @@ export const Coach = ({ id, text, children, source, autoScroll = true }: { id: s
 
 /* ---------- gráficos pequenos ---------- */
 
-/** Barras horizontais "você x média". */
-export const VersusBars = ({ you, avg, youLabel = "Você", avgLabel = "Média no Brasil" }: { you: number; avg: number; youLabel?: string; avgLabel?: string }) => {
+/** Horizontal bars: you vs. average. */
+export const VersusBars = ({ you, avg, youLabel = "You", avgLabel = "US average" }: { you: number; avg: number; youLabel?: string; avgLabel?: string }) => {
   const max = Math.max(you, avg) * 1.1 || 1;
   const over = you > avg;
   const rows: [string, number, string][] = [[youLabel, you, over ? CORAL : MINT], [avgLabel, avg, "rgba(244,241,234,.35)"]];
@@ -63,7 +63,7 @@ export const VersusBars = ({ you, avg, youLabel = "Você", avgLabel = "Média no
     <div className="space-y-2.5">
       {rows.map(([label, v, color]) => (
         <div key={label}>
-          <div className="mb-1 flex justify-between text-xs"><span style={{ color: "rgba(244,241,234,.7)" }}>{label}</span><span className="tabular-nums">{brl(v)}/mês</span></div>
+          <div className="mb-1 flex justify-between text-xs"><span style={{ color: "rgba(244,241,234,.7)" }}>{label}</span><span className="tabular-nums">{brl(v)}/mo</span></div>
           <div className="h-3 overflow-hidden rounded-full" style={{ background: "rgba(244,241,234,.06)" }}>
             <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ type: "spring", stiffness: 90, damping: 18 }} />
           </div>
@@ -85,7 +85,7 @@ export const People = ({ highlight, total = 10 }: { highlight: number; total?: n
   </div>
 );
 
-const PAY_LABEL: Record<Payment, string> = { credit: "Cartão de crédito", pix: "Pix", debit: "Débito", boleto: "Boleto" };
+const PAY_LABEL: Record<Payment, string> = { credit: "Credit card", pix: "Bank transfer", debit: "Debit", boleto: "Other" };
 
 export const PaySplit = ({ split, mine }: { split: Record<Payment, number>; mine: Payment | null }) => (
   <div className="space-y-2">
@@ -102,7 +102,7 @@ export const PaySplit = ({ split, mine }: { split: Record<Payment, number>; mine
   </div>
 );
 
-/** Régua do mês com as cobranças; destaca as que caem perto umas das outras. */
+/** Month strip with the charges; highlights the ones that fall close together. */
 export const MonthStrip = ({ subs, close }: { subs: PickedSub[]; close: Set<string> }) => (
   <div>
     <div className="relative h-14">
@@ -122,7 +122,7 @@ export const MonthStrip = ({ subs, close }: { subs: PickedSub[]; close: Set<stri
   </div>
 );
 
-/** Divisão de uma assinatura: antes x depois. */
+/** Split of one subscription: before vs. after. */
 export const SplitBars = ({ price, people }: { price: number; people: number }) => (
   <div className="grid grid-cols-2 gap-3 text-center">
     <div className="rounded-xl p-3" style={{ background: "rgba(244,241,234,.05)" }}>
@@ -136,7 +136,7 @@ export const SplitBars = ({ price, people }: { price: number; people: number }) 
   </div>
 );
 
-/** Linha do tempo dos avisos antes da cobrança. */
+/** Timeline of the alerts before a charge. */
 export const ReminderLine = ({ days }: { days: number }) => {
   const marks = days === 1 ? [1] : [days, 1];
   return (
@@ -145,12 +145,12 @@ export const ReminderLine = ({ days }: { days: number }) => {
       {marks.map((d) => (
         <motion.div key={d} className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${({ 7: 12, 3: 42, 1: 66 } as Record<number, number>)[d]}%` }} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
           <span className="grid h-7 w-7 place-items-center rounded-full" style={{ background: MINT, color: INK }}><Bell className="h-3.5 w-3.5" /></span>
-          <span className="mt-1 text-[10px]" style={{ color: "rgba(244,241,234,.6)" }}>{d === 1 ? "véspera" : `${d} dias antes`}</span>
+          <span className="mt-1 text-[10px]" style={{ color: "rgba(244,241,234,.6)" }}>{d === 1 ? "day before" : `${d} days before`}</span>
         </motion.div>
       ))}
       <div className="absolute right-0 top-0 flex flex-col items-center">
-        <span className="grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold" style={{ background: CORAL, color: INK }}>R$</span>
-        <span className="mt-1 text-[10px]" style={{ color: "rgba(244,241,234,.6)" }}>cobrança</span>
+        <span className="grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold" style={{ background: CORAL, color: INK }}>$</span>
+        <span className="mt-1 text-[10px]" style={{ color: "rgba(244,241,234,.6)" }}>charge</span>
       </div>
     </div>
   );
@@ -206,7 +206,7 @@ export const BudgetBars = ({ income, subs }: { income: number; subs: number }) =
   );
 };
 
-/** 12 barrinhas crescendo: um valor guardado todo mês durante um ano (sem rendimento). */
+/** 12 bars growing: one amount saved every month for a year (no returns). */
 export const SavingsGrow = ({ monthly }: { monthly: number }) => (
   <div>
     <div className="flex h-28 items-end gap-1.5">
@@ -216,7 +216,7 @@ export const SavingsGrow = ({ monthly }: { monthly: number }) => (
       ))}
     </div>
     <div className="mt-2 flex justify-between text-xs" style={{ color: "rgba(244,241,234,.55)" }}>
-      <span>mês 1: {brl(monthly)}</span><span style={{ color: MINT }}>mês 12: {brl(monthly * 12)}</span>
+      <span>month 1: {brl(monthly)}</span><span style={{ color: MINT }}>month 12: {brl(monthly * 12)}</span>
     </div>
   </div>
 );

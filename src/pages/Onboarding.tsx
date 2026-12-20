@@ -13,11 +13,11 @@ import { Field, PasswordInput, PrimaryButton, TextInput, safeRedirect } from "@/
 import { StrengthHint } from "@/components/auth/ResetPasswordDialog";
 import { passwordStrength } from "@/components/auth/password";
 import {
-  AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, PENDING_KEY, UNUSED_PCT, nextDate, parseBRL,
+  AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PENDING_KEY, UNUSED_SOURCE, UNUSED_YEAR, nextDate, parseBRL,
   INCOME, incomeMid,
   type Focus, type Income, type Invest, type OnboardingAnswers, type Payment, type PickedSub, type Sharing,
 } from "@/components/onboarding/data";
-import { BudgetBars, Coach, Moment, MonthStrip, PaySplit, People, ReminderLine, SavingsGrow, SplitBars, VersusBars } from "@/components/onboarding/Coach";
+import { BudgetBars, Coach, Moment, MonthStrip, ReminderLine, SavingsGrow, SplitBars, VersusBars } from "@/components/onboarding/Coach";
 
 const STEPS = ["intro", "focus", "subs", "adjust", "payment", "income", "incomeR", "invest", "investR", "sharing", "sharingR", "remind", "result", "account"] as const;
 type Step = (typeof STEPS)[number];
@@ -264,7 +264,7 @@ const SubsStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: PickedS
               <BrandBadge name={c.name} size={36} />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{c.name}</span>
-                <span className="text-xs tabular-nums" style={{ color: "rgba(244,241,234,.5)" }}>~{brl(c.price)}/mês</span>
+                <span className="text-xs tabular-nums" style={{ color: "rgba(244,241,234,.5)" }}>~{brl(c.price)}/mo</span>
               </span>
               {on && <span className="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full" style={{ background: MINT }}><Check className="h-3 w-3" style={{ color: INK }} strokeWidth={3} /></span>}
             </motion.button>
@@ -284,8 +284,8 @@ const SubsMiniBar = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean 
     <div className="fixed inset-x-3 bottom-[84px] z-20 rounded-2xl border px-4 py-3 text-sm shadow-2xl lg:hidden" style={{ background: "#151B18", borderColor: "rgba(244,241,234,.12)" }}>
       {limitHit ? <span>The free plan holds up to {FREE_LIMIT}. Remove one to swap it.</span> : (
         <div className="flex items-center justify-between gap-3">
-          <span><b className="tabular-nums">{brl(subs.reduce((t, s) => t + s.value, 0))}</b>/mês</span>
-          {you > 0 && <span className="text-xs" style={{ color: diff > 0 ? CORAL : MINT }}>{diff > 0 ? `${brl(diff)} acima da média` : `${brl(-diff)} abaixo da média`}</span>}
+          <span><b className="tabular-nums">{brl(subs.reduce((t, s) => t + s.value, 0))}</b>/mo</span>
+          {you > 0 && <span className="text-xs" style={{ color: diff > 0 ? CORAL : MINT }}>{diff > 0 ? `${brl(diff)} above average` : `${brl(-diff)} below average`}</span>}
         </div>
       )}
     </div>
@@ -303,7 +303,7 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
             <BrandBadge name={s.name} size={36} />
             <span className="min-w-0 flex-1 truncate font-semibold">{s.name}</span>
             <label className="flex items-center gap-2 rounded-xl border px-3 focus-within:border-[#1FD18A]/60" style={{ borderColor: "rgba(244,241,234,.12)" }}>
-              <span className="text-sm" style={{ color: "rgba(244,241,234,.5)" }}>R$</span>
+              <span className="text-sm" style={{ color: "rgba(244,241,234,.5)" }}>$</span>
               <input
                 inputMode="decimal"
                 aria-label={`Valor de ${s.name}`}
@@ -419,14 +419,14 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!strong) return toast.error("A senha ainda está fraca");
+    if (!strong) return toast.error("Password is still weak");
     if (pass !== confirm) return toast.error("Passwords don't match");
     const data = new FormData(e.currentTarget);
     const email = (data.get("email") as string).trim();
     // guarda as respostas; o painel importa assim que a conta entrar (mesmo depois de confirmar o e-mail)
     if (!fromInvite) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...a, email }));
     setLoading(true);
-    // renda e investimento não vão pro perfil de login (que viaja no token): vão pra user_dashboard_prefs depois do login
+    // income and investing are not stored in the login profile (it travels in the token): they go to user_dashboard_prefs after login
     const { subs: _subs, income: _income, invest: _invest, ...answers } = a;
     const res = (await signUp(email, pass, data.get("name") as string, redirect, fromInvite ? {} : { onboarding: { ...answers, subs: a.subs.map((x) => x.name), at: new Date().toISOString() } })) as { error?: unknown; needsConfirmation?: boolean } | undefined;
     setLoading(false);
@@ -478,7 +478,7 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
   );
 };
 
-/* ---------- respostas do MaisCtrl (calculadas só com o que a pessoa respondeu + pesquisas citadas) ---------- */
+/* ---------- +Ctrl replies (calculated only from what the person answered, plus cited surveys) ---------- */
 
 const Two = ({ children, side }: { children: ReactNode; side: ReactNode }) => (
   <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
@@ -494,18 +494,15 @@ const FocusReply = ({ a }: { a: OnboardingAnswers }) => {
   if (!a.focus) return <Coach id="focus-0" text="Pick an option. I'll tell you what usually happens to people in the same spot." />;
   const map: Record<Focus, { text: ReactNode; viz?: ReactNode; source?: string }> = {
     assinaturas: {
-      text: <>Boa, é onde mais dinheiro escapa sem ninguém perceber. <b>{UNUSED_PCT}% dos brasileiros</b> pagam por pelo menos uma assinatura que nem usam.</>,
-      viz: <><People highlight={3} /><p className="mt-2 text-xs" style={{ color: "rgba(244,241,234,.6)" }}>Cerca de 3 em cada 10 pessoas</p></>,
-      source: "Bango, 2024",
+      text: <>Makes sense. That is where money slips away without anyone noticing. The average American spends about <b>${UNUSED_YEAR} a year</b> on subscriptions they don't use.</>,
+      source: UNUSED_SOURCE,
     },
     fatura: {
-      text: <>Faz sentido. A maior parte das assinaturas cai justamente no cartão: <b>{PAY_SPLIT.credit}%</b> das pessoas pagam assim. Por isso a fatura vira uma caixa-preta.</>,
-      viz: <PaySplit split={PAY_SPLIT} mine="credit" />,
-      source: PAY_SOURCE,
+      text: <>Makes sense. Most subscriptions end up on a credit card, and that is why the statement becomes a black box.</>,
     },
-    parcelas: { text: <>Parcela pequena engana, porque some no meio da fatura. No painel, cada uma mostra quantas faltam e o mês em que acaba. Daqui a pouco você vê o resumo.</> },
-    dividas: { text: <>Sem julgamento. Colocar tudo num lugar só já é o passo mais difícil, e você acabou de dar. Depois a gente organiza o que vence primeiro.</> },
-    tudo: { text: <>Então vamos montar o mês inteiro: assinaturas, fatura, parcelas e dívidas na mesma tela. Começando pelas assinaturas, que são as mais fáceis de esquecer.</> },
+    parcelas: { text: <>Small installments are easy to miss because they disappear inside the statement. In the dashboard, each one shows how many payments are left and the month it ends. You'll see the summary in a moment.</> },
+    dividas: { text: <>No judgment. Putting everything in one place is the hardest step, and you just took it. Next we sort out what is due first.</> },
+    tudo: { text: <>Then let's set up the whole month: subscriptions, card bill, installments and debts on one screen. Starting with subscriptions, the easiest ones to forget.</> },
   };
   const r = map[a.focus];
   return <Coach id={`focus-${a.focus}`} text={r.text} source={r.source}>{r.viz}</Coach>;
@@ -520,14 +517,14 @@ const SubsReply = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean })
   if (!subs.length) return <Coach id="subs-0" text="Keep picking what you pay for. I'll add it up here as you go." />;
   const diff = you - AVG_MONTH;
   const text = you === 0
-    ? <>Academia não entra na comparação, porque a média que eu uso é só de assinaturas digitais. Marque também as de streaming, música, nuvem...</>
+    ? <>The gym is not part of the comparison, because the average I use covers digital subscriptions only. Add streaming, music, cloud storage too...</>
     : diff < -AVG_MONTH * 0.15
-      ? <>Você está <b style={{ color: MINT }}>{brl(-diff)} abaixo da média</b> do brasileiro. Mesmo assim, isso dá <b>{year(you)} por ano</b>.</>
+      ? <>You are <b style={{ color: MINT }}>{brl(-diff)} below</b> the US average. Even so, that adds up to <b>{year(you)} a year</b>.</>
       : diff > AVG_MONTH * 0.15
-        ? <>Você já está <b style={{ color: CORAL }}>{brl(diff)} acima da média</b>. Em um ano são <b>{year(you)}</b>. No painel dá pra ver qual delas pesa mais.</>
-        : <>Você está bem na média do brasileiro: <b>{brl(you)} por mês</b>, ou {year(you)} por ano.</>;
+        ? <>You are already <b style={{ color: CORAL }}>{brl(diff)} above</b> the US average. In a year that is <b>{year(you)}</b>. The dashboard shows which ones weigh the most.</>
+          : <>You are right at the US average: <b>{brl(you)} a month</b>, or {year(you)} a year.</>;
   return (
-    <Coach autoScroll={false} id={`subs-${subs.length}-${Math.round(you)}`} text={<>{text}{hasGym && you > 0 && <span className="mt-2 block text-sm" style={{ color: "rgba(244,241,234,.6)" }}>A academia fica de fora dessa comparação, que é só de assinaturas digitais.</span>}</>} source={you > 0 ? AVG_SOURCE : undefined}>
+    <Coach autoScroll={false} id={`subs-${subs.length}-${Math.round(you)}`} text={<>{text}{hasGym && you > 0 && <span className="mt-2 block text-sm" style={{ color: "rgba(244,241,234,.6)" }}>The gym is left out of this comparison, which covers digital subscriptions only.</span>}</>} source={you > 0 ? AVG_SOURCE : undefined}>
       {you > 0 && <VersusBars you={you} avg={AVG_MONTH} />}
     </Coach>
   );
@@ -545,30 +542,30 @@ const AdjustReply = ({ a }: { a: OnboardingAnswers }) => {
   }
   const total = a.subs.reduce((t, s) => t + s.value, 0);
   const text = sorted.length === 1
-    ? <>Uma cobrança só, todo dia <b>{sorted[0].day}</b>: <b>{brl(total)}</b> por mês. Vou te avisar antes dela.</>
+    ? <>One charge only, on day <b>{sorted[0].day}</b>: <b>{brl(total)}</b> a month. I'll alert you before it.</>
     : pair
-    ? <><b>{pair[0].name}</b> (dia {pair[0].day}) e <b>{pair[1].name}</b> (dia {pair[1].day}) caem quase juntas. Nesses dias saem <b>{brl(pair[0].value + pair[1].value)}</b> de uma vez. Vou te avisar antes das duas.</>
-    : <>As cobranças estão espalhadas pelo mês, o que ajuda a não levar susto. No total são <b>{brl(total)}</b> por mês.</>;
+    ? <><b>{pair[0].name}</b> (day {pair[0].day}) and <b>{pair[1].name}</b> (day {pair[1].day}) charge almost together. On those days <b>{brl(pair[0].value + pair[1].value)}</b> leaves at once. I'll alert you before both.</>
+        : <>The charges are spread across the month, which helps avoid surprises. In total that is <b>{brl(total)}</b> a month.</>;
   return <Coach id={`adj-${sorted.map((s) => s.day).join("-")}`} text={text}><MonthStrip subs={a.subs} close={close} /></Coach>;
 };
 
 const PaymentReply = ({ a }: { a: OnboardingAnswers }) => {
   if (!a.payment) return <Coach id="pay-0" text="Escolha uma. Te mostro como as outras pessoas pagam." />;
   const t: Record<Payment, ReactNode> = {
-    credit: <>Você está com a maioria: <b>{PAY_SPLIT.credit}%</b> pagam assinatura no cartão. O lado ruim é que tudo se mistura na fatura, e é isso que o painel separa pra você.</>,
-    pix: <>Só <b>{PAY_SPLIT.pix}%</b> pagam no Pix. Seja Pix na mão ou Pix Automático, o aviso antes do vencimento ajuda a ter o dinheiro na conta no dia.</>,
-    debit: <><b>{PAY_SPLIT.debit}%</b> pagam no débito. O dinheiro sai sozinho da conta, então vale saber o dia exato de cada uma.</>,
-    boleto: <>Só <b>{PAY_SPLIT.boleto}%</b> ainda usam boleto. Boleto esquecido vira multa e juros, então os avisos vão trabalhar por você.</>,
+    credit: <>Credit cards are the most common way to pay for subscriptions. The downside is that everything mixes together on the statement, and that is what the dashboard separates for you.</>,
+    pix: <>Whatever the payment method, an alert before the due date helps make sure the money is in the account on the day.</>,
+    debit: <>Debit payments leave the account on their own, so it helps to know the exact day each one charges.</>,
+    boleto: <>A missed bill can mean late fees, so alerts will do the remembering for you.</>,
   };
-  return <Coach id={`pay-${a.payment}`} text={t[a.payment]} source={PAY_SOURCE}><PaySplit split={PAY_SPLIT} mine={a.payment} /></Coach>;
+  return <Coach id={`pay-${a.payment}`} text={t[a.payment]} />;
 };
 
 const RemindReply = ({ a }: { a: OnboardingAnswers }) => {
   if (!a.remindDays) return <Coach id="rem-0" text="Think about it this way: how much time do you need to decide whether to cancel before it renews?" />;
   const t: Record<number, ReactNode> = {
-    1: <>Em cima da hora. Dá pra se preparar pro débito, mas às vezes não dá tempo de cancelar uma renovação. Você muda isso quando quiser.</>,
-    3: <>Três dias é tempo de cancelar antes de renovar, se quiser. E na véspera chega mais um lembrete.</>,
-    7: <>Uma semana de folga pra decidir com calma. E na véspera chega mais um lembrete.</>,
+    1: <>Right before. You can plan for the charge, but sometimes there is no time to cancel a renewal. You can change this anytime.</>,
+    3: <>Three days is enough time to cancel before a renewal, if you want. And one more reminder comes the day before.</>,
+    7: <>A week to decide calmly. And one more reminder comes the day before.</>,
   };
   return <Coach id={`rem-${a.remindDays}`} text={t[a.remindDays]}><ReminderLine days={a.remindDays} /></Coach>;
 };
@@ -579,8 +576,8 @@ const ResultReply = ({ a }: { a: OnboardingAnswers }) => {
   const cheapest = [...a.subs].filter((s) => !NON_DIGITAL.has(s.name)).sort((x, y) => x.value - y.value)[0];
   return (
     <Coach autoScroll={false} id="result" source={AVG_SOURCE} text={<>
-      {you > AVG_MONTH ? <>Você está <b style={{ color: CORAL }}>{brl(you - AVG_MONTH)} acima</b> da média em assinaturas digitais.</> : <>Você está <b style={{ color: MINT }}>{brl(AVG_MONTH - you)} abaixo</b> da média em assinaturas digitais.</>}
-      {" "}Se só uma delas for daquelas que ninguém usa, cortar a mais barata ({cheapest.name}) já devolve <b>{year(cheapest.value)} por ano</b>.
+      {you > AVG_MONTH ? <>You are <b style={{ color: CORAL }}>{brl(you - AVG_MONTH)} above</b> the US average for digital subscriptions.</> : <>You are <b style={{ color: MINT }}>{brl(AVG_MONTH - you)} below</b> the US average for digital subscriptions.</>}
+      {" "}If just one of them is one you never use, cutting the cheapest ({cheapest.name}) gives back <b>{year(cheapest.value)} a year</b>.
     </>}>
       <VersusBars you={you} avg={AVG_MONTH} />
     </Coach>
@@ -627,8 +624,8 @@ const IncomeMoment = ({ a }: { a: OnboardingAnswers }) => {
       ? <>Your subscriptions take <span style={{ color: pct >= 10 ? CORAL : MINT }}>{pct}%</span> of what comes in each month.</>
       : <>With that income, your month looks like this.</>}>
       <p>
-        Pela regra 50/30/20, que o painel usa como ponto de partida, metade vai pro essencial, 30% pros desejos e 20% pra guardar.
-        {subs > 0 && <> No painel, as assinaturas contam como gasto fixo, junto com o essencial, e já ocupam <b style={{ color: PAPER }}>{ofWants}%</b> dessa parte.</>}
+        Under the 50/30/20 rule, which the dashboard uses as a starting point, half goes to needs, 30% to wants and 20% to saving.
+        {subs > 0 && <> In the dashboard, subscriptions count as fixed spending along with needs, and already take up <b style={{ color: PAPER }}>{ofWants}%</b> of that part.</>}
       </p>
       <BudgetBars income={mid} subs={subs} />
       <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Calculated from the middle of the range you picked. In the dashboard you can enter the exact amount.</p>
@@ -650,23 +647,23 @@ const InvestMoment = ({ a }: { a: OnboardingAnswers }) => {
       {mid ? <>
         <p>With your income, the 20% for saving would be about <b style={{ color: MINT }}>{brl(mid * 0.2)}</b> a month. Keeping that up, in a year:</p>
         <SavingsGrow monthly={mid * 0.2} />
-        <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Só o valor guardado, sem contar rendimento. Não é recomendação de investimento.</p>
+        <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Only the amount saved, not counting returns. This is not investment advice.</p>
       </> : <p>Whenever you want, enter your income in the Planner and it will set aside 20% for saving.</p>}
     </Moment>;
   }
   if (a.invest === "nao") {
-    return <Moment kicker="Sem pressa" title="Primeiro, saber pra onde vai o dinheiro.">
+    return <Moment kicker="No rush" title="First, know where the money goes.">
       <p>Getting your bills in order comes first. The dashboard shows everything that goes out each month, and the Planner shows how much of it is fixed.</p>
     </Moment>;
   }
-  // quero começar
+  // want to start
   const base = cheapest?.value ?? 30;
   return (
     <Moment kicker="You can start small" title={cheapest
       ? <>If you save what <span style={{ color: MINT }}>{cheapest.name}</span> costs every month, that's {brl(base * 12)} in a year.</>
       : <>Saving {brl(base)} a month, that's {brl(base * 12)} in a year.</>}>
       <SavingsGrow monthly={base} />
-      <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Só o valor guardado, sem contar rendimento. Não é recomendação de investimento.</p>
+      <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Only the amount saved, not counting returns. This is not investment advice.</p>
     </Moment>
   );
 };

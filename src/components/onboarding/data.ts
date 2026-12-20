@@ -1,29 +1,28 @@
-/* Catálogo e respostas do onboarding do "Começar grátis". */
+/* Catalog and answers for the "Start free" onboarding. */
 
 export type Catalog = { name: string; price: number };
 
 /** Valores sugeridos (plano mais comum). A pessoa ajusta no passo seguinte. */
 export const CATALOG: Catalog[] = [
-  { name: "Netflix", price: 44.9 },
-  { name: "Spotify", price: 21.9 },
-  { name: "YouTube Premium", price: 24.9 },
-  { name: "Amazon Prime", price: 19.9 },
-  { name: "Disney+", price: 46.9 },
-  { name: "HBO Max", price: 29.9 },
-  { name: "Globoplay", price: 22.9 },
-  { name: "Apple TV+", price: 21.9 },
-  { name: "Paramount+", price: 18.9 },
-  { name: "Crunchyroll", price: 19.99 },
-  { name: "Apple Music", price: 21.9 },
-  { name: "Deezer", price: 22.9 },
-  { name: "iCloud+", price: 5.9 },
+  { name: "Netflix", price: 17.99 },
+  { name: "Spotify", price: 11.99 },
+  { name: "YouTube Premium", price: 13.99 },
+  { name: "Amazon Prime", price: 14.99 },
+  { name: "Disney+", price: 11.99 },
+  { name: "HBO Max", price: 16.99 },
+  { name: "Hulu", price: 9.99 },
+  { name: "Apple TV+", price: 12.99 },
+  { name: "Paramount+", price: 7.99 },
+  { name: "Crunchyroll", price: 7.99 },
+  { name: "Apple Music", price: 10.99 },
+  { name: "Deezer", price: 11.99 },
+  { name: "iCloud+", price: 2.99 },
   { name: "Google One", price: 9.99 },
-  { name: "ChatGPT Plus", price: 110 },
-  { name: "PlayStation Plus", price: 37.9 },
-  { name: "Duolingo Super", price: 39.99 },
-  { name: "Clube iFood", price: 5.95 },
-  { name: "Uber One", price: 19.9 },
-  { name: "Academia", price: 119.9 },
+  { name: "ChatGPT Plus", price: 20 },
+  { name: "PlayStation Plus", price: 9.99 },
+  { name: "Duolingo Super", price: 6.99 },
+  { name: "Uber One", price: 9.99 },
+  { name: "Gym", price: 49.99 },
 ];
 
 export const FREE_LIMIT = 5;
@@ -34,14 +33,14 @@ export type Sharing = "sozinho" | "casal" | "grupo";
 export type Income = "ate2" | "2a4" | "4a7" | "7a12" | "12mais" | "nao";
 export type Invest = "regular" | "asvezes" | "nao" | "quero";
 
-/** Faixas de renda mensal líquida. mid é o meio da faixa, usado só pra contas aproximadas. */
+/** Monthly take-home pay ranges in USD. mid is the middle of the range, used only for rough numbers. */
 export const INCOME: { id: Income; label: string; mid: number | null }[] = [
-  { id: "ate2", label: "Até R$ 2.000", mid: 1500 },
-  { id: "2a4", label: "De R$ 2.000 a R$ 4.000", mid: 3000 },
-  { id: "4a7", label: "De R$ 4.000 a R$ 7.000", mid: 5500 },
-  { id: "7a12", label: "De R$ 7.000 a R$ 12.000", mid: 9500 },
-  { id: "12mais", label: "Mais de R$ 12.000", mid: 15000 },
-  { id: "nao", label: "Prefiro não dizer", mid: null },
+  { id: "ate2", label: "Up to $2,000", mid: 1500 },
+  { id: "2a4", label: "$2,000 to $4,000", mid: 3000 },
+  { id: "4a7", label: "$4,000 to $7,000", mid: 5500 },
+  { id: "7a12", label: "$7,000 to $12,000", mid: 9500 },
+  { id: "12mais", label: "Over $12,000", mid: 15000 },
+  { id: "nao", label: "Prefer not to say", mid: null },
 ];
 export const incomeMid = (id: Income | null | undefined) => INCOME.find((x) => x.id === id)?.mid ?? null;
 
@@ -59,7 +58,7 @@ export type OnboardingAnswers = {
 
 export const PENDING_KEY = "maisctrl_onboarding_pending";
 
-/** Próxima data (YYYY-MM-DD) em que cai o dia do mês informado. */
+/** Next date (YYYY-MM-DD) on which the given day of the month falls. */
 export const nextDate = (day: number, from = new Date()) => {
   const y = from.getFullYear();
   const m = from.getMonth();
@@ -70,19 +69,17 @@ export const nextDate = (day: number, from = new Date()) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 
-/* ---------- números de pesquisa usados nas comparações (sempre com fonte na tela) ---------- */
+/* ---------- survey numbers used in comparisons (always shown with their source) ---------- */
 
-/** Bango, "A Guerra das Assinaturas", abr–mai 2024: R$ 1.416/ano em assinaturas digitais (~R$ 118/mês). */
-export const AVG_MONTH = 118;
-export const AVG_SOURCE = "Média de assinaturas digitais no Brasil: Bango, 2024";
-/** Mesma pesquisa: 32% pagavam ao menos uma assinatura que não usavam. */
-export const UNUSED_PCT = 32;
-/** Vindi e Opinion Box, Relatório Assinaturas 2026 (1.040 pessoas): como pagam as assinaturas. */
-export const PAY_SPLIT: Record<Payment, number> = { credit: 65, pix: 16, debit: 9, boleto: 5 };
-export const PAY_SOURCE = "Vindi e Opinion Box, Relatório Assinaturas 2026";
+/** CNET annual subscription survey (reported by WFSB, 16 Jul 2026): $111 a month, $1,332 a year on subscriptions. */
+export const AVG_MONTH = 111;
+export const AVG_SOURCE = "Average US subscription spend: CNET annual subscription survey, 2026";
+/** Same survey: about $252 a year is spent on subscriptions people do not use. */
+export const UNUSED_YEAR = 252;
+export const UNUSED_SOURCE = "CNET annual subscription survey, 2026";
 
-/** Assinaturas digitais (academia fica de fora da comparação com a média, que é só de digitais). */
-export const NON_DIGITAL = new Set(["Academia"]);
+/** Digital subscriptions. The gym is left out of the average comparison, which covers digital subscriptions only. */
+export const NON_DIGITAL = new Set(["Gym"]);
 
 /** Aceita 44,90 · 44.90 · 1.234,56 · 1234.5 */
 export const parseBRL = (raw: string) => {
@@ -92,8 +89,8 @@ export const parseBRL = (raw: string) => {
   return Number(t.replace(/\./g, "")) || 0;
 };
 
-/** Serviços com plano família, duo ou perfis pra dividir. Fora daqui (ChatGPT, academia...) não sugerimos dividir. */
+/** Services with a family, duo or multi-profile plan. Outside this list (ChatGPT, gym...) we do not suggest splitting. */
 export const SHAREABLE = new Set([
-  "Netflix", "Spotify", "YouTube Premium", "Amazon Prime", "Disney+", "HBO Max", "Globoplay", "Apple TV+", "Paramount+",
+  "Netflix", "Spotify", "YouTube Premium", "Amazon Prime", "Disney+", "HBO Max", "Hulu", "Apple TV+", "Paramount+",
   "Crunchyroll", "Apple Music", "Deezer", "iCloud+", "Google One", "Duolingo Super",
 ]);

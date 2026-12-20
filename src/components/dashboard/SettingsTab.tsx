@@ -137,7 +137,7 @@ export const SettingsTab = () => {
     } catch (error) {
       console.error("Error saving preferences:", error);
       toast({
-        title: "Erro ao salvar",
+        title: "Could not save",
         description: "Couldn't save your preferences.",
         variant: "destructive",
       });
@@ -212,7 +212,7 @@ export const SettingsTab = () => {
     } catch (error: any) {
       console.error("Error sending test notification:", error);
       toast({
-        title: "Erro no teste",
+        title: "Test failed",
         description: error.message || "Couldn't send the test notifications.",
         variant: "destructive",
       });
@@ -260,11 +260,11 @@ export const SettingsTab = () => {
 
   const translateFrequency = (freq: string) => {
     const map: Record<string, string> = {
-      'monthly': 'Mensal',
-      'yearly': 'Anual',
-      'weekly': 'Semanal',
-      'daily': 'Diária',
-      'quarterly': 'Trimestral'
+      'monthly': 'Monthly',
+      'yearly': 'Yearly',
+      'weekly': 'Weekly',
+      'daily': 'Daily',
+      'quarterly': 'Quarterly'
     };
     return map[freq] || freq;
   };
@@ -387,12 +387,12 @@ If you have questions, contact our support team.
 
       toast({
         title: "Dados exportados",
-        description: "Seus dados foram baixados com sucesso.",
+        description: "Your data was downloaded successfully.",
       });
     } catch (error) {
       console.error("Error exporting data:", error);
       toast({
-        title: "Erro ao exportar",
+        title: "Could not export",
         description: "Couldn't export your data.",
         variant: "destructive",
       });
@@ -467,7 +467,7 @@ If you have questions, contact our support team.
     } catch (error) {
       console.error("Error deleting account:", error);
       toast({
-        title: "Erro ao excluir conta",
+        title: "Could not delete account",
         description: "Couldn't delete your account. Try again.",
         variant: "destructive",
       });
@@ -489,7 +489,7 @@ If you have questions, contact our support team.
 
   const getChannelName = (channel: string) => {
     switch (channel) {
-      case 'email': return 'E-mail';
+      case 'email': return 'Email';
       case 'sms': return 'SMS';
       case 'whatsapp': return 'WhatsApp';
       default: return channel;
@@ -542,7 +542,7 @@ If you have questions, contact our support team.
                 <div className="flex items-center gap-3">
                   <Mail className="h-5 w-5 text-muted-foreground" />
                   <div className="space-y-0.5">
-                    <Label>E-mail</Label>
+                    <Label>Email</Label>
                     <p className="text-sm text-muted-foreground">Receber lembretes por e-mail</p>
                   </div>
                 </div>
@@ -699,7 +699,7 @@ If you have questions, contact our support team.
               ) : (
                 <Send className="mr-2 h-4 w-4" />
               )}
-              {isSendingTest ? "Enviando..." : "Enviar Teste"}
+              {isSendingTest ? "Sending..." : "Send test"}
             </Button>
           </div>
         </CardContent>
@@ -715,7 +715,7 @@ If you have questions, contact our support team.
             <div className="space-y-0.5 flex items-center gap-2">
               <Globe className="h-4 w-4 text-muted-foreground" />
               <div>
-                <Label>Idioma</Label>
+                <Label>Language</Label>
                 <p className="text-sm text-muted-foreground">English (US)</p>
               </div>
             </div>
@@ -741,7 +741,7 @@ If you have questions, contact our support team.
             ) : (
               <Download className="mr-2 h-4 w-4" />
             )}
-            {isExporting ? "Exportando..." : "Exportar Dados"}
+            {isExporting ? "Exporting..." : "Export data"}
           </Button>
           
           <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
@@ -753,14 +753,14 @@ If you have questions, contact our support team.
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Excluir conta permanentemente?</AlertDialogTitle>
+                <AlertDialogTitle>Delete account permanently?</AlertDialogTitle>
                 <AlertDialogDescription className="space-y-3">
                   <p>
                     This action is <strong>irreversible</strong>. All your data will be permanently deleted, including:
                   </p>
                   <ul className="list-disc list-inside text-sm space-y-1">
                     <li>Profile and personal information</li>
-                    <li>Todas as assinaturas cadastradas</li>
+                    <li>All subscriptions you added</li>
                     <li>Assinaturas compartilhadas</li>
                     <li>Convites enviados</li>
                     <li>Two-factor authentication settings</li>
@@ -773,12 +773,12 @@ If you have questions, contact our support team.
               <Input
                 value={deleteConfirmation}
                 onChange={(e) => setDeleteConfirmation(e.target.value.toUpperCase())}
-                placeholder="Digite EXCLUIR para confirmar"
+                placeholder="Type DELETE to confirm"
                 className="mt-2"
               />
               <AlertDialogFooter>
                 <AlertDialogCancel onClick={() => setDeleteConfirmation("")}>
-                  Cancelar
+                  Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleDeleteAccount}
@@ -791,7 +791,7 @@ If you have questions, contact our support team.
                       Excluindo...
                     </>
                   ) : (
-                    "Excluir Conta"
+                    "Delete account"
                   )}
                 </AlertDialogAction>
               </AlertDialogFooter>

@@ -67,8 +67,8 @@ const Support = () => {
       } catch (error) {
         console.error("Error with chat session:", error);
         toast({
-          title: "Erro",
-          description: "Não foi possível iniciar o chat. Tente novamente.",
+          title: "Error",
+          description: "Could not start the chat. Please try again.",
           variant: "destructive"
         });
       } finally {
@@ -120,8 +120,8 @@ const Support = () => {
     },
     onError: () => {
       toast({
-        title: "Erro ao enviar mensagem",
-        description: "Não foi possível enviar sua mensagem. Tente novamente.",
+        title: "Could not send message",
+        description: "Could not send your message. Please try again.",
         variant: "destructive"
       });
     }
@@ -140,7 +140,7 @@ const Support = () => {
           <Card>
             <CardContent className="py-8 text-center">
               <p className="text-muted-foreground">
-                Faça login para acessar o suporte
+                Log in to access support
               </p>
             </CardContent>
           </Card>
@@ -166,7 +166,7 @@ const Support = () => {
           
           <h1 className="text-3xl font-bold mb-2">Suporte ao Cliente</h1>
           <p className="text-muted-foreground">
-            Envie suas dúvidas e nossa equipe responderá em breve
+            Send your questions and our team will reply soon
           </p>
         </div>
 
@@ -235,7 +235,7 @@ const Support = () => {
               <div className="p-4 border-t bg-background">
                 <div className="flex gap-2">
                   <Textarea
-                    placeholder="Digite sua mensagem..."
+                    placeholder="Type your message..."
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
                     onKeyPress={(e) => {
@@ -266,7 +266,7 @@ const Support = () => {
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Horário de Atendimento</CardTitle>
+                <CardTitle>Support hours</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <div className="flex justify-between">
@@ -274,7 +274,7 @@ const Support = () => {
                   <span className="font-medium">9h - 18h</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Sábado</span>
+                  <span className="text-muted-foreground">Saturday</span>
                   <span className="font-medium">9h - 13h</span>
                 </div>
                 <div className="flex justify-between">
@@ -286,25 +286,25 @@ const Support = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Dúvidas Frequentes</CardTitle>
+                <CardTitle>Frequently asked questions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div>
                   <p className="font-medium mb-1">Como adicionar assinaturas?</p>
                   <p className="text-muted-foreground">
-                    Clique em "Nova assinatura" no dashboard
+                    Click "New subscription" on the dashboard
                   </p>
                 </div>
                 <div>
                   <p className="font-medium mb-1">Como cancelar meu plano?</p>
                   <p className="text-muted-foreground">
-                    Acesse Configurações → Meu Plano
+                    Go to Settings → My plan
                   </p>
                 </div>
                 <div>
-                  <p className="font-medium mb-1">Exportar relatórios</p>
+                  <p className="font-medium mb-1">Export reports</p>
                   <p className="text-muted-foreground">
-                    Disponível no plano Premium
+                    Available on the Premium plan
                   </p>
                 </div>
               </CardContent>
@@ -313,7 +313,7 @@ const Support = () => {
             <Card className="bg-linear-to-br from-primary/10 to-secondary/10 border-primary/20">
               <CardContent className="pt-6">
                 <p className="text-sm text-center mb-4">
-                  💡 <strong>Dica:</strong> Descreva seu problema com detalhes para um atendimento mais rápido!
+                  💡 <strong>Tip:</strong> Describe your problem in detail for faster help!
                 </p>
               </CardContent>
             </Card>

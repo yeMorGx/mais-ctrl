@@ -39,7 +39,7 @@ export const DreamsSection = ({ coupleId }: Props) => {
       couple_id: coupleId, created_by: user.id, name: form.name, image_url: form.image_url || null,
       target_amount: Number(form.target_amount), deadline: form.deadline || null,
     });
-    if (error) return toast({ title: "Erro", description: error.message, variant: "destructive" });
+    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
     await logCoupleActivity(coupleId, user.id, "criou sonho", "dream", undefined, { name: form.name });
     qc.invalidateQueries({ queryKey: ["couple_dreams", coupleId] });
     setOpen(false); setForm({ name: "", image_url: "", target_amount: "", deadline: "" });
@@ -56,7 +56,7 @@ export const DreamsSection = ({ coupleId }: Props) => {
       couple_id: coupleId, dream_id: contribOpen.id, member_id: user.id, amount,
     });
     await db.from("couple_dreams").update({ current_amount: newCurrent, achieved, achieved_at: achieved ? new Date().toISOString() : null }).eq("id", contribOpen.id);
-    await logCoupleActivity(coupleId, user.id, "contribuiu para sonho", "dream", contribOpen.id, { amount, name: contribOpen.name });
+    await logCoupleActivity(coupleId, user.id, "contributed to a dream", "dream", contribOpen.id, { amount, name: contribOpen.name });
     if (achieved) await logCoupleActivity(coupleId, user.id, "conquistou o sonho", "dream", contribOpen.id, { name: contribOpen.name });
     qc.invalidateQueries({ queryKey: ["couple_dreams", coupleId] });
     setContribOpen(null); setContribAmount("");
@@ -115,16 +115,16 @@ export const DreamsSection = ({ coupleId }: Props) => {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Novo sonho</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>New dream</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Japão, Casa..." /></div>
+            <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Japão, Casa..." /></div>
             <div><Label>URL da imagem (opcional)</Label><Input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." /></div>
-            <div><Label>Valor desejado</Label><Input type="number" value={form.target_amount} onChange={(e) => setForm({ ...form, target_amount: e.target.value })} /></div>
+            <div><Label>Target amount</Label><Input type="number" value={form.target_amount} onChange={(e) => setForm({ ...form, target_amount: e.target.value })} /></div>
             <div><Label>Prazo</Label><DateInput value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} disabled={!form.name || !form.target_amount}>Salvar</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={save} disabled={!form.name || !form.target_amount}>Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -132,9 +132,9 @@ export const DreamsSection = ({ coupleId }: Props) => {
       <Dialog open={!!contribOpen} onOpenChange={(o) => !o && setContribOpen(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Contribuir para {contribOpen?.name}</DialogTitle></DialogHeader>
-          <div><Label>Valor do aporte</Label><Input type="number" value={contribAmount} onChange={(e) => setContribAmount(e.target.value)} /></div>
+          <div><Label>Contribution amount</Label><Input type="number" value={contribAmount} onChange={(e) => setContribAmount(e.target.value)} /></div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setContribOpen(null)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setContribOpen(null)}>Cancel</Button>
             <Button onClick={contribute} disabled={!contribAmount}>Contribuir</Button>
           </DialogFooter>
         </DialogContent>

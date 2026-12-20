@@ -17,31 +17,31 @@ export const AdminSettings = () => {
 
   const handleSaveGeneral = () => {
     toast({
-      title: "Configurações salvas",
-      description: "As configurações gerais foram atualizadas com sucesso.",
+      title: "Settings saved",
+      description: "General settings were updated successfully.",
     });
   };
 
   const handleSaveSecurity = () => {
     toast({
-      title: "Configurações de segurança salvas",
-      description: "As configurações de segurança foram atualizadas.",
+      title: "Security settings saved",
+      description: "Security settings were updated.",
     });
   };
 
   const handleSaveNotifications = () => {
     toast({
-      title: "Notificações configuradas",
-      description: "Preferências de notificação atualizadas.",
+      title: "Notifications set up",
+      description: "Notification preferences updated.",
     });
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">Configurações do Sistema</h2>
+        <h2 className="text-3xl font-bold tracking-tight">System settings</h2>
         <p className="text-muted-foreground">
-          Gerencie as configurações globais da aplicação
+          Manage the app's global settings
         </p>
       </div>
 
@@ -53,15 +53,15 @@ export const AdminSettings = () => {
           </TabsTrigger>
           <TabsTrigger value="security">
             <Shield className="h-4 w-4 mr-2" />
-            Segurança
+            Security
           </TabsTrigger>
           <TabsTrigger value="notifications">
             <Bell className="h-4 w-4 mr-2" />
-            Notificações
+            Notifications
           </TabsTrigger>
           <TabsTrigger value="integrations">
             <Key className="h-4 w-4 mr-2" />
-            Integrações
+            Integrations
           </TabsTrigger>
         </TabsList>
 
@@ -69,15 +69,15 @@ export const AdminSettings = () => {
         <TabsContent value="general" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Configurações Gerais</CardTitle>
+              <CardTitle>General settings</CardTitle>
               <CardDescription>
-                Configurações básicas da aplicação
+                Basic app settings
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="app-name">Nome da Aplicação</Label>
+                  <Label htmlFor="app-name">App name</Label>
                   <Input id="app-name" defaultValue="SubManager" />
                 </div>
 
@@ -94,9 +94,9 @@ export const AdminSettings = () => {
                 <div className="border-t pt-4 mt-4">
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Modo de Manutenção</Label>
+                      <Label>Maintenance mode</Label>
                       <p className="text-sm text-muted-foreground">
-                        Bloqueia acesso de usuários ao sistema
+                        Blocks user access to the system
                       </p>
                     </div>
                     <Switch
@@ -108,7 +108,7 @@ export const AdminSettings = () => {
               </div>
 
               <Button onClick={handleSaveGeneral}>
-                Salvar Configurações
+                Save settings
               </Button>
             </CardContent>
           </Card>
@@ -118,18 +118,18 @@ export const AdminSettings = () => {
         <TabsContent value="security" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Segurança e Autenticação</CardTitle>
+              <CardTitle>Security and authentication</CardTitle>
               <CardDescription>
-                Configure opções de segurança e autenticação
+                Configure security and authentication options
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>Confirmar Email Automaticamente</Label>
+                    <Label>Confirm email automatically</Label>
                     <p className="text-sm text-muted-foreground">
-                      Novos usuários não precisam confirmar email
+                      New users don't need to confirm their email
                     </p>
                   </div>
                   <Switch
@@ -140,21 +140,21 @@ export const AdminSettings = () => {
 
                 <div className="border-t pt-4">
                   <div className="space-y-2">
-                    <Label htmlFor="session-timeout">Timeout de Sessão (minutos)</Label>
+                    <Label htmlFor="session-timeout">Session timeout (minutes)</Label>
                     <Input id="session-timeout" type="number" defaultValue="60" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="max-login-attempts">Máximo de Tentativas de Login</Label>
+                  <Label htmlFor="max-login-attempts">Maximum login attempts</Label>
                   <Input id="max-login-attempts" type="number" defaultValue="5" />
                 </div>
 
                 <div className="border-t pt-4">
-                  <Label>Configurações de Senha</Label>
+                  <Label>Password settings</Label>
                   <div className="space-y-3 mt-3 pl-4">
                     <div className="space-y-2">
-                      <Label htmlFor="min-password-length">Comprimento Mínimo</Label>
+                      <Label htmlFor="min-password-length">Minimum length</Label>
                       <Input id="min-password-length" type="number" defaultValue="8" />
                     </div>
                   </div>
@@ -163,7 +163,7 @@ export const AdminSettings = () => {
 
               <Button onClick={handleSaveSecurity}>
                 <Shield className="h-4 w-4 mr-2" />
-                Salvar Configurações de Segurança
+                Save security settings
               </Button>
             </CardContent>
           </Card>
@@ -173,18 +173,18 @@ export const AdminSettings = () => {
         <TabsContent value="notifications" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Preferências de Notificação</CardTitle>
+              <CardTitle>Notification preferences</CardTitle>
               <CardDescription>
-                Configure como e quando receber notificações
+                Choose how and when to get notifications
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>Notificações por Email</Label>
+                    <Label>Email notifications</Label>
                     <p className="text-sm text-muted-foreground">
-                      Receber notificações importantes por email
+                      Get important notifications by email
                     </p>
                   </div>
                   <Switch
@@ -196,9 +196,9 @@ export const AdminSettings = () => {
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <Label>Notificações Push</Label>
+                      <Label>Push notifications</Label>
                       <p className="text-sm text-muted-foreground">
-                        Receber notificações push no navegador
+                        Get push notifications in the browser
                       </p>
                     </div>
                     <Switch
@@ -209,18 +209,18 @@ export const AdminSettings = () => {
                 </div>
 
                 <div className="border-t pt-4">
-                  <Label>Eventos para Notificar</Label>
+                  <Label>Events to notify</Label>
                   <div className="space-y-3 mt-3 pl-4">
                     <div className="flex items-center justify-between">
-                      <Label className="font-normal">Nova assinatura</Label>
+                      <Label className="font-normal">New subscription</Label>
                       <Switch defaultChecked />
                     </div>
                     <div className="flex items-center justify-between">
-                      <Label className="font-normal">Assinatura cancelada</Label>
+                      <Label className="font-normal">Subscription cancelled</Label>
                       <Switch defaultChecked />
                     </div>
                     <div className="flex items-center justify-between">
-                      <Label className="font-normal">Novo usuário</Label>
+                      <Label className="font-normal">New user</Label>
                       <Switch defaultChecked />
                     </div>
                     <div className="flex items-center justify-between">
@@ -233,7 +233,7 @@ export const AdminSettings = () => {
 
               <Button onClick={handleSaveNotifications}>
                 <Bell className="h-4 w-4 mr-2" />
-                Salvar Preferências
+                Save preferences
               </Button>
             </CardContent>
           </Card>
@@ -243,9 +243,9 @@ export const AdminSettings = () => {
         <TabsContent value="integrations" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Integrações</CardTitle>
+              <CardTitle>Integrations</CardTitle>
               <CardDescription>
-                Configure integrações com serviços externos
+                Configure integrations with external services
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">

@@ -121,7 +121,7 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
               onCheckedChange={() => toggleType('subscriptions')}
             >
               <CreditCard className="h-4 w-4 mr-2" />
-              Assinaturas
+              Subscriptions
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={filters.types.includes('tasks')}
@@ -135,7 +135,7 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
               onCheckedChange={() => toggleType('installments')}
             >
               <Wallet className="h-4 w-4 mr-2" />
-              Parcelas
+              Installments
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={filters.types.includes('debts')}
@@ -149,22 +149,22 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
               onCheckedChange={() => toggleType('financings')}
             >
               <Building2 className="h-4 w-4 mr-2" />
-              Financiamentos
+              Financings
             </DropdownMenuCheckboxItem>
             
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Período</DropdownMenuLabel>
+            <DropdownMenuLabel>Period</DropdownMenuLabel>
             <DropdownMenuCheckboxItem
               checked={filters.dateRange === 'all'}
               onCheckedChange={() => updateFilter('dateRange', 'all')}
             >
-              Todos
+              All
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={filters.dateRange === 'today'}
               onCheckedChange={() => updateFilter('dateRange', 'today')}
             >
-              Hoje
+              Today
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={filters.dateRange === 'week'}
@@ -191,9 +191,9 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
               <SelectValue placeholder="Ordenar" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="name">Nome</SelectItem>
-              <SelectItem value="value">Valor</SelectItem>
-              <SelectItem value="date">Data</SelectItem>
+              <SelectItem value="name">Name</SelectItem>
+              <SelectItem value="value">Amount</SelectItem>
+              <SelectItem value="date">Date</SelectItem>
             </SelectContent>
           </Select>
 
@@ -218,11 +218,11 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
             <>
               {filters.types.map(type => (
                 <Badge key={type} variant="secondary" className="gap-1">
-                  {type === 'subscriptions' && <><CreditCard className="h-3 w-3" /> Assinaturas</>}
+                  {type === 'subscriptions' && <><CreditCard className="h-3 w-3" /> Subscriptions</>}
                   {type === 'tasks' && <><CheckSquare className="h-3 w-3" /> Tarefas</>}
-                  {type === 'installments' && <><Wallet className="h-3 w-3" /> Parcelas</>}
+                  {type === 'installments' && <><Wallet className="h-3 w-3" /> Installments</>}
                   {type === 'debts' && <><DollarSign className="h-3 w-3" /> Debto</>}
-                  {type === 'financings' && <><Building2 className="h-3 w-3" /> Financiamentos</>}
+                  {type === 'financings' && <><Building2 className="h-3 w-3" /> Financings</>}
                   <X 
                     className="h-3 w-3 ml-1 cursor-pointer hover:text-destructive" 
                     onClick={() => toggleType(type)}
@@ -234,7 +234,7 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
           {filters.dateRange !== 'all' && (
             <Badge variant="secondary" className="gap-1">
               <Calendar className="h-3 w-3" />
-              {filters.dateRange === 'today' && 'Hoje'}
+              {filters.dateRange === 'today' && 'Today'}
               {filters.dateRange === 'week' && 'Esta semana'}
               {filters.dateRange === 'month' && 'Este mês'}
               <X 

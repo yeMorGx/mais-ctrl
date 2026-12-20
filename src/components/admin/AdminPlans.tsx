@@ -76,7 +76,7 @@ export const AdminPlans = () => {
       refetch();
     } catch (error: any) {
       toast({
-        title: "Erro",
+        title: "Error",
         description: error.message,
         variant: "destructive",
       });
@@ -103,7 +103,7 @@ export const AdminPlans = () => {
       setDeletingPlan(null);
     } catch (error: any) {
       toast({
-        title: "Erro ao deletar",
+        title: "Could not delete",
         description: error.message,
         variant: "destructive",
       });
@@ -112,9 +112,9 @@ export const AdminPlans = () => {
 
   const getBillingLabel = (interval: string) => {
     const labels: Record<string, string> = {
-      monthly: "/mês",
-      yearly: "/ano",
-      lifetime: "vitalício",
+      monthly: "/month",
+      yearly: "/year",
+      lifetime: "lifetime",
     };
     return labels[interval] || "";
   };
@@ -124,9 +124,9 @@ export const AdminPlans = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Gestão de Planos</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Plan management</h2>
           <p className="text-muted-foreground">
-            Crie e gerencie os planos de assinatura disponíveis
+            Create and manage the available subscription plans
           </p>
         </div>
         <Button onClick={() => setShowCreateDialog(true)}>
@@ -139,7 +139,7 @@ export const AdminPlans = () => {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="pb-3">
-            <CardDescription>Total de Planos</CardDescription>
+            <CardDescription>Total plans</CardDescription>
             <CardTitle className="text-3xl">{plans.length}</CardTitle>
           </CardHeader>
         </Card>
@@ -153,7 +153,7 @@ export const AdminPlans = () => {
         </Card>
         <Card>
           <CardHeader className="pb-3">
-            <CardDescription>Receita Potencial</CardDescription>
+            <CardDescription>Potential revenue</CardDescription>
             <CardTitle className="text-3xl">
               {(plans.reduce((sum, p) => sum + (userCounts?.[p.name.toLowerCase()] || 0) * Number(p.price), 0)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
             </CardTitle>
@@ -164,12 +164,12 @@ export const AdminPlans = () => {
       {/* Plans Grid */}
       {isLoading ? (
         <div className="text-center py-12">
-          <p className="text-muted-foreground">Carregando planos...</p>
+          <p className="text-muted-foreground">Loading plans...</p>
         </div>
       ) : plans.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground mb-4">Nenhum plano criado ainda</p>
+            <p className="text-muted-foreground mb-4">No plans yet</p>
             <Button onClick={() => setShowCreateDialog(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Criar Primeiro Plano
@@ -197,11 +197,11 @@ export const AdminPlans = () => {
                   <div className="flex-1">
                     <CardTitle className="text-xl">{plan.name}</CardTitle>
                     <CardDescription className="mt-1">
-                      {plan.description || "Sem descrição"}
+                      {plan.description || "No description"}
                     </CardDescription>
                   </div>
                   {!plan.is_active && (
-                    <Badge variant="secondary">Inativo</Badge>
+                    <Badge variant="secondary">Inactive</Badge>
                   )}
                 </div>
 
@@ -235,11 +235,11 @@ export const AdminPlans = () => {
                 <div className="flex items-center gap-4 pt-4 border-t text-sm">
                   <div className="flex items-center gap-1">
                     <Users className="h-4 w-4 text-muted-foreground" />
-                    <span>{userCounts?.[plan.name.toLowerCase()] || 0} usuários</span>
+                    <span>{userCounts?.[plan.name.toLowerCase()] || 0} users</span>
                   </div>
                   {plan.max_subscriptions && (
                     <div className="flex items-center gap-1 text-muted-foreground">
-                      <span>Máx: {plan.max_subscriptions}</span>
+                      <span>Max: {plan.max_subscriptions}</span>
                     </div>
                   )}
                 </div>
@@ -253,7 +253,7 @@ export const AdminPlans = () => {
                     onClick={() => setEditingPlan(plan)}
                   >
                     <Edit className="h-3 w-3 mr-1" />
-                    Editar
+                    Edit
                   </Button>
                   <Button
                     variant="outline"
@@ -301,16 +301,16 @@ export const AdminPlans = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita. O plano "{deletingPlan?.name}" será permanentemente deletado.
+              This action cannot be undone. The plan "{deletingPlan?.name}" will be permanently deleted.
               {userCounts?.[deletingPlan?.name.toLowerCase()] > 0 && (
                 <span className="block mt-2 text-destructive font-medium">
-                  ⚠️ Atenção: {userCounts[deletingPlan.name.toLowerCase()]} usuários ainda estão usando este plano!
+                  ⚠️ Warning: {userCounts[deletingPlan.name.toLowerCase()]} users are still on this plan!
                 </span>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
               Deletar Plano
             </AlertDialogAction>

@@ -104,7 +104,7 @@ export const EditSubscriptionDialog = ({
       if (error) throw error;
 
       toast({
-        title: "Assinatura atualizada!",
+        title: "Subscription updated!",
         description: `${name} foi atualizada com sucesso`,
       });
 
@@ -112,7 +112,7 @@ export const EditSubscriptionDialog = ({
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Erro ao atualizar",
+        title: "Could not update",
         description: error.message,
         variant: "destructive",
       });
@@ -127,7 +127,7 @@ export const EditSubscriptionDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Editar Assinatura</DialogTitle>
+          <DialogTitle>Edit subscription</DialogTitle>
           <DialogDescription>Update the details and fix the logo</DialogDescription>
         </DialogHeader>
 
@@ -136,7 +136,7 @@ export const EditSubscriptionDialog = ({
           <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
             <SubscriptionLogo name={name || " "} website={website} size={48} />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{name || "Sem nome"}</p>
+              <p className="text-sm font-medium truncate">{name || "No name"}</p>
               <p className="text-xs text-muted-foreground">The logo comes from the name. If it does not show, enter the website.</p>
             </div>
           </div>
@@ -164,7 +164,7 @@ export const EditSubscriptionDialog = ({
                     value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0
                   }
                 >
-                  <CommandInput placeholder="Buscar marca (Netflix, Nubank...)" />
+                  <CommandInput placeholder="Search brand (Netflix, Spotify...)" />
                   <CommandList className="max-h-64">
                     <CommandEmpty>
                       <div className="text-sm text-muted-foreground py-2">
@@ -212,7 +212,7 @@ export const EditSubscriptionDialog = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="name">Nome exibido</Label>
+            <Label htmlFor="name">Display name</Label>
             <BrandNameInput
               id="name"
               name="name"
@@ -230,7 +230,7 @@ export const EditSubscriptionDialog = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="value">Valor (R$)</Label>
+              <Label htmlFor="value">Amount (R$)</Label>
               <Input
                 id="value"
                 name="value"
@@ -250,8 +250,8 @@ export const EditSubscriptionDialog = ({
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="monthly">Mensal</SelectItem>
-                  <SelectItem value="annual">Anual</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="annual">Yearly</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -306,10 +306,10 @@ export const EditSubscriptionDialog = ({
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" className="flex-1 bg-gradient-primary" disabled={isLoading}>
-              {isLoading ? "Salvando..." : "Salvar"}
+              {isLoading ? "Saving..." : "Save"}
             </Button>
           </div>
         </form>

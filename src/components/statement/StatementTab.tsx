@@ -42,7 +42,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 5_000_000) { toast({ title: "Arquivo grande demais", description: "O limite é 5 MB. Exporte um período menor.", variant: "destructive" }); return; }
+    if (file.size > 5_000_000) { toast({ title: "File too large", description: "The limit is 5 MB. Export a shorter period.", variant: "destructive" }); return; }
     setBusy(true);
     try {
       // Bancos antigos mandam OFX em Latin-1: tenta UTF-8 e cai para Latin-1 se vierem caracteres quebrados.
@@ -57,7 +57,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
         rows: parsed.rows, fresh: parsed.rows.filter((r) => !have.has(r.hash)),
       });
     } catch (e) {
-      toast({ title: "Não deu para ler o arquivo", description: e instanceof Error ? e.message : "", variant: "destructive" });
+      toast({ title: "Could not read the file", description: e instanceof Error ? e.message : "", variant: "destructive" });
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -69,11 +69,11 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
     setBusy(true);
     try {
       const n = demo ? review.fresh.length : await st.save(review.fresh, review.source.trim() || review.file);
-      toast({ title: n ? `${n} lançamentos importados` : "Nada novo para importar" });
+      toast({ title: n ? `${n} transactions imported` : "Nothing new to import" });
       setReview(null);
       if (n && review.fresh.length) setMonth(monthKey(review.fresh.reduce((a, b) => (a.posted_on > b.posted_on ? a : b)).posted_on));
     } catch (e) {
-      toast({ title: "Não deu para importar", description: e instanceof Error ? e.message : "", variant: "destructive" });
+      toast({ title: "Could not import", description: e instanceof Error ? e.message : "", variant: "destructive" });
     } finally { setBusy(false); }
   };
 
@@ -89,12 +89,12 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
 
       {items.length === 0 && !st.isLoading ? (
         <div className="rounded-[20px] bg-card p-8 text-center">
-          <p className="text-lg font-semibold">Importe o extrato do seu banco</p>
+          <p className="text-lg font-semibold">Import your bank statement</p>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            No app ou no site do banco, procure Extrato e exporte em OFX (ou CSV). Aqui o MaisCtrl organiza por mês e categoria e mostra quanto você gasta de verdade.
+            In your bank's app or website, look for Statement and export it as OFX (or CSV). MaisCtrl sorts it by month and category and shows what you actually spend.
           </p>
           <div className="mt-5 flex justify-center">{importButton}</div>
-          <p className="mt-4 text-xs text-muted-foreground">O arquivo é lido no seu navegador. Só os lançamentos que você confirmar são salvos.</p>
+          <p className="mt-4 text-xs text-muted-foreground">The file is read in your browser. Only the transactions you confirm are saved.</p>
         </div>
       ) : (
         <>
@@ -115,14 +115,14 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
               <p className="-mb-2 text-sm text-muted-foreground">{monthLabel(current)}</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Tile label="Entradas" value={brl(sum.income)} icon={<ArrowDownLeft className="h-4 w-4 text-primary" />} />
-                <Tile label="Saídas" value={brl(sum.spent)} icon={<ArrowUpRight className="h-4 w-4 text-destructive" />} />
-                <Tile label="Saldo do mês" value={`${sum.income - sum.spent >= 0 ? "+" : "−"}${brl(Math.abs(sum.income - sum.spent))}`} tone={sum.income - sum.spent >= 0 ? "up" : "down"} />
+                <Tile label="Money out" value={brl(sum.spent)} icon={<ArrowUpRight className="h-4 w-4 text-destructive" />} />
+                <Tile label="Net for the month" value={`${sum.income - sum.spent >= 0 ? "+" : "−"}${brl(Math.abs(sum.income - sum.spent))}`} tone={sum.income - sum.spent >= 0 ? "up" : "down"} />
               </div>
 
               <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
                 <div className="rounded-[20px] bg-card p-6">
-                  <p className="text-sm text-muted-foreground">Para onde foi o dinheiro</p>
-                  {sum.categories.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Sem saídas neste mês.</p> : (
+                  <p className="text-sm text-muted-foreground">Where the money went</p>
+                  {sum.categories.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No spending this month.</p> : (
                     <ul className="mt-4 space-y-3">
                       {sum.categories.slice(0, 7).map((c) => (
                         <li key={c.name}>
@@ -137,7 +137,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                 </div>
 
                 <div className="rounded-[20px] bg-card p-2">
-                  <p className="px-4 pb-1 pt-4 text-sm text-muted-foreground">Lançamentos ({rows.length})</p>
+                  <p className="px-4 pb-1 pt-4 text-sm text-muted-foreground">Transactions ({rows.length})</p>
                   <ul className="max-h-[520px] overflow-y-auto">
                     {rows.map((t) => (
                       <li key={t.id} className="grid grid-cols-[2.5rem_1fr_auto_2rem] items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-secondary/60">
@@ -148,15 +148,15 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                         </span>
                         <span className={cn("text-sm font-semibold tabular-nums", t.amount > 0 ? "text-primary" : "")}>{t.amount > 0 ? "+" : "−"}{brl(Math.abs(t.amount))}</span>
                         <DropdownMenu>
-                          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label="Opções"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label="Options"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuSub>
                               <DropdownMenuSubTrigger>Mudar categoria</DropdownMenuSubTrigger>
                               <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
-                                {[...CATEGORIES, "Entradas"].map((c) => <DropdownMenuItem key={c} onClick={() => !demo && st.setCategory(t.id, c)}>{c}</DropdownMenuItem>)}
+                                {[...CATEGORIES, "Money in"].map((c) => <DropdownMenuItem key={c} onClick={() => !demo && st.setCategory(t.id, c)}>{c}</DropdownMenuItem>)}
                               </DropdownMenuSubContent>
                             </DropdownMenuSub>
-                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => !demo && st.remove(t.id)}><Trash2 className="mr-2 h-4 w-4" />Excluir lançamento</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => !demo && st.remove(t.id)}><Trash2 className="mr-2 h-4 w-4" />Delete transaction</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </li>
@@ -169,7 +169,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
 
           {subs.length > 0 && (
             <div className="rounded-[20px] bg-card p-6">
-              <p className="flex items-center gap-2 text-sm text-muted-foreground"><Repeat className="h-4 w-4" />Cobranças que se repetem todo mês</p>
+              <p className="flex items-center gap-2 text-sm text-muted-foreground"><Repeat className="h-4 w-4" />Charges that repeat every month</p>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {subs.map((s) => (
                   <li key={s.description} className="flex items-center justify-between rounded-xl bg-secondary/60 px-4 py-3 text-sm">
@@ -178,7 +178,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-muted-foreground">Se alguma for assinatura, cadastre em Assinaturas para receber o lembrete antes da cobrança.</p>
+              <p className="mt-3 text-xs text-muted-foreground">If any of them is a subscription, add it under Subscriptions to get a reminder before it charges.</p>
             </div>
           )}
 
@@ -188,10 +188,10 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
               <ul className="mt-3 space-y-2">
                 {sources.map((s) => (
                   <li key={s} className="flex items-center justify-between gap-3 rounded-xl bg-secondary/60 px-4 py-2.5 text-sm">
-                    <span className="truncate">{s} <span className="text-muted-foreground">· {items.filter((t) => t.source === s).length} lançamentos</span></span>
+                    <span className="truncate">{s} <span className="text-muted-foreground">· {items.filter((t) => t.source === s).length} transactions</span></span>
                     <Button variant="ghost" size="sm" className="shrink-0 text-destructive"
-                      onClick={async () => { if (await confirm({ title: `Remover "${s}"?`, description: "Apaga os lançamentos desse extrato do MaisCtrl. O arquivo no seu computador não muda.", confirmLabel: "Remover" })) st.removeSource(s); }}>
-                      Remover
+                      onClick={async () => { if (await confirm({ title: `Remove "${s}"?`, description: "Deletes the transactions from this statement in MaisCtrl. The file on your computer não muda.", confirmLabel: "Remove" })) st.removeSource(s); }}>
+                      Remove
                     </Button>
                   </li>
                 ))}
@@ -204,24 +204,24 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
       <Dialog open={!!review} onOpenChange={(o) => !o && setReview(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Conferir importação</DialogTitle>
+            <DialogTitle>Review import</DialogTitle>
             <DialogDescription>{review?.file}</DialogDescription>
           </DialogHeader>
           {review?.problem ? <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{review.problem}</p> : review && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-3 text-center">
                 <Mini label="No arquivo" value={String(review.rows.length)} />
-                <Mini label="Novos" value={String(review.fresh.length)} accent />
-                <Mini label="Já importados" value={String(review.rows.length - review.fresh.length)} />
+                <Mini label="New" value={String(review.fresh.length)} accent />
+                <Mini label="Already imported" value={String(review.rows.length - review.fresh.length)} />
               </div>
               {review.rows.length > 0 && (
                 <p className="text-xs text-muted-foreground">
                   De {fmtDay(review.rows.reduce((a, b) => (a.posted_on < b.posted_on ? a : b)).posted_on)} a {fmtDay(review.rows.reduce((a, b) => (a.posted_on > b.posted_on ? a : b)).posted_on)}.
-                  Entradas {brl(review.fresh.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0))}, saídas {brl(-review.fresh.filter((r) => r.amount < 0).reduce((s, r) => s + r.amount, 0))}.
+                  Money in {brl(review.fresh.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0))}, money out {brl(-review.fresh.filter((r) => r.amount < 0).reduce((s, r) => s + r.amount, 0))}.
                 </p>
               )}
               <div className="space-y-2">
-                <Label htmlFor="stmt-source">Nome desta conta</Label>
+                <Label htmlFor="stmt-source">Name of this account</Label>
                 <Input id="stmt-source" value={review.source} onChange={(e) => setReview({ ...review, source: e.target.value })} placeholder="ex.: Nubank conta corrente" />
               </div>
               <ul className="max-h-44 divide-y divide-border overflow-y-auto rounded-xl bg-secondary/60 text-sm">
@@ -233,7 +233,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                 ))}
               </ul>
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1 rounded-full" onClick={() => setReview(null)} disabled={busy}>Cancelar</Button>
+                <Button variant="outline" className="flex-1 rounded-full" onClick={() => setReview(null)} disabled={busy}>Cancel</Button>
                 <Button className="flex-1 rounded-full font-semibold" style={{ background: MINT, color: "#0B100E" }} disabled={busy || review.fresh.length === 0} onClick={doImport}>
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Importar {review.fresh.length}
                 </Button>

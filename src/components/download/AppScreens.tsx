@@ -140,7 +140,7 @@ const PARCELAS = [
 /** 04: parcelas e quando acabam. */
 export const InstallmentsScreen = ({ scrubbed = false }: { scrubbed?: boolean }) => (
   <>
-    <Top title="Parcelas" />
+    <Top title="Installments" />
     <div className="px-5 pt-6">
       <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: dim }}>Still to pay</p>
       <p className="mt-1 text-[42px] leading-none tracking-tight" style={{ ...serif, color: PAPER }}>

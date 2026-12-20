@@ -28,11 +28,11 @@ export interface UnifiedBill {
 }
 
 export const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
-  subscription: { label: "Assinatura", icon: <CreditCard className="w-4 h-4" />, className: "text-foreground bg-foreground/5" },
-  installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-primary bg-primary/10" },
-  financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-primary bg-primary/10" },
-  card:         { label: "Fatura de cartão", icon: <Receipt className="w-4 h-4" />, className: "text-primary bg-primary/10" },
-  debt:         { label: "Dívida",      icon: <DollarSign className="w-4 h-4" />,  className: "text-warning bg-warning/10" },
+  subscription: { label: "Subscription", icon: <CreditCard className="w-4 h-4" />, className: "text-foreground bg-foreground/5" },
+  installment:  { label: "Installment",    icon: <Wallet className="w-4 h-4" />,     className: "text-primary bg-primary/10" },
+  financing:    { label: "Financing", icon: <Building2 className="w-4 h-4" />, className: "text-primary bg-primary/10" },
+  card:         { label: "Card bill", icon: <Receipt className="w-4 h-4" />, className: "text-primary bg-primary/10" },
+  debt:         { label: "Debt",      icon: <DollarSign className="w-4 h-4" />,  className: "text-warning bg-warning/10" },
 };
 
 function monthlyValue(value: number, frequency?: string) {
@@ -173,7 +173,7 @@ export function useUnifiedBills(subscriptions: any[]) {
         dueDate: c.due_date ? parseISO(c.due_date) : ref,
         kind: "card",
         nature: "variable",
-        meta: "fatura do mês",
+        meta: "this month's bill",
       });
     });
 
@@ -211,7 +211,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
           </CardTitle>
           <Tabs value={view} onValueChange={(v) => setView(v as any)}>
             <TabsList>
-              <TabsTrigger value="all">Tudo</TabsTrigger>
+              <TabsTrigger value="all">All</TabsTrigger>
               <TabsTrigger value="fixed" className="gap-1"><Repeat className="w-3 h-3" /> Fixos</TabsTrigger>
               <TabsTrigger value="variable" className="gap-1"><Zap className="w-3 h-3" /> Avulsos</TabsTrigger>
             </TabsList>
@@ -221,20 +221,20 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
       <CardContent className="space-y-4">
         {/* Totals */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <TotalPill label="Gastos fixos / mês" value={totals.fixed} icon={<Repeat className="w-4 h-4" />} tone="primary" />
+          <TotalPill label="Fixed spending / month" value={totals.fixed} icon={<Repeat className="w-4 h-4" />} tone="primary" />
           <TotalPill label="Avulsos abertos" value={totals.variable} icon={<Zap className="w-4 h-4" />} tone="accent" />
-          <TotalPill label="Este mês" value={totals.month} icon={<CalendarDays className="w-4 h-4" />} tone="emerald" />
+          <TotalPill label="This month" value={totals.month} icon={<CalendarDays className="w-4 h-4" />} tone="emerald" />
         </div>
 
         {/* List */}
         {filtered.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground text-sm">Nenhuma fatura para exibir</div>
+          <div className="text-center py-8 text-muted-foreground text-sm">No bills to show</div>
         ) : (
           <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
             {filtered.map((b) => {
               const km = KIND_META[b.kind];
               const days = differenceInDays(b.dueDate, new Date());
-              const dueLabel = days < 0 ? `Atrasada ${Math.abs(days)}d` : days === 0 ? "Hoje" : days <= 7 ? `Em ${days}d` : format(b.dueDate, "dd MMM", { locale: enUS });
+              const dueLabel = days < 0 ? `Atrasada ${Math.abs(days)}d` : days === 0 ? "Today" : days <= 7 ? `Em ${days}d` : format(b.dueDate, "dd MMM", { locale: enUS });
               const urgent = days >= 0 && days <= 3;
               return (
                 <div

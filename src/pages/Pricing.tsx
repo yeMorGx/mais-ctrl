@@ -12,7 +12,7 @@ const ANNUAL_PRICE_ID = "price_1SEGLYRx6z0kwL9Seel9fua1";
 const BASIC_MONTHLY_PRICE_ID = "price_1UnyyQRx6z0kwL9SZJnC7Y6p";
 const BASIC_ANNUAL_PRICE_ID = "price_1UnyyRRx6z0kwL9SH1kmueK5";
 
-/* dias de teste grátis no Premium anual */
+/* free trial days on Premium yearly */
 const TRIAL_DAYS = 14;
 
 /* same type as the landing: serif for titles and prices, Geist for text */
@@ -30,21 +30,21 @@ const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = {
 };
 
 /* what each plan includes. true = included, false = not, text = value.
-   Limite de assinaturas: conta grátis 5, Básico 15, Premium ilimitadas. */
+   Subscription limit: free account 5, Basic 15, Premium unlimited. */
 const FREE_LIMIT = 5;
 const BASIC_LIMIT = 15;
 const FEATURES: { label: string; free: boolean | string; basic: boolean | string; premium: boolean | string }[] = [
   { label: "Subscriptions", free: `Up to ${FREE_LIMIT}`, basic: `Up to ${BASIC_LIMIT}`, premium: "Unlimited" },
-  { label: "Calendário de vencimentos", free: true, basic: true, premium: true },
-  { label: "Alertas antes de vencer", free: true, basic: true, premium: true },
+  { label: "Due-date calendar", free: true, basic: true, premium: true },
+  { label: "Due-date alerts", free: true, basic: true, premium: true },
   { label: "Cards and installments", free: false, basic: true, premium: true },
   { label: "Debts and loans", free: false, basic: true, premium: true },
   { label: "Ctrl AI", free: false, basic: false, premium: true },
   { label: "+Share e +Couple", free: false, basic: false, premium: true },
-  { label: "Análise e gráficos", free: false, basic: false, premium: true },
+  { label: "Analysis and charts", free: false, basic: false, premium: true },
   { label: "PDF and Excel reports", free: false, basic: false, premium: true },
-  { label: "Backup automático", free: false, basic: false, premium: true },
-  { label: "Suporte prioritário", free: false, basic: false, premium: true },
+  { label: "Automatic backup", free: false, basic: false, premium: true },
+  { label: "Priority support", free: false, basic: false, premium: true },
 ];
 
 const brl = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "BRL" });
@@ -79,7 +79,7 @@ const Pricing = () => {
     } catch (error) {
       console.error("Error creating checkout:", error);
       toast({
-        title: "Erro ao iniciar pagamento",
+        title: "Could not start payment",
         description: "We couldn't process your payment. Please try again.",
         variant: "destructive"
       });
@@ -104,11 +104,11 @@ const Pricing = () => {
       <div className="flex h-full flex-col" style={sans}>
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            {premium ? "Premium" : "Básico"}
+            {premium ? "Premium" : "Basic"}
           </p>
           {premium && (
             <span className="whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">
-              Mais popular
+              Most popular
             </span>
           )}
         </div>
@@ -127,10 +127,10 @@ const Pricing = () => {
         </div>
         <p className={`mt-auto text-sm font-semibold ${premium && isAnnual ? "text-[hsl(var(--c-deep))]" : ""}`}>
           {premium && isAnnual
-            ? `${TRIAL_DAYS} dias grátis pra testar`
+            ? `${TRIAL_DAYS} days free to try`
             : isAnnual
-              ? `${pr.savings}% a menos que no mensal`
-              : "Sem fidelidade"}
+              ? `${pr.savings}% less than monthly`
+              : "No commitment"}
         </p>
       </div>
     );
@@ -152,7 +152,7 @@ const Pricing = () => {
     );
 
   const sel = priceOf(plan);
-  const planName = isPremium ? "Premium" : "Básico";
+  const planName = isPremium ? "Premium" : "Basic";
 
   return (
     <div className="pricing-theme relative min-h-screen overflow-x-clip bg-background text-foreground">
@@ -203,7 +203,7 @@ const Pricing = () => {
                     />
                   )}
                   <span className="relative">
-                    {b === "monthly" ? "Mensal" : "Anual"}
+                    {b === "monthly" ? "Monthly" : "Yearly"}
                     {b === "annual" && (
                       <span className={`ml-2 text-xs ${on ? "opacity-80" : "text-[hsl(var(--c-deep))]"}`}>
                         up to {priceOf("premium").savings}% off
@@ -241,7 +241,7 @@ const Pricing = () => {
                   </>
                 ) : (
                   <>
-                    Assinar {planName} {isAnnual ? "anual" : "mensal"}
+                    Subscribe to {planName} {isAnnual ? "yearly" : "monthly"}
                     <ArrowRight className="ml-1 h-4 w-4" />
                   </>
                 )}
@@ -250,7 +250,7 @@ const Pricing = () => {
                 {isAnnual && isPremium
                   ? `${brl(sel.annualTotal)} charged only after the ${TRIAL_DAYS} free days. Cancel before then and pay nothing.`
                   : isAnnual
-                    ? `${brl(sel.annualTotal)} por ano, sem fidelidade. Cancele quando quiser.`
+                    ? `${brl(sel.annualTotal)} per year, no commitment. Cancel anytime.`
                     : `${brl(sel.monthly)} per month, no contract. Cancel anytime.`}
               </p>
             </div>
@@ -268,7 +268,7 @@ const Pricing = () => {
                     plan === id ? "text-[hsl(var(--c-deep))]" : "text-muted-foreground"
                   }`}
                 >
-                  {id === "premium" ? "Premium" : id === "basic" ? "Básico" : "Grátis"}
+                  {id === "premium" ? "Premium" : id === "basic" ? "Basic" : "Free"}
                 </span>
               ))}
               {FEATURES.map((f) => (

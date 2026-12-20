@@ -65,7 +65,7 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
 
         <article className="max-w-[68ch]">
           <section className="rounded-3xl p-7 md:p-8" style={{ background: DEEP, color: PAPER }}>
-            <h2 className="text-2xl" style={serif}>Resumo rápido</h2>
+            <h2 className="text-2xl" style={serif}>Quick summary</h2>
             <ul className="mt-4 space-y-2.5 text-[15px] leading-relaxed" style={{ color: "rgba(244,241,234,.85)" }}>
               {summary.map((t) => (
                 <li key={t} className="flex gap-3"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: MINT }} />{t}</li>

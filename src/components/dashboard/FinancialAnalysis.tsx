@@ -34,7 +34,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
 
   // Dados para gráfico de barras (baseado em dados reais)
   const barData = subscriptions.length > 0 ? [
-    { month: "Mês atual", value: monthlyTotal }
+    { month: "This month", value: monthlyTotal }
   ] : [];
 
   const COLORS = [
@@ -63,7 +63,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
   if (subscriptions.length > 0) {
     insights.push({
       icon: Lightbulb,
-      title: "Total de assinaturas",
+      title: "Total subscriptions",
       description: `Você gerencia ${subscriptions.length} assinatura${subscriptions.length !== 1 ? 's' : ''} (${monthlySubscriptions} mensais, ${annualSubscriptions} anuais)`,
       color: "text-primary",
     });
@@ -73,16 +73,16 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
     <div className="space-y-6">
       <Tabs defaultValue="monthly" className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="monthly">Mensal</TabsTrigger>
-          <TabsTrigger value="annual">Anual</TabsTrigger>
+          <TabsTrigger value="monthly">Monthly</TabsTrigger>
+          <TabsTrigger value="annual">Yearly</TabsTrigger>
         </TabsList>
 
         <TabsContent value="monthly" className="space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Total Mensal</CardTitle>
-                <CardDescription>Quanto você gasta por mês</CardDescription>
+                <CardTitle>Monthly total</CardTitle>
+                <CardDescription>How much you spend per month</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
@@ -93,7 +93,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
 
             <Card>
               <CardHeader>
-                <CardTitle>Distribuição por Assinatura</CardTitle>
+                <CardTitle>Breakdown by subscription</CardTitle>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={200}>
@@ -122,7 +122,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
           {barData.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Resumo de Gastos</CardTitle>
+                <CardTitle>Spending summary</CardTitle>
                 <CardDescription>Baseado nas suas assinaturas ativas</CardDescription>
               </CardHeader>
               <CardContent>
@@ -143,8 +143,8 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
         <TabsContent value="annual" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Total Anual</CardTitle>
-              <CardDescription>Projeção de gastos no ano</CardDescription>
+              <CardTitle>Yearly total</CardTitle>
+              <CardDescription>Spending projection for the year</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">

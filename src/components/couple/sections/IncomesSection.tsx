@@ -56,7 +56,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
       setForm({ member_id: user.id, name: "", amount: "", recurrence: "monthly" });
       toast({ title: "Receita adicionada" });
     } catch (e) {
-      toast({ title: "Erro", description: e instanceof Error ? e.message : "", variant: "destructive" });
+      toast({ title: "Error", description: e instanceof Error ? e.message : "", variant: "destructive" });
     } finally { setSaving(false); }
   };
 
@@ -74,7 +74,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
           <CardDescription>Cadastre as receitas de cada um</CardDescription>
         </div>
         <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
-          <Plus className="mr-1 h-4 w-4" /> Adicionar
+          <Plus className="mr-1 h-4 w-4" /> Add
         </Button>
       </CardHeader>
       <CardContent>
@@ -125,25 +125,25 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
                 </SelectContent>
               </Select>
             </div>
-            <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Salário, Freelance..." /></div>
-            <div><Label>Valor</Label><Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
+            <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Salário, Freelance..." /></div>
+            <div><Label>Amount</Label><Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
             <div>
-              <Label>Recorrência</Label>
+              <Label>Recurrence</Label>
               <Select value={form.recurrence} onValueChange={(v) => setForm({ ...form, recurrence: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="monthly">Mensal</SelectItem>
-                  <SelectItem value="weekly">Semanal</SelectItem>
-                  <SelectItem value="yearly">Anual</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
                   <SelectItem value="one_time">Única</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
             <Button onClick={save} disabled={saving || !form.name || !form.amount}>
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salvar"}
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>

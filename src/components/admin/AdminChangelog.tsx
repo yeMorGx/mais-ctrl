@@ -36,7 +36,7 @@ interface ChangelogEntry {
 
 const typeConfig: Record<string, { label: string; icon: any; color: string }> = {
   feature: { label: "Novidade", icon: Sparkles, color: "bg-secondary" },
-  fix: { label: "Correção", icon: Bug, color: "bg-destructive" },
+  fix: { label: "Fix", icon: Bug, color: "bg-destructive" },
   improvement: { label: "Melhoria", icon: TrendingUp, color: "bg-primary" },
 };
 
@@ -90,7 +90,7 @@ export const AdminChangelog = () => {
     },
     onError: (error: any) => {
       toast({
-        title: "Erro ao criar",
+        title: "Could not create",
         description: error.message,
         variant: "destructive",
       });
@@ -113,7 +113,7 @@ export const AdminChangelog = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-changelogs"] });
       toast({
         title: "Changelog atualizado!",
-        description: "As alterações foram salvas.",
+        description: "Your changes were saved.",
       });
       resetForm();
       setShowEditDialog(false);
@@ -121,7 +121,7 @@ export const AdminChangelog = () => {
     },
     onError: (error: any) => {
       toast({
-        title: "Erro ao atualizar",
+        title: "Could not update",
         description: error.message,
         variant: "destructive",
       });
@@ -146,7 +146,7 @@ export const AdminChangelog = () => {
     },
     onError: (error: any) => {
       toast({
-        title: "Erro ao remover",
+        title: "Could not remove",
         description: error.message,
         variant: "destructive",
       });
@@ -210,7 +210,7 @@ export const AdminChangelog = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Changelog</h1>
-          <p className="text-muted-foreground">Gerencie as atualizações do sistema</p>
+          <p className="text-muted-foreground">Manage system updates</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="icon" onClick={() => refetch()}>
@@ -249,13 +249,13 @@ export const AdminChangelog = () => {
       <Card>
         <CardHeader>
           <CardTitle>Entradas do Changelog</CardTitle>
-          <CardDescription>Clique em uma entrada para editar</CardDescription>
+          <CardDescription>Click an entry to edit</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-muted-foreground text-center py-8">Carregando...</p>
+            <p className="text-muted-foreground text-center py-8">Loading...</p>
           ) : changelogs.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">Nenhuma entrada encontrada</p>
+            <p className="text-muted-foreground text-center py-8">No entries found</p>
           ) : (
             <div className="space-y-4">
               {changelogs.map((entry) => {
@@ -339,14 +339,14 @@ export const AdminChangelog = () => {
               Nova Entrada de Changelog
             </DialogTitle>
             <DialogDescription>
-              Crie uma nova atualização para notificar os usuários
+              Create a new update to notify users
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="version">Versão</Label>
+                <Label htmlFor="version">Version</Label>
                 <Input
                   id="version"
                   placeholder="1.0.0"
@@ -362,7 +362,7 @@ export const AdminChangelog = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="feature">Novidade</SelectItem>
-                    <SelectItem value="fix">Correção</SelectItem>
+                    <SelectItem value="fix">Fix</SelectItem>
                     <SelectItem value="improvement">Melhoria</SelectItem>
                   </SelectContent>
                 </Select>
@@ -370,20 +370,20 @@ export const AdminChangelog = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="title">Título</Label>
+              <Label htmlFor="title">Title</Label>
               <Input
                 id="title"
-                placeholder="Título da atualização"
+                placeholder="Update title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description">Descrição</Label>
+              <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
-                placeholder="Descreva as mudanças..."
+                placeholder="Describe the changes..."
                 rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -403,7 +403,7 @@ export const AdminChangelog = () => {
             <div className="flex items-center justify-between p-3 rounded-lg bg-muted">
               <div>
                 <p className="font-medium">Publicar imediatamente</p>
-                <p className="text-sm text-muted-foreground">Usuários verão esta atualização</p>
+                <p className="text-sm text-muted-foreground">Users will see this update</p>
               </div>
               <Switch checked={isPublished} onCheckedChange={setIsPublished} />
             </div>
@@ -411,7 +411,7 @@ export const AdminChangelog = () => {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button onClick={handleCreate} disabled={!version || !title || !description}>
               <Send className="h-4 w-4 mr-2" />
@@ -430,14 +430,14 @@ export const AdminChangelog = () => {
               Editar Entrada
             </DialogTitle>
             <DialogDescription>
-              Atualize as informações do changelog
+              Update the changelog details
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="edit-version">Versão</Label>
+                <Label htmlFor="edit-version">Version</Label>
                 <Input
                   id="edit-version"
                   value={version}
@@ -452,7 +452,7 @@ export const AdminChangelog = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="feature">Novidade</SelectItem>
-                    <SelectItem value="fix">Correção</SelectItem>
+                    <SelectItem value="fix">Fix</SelectItem>
                     <SelectItem value="improvement">Melhoria</SelectItem>
                   </SelectContent>
                 </Select>
@@ -460,7 +460,7 @@ export const AdminChangelog = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-title">Título</Label>
+              <Label htmlFor="edit-title">Title</Label>
               <Input
                 id="edit-title"
                 value={title}
@@ -469,7 +469,7 @@ export const AdminChangelog = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-description">Descrição</Label>
+              <Label htmlFor="edit-description">Description</Label>
               <Textarea
                 id="edit-description"
                 rows={4}
@@ -490,7 +490,7 @@ export const AdminChangelog = () => {
             <div className="flex items-center justify-between p-3 rounded-lg bg-muted">
               <div>
                 <p className="font-medium">Publicado</p>
-                <p className="text-sm text-muted-foreground">Visível para usuários</p>
+                <p className="text-sm text-muted-foreground">Visible to users</p>
               </div>
               <Switch checked={isPublished} onCheckedChange={setIsPublished} />
             </div>
@@ -498,10 +498,10 @@ export const AdminChangelog = () => {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowEditDialog(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button onClick={handleUpdate}>
-              Salvar Alterações
+              Save changes
             </Button>
           </DialogFooter>
         </DialogContent>

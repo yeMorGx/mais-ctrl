@@ -37,8 +37,8 @@ const Auth = () => {
 
   return (
     <AuthShell
-      title="Entrar"
-      subtitle="Acesse seu painel do MaisCtrl."
+      title="Log in"
+      subtitle="Log in to your MaisCtrl dashboard."
       footer={
         <>
           No account yet?{" "}
@@ -49,18 +49,18 @@ const Auth = () => {
       }
     >
       <form onSubmit={onSubmit} className="space-y-5" noValidate={false}>
-        <Field label="E-mail" htmlFor="email">
-          <TextInput id="email" name="email" type="email" autoComplete="email" placeholder="voce@email.com" required autoFocus
+        <Field label="Email" htmlFor="email">
+          <TextInput id="email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required autoFocus
             value={email} onChange={(e) => { setEmail(e.target.value); setError(false); }} />
         </Field>
 
-        <Field label="Senha" htmlFor="password" aside={<TextButton onClick={() => setForgot(true)}>Esqueci a senha</TextButton>}>
-          <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Sua senha" required onChange={() => setError(false)} />
+        <Field label="Password" htmlFor="password" aside={<TextButton onClick={() => setForgot(true)}>Esqueci a senha</TextButton>}>
+          <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Your password" required onChange={() => setError(false)} />
         </Field>
 
         {error === "unconfirmed" && (
           <div role="alert" className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "rgba(31,209,138,.35)", background: "rgba(31,209,138,.08)", color: "#BFF3DC" }}>
-            <p className="flex items-center gap-2 font-semibold"><MailCheck className="h-4 w-4" /> Confirme seu e-mail pra entrar</p>
+            <p className="flex items-center gap-2 font-semibold"><MailCheck className="h-4 w-4" /> Confirm your email to log in</p>
             <p className="mt-1">We sent a link to <b>{email}</b> when you created the account. Open the email (check your spam folder too) and tap confirm.</p>
             <button type="button" disabled={resent === "sending" || resent === "sent"}
               onClick={async () => { setResent("sending"); setResent((await resendConfirmation(email, redirect)) ? "fail" : "sent"); }}
@@ -77,7 +77,7 @@ const Auth = () => {
         )}
 
         <PrimaryButton type="submit" disabled={loading} className="mt-7!">
-          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Entrando</> : "Entrar"}
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Entrando</> : "Log in"}
         </PrimaryButton>
       </form>
 

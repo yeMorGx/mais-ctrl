@@ -146,7 +146,7 @@ export const AppShell = (p: Props) => {
             <SpaceToggle space={space} onChange={onSpaceChange} vertical={collapsed} />
           </div>
 
-          <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3" aria-label="Painel">
+          <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3" aria-label="Dashboard">
             {groups.map((g, i) => (
               <div key={i}>
                 {g.title && !collapsed && (
@@ -169,7 +169,7 @@ export const AppShell = (p: Props) => {
 
           <div className="border-t border-border p-3">
             {collapsed && (
-              <button type="button" onClick={() => setCollapsed(false)} aria-label="Abrir menu"
+              <button type="button" onClick={() => setCollapsed(false)} aria-label="Open menu"
                 className="mb-2 grid h-9 w-full place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
@@ -191,12 +191,12 @@ export const AppShell = (p: Props) => {
               <button type="button" onClick={() => setSearchOpen(true)}
                 className="hidden h-10 w-full max-w-[380px] items-center gap-2.5 rounded-xl bg-secondary px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:bg-secondary/70 lg:flex">
                 <Search className="h-4 w-4" />
-                <span className="flex-1">Buscar assinatura ou tela</span>
+                <span className="flex-1">Search subscriptions or screens</span>
                 <kbd className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-secondary/60">Ctrl K</kbd>
               </button>
 
               <div className="ml-auto flex items-center gap-1.5">
-                <IconButton label="Buscar" className="lg:hidden" onClick={() => setSearchOpen(true)}><Search className="h-[18px] w-[18px]" /></IconButton>
+                <IconButton label="Search" className="lg:hidden" onClick={() => setSearchOpen(true)}><Search className="h-[18px] w-[18px]" /></IconButton>
                 <DueBell items={p.dueSoon} onSeeAll={() => go("bills", "calendar")} />
                 <NewMenu onNew={(w) => { if (space === "couple") onSpaceChange("solo"); p.onNew(w); }} />
               </div>
@@ -209,7 +209,7 @@ export const AppShell = (p: Props) => {
         </div>
 
         {/* ---------- celular: barra de baixo ---------- */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden" aria-label="Painel">
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden" aria-label="Dashboard">
           {MOBILE_TABS.map((key) => {
             const s = SECTIONS[key];
             const on = active === key;
@@ -252,7 +252,7 @@ export const AppShell = (p: Props) => {
                 );
               })}
               <div>
-                <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[.09em] text-muted-foreground/70">Conta</p>
+                <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[.09em] text-muted-foreground/70">Account</p>
                 <ul className="space-y-0.5">
                   {SECTIONS.account.subs.map((s) => (
                     <li key={s.key}>
@@ -274,7 +274,7 @@ export const AppShell = (p: Props) => {
                   </div>
                 </div>
                 <button type="button" onClick={onSignOut} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <LogOut className="h-4 w-4" /> Sair
+                  <LogOut className="h-4 w-4" /> Log out
                 </button>
               </div>
             </div>
@@ -282,11 +282,11 @@ export const AppShell = (p: Props) => {
         </Sheet>
 
         <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
-          <CommandInput placeholder="Buscar assinatura ou tela" />
+          <CommandInput placeholder="Search subscriptions or screens" />
           <CommandList>
             <CommandEmpty>Nada encontrado.</CommandEmpty>
             {p.searchItems.length > 0 && (
-              <CommandGroup heading="Assinaturas">
+              <CommandGroup heading="Subscriptions">
                 {p.searchItems.map((s) => (
                   <CommandItem key={s.id} value={`assinatura ${s.name}`} onSelect={() => go("subscriptions")}>
                     <SubscriptionLogo name={s.name} website={s.website} size={22} /> <span className="ml-2">{s.name}</span>
@@ -294,7 +294,7 @@ export const AppShell = (p: Props) => {
                 ))}
               </CommandGroup>
             )}
-            <CommandGroup heading="Ir para">
+            <CommandGroup heading="Go to">
               {groups.flatMap((g) => g.items).map((key) => {
                 const s = SECTIONS[key];
                 return (
@@ -410,7 +410,7 @@ const PlanNote = ({ user, flush }: { user: ShellUser; flush?: boolean }) => {
         <div className={cn("h-full rounded-full", full ? "bg-warning" : "bg-primary")} style={{ width: `${(used / user.freeLimit) * 100}%` }} />
       </div>
       <Link to="/pricing" className="mt-3 inline-block text-[13px] font-medium text-primary hover:underline">
-        {full ? "Liberar mais assinaturas" : "Ver o Premium"}
+        {full ? "Unlock more subscriptions" : "See Premium"}
       </Link>
     </div>
   );
@@ -428,7 +428,7 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
 }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <button type="button" aria-label="Sua conta"
+      <button type="button" aria-label="Your account"
         className={cn("flex w-full items-center gap-3 rounded-xl py-2 text-left transition-colors hover:bg-secondary", collapsed ? "justify-center px-0" : "px-2")}>
         <UserAvatar user={user} />
         {!collapsed && (
@@ -452,13 +452,13 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
       <DropdownMenuItem onClick={() => onAccount("help")} className="cursor-pointer"><HelpCircle className="mr-2 h-4 w-4" /> Ajuda</DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild className="cursor-pointer">
-        <Link to="/affiliate"><Wallet className="mr-2 h-4 w-4" /> {access.isAffiliate ? "Painel de afiliado" : "Indicar e ganhar 20%"}</Link>
+        <Link to="/affiliate"><Wallet className="mr-2 h-4 w-4" /> {access.isAffiliate ? "Affiliate dashboard" : "Refer and earn 20%"}</Link>
       </DropdownMenuItem>
       {access.isAdmin && (
-        <DropdownMenuItem asChild className="cursor-pointer"><Link to="/admin"><Shield className="mr-2 h-4 w-4" /> Painel admin</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className="cursor-pointer"><Link to="/admin"><Shield className="mr-2 h-4 w-4" /> Admin dashboard</Link></DropdownMenuItem>
       )}
       <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={onSignOut} className="cursor-pointer text-destructive focus:text-destructive"><LogOut className="mr-2 h-4 w-4" /> Sair</DropdownMenuItem>
+      <DropdownMenuItem onClick={onSignOut} className="cursor-pointer text-destructive focus:text-destructive"><LogOut className="mr-2 h-4 w-4" /> Log out</DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
 );
@@ -516,11 +516,11 @@ const NewMenu = ({ onNew }: { onNew: (what: NewAction) => void }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <button type="button" className="ml-1 inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[14px] font-semibold text-primary-foreground transition hover:brightness-110 sm:px-4">
-        <Plus className="h-4 w-4" strokeWidth={2.5} /> <span className="hidden sm:inline">Novo</span>
+        <Plus className="h-4 w-4" strokeWidth={2.5} /> <span className="hidden sm:inline">New</span>
       </button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" className="w-[220px]">
-      <DropdownMenuItem onClick={() => onNew("subscription")} className="cursor-pointer">Assinatura</DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onNew("subscription")} className="cursor-pointer">Subscription</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("installment")} className="cursor-pointer">Compra parcelada</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("debt")} className="cursor-pointer">Debt or loan</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("task")} className="cursor-pointer">Tarefa</DropdownMenuItem>

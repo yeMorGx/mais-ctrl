@@ -34,7 +34,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
   const isOwner = currentUser?.id === OWNER_ID;
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Fetch user's subscriptions (assinaturas do app, não o plano premium)
+  // Fetch the user's subscriptions (app subscriptions, not the premium plan)
   const { data: subscriptions = [] } = useQuery({
     queryKey: ["user-subscriptions", user?.id],
     queryFn: async () => {
@@ -66,9 +66,9 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Detalhes do Usuário</DialogTitle>
+          <DialogTitle>User details</DialogTitle>
           <DialogDescription>
-            Visualize e gerencie todas as informações do usuário
+            View and manage all user information
           </DialogDescription>
         </DialogHeader>
 
@@ -82,7 +82,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
           </Avatar>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h3 className="text-xl font-semibold">{user.full_name || "Sem nome"}</h3>
+              <h3 className="text-xl font-semibold">{user.full_name || "No name"}</h3>
               {user.subscription?.plan === "premium" && (
                 <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                   <Crown className="h-3 w-3" />
@@ -109,9 +109,9 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className={`grid w-full ${isOwner ? 'grid-cols-4' : 'grid-cols-3'}`}>
-            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-            <TabsTrigger value="edit">Editar</TabsTrigger>
-            <TabsTrigger value="subscription">Assinatura</TabsTrigger>
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="edit">Edit</TabsTrigger>
+            <TabsTrigger value="subscription">Subscription</TabsTrigger>
             {isOwner && <TabsTrigger value="roles">Roles</TabsTrigger>}
           </TabsList>
 
@@ -136,7 +136,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                     </div>
                     {user.subscription?.current_period_end && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">Renovação:</span>
+                        <span className="text-sm text-muted-foreground">Renewal:</span>
                         <span className="text-sm">
                           {new Date(user.subscription.current_period_end).toLocaleDateString("en-US")}
                         </span>
@@ -153,17 +153,17 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                 <CardContent>
                   <div className="space-y-2">
                     <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Total Ativas:</span>
+                      <span className="text-sm text-muted-foreground">Active total:</span>
                       <span className="font-medium">
                         {subscriptions.filter((s: any) => s.is_active).length}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Valor Total:</span>
+                      <span className="text-sm text-muted-foreground">Total amount:</span>
                       <span className="font-medium">{(totalSubscriptionValue).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm text-muted-foreground">Total Cadastradas:</span>
+                      <span className="text-sm text-muted-foreground">Total added:</span>
                       <span className="text-sm">{subscriptions.length}</span>
                     </div>
                   </div>
@@ -175,7 +175,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Assinaturas Recentes</CardTitle>
-                <CardDescription>Últimas assinaturas adicionadas pelo usuário</CardDescription>
+                <CardDescription>Latest subscriptions added by the user</CardDescription>
               </CardHeader>
               <CardContent>
                 {subscriptions.length === 0 ? (
@@ -190,13 +190,13 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
                         <div className="flex-1">
                           <p className="font-medium">{sub.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {sub.frequency} • Renovação: {toLocalDate(sub.renewal_date).toLocaleDateString("en-US")}
+                            {sub.frequency} • Renewal: {toLocalDate(sub.renewal_date).toLocaleDateString("en-US")}
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="font-semibold">{(Number(sub.value)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
                           <Badge variant={sub.is_active ? "default" : "secondary"} className="text-xs">
-                            {sub.is_active ? "Ativa" : "Inativa"}
+                            {sub.is_active ? "Active" : "Inativa"}
                           </Badge>
                         </div>
                       </div>

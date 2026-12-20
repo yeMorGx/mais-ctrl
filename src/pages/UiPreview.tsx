@@ -1,4 +1,4 @@
-// Só em desenvolvimento (rota /__ui): mostra os componentes HeroUI da plataforma com dados falsos.
+// Development only (route /__ui): shows the platform's HeroUI components with fake data.
 import { useEffect, useState } from "react";
 import { Button } from "@heroui/react";
 import { ShareTab } from "@/components/dashboard/ShareTab";
@@ -69,13 +69,13 @@ const INV: Investment[] = [
 const MARKET: MarketData = {
   quotes: {
     "stock:PETR4": { price: 36.85, changePct: 1.42, name: "Petrobras PN", logo: "https://icons.brapi.dev/icons/PETR4.svg", updatedAt: new Date().toISOString() },
-    "stock:HGLG11": { price: 151.3, changePct: -0.35, name: "CSHG Logística", logo: null, updatedAt: new Date().toISOString() },
+    "stock:HGLG11": { price: 151.3, changePct: -0.35, name: "CSHG Logistics", logo: null, updatedAt: new Date().toISOString() },
     "crypto:bitcoin": { price: 259667, changePct: -2.1, name: "Bitcoin", logo: "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png", updatedAt: new Date().toISOString() },
     "stock:^BVSP": { price: 158432, changePct: 0.62, name: "Ibovespa", logo: null, updatedAt: new Date().toISOString() },
     "stock:VALE3": { price: 61.2, changePct: -0.8, name: "Vale", logo: null, updatedAt: new Date().toISOString() },
     "stock:ITUB4": { price: 39.9, changePct: 0.4, name: "Itaú", logo: null, updatedAt: new Date().toISOString() },
     "stock:MGLU3": { price: 9.12, changePct: 2.3, name: "Magalu", logo: null, updatedAt: new Date().toISOString() },
-    "fx:USD": { price: 5.6562, changePct: -0.24, name: "Dólar", logo: null, updatedAt: new Date().toISOString() },
+    "fx:USD": { price: 5.6562, changePct: -0.24, name: "US Dollar", logo: null, updatedAt: new Date().toISOString() },
     "fx:EUR": { price: 6.21, changePct: 0.11, name: "Euro", logo: null, updatedAt: new Date().toISOString() },
   },
   factors: { i4: 1.156, i5: 1.072 },
@@ -84,15 +84,15 @@ const MARKET: MarketData = {
   marketOpen: true,
 };
 
-// 30 dias fictícios de patrimônio, só para a prévia.
+// 30 days of fake net worth, for the preview only.
 const DEMO_HISTORY = Array.from({ length: 22 }, (_, k) => ({ t: Date.now() - (21 - k) * 86_400_000 * 1.4, v: 19800 + k * 45 + Math.sin(k / 2) * 260 }));
 
 const mk = (id: number, d: string, description: string, amount: number, category: string) => ({ id: String(id), source: "Nubank conta 12345-6", posted_on: d, description, amount, category });
 const DEMO_STATEMENT = [
-  mk(1, "2026-12-05", "SALARIO EMPRESA XYZ", 5000, "Renda"), mk(2, "2026-12-03", "IFOOD *RESTAURANTE", -58.9, "Alimentação"),
-  mk(3, "2026-12-04", "Pix enviado Aluguel", -1500, "Moradia"), mk(4, "2026-12-06", "Spotify", -21.9, "Assinaturas"),
-  mk(5, "2026-12-07", "Uber *TRIP", -23.4, "Transporte"), mk(6, "2026-11-05", "SALARIO EMPRESA XYZ", 5000, "Renda"),
-  mk(7, "2026-11-06", "Spotify", -21.9, "Assinaturas"), mk(8, "2026-10-06", "Spotify", -21.9, "Assinaturas"), mk(9, "2026-09-06", "Spotify", -21.9, "Assinaturas"),
+  mk(1, "2026-12-05", "SALARY ACME INC", 5000, "Income"), mk(2, "2026-12-03", "DOORDASH *RESTAURANT", -58.9, "Food"),
+  mk(3, "2026-12-04", "Pix enviado Aluguel", -1500, "Moradia"), mk(4, "2026-12-06", "Spotify", -21.9, "Subscriptions"),
+  mk(5, "2026-12-07", "Uber *TRIP", -23.4, "Transport"), mk(6, "2026-11-05", "SALARY ACME INC", 5000, "Income"),
+  mk(7, "2026-11-06", "Spotify", -21.9, "Subscriptions"), mk(8, "2026-10-06", "Spotify", -21.9, "Subscriptions"), mk(9, "2026-09-06", "Spotify", -21.9, "Subscriptions"),
 ];
 
 export default function UiPreview() {
@@ -117,7 +117,7 @@ export default function UiPreview() {
       <div id="topo-pill" className="p-6 pb-0"><GlobalTicker premium={false} pill /></div>
       <div className="p-6">
       <div className="mx-auto max-w-4xl space-y-8">
-        <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <h1 className="text-2xl font-semibold">HeroUI components (local preview)</h1>
         <div id="ativo">
           <AssetPage key={asset} symbol={asset} onBack={() => setAsset(asset === "BBAS3" ? "HGLG11" : "BBAS3")}
             demo={{ detail: (ASSETS as unknown as Record<string, AssetDetail & { history: HistoryPoint[] }>)[asset], history: (ASSETS as unknown as Record<string, { history: HistoryPoint[] }>)[asset].history }} />
@@ -151,9 +151,9 @@ export default function UiPreview() {
         </div>
         <div id="investimentos"><InvestmentsBoard scope={null} live demo={{ items: INV, market: MARKET, history: DEMO_HISTORY }} /></div>
         <div id="subs" className="space-y-4">
-          <Button onPress={() => setAddOpen(true)}>Nova assinatura (teste)</Button>
+          <Button onPress={() => setAddOpen(true)}>New subscription (test)</Button>
           <AddSubscriptionDialog open={addOpen} onOpenChange={setAddOpen} onSuccess={() => {}} />
-          <Button onPress={() => setEditOpen(true)}>Editar (teste)</Button>
+          <Button onPress={() => setEditOpen(true)}>Edit (test)</Button>
           <EditSubscriptionDialog open={editOpen} onOpenChange={setEditOpen} onSuccess={() => {}} subscription={editOpen ? SUBS[2] : null} />
           <SubscriptionList onUpdate={() => {}} showEdit subscriptions={SUBS} />
           <AlertsPanel subscriptions={SUBS} />
@@ -163,12 +163,12 @@ export default function UiPreview() {
             {["ElevenLabs", "Claude", "Midjourney", "Hostinger", "Academia", "Aluguel", "Spotify", "Crunchyroll"].map((n) => (
               <div key={n} className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name={n} size={44} />{n}</div>
             ))}
-            <div className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name="Meu curso" website="https://www.alura.com.br/cursos" size={44} />site: alura</div>
-            <div className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name="Teste" website="naoexistexyz123.com" size={44} />site falso</div>
+            <div className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name="My course" website="https://www.alura.com.br/cursos" size={44} />site: alura</div>
+            <div className="flex w-24 flex-col items-center gap-1 text-xs"><SubscriptionLogo name="Test" website="naoexistexyz123.com" size={44} />fake site</div>
           </div>
           <div className="grid gap-3 sm:grid-cols-[44px_1fr_1fr] items-center">
             <SubscriptionLogo name={bname || " "} website={bsite} size={44} />
-            <BrandNameInput id="ghost-name" placeholder="Nome" value={bname} onChange={setBname} />
+            <BrandNameInput id="ghost-name" placeholder="Name" value={bname} onChange={setBname} />
             <WebsiteInput id="ghost-site" brandName={bname} placeholder="ex.: elevenlabs.io" value={bsite} onChange={setBsite} />
           </div>
         </div>
@@ -176,17 +176,17 @@ export default function UiPreview() {
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <CoupleOnboarding couple={{ id: "c1", couple_name: "Ana & Bruno", status: "pending" } as any} />
         <div className="grid gap-4 rounded-3xl bg-card p-5 sm:grid-cols-3">
-          <div className="space-y-2"><p className="text-sm">Data</p><DateInput value={date} onChange={(e) => setDate(e.target.value)} /><p className="text-xs text-muted-foreground">{date}</p></div>
-          <div className="space-y-2"><p className="text-sm">Frequência</p><HeroSelect value={freq} onChange={setFreq} options={[{ value: "monthly", label: "Mensal" }, { value: "yearly", label: "Anual" }]} /></div>
-          <div className="space-y-2"><p className="text-sm">Número (sem setas)</p><Input type="number" defaultValue={24.9} /></div>
+          <div className="space-y-2"><p className="text-sm">Date</p><DateInput value={date} onChange={(e) => setDate(e.target.value)} /><p className="text-xs text-muted-foreground">{date}</p></div>
+          <div className="space-y-2"><p className="text-sm">Frequency</p><HeroSelect value={freq} onChange={setFreq} options={[{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]} /></div>
+          <div className="space-y-2"><p className="text-sm">Number (no arrows)</p><Input type="number" defaultValue={24.9} /></div>
           <div className="space-y-2">
-            <Button variant="danger" onPress={async () => setAnswer(String(await confirm({ title: 'Excluir "Netflix"?', description: "Essa ação não pode ser desfeita.", confirmLabel: "Excluir" })))}>Testar confirmação</Button>
+            <Button variant="danger" onPress={async () => setAnswer(String(await confirm({ title: 'Delete "Netflix"?', description: "This action cannot be undone.", confirmLabel: "Delete" })))}>Testar confirmação</Button>
             <p className="text-xs text-muted-foreground">resposta: {answer}</p>
           </div>
         </div>
         <ShareTab demo={DEMO} canCreate isPremium={false} />
         <UpcomingPayments subscriptions={[
-          { id: "a", name: "Netflix", value: 55.9, renewal_date: ds(0), payment_method: "Crédito" },
+          { id: "a", name: "Netflix", value: 55.9, renewal_date: ds(0), payment_method: "Credit" },
           { id: "b", name: "Spotify", value: 34.9, renewal_date: ds(3), payment_method: "Pix" },
         ]} />
       </div>

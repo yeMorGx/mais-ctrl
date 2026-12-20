@@ -21,7 +21,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
   });
 
-  // Assinantes premium ativos, com o período de cobrança de cada um
+  // Active premium subscribers, with each one's billing period
   const { data: premiumRows = [] } = useQuery({
     queryKey: ["admin-premium-users"],
     queryFn: async () => {
@@ -35,7 +35,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
   });
   const premiumUsers = premiumRows.length;
 
-  // Cadastros nos últimos 30 dias e nos 30 anteriores (para a variação real)
+  // Sign-ups in the last 30 days and the 30 days before (for the real change)
   const { data: signupTrend = { last: 0, prev: 0 } } = useQuery({
     queryKey: ["admin-signup-trend"],
     queryFn: async () => {
@@ -62,8 +62,8 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
   });
 
-  // Receita mensal recorrente com os preços reais (Pricing.tsx):
-  // mensal R$ 29,90; anual R$ 179,90 = R$ 14,99/mês. O plano é deduzido pelo tamanho do período.
+  // Monthly recurring revenue at the real prices (Pricing.tsx):
+  // monthly R$ 29.90; yearly R$ 179.90 = R$ 14.99/month. The plan is inferred from the period length.
   const MONTHLY = 29.9;
   const ANNUAL_PER_MONTH = 179.9 / 12;
   const isAnnual = (r: { current_period_start: string | null; current_period_end: string | null }) =>
@@ -80,15 +80,15 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
 
   const statsCards = [
     {
-      title: "Total de Usuários",
+      title: "Total users",
       value: totalUsers,
       icon: Users,
-      description: "Usuários registrados",
+      description: "Registered users",
       trend: signupPct ? `${signupPct} cadastros em 30 dias` : `+${signupTrend.last} em 30 dias`,
       trendUp: signupTrend.last >= signupTrend.prev,
     },
     {
-      title: "Usuários Premium",
+      title: "Premium users",
       value: premiumUsers,
       icon: CreditCard,
       description: "Assinaturas ativas",
@@ -99,12 +99,12 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       title: "Receita Mensal",
       value: `${(monthlyRevenue).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`,
       icon: DollarSign,
-      description: "Mensal R$ 29,90 · anual R$ 14,99/mês",
+      description: "Monthly R$ 29.90 · yearly R$ 14.99/month",
       trend: null as string | null,
       trendUp: true,
     },
     {
-      title: "Taxa de Conversão",
+      title: "Conversion rate",
       value: `${conversionRate}%`,
       icon: TrendingUp,
       description: "Free → Premium",
@@ -172,7 +172,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         <Card>
           <CardHeader>
             <CardTitle>Receita Mensal</CardTitle>
-            <CardDescription>Últimos 6 meses</CardDescription>
+            <CardDescription>Last 6 months</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -196,8 +196,8 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         {/* User Growth Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Crescimento de Usuários</CardTitle>
-            <CardDescription>Evolução mensal</CardDescription>
+            <CardTitle>User growth</CardTitle>
+            <CardDescription>Monthly trend</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -218,7 +218,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         {/* Plan Distribution */}
         <Card>
           <CardHeader>
-            <CardTitle>Distribuição de Planos</CardTitle>
+            <CardTitle>Plan distribution</CardTitle>
             <CardDescription>Free vs Premium</CardDescription>
           </CardHeader>
           <CardContent>

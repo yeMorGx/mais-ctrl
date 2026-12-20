@@ -114,12 +114,12 @@ export function TodoList() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      toast({ title: "Tarefa criada com sucesso!" });
+      toast({ title: "Task created successfully!" });
       resetForm();
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
-      toast({ title: "Erro ao criar tarefa", description: error.message, variant: "destructive" });
+      toast({ title: "Could not create task", description: error.message, variant: "destructive" });
     },
   });
 
@@ -136,7 +136,7 @@ export function TodoList() {
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
-      toast({ title: "Erro ao atualizar tarefa", description: error.message, variant: "destructive" });
+      toast({ title: "Could not update task", description: error.message, variant: "destructive" });
     },
   });
 
@@ -150,7 +150,7 @@ export function TodoList() {
       toast({ title: "Task deleted!" });
     },
     onError: (error: any) => {
-      toast({ title: "Erro ao excluir tarefa", description: error.message, variant: "destructive" });
+      toast({ title: "Could not delete task", description: error.message, variant: "destructive" });
     },
   });
 
@@ -213,7 +213,7 @@ export function TodoList() {
 
   const getDueDateLabel = (dateStr: string) => {
     const date = parseISO(dateStr);
-    if (isToday(date)) return "Hoje";
+    if (isToday(date)) return "Today";
     if (isTomorrow(date)) return "Tomorrow";
     if (isPast(date)) return "Atrasada";
     return format(date, "dd/MM", { locale: enUS });
@@ -254,7 +254,7 @@ export function TodoList() {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>{editingTask ? "Editar Tarefa" : "Nova Tarefa"}</DialogTitle>
+              <DialogTitle>{editingTask ? "Edit task" : "New task"}</DialogTitle>
               <DialogDescription>
                 {editingTask ? "Update the task details" : "Add a new task to your list"}
               </DialogDescription>
@@ -307,7 +307,7 @@ export function TodoList() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="due_date">Data de Vencimento</Label>
+                <Label htmlFor="due_date">Due date</Label>
                 <DateInput
                   id="due_date"
                   value={formData.due_date}
@@ -327,7 +327,7 @@ export function TodoList() {
               </div>
               {formData.reminder_enabled && (
                 <div className="space-y-2">
-                  <Label htmlFor="reminder_date">Data do Lembrete</Label>
+                  <Label htmlFor="reminder_date">Reminder date</Label>
                   <DateInput
                     id="reminder_date"
                     value={formData.reminder_date}
@@ -337,9 +337,9 @@ export function TodoList() {
               )}
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
               <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending}>
-                {editingTask ? "Salvar" : "Criar"}
+                {editingTask ? "Save" : "Create"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -368,7 +368,7 @@ export function TodoList() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todas</SelectItem>
+                  <SelectItem value="all">All</SelectItem>
                   <SelectItem value="high">🔴 Alta</SelectItem>
                   <SelectItem value="medium">🟡 Medium</SelectItem>
                   <SelectItem value="low">🟢 Baixa</SelectItem>
@@ -381,7 +381,7 @@ export function TodoList() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todas</SelectItem>
+                    <SelectItem value="all">All</SelectItem>
                     {categories.map((cat) => (
                       <SelectItem key={cat} value={cat!}>{cat}</SelectItem>
                     ))}
@@ -393,7 +393,7 @@ export function TodoList() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="text-center py-8 text-muted-foreground">Carregando...</div>
+            <div className="text-center py-8 text-muted-foreground">Loading...</div>
           ) : filteredTasks.length === 0 ? (
             <div className="text-center py-12">
               <CheckCircle2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />

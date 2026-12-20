@@ -149,7 +149,7 @@ export const DebtoList = () => {
       toast({ title: "Debt added!", description: "The debt was saved successfully." });
     },
     onError: () => {
-      toast({ title: "Erro ao adicionar", description: "Tente novamente.", variant: "destructive" });
+      toast({ title: "Could not add", description: "Please try again.", variant: "destructive" });
     },
   });
 
@@ -166,7 +166,7 @@ export const DebtoList = () => {
       toast({ title: "Debt updated!", description: "Your changes were saved." });
     },
     onError: () => {
-      toast({ title: "Erro ao atualizar", description: "Tente novamente.", variant: "destructive" });
+      toast({ title: "Could not update", description: "Please try again.", variant: "destructive" });
     },
   });
 
@@ -183,7 +183,7 @@ export const DebtoList = () => {
       toast({ title: "Debt removed!", description: "The debt was deleted." });
     },
     onError: () => {
-      toast({ title: "Erro ao remover", description: "Tente novamente.", variant: "destructive" });
+      toast({ title: "Could not remove", description: "Please try again.", variant: "destructive" });
     },
   });
 
@@ -252,13 +252,13 @@ export const DebtoList = () => {
   };
 
   const getPaymentStatus = (debt: Debt) => {
-    if (debt.is_paid) return { label: "Pago", color: "bg-primary/10 text-primary", icon: CheckCircle2 };
+    if (debt.is_paid) return { label: "Paid", color: "bg-primary/10 text-primary", icon: CheckCircle2 };
     const daysUntil = differenceInDays(parseISO(debt.payment_date), new Date());
     if (isPast(parseISO(debt.payment_date)) && !isToday(parseISO(debt.payment_date))) {
-      return { label: "Atrasado", color: "bg-destructive/10 text-destructive", icon: AlertCircle };
+      return { label: "Overdue", color: "bg-destructive/10 text-destructive", icon: AlertCircle };
     }
     if (daysUntil <= 3) return { label: `${daysUntil}d`, color: "bg-warning/10 text-warning", icon: Clock };
-    return { label: "Pendente", color: "bg-foreground/5 text-foreground", icon: Clock };
+    return { label: "Pending", color: "bg-foreground/5 text-foreground", icon: Clock };
   };
 
   const filteredDebts = debts.filter((debt) => {
@@ -407,7 +407,7 @@ export const DebtoList = () => {
                             </div>
                             <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                               <User className="h-3 w-3" />
-                              {debt.type === "i_owe" ? "Devo para" : "Me deve:"} <span className="font-medium">{debt.person_name}</span>
+                              {debt.type === "i_owe" ? "I owe" : "Owes me:"} <span className="font-medium">{debt.person_name}</span>
                             </p>
                             <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                               <span className="flex items-center gap-1">
@@ -526,7 +526,7 @@ export const DebtoList = () => {
               </Label>
               <Input
                 id="person_name"
-                placeholder="Nome da pessoa"
+                placeholder="Person's name"
                 value={formData.person_name}
                 onChange={(e) => setFormData({ ...formData, person_name: e.target.value })}
               />
@@ -545,7 +545,7 @@ export const DebtoList = () => {
 
             {/* Value */}
             <div className="space-y-2">
-              <Label htmlFor="total_value">Valor total (R$)</Label>
+              <Label htmlFor="total_value">Total amount (R$)</Label>
               <Input
                 id="total_value"
                 type="number"
@@ -599,7 +599,7 @@ export const DebtoList = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="payment_date">Data de pagamento</Label>
+                <Label htmlFor="payment_date">Payment date</Label>
                 <DateInput
                   id="payment_date"
                   value={formData.payment_date}
@@ -628,7 +628,7 @@ export const DebtoList = () => {
                   <BellOff className="h-4 w-4 text-muted-foreground" />
                 )}
                 <div>
-                  <p className="font-medium">Alertas de vencimento</p>
+                  <p className="font-medium">Due-date alerts</p>
                   <p className="text-sm text-muted-foreground">Receber lembretes antes do vencimento</p>
                 </div>
               </div>
@@ -640,13 +640,13 @@ export const DebtoList = () => {
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setShowAddDialog(false)}>
-                Cancelar
+                Cancel
               </Button>
               <Button type="submit" disabled={addDebtMutation.isPending}>
                 {addDebtMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Salvando...
+                    Saving...
                   </>
                 ) : (
                   "Add debt"
@@ -688,7 +688,7 @@ export const DebtoList = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Nome da pessoa</Label>
+                <Label>Person's name</Label>
                 <Input
                   value={selectedDebt.person_name}
                   onChange={(e) => setSelectedDebt({ ...selectedDebt, person_name: e.target.value })}
@@ -704,7 +704,7 @@ export const DebtoList = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Valor total (R$)</Label>
+                <Label>Total amount (R$)</Label>
                 <Input
                   type="number"
                   step="0.01"
@@ -722,7 +722,7 @@ export const DebtoList = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Data de pagamento</Label>
+                  <Label>Payment date</Label>
                   <DateInput
                     value={selectedDebt.payment_date}
                     onChange={(e) => setSelectedDebt({ ...selectedDebt, payment_date: e.target.value })}
@@ -741,7 +741,7 @@ export const DebtoList = () => {
               <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/60">
                 <div className="flex items-center gap-2">
                   {selectedDebt.alert_enabled ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
-                  <span>Alertas de vencimento</span>
+                  <span>Due-date alerts</span>
                 </div>
                 <Switch
                   checked={selectedDebt.alert_enabled}
@@ -753,7 +753,7 @@ export const DebtoList = () => {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowEditDialog(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button
               onClick={() => {
@@ -778,7 +778,7 @@ export const DebtoList = () => {
               {updateDebtMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Salvando...
+                  Saving...
                 </>
               ) : (
                 "Save changes"
@@ -798,7 +798,7 @@ export const DebtoList = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={() => selectedDebt && deleteDebtMutation.mutate(selectedDebt.id)}
@@ -809,7 +809,7 @@ export const DebtoList = () => {
                   Excluindo...
                 </>
               ) : (
-                "Excluir"
+                "Delete"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

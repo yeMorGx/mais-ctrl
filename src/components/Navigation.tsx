@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Download, Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/Logo";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 
 export const Navigation = () => {
@@ -68,7 +67,6 @@ export const Navigation = () => {
 
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center gap-3">
-            <LanguageSwitcher />
             <Button asChild variant="outline" className="gap-2">
               <Link to="/download">
                 <Download className="h-4 w-4" />
@@ -102,7 +100,6 @@ export const Navigation = () => {
                 <span key={link.href}>{renderNavLink(link, true)}</span>
               ))}
               <div className="flex flex-col gap-2 px-4 pt-4 border-t border-border">
-                <LanguageSwitcher />
                 <Button asChild variant="outline" className="w-full gap-2">
                   <Link to="/download" onClick={() => setIsOpen(false)}>
                     <Download className="h-4 w-4" />

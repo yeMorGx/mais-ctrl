@@ -190,7 +190,7 @@ export function LoansControl() {
       setDialogOpen(false);
       toast({ title: editing ? "Loan updated" : "Loan added" });
     },
-    onError: (e: any) => toast({ title: "Erro", description: e.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
 
   const payMutation = useMutation({
@@ -210,9 +210,9 @@ export function LoansControl() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["loans", user?.id] });
-      toast({ title: "Parcela registrada" });
+      toast({ title: "Installment recorded" });
     },
-    onError: (e: any) => toast({ title: "Erro", description: e.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
@@ -225,7 +225,7 @@ export function LoansControl() {
       setDeleteId(null);
       toast({ title: "Loan removed" });
     },
-    onError: (e: any) => toast({ title: "Erro", description: e.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
 
   return (
@@ -242,8 +242,8 @@ export function LoansControl() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryCard icon={Wallet} label="Installments per month" value={brl(totals.monthly)} hint={`${totals.activeCount} active`} />
-        <SummaryCard icon={HandCoins} label="Total emprestado" value={brl(totals.borrowed)} />
-        <SummaryCard icon={Banknote} label="Total a pagar" value={brl(totals.totalToPay)} />
+        <SummaryCard icon={HandCoins} label="Total borrowed" value={brl(totals.borrowed)} />
+        <SummaryCard icon={Banknote} label="Total to pay" value={brl(totals.totalToPay)} />
         <SummaryCard icon={Percent} label="Saldo devedor" value={brl(totals.remaining)} />
       </div>
 
@@ -292,8 +292,8 @@ export function LoansControl() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 text-sm">
-                    <Info label="Parcela" value={brl(loan.installment_value)} />
-                    <Info label="Vencimento" value={`dia ${loan.due_day}`} />
+                    <Info label="Installment" value={brl(loan.installment_value)} />
+                    <Info label="Due date" value={`dia ${loan.due_day}`} />
                     <Info label="Juros" value={`${Number(loan.interest_rate || 0).toFixed(2)}% a.m.`} />
                     <Info label="Saldo devedor" value={brl(remaining)} />
                   </div>
@@ -323,10 +323,10 @@ export function LoansControl() {
                       <CheckCircle2 className="h-4 w-4" /> Pagar parcela
                     </Button>
                     <Button size="sm" variant="outline" className="gap-1" onClick={() => openEdit(loan)}>
-                      <Pencil className="h-4 w-4" /> Editar
+                      <Pencil className="h-4 w-4" /> Edit
                     </Button>
                     <Button size="sm" variant="ghost" className="gap-1 text-destructive" onClick={() => setDeleteId(loan.id)}>
-                      <Trash2 className="h-4 w-4" /> Excluir
+                      <Trash2 className="h-4 w-4" /> Delete
                     </Button>
                   </div>
                 </CardContent>
@@ -340,12 +340,12 @@ export function LoansControl() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{editing ? "Edit loan" : "New loan"}</DialogTitle>
-            <DialogDescription>Preencha os dados para acompanhar as parcelas e o saldo devedor.</DialogDescription>
+            <DialogDescription>Fill in the details to track installments and the outstanding balance.</DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
-              <Label htmlFor="loan-name">Nome</Label>
+              <Label htmlFor="loan-name">Name</Label>
               <Input id="loan-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="E.g. Renovation loan" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -365,15 +365,15 @@ export function LoansControl() {
                 <Input id="loan-lender" value={form.lender} onChange={(e) => setForm({ ...form, lender: e.target.value })} placeholder="Banco, pessoa..." />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="loan-principal">Valor emprestado (R$)</Label>
+                <Label htmlFor="loan-principal">Amount borrowed (R$)</Label>
                 <Input id="loan-principal" type="number" step="0.01" value={form.principal_amount} onChange={(e) => setForm({ ...form, principal_amount: e.target.value })} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="loan-total">Total a pagar (R$)</Label>
+                <Label htmlFor="loan-total">Total to pay (R$)</Label>
                 <Input id="loan-total" type="number" step="0.01" value={form.total_amount} onChange={(e) => setForm({ ...form, total_amount: e.target.value })} placeholder="Opcional" />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="loan-installment">Valor da parcela (R$)</Label>
+                <Label htmlFor="loan-installment">Installment amount (R$)</Label>
                 <Input id="loan-installment" type="number" step="0.01" value={form.installment_value} onChange={(e) => setForm({ ...form, installment_value: e.target.value })} />
               </div>
               <div className="grid gap-2">
@@ -381,7 +381,7 @@ export function LoansControl() {
                 <Input id="loan-rate" type="number" step="0.01" value={form.interest_rate} onChange={(e) => setForm({ ...form, interest_rate: e.target.value })} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="loan-total-inst">Total de parcelas</Label>
+                <Label htmlFor="loan-total-inst">Total installments</Label>
                 <Input id="loan-total-inst" type="number" min="1" value={form.total_installments} onChange={(e) => setForm({ ...form, total_installments: e.target.value })} />
               </div>
               <div className="grid gap-2">
@@ -389,7 +389,7 @@ export function LoansControl() {
                 <Input id="loan-paid-inst" type="number" min="0" value={form.paid_installments} onChange={(e) => setForm({ ...form, paid_installments: e.target.value })} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="loan-due-day">Dia de vencimento</Label>
+                <Label htmlFor="loan-due-day">Due day</Label>
                 <Input id="loan-due-day" type="number" min="1" max="28" value={form.due_day} onChange={(e) => setForm({ ...form, due_day: e.target.value })} />
               </div>
               <div className="grid gap-2">
@@ -415,10 +415,10 @@ export function LoansControl() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending} className="gap-2">
               {saveMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {editing ? "Salvar" : "Adicionar"}
+              {editing ? "Save" : "Add"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -431,8 +431,8 @@ export function LoansControl() {
             <AlertDialogDescription>This also deletes the recorded payments and cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleteId && deleteMutation.mutate(deleteId)}>Excluir</AlertDialogAction>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleteId && deleteMutation.mutate(deleteId)}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

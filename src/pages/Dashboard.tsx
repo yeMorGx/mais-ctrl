@@ -120,13 +120,13 @@ const Dashboard = () => {
       if (error) {
         if (error.message?.includes('session') || error.message?.includes('401')) {
           if (!silent) {
-            toast({ title: "Sessão expirada", description: "Please sign in again", variant: "destructive" });
+            toast({ title: "Session expired", description: "Please sign in again", variant: "destructive" });
             navigate("/auth");
           }
           return null;
         }
         if (!silent) {
-          toast({ title: "Erro ao verificar assinatura", description: error.message, variant: "destructive" });
+          toast({ title: "Could not verify subscription", description: error.message, variant: "destructive" });
         }
         return null;
       }
@@ -134,7 +134,7 @@ const Dashboard = () => {
         await queryClient.invalidateQueries({ queryKey: ["userSubscription"] });
         if (!silent) {
           toast({
-            title: "Assinatura verificada",
+            title: "Subscription verified",
             description: data.plan === 'lifetime'
               ? "Your lifetime +Premium is active!"
               : data.plan === 'premium' ? "Your +Premium plan is active!" : "You are on the Free plan",
@@ -158,7 +158,7 @@ const Dashboard = () => {
       if (perm === "default") perm = await Notification.requestPermission();
       if (perm !== "granted") return;
       new Notification("+Ctrl Premium ativado 🎉", {
-        body: "Seu plano +Premium está ativo. Aproveite todos os recursos!",
+        body: "Your +Premium plan is active. Enjoy every feature!",
         icon: "/favicon.ico",
         tag: "premium-activated",
       });
@@ -284,7 +284,7 @@ const Dashboard = () => {
     isLifetime,
     status: userSubscription?.status || "active",
     endDate: isLifetime ? null : (userSubscription?.current_period_end || null),
-    userName: dashProfile?.full_name || user?.email?.split("@")[0] || "Usuário",
+    userName: dashProfile?.full_name || user?.email?.split("@")[0] || "User",
   } : null;
 
 
@@ -333,7 +333,7 @@ const Dashboard = () => {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-4">
           <Logo size="lg" />
-          <p className="text-muted-foreground">Carregando...</p>
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -435,7 +435,7 @@ const Dashboard = () => {
                   Add stocks, ETFs, crypto and bonds, and track prices as they move: live crypto, and stocks and forex updated every few minutes.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <Button className="rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
+                  <Button className="rounded-full" onClick={() => navigate("/pricing")}>See plans</Button>
                   <Button variant="outline" className="rounded-full" onClick={() => goTo("investments", "calculators")}>Usar as calculadoras</Button>
                 </div>
               </div>
@@ -445,7 +445,7 @@ const Dashboard = () => {
                 onSave={async (draft) => {
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   const { error } = await (supabase as any).from("investments").insert({ ...draft, user_id: user.id });
-                  if (error) { toast({ title: "Erro ao salvar", description: error.message, variant: "destructive" }); return; }
+                  if (error) { toast({ title: "Could not save", description: error.message, variant: "destructive" }); return; }
                   toast({ title: "Added to portfolio", description: draft.name });
                   queryClient.invalidateQueries({ queryKey: ["investments", user.id] });
                   setWalletPreset(null);
@@ -472,7 +472,7 @@ const Dashboard = () => {
                   <p className="mt-2 text-sm text-muted-foreground">
                     Shows the monthly total of your subscriptions and how much each one makes up of that total.
                   </p>
-                  <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
+                  <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>See plans</Button>
                 </div>
               )}
             </div>
@@ -489,7 +489,7 @@ const Dashboard = () => {
                 <ProfileTab />
                 <div className="mt-10">
                   <div className="mb-6 flex items-center justify-between">
-                    <h2 className="text-2xl font-semibold">Meu plano</h2>
+                    <h2 className="text-2xl font-semibold">My plan</h2>
                     <Button variant="outline" onClick={() => handleCheckSubscription(false)} disabled={isCheckingSubscription}>
                       {isCheckingSubscription ? "Verificando..." : "Verificar status"}
                     </Button>

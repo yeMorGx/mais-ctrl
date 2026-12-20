@@ -61,7 +61,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
     if (error) {
       console.error('Error creating invite:', error);
       toast({
-        title: "Erro ao gerar convite",
+        title: "Could not create invite",
         description: error.message,
         variant: "destructive"
       });
@@ -138,7 +138,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
     for (const p of partners) {
       const { error } = await supabase.from('shared_subscription_partners').update({ value: (cents[p.id] ?? 0) / 100 }).eq('id', p.id);
       if (error) {
-        toast({ title: "Erro ao dividir", description: error.message, variant: "destructive" });
+        toast({ title: "Could not split", description: error.message, variant: "destructive" });
         return;
       }
     }
@@ -177,7 +177,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
 
     if (subError) {
       toast({
-        title: "Erro ao criar assinatura",
+        title: "Could not create subscription",
         description: subError.message,
         variant: "destructive"
       });
@@ -224,12 +224,12 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
     await loadShared();
 
     toast({
-      title: "Conta criada!",
+      title: "Account created!",
       description: "Compartilhe o link para dividir os custos. O valor será dividido automaticamente conforme pessoas entrarem."
     });
   };
 
-  const statusLabel: Record<string, string> = { active: "Ativo", pending: "Pendente", paid: "Pago", overdue: "Atrasado" };
+  const statusLabel: Record<string, string> = { active: "Active", pending: "Pending", paid: "Paid", overdue: "Overdue" };
 
   return (
     <>
@@ -246,7 +246,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                 You can see and follow what people split with you. To create your own splits, subscribe to +Premium.
               </p>
             </div>
-            <Button onClick={() => navigate('/pricing')}>Assinar o +Premium</Button>
+            <Button onClick={() => navigate('/pricing')}>Subscribe to +Premium</Button>
           </CardContent>
         </Card>
       )}
@@ -280,7 +280,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Criar Conta Compartilhada</DialogTitle>
+                  <DialogTitle>Create shared account</DialogTitle>
                   <DialogDescription>
                     Crie a assinatura e compartilhe o link. O valor será dividido automaticamente entre todos que entrarem.
                   </DialogDescription>
@@ -289,7 +289,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                 <div className="space-y-6 py-4">
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="subscription-name">Nome da Assinatura</Label>
+                      <Label htmlFor="subscription-name">Subscription name</Label>
                       <Input
                         id="subscription-name"
                         placeholder="Ex: Netflix Premium"
@@ -300,7 +300,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="total-value">Valor Total Mensal (R$)</Label>
+                        <Label htmlFor="total-value">Total monthly amount (R$)</Label>
                         <Input
                           id="total-value"
                           type="number"
@@ -346,8 +346,8 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                           value={newSubscription.frequency}
                           onChange={(v) => setNewSubscription({ ...newSubscription, frequency: v })}
                           options={[
-                            { value: "monthly", label: "Mensal" },
-                            { value: "yearly", label: "Anual" },
+                            { value: "monthly", label: "Monthly" },
+                            { value: "yearly", label: "Yearly" },
                           ]}
                         />
                       </div>
@@ -534,7 +534,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                 </HButton>
                 <span className="flex-1" />
                 <HButton size="sm" variant="ghost" onPress={() => { setInvitesSubscription(subscription); setIsInvitesDialogOpen(true); }}>
-                  <Mail className="h-4 w-4" />Convites
+                  <Mail className="h-4 w-4" />Invites
                 </HButton>
                 <HButton size="sm" variant="ghost" onPress={openEdit}>
                   <Settings className="h-4 w-4" />Gerenciar
@@ -611,7 +611,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <CreditCard className="h-4 w-4 text-primary" />
-                  <span className="font-medium">Pagamento seguro</span>
+                  <span className="font-medium">Secure payment</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
                   Cada parceiro paga sua parte via Stripe
@@ -665,7 +665,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
         </DialogHeader>
         <div className="flex flex-col gap-2 pt-2 sm:flex-row">
           <Button variant="outline" className="flex-1" onClick={() => setNagOpen(false)}>Not now</Button>
-          <Button className="flex-1" onClick={() => navigate('/pricing')}>Ver planos</Button>
+          <Button className="flex-1" onClick={() => navigate('/pricing')}>See plans</Button>
         </div>
       </DialogContent>
     </Dialog>

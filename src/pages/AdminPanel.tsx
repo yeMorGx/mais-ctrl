@@ -56,7 +56,7 @@ const AdminPanel = () => {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-4">
           <Logo size="lg" />
-          <p className="text-muted-foreground">Carregando painel administrativo...</p>
+          <p className="text-muted-foreground">Loading admin panel...</p>
         </div>
       </div>
     );

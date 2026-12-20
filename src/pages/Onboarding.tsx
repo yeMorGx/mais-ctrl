@@ -33,7 +33,7 @@ const Onboarding = () => {
   const redirect = safeRedirect(params.get("redirect"));
   const fromInvite = !!params.get("redirect");
 
-  // as respostas sobrevivem a um recarregar da página
+  // answers survive a page reload
   const saved = useMemo(() => {
     try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null") as { i: number; a: OnboardingAnswers } | null; } catch { return null; }
   }, []);
@@ -103,7 +103,7 @@ const Onboarding = () => {
           <div className="h-2.5 flex-1 overflow-hidden rounded-full" style={{ background: "rgba(244,241,234,.08)" }}>
             <motion.div className="h-full rounded-full" style={{ background: MINT }} initial={false} animate={{ width: `${Math.max(4, progress * 100)}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
           </div>
-          <Link to="/" aria-label="Sair" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10" style={{ color: "rgba(244,241,234,.6)" }}><X className="h-5 w-5" /></Link>
+          <Link to="/" aria-label="Log out" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10" style={{ color: "rgba(244,241,234,.6)" }}><X className="h-5 w-5" /></Link>
         </div>
       </header>
 
@@ -141,7 +141,7 @@ const Onboarding = () => {
         <footer className="fixed inset-x-0 bottom-0 z-20 border-t px-5 py-4 sm:px-8 sm:py-5" style={{ background: "rgba(11,16,14,.92)", borderColor: "rgba(244,241,234,.08)", backdropFilter: "blur(12px)" }}>
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
             <p className="hidden text-sm sm:block" style={{ color: "rgba(244,241,234,.45)" }}>
-              {step === "subs" ? (a.subs.length ? `${a.subs.length} de ${FREE_LIMIT} no plano grátis` : "You can skip this and add them later") : step === "intro" ? "Takes about 1 minute" : "Enter also continues"}
+              {step === "subs" ? (a.subs.length ? `${a.subs.length} of ${FREE_LIMIT} on the free plan` : "You can skip this and add them later") : step === "intro" ? "Takes about 1 minute" : "Enter also continues"}
             </p>
             <button
               onClick={next}
@@ -159,7 +159,7 @@ const Onboarding = () => {
   );
 };
 
-/* ---------- peças ---------- */
+/* ---------- pieces ---------- */
 
 const Q = ({ kicker, title, sub }: { kicker?: string; title: ReactNode; sub?: string }) => (
   <div className="mb-8 sm:mb-10">
@@ -218,11 +218,11 @@ const FocusStep = ({ value, onPick }: { value: Focus | null; onPick: (v: Focus) 
   <>
     <Q kicker="1 of 8" title="What weighs most on your month right now?" sub="So we know where to start." />
     <div className="grid gap-3">
-      <Option selected={value === "assinaturas"} onClick={() => onPick("assinaturas")} icon={<Repeat className="h-5 w-5" />} title="Assinaturas" desc="Streaming, apps, academia, nuvem" />
+      <Option selected={value === "assinaturas"} onClick={() => onPick("assinaturas")} icon={<Repeat className="h-5 w-5" />} title="Subscriptions" desc="Streaming, apps, academia, nuvem" />
       <Option selected={value === "fatura"} onClick={() => onPick("fatura")} icon={<CreditCard className="h-5 w-5" />} title="Credit card bill" desc="Knowing what's coming before it closes" />
       <Option selected={value === "parcelas"} onClick={() => onPick("parcelas")} icon={<FileText className="h-5 w-5" />} title="Parcelas e financiamentos" desc="Quantas faltam e quando acabam" />
       <Option selected={value === "dividas"} onClick={() => onPick("dividas")} icon={<HandCoins className="h-5 w-5" />} title="Debts and loans" desc="What I owe and what's owed to me" />
-      <Option selected={value === "tudo"} onClick={() => onPick("tudo")} icon={<LayoutGrid className="h-5 w-5" />} title="Quero ver tudo junto" />
+      <Option selected={value === "tudo"} onClick={() => onPick("tudo")} icon={<LayoutGrid className="h-5 w-5" />} title="I want to see everything together" />
     </div>
   </>
 );
@@ -313,7 +313,7 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
               />
             </label>
             <div className="flex items-center rounded-xl border" style={{ borderColor: "rgba(244,241,234,.12)" }}>
-              <button type="button" aria-label="Dia anterior" onClick={() => set(s.name, { day: s.day > 1 ? s.day - 1 : 31 })} className="grid h-11 w-9 place-items-center text-white/60 hover:text-white"><Minus className="h-4 w-4" /></button>
+              <button type="button" aria-label="Previous day" onClick={() => set(s.name, { day: s.day > 1 ? s.day - 1 : 31 })} className="grid h-11 w-9 place-items-center text-white/60 hover:text-white"><Minus className="h-4 w-4" /></button>
               <span className="w-16 text-center text-sm tabular-nums">dia {s.day}</span>
               <button type="button" aria-label="Next day" onClick={() => set(s.name, { day: s.day < 31 ? s.day + 1 : 1 })} className="grid h-11 w-9 place-items-center text-white/60 hover:text-white"><Plus className="h-4 w-4" /></button>
             </div>
@@ -351,7 +351,7 @@ const RemindStep = ({ value, onPick }: { value: number | null; onPick: (v: numbe
   <>
     <Q kicker="8 of 8" title="When do you want to be alerted before a charge?" sub="Alerts arrive by email. You can change this anytime." />
     <div className="grid gap-3">
-      {[[1, "1 dia antes", "Em cima da hora"], [3, "3 dias antes", "Dá tempo de cancelar"], [7, "7 dias antes", "Com folga"]].map(([d, t, s]) => (
+      {[[1, "1 day before", "Just in time"], [3, "3 days before", "Time to cancel"], [7, "7 days before", "Plenty of notice"]].map(([d, t, s]) => (
         <Option key={d} selected={value === d} onClick={() => onPick(d as number)} icon={<span className="text-lg font-semibold tabular-nums">{d}</span>} title={t as string} desc={s as string} />
       ))}
     </div>
@@ -441,7 +441,7 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
         <Q kicker="One more step" title="Confirm your email" sub={`We sent a link to ${sentTo}. Open the email and tap confirm. Then just log in, and your dashboard will already be set up.`} />
         <p className="text-sm" style={{ color: "rgba(244,241,234,.6)" }}>Didn't get it? Check your spam or promotions folder.</p>
         <div className="mt-6 flex flex-col gap-3">
-          <Link to={fromInvite ? `/auth?redirect=${encodeURIComponent(redirect)}` : "/auth"} className="inline-flex items-center justify-center rounded-full px-6 py-3.5 font-semibold" style={{ background: MINT, color: INK }}>Já confirmei, entrar</Link>
+          <Link to={fromInvite ? `/auth?redirect=${encodeURIComponent(redirect)}` : "/auth"} className="inline-flex items-center justify-center rounded-full px-6 py-3.5 font-semibold" style={{ background: MINT, color: INK }}> I've confirmed, log in</Link>
           <button type="button" disabled={resent === "sending" || resent === "sent"}
             onClick={async () => { setResent("sending"); setResent((await resendConfirmation(sentTo, redirect)) ? "fail" : "sent"); }}
             className="rounded-full border px-6 py-3.5 text-sm disabled:opacity-60" style={{ borderColor: "rgba(244,241,234,.2)" }}>
@@ -457,8 +457,8 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
       <Q kicker={fromInvite ? "Invite" : "Last step"} title="Create your account" sub={fromInvite ? "Create an account to accept the invite." : "To save your dashboard. Free, no credit card needed."} />
       <form onSubmit={onSubmit} className="space-y-5">
         <Field label="Name" htmlFor="name"><TextInput id="name" name="name" autoComplete="name" placeholder="Your name" required autoFocus /></Field>
-        <Field label="E-mail" htmlFor="email"><TextInput id="email" name="email" type="email" autoComplete="email" placeholder="voce@email.com" required /></Field>
-        <Field label="Senha" htmlFor="password" hint={pass && <StrengthHint value={pass} />}>
+        <Field label="Email" htmlFor="email"><TextInput id="email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required /></Field>
+        <Field label="Password" htmlFor="password" hint={pass && <StrengthHint value={pass} />}>
           <PasswordInput id="password" autoComplete="new-password" placeholder="At least 8 characters" required minLength={8} value={pass} onChange={(e) => setPass(e.target.value)} />
         </Field>
         <Field label="Repeat password" htmlFor="confirm" hint={confirm && pass !== confirm && <p className="text-xs text-[#FF5B3A]">Passwords don't match</p>}>
@@ -602,7 +602,7 @@ const InvestStep = ({ value, onPick }: { value: Invest | null; onPick: (v: Inves
     <Q kicker="6 of 8" title="Do you usually save or invest money?" />
     <div className="grid gap-3">
       <Option selected={value === "regular"} onClick={() => onPick("regular")} icon={<Landmark className="h-5 w-5" />} title="Yes, every month" />
-      <Option selected={value === "asvezes"} onClick={() => onPick("asvezes")} icon={<Repeat className="h-5 w-5" />} title="Às vezes, quando sobra" />
+      <Option selected={value === "asvezes"} onClick={() => onPick("asvezes")} icon={<Repeat className="h-5 w-5" />} title="Sometimes, when there's money left" />
       <Option selected={value === "quero"} onClick={() => onPick("quero")} icon={<ArrowRight className="h-5 w-5" />} title="Not yet, but I want to start" />
       <Option selected={value === "nao"} onClick={() => onPick("nao")} icon={<Minus className="h-5 w-5" />} title="No, not right now" />
     </div>
@@ -684,10 +684,10 @@ const SharingMoment = ({ a }: { a: OnboardingAnswers }) => {
       ? <>Pra quem divide a casa, tem o <span style={{ color: MINT }}>+Couple</span>.</>
       : <>To split with friends and family, there's <span style={{ color: MINT }}>+Share</span>.</>;
   return (
-    <Moment kicker="Dividir" title={title}>
+    <Moment kicker="Split" title={title}>
       <div className="flex flex-col gap-3 sm:flex-row">
         {card(a.sharing === "casal", <Heart className="h-4 w-4" />, "+Couple", "One shared space for household bills. Each person sees what they paid and what is still owed.")}
-        {card(a.sharing === "grupo", <Users className="h-4 w-4" />, "+Share", "Divide uma assinatura e mostra quem já mandou o Pix da parte dele.")}
+        {card(a.sharing === "grupo", <Users className="h-4 w-4" />, "+Share", "Splits a subscription and shows who has already paid their share.")}
       </div>
       {top && (
         <>

@@ -22,13 +22,13 @@ interface Props {
 }
 
 const CATALOG = [
-  { code: "no_overdue_month", icon: "🥇", title: "Mês sem atrasos", desc: "Zero contas atrasadas no mês" },
+  { code: "no_overdue_month", icon: "🥇", title: "No late bills this month", desc: "Zero late bills this month" },
   { code: "emergency_reserve", icon: "💰", title: "Reserva de emergência", desc: "Primeira reserva criada" },
   { code: "first_dream", icon: "🎯", title: "Primeiro sonho", desc: "Conquistou o primeiro sonho" },
   { code: "10k_invested", icon: "🏦", title: "R$10.000 investidos", desc: "Patrimônio investido acima de 10k" },
-  { code: "3_months_saving", icon: "📈", title: "3 meses economizando", desc: "Trimestre economizando" },
-  { code: "one_year", icon: "❤️", title: "1 ano de +2", desc: "Um ano juntos no espaço" },
-  { code: "all_paid_month", icon: "💳", title: "Tudo em dia", desc: "Todas as contas pagas neste mês" },
+  { code: "3_months_saving", icon: "📈", title: "3 months saving", desc: "A quarter of saving" },
+  { code: "one_year", icon: "❤️", title: "1 year of +2", desc: "One year together in the space" },
+  { code: "all_paid_month", icon: "💳", title: "All caught up", desc: "Every bill paid this month" },
 ];
 
 export const AchievementsSection = ({ coupleId, totalInvested, monthsSaving, dreamsAchieved, paidThisMonth, overdueThisMonth, coupleStartedAt }: Props) => {

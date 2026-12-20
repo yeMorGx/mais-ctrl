@@ -235,7 +235,7 @@ const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date
           );
         })}
       </div>
-      <p className="mt-4 text-[13px] text-muted-foreground">Quanto mais forte o verde, mais sai naquele dia.</p>
+      <p className="mt-4 text-[13px] text-muted-foreground">The greener the day, the more goes out that day.</p>
     </div>
   );
 };
@@ -260,7 +260,7 @@ const EmptyStart = ({ onAddSubscription, onGo }: { onAddSubscription: () => void
     </p>
     <div className="mt-6 flex flex-wrap gap-2">
       <button type="button" onClick={onAddSubscription} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-[14px] font-semibold text-primary-foreground">
-        <Plus className="h-4 w-4" /> Assinatura
+        <Plus className="h-4 w-4" /> Subscription
       </button>
       <button type="button" onClick={() => onGo("cards", "installments")} className="inline-flex h-10 items-center rounded-xl px-4 text-[14px] font-medium hover:bg-secondary bg-secondary/60">
         Compra parcelada

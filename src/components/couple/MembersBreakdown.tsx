@@ -47,7 +47,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Visão individual</DialogTitle>
+          <DialogTitle>Individual view</DialogTitle>
           <DialogDescription>Veja as receitas e despesas de cada um separadamente.</DialogDescription>
         </DialogHeader>
 
@@ -59,7 +59,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
               {profiles.map((p) => (
                 <TabsTrigger key={p.id} value={p.id} className="flex items-center gap-2">
                   <Avatar className="h-5 w-5"><AvatarImage src={p.avatar_url || undefined} /><AvatarFallback>{p.full_name?.[0] || "?"}</AvatarFallback></Avatar>
-                  {p.full_name?.split(" ")[0] || "Membro"}
+                  {p.full_name?.split(" ")[0] || "Member"}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -69,11 +69,11 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                 <TabsContent key={p.id} value={p.id} className="mt-4 space-y-4">
                   <div className="grid grid-cols-3 gap-3">
                     <Card><CardContent className="space-y-1 p-3">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingUp className="h-3 w-3 text-primary" /> Receita mensal</div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingUp className="h-3 w-3 text-primary" /> Monthly income</div>
                       <p className="text-lg font-semibold">{brl(s.monthly)}</p>
                     </CardContent></Card>
                     <Card><CardContent className="space-y-1 p-3">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingDown className="h-3 w-3 text-destructive" /> Gastos do mês</div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingDown className="h-3 w-3 text-destructive" /> Spending this month</div>
                       <p className="text-lg font-semibold">{brl(s.totalExp)}</p>
                     </CardContent></Card>
                     <Card><CardContent className="space-y-1 p-3">
@@ -85,7 +85,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                   <div>
                     <p className="mb-2 text-sm font-semibold">Receitas ({s.mIncomes.length})</p>
                     {s.mIncomes.length === 0 ? (
-                      <p className="rounded-lg border bg-card/40 py-4 text-center text-xs text-muted-foreground">Nenhuma receita.</p>
+                      <p className="rounded-lg border bg-card/40 py-4 text-center text-xs text-muted-foreground">No income.</p>
                     ) : (
                       <div className="space-y-1.5">
                         {s.mIncomes.map((i) => (
@@ -101,7 +101,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                   <div>
                     <p className="mb-2 text-sm font-semibold">Despesas do mês ({s.mExpenses.length})</p>
                     {s.mExpenses.length === 0 ? (
-                      <p className="rounded-lg border bg-card/40 py-4 text-center text-xs text-muted-foreground">Nenhuma despesa criada por essa pessoa.</p>
+                      <p className="rounded-lg border bg-card/40 py-4 text-center text-xs text-muted-foreground">No expenses added by this person.</p>
                     ) : (
                       <div className="max-h-64 space-y-1.5 overflow-y-auto">
                         {s.mExpenses.map((e) => (

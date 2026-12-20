@@ -117,7 +117,7 @@ export const MonthStrip = ({ subs, close }: { subs: PickedSub[]; close: Set<stri
       ))}
     </div>
     <div className="mt-1 flex justify-between text-[10px] tabular-nums" style={{ color: "rgba(244,241,234,.4)" }}>
-      <span>dia 1</span><span>10</span><span>20</span><span>31</span>
+      <span>day 1</span><span>10</span><span>20</span><span>31</span>
     </div>
   </div>
 );
@@ -126,7 +126,7 @@ export const MonthStrip = ({ subs, close }: { subs: PickedSub[]; close: Set<stri
 export const SplitBars = ({ price, people }: { price: number; people: number }) => (
   <div className="grid grid-cols-2 gap-3 text-center">
     <div className="rounded-xl p-3" style={{ background: "rgba(244,241,234,.05)" }}>
-      <p className="text-[11px]" style={{ color: "rgba(244,241,234,.55)" }}>Hoje</p>
+      <p className="text-[11px]" style={{ color: "rgba(244,241,234,.55)" }}>Today</p>
       <p className="text-lg tabular-nums">{brl(price)}</p>
     </div>
     <motion.div className="rounded-xl p-3" style={{ background: "rgba(31,209,138,.12)" }} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.2 }}>

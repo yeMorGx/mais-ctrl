@@ -40,13 +40,13 @@ const loadPluggyConnect = () => new Promise<void>((resolve, reject) => {
   script.src = PLUGGY_CONNECT_SCRIPT_URL;
   script.async = true;
   script.onload = () => done();
-  script.onerror = () => done(new Error("Widget do Open Finance não carregou. Verifique sua conexão ou bloqueadores de script e tente novamente."));
+  script.onerror = () => done(new Error("The Open Finance widget did not load. Check your connection or script blockers and try again."));
 
   if (!existingScript) document.body.appendChild(script);
 
   window.setTimeout(() => {
     if (window.PluggyConnect) done();
-    else done(new Error("Widget do Open Finance demorou para carregar. Verifique sua conexão, desative bloqueadores para este site e tente novamente."));
+    else done(new Error("The Open Finance widget took too long to load. Check your connection, turn off blockers for this site, and try again."));
   }, 12000);
 });
 
@@ -62,7 +62,7 @@ export const CtrlAIChat = () => {
   const confirmDialog = useConfirm();
   const qc = useQueryClient();
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Oi! Eu sou a **Ctrl AI** ✨\n\nPosso te ajudar com **dicas de economia, análise de assinaturas e organização financeira** mesmo sem conectar nenhuma conta.\n\n> 💡 Para análises **muito mais precisas** (gastos reais, padrões e duplicatas), conecte sua conta via **Open Finance** no botão acima." },
+    { role: "assistant", content: "Hi! I'm **Ctrl AI** ✨\n\nI can help with **saving tips, subscription analysis, and money organization** even without connecting an account.\n\n> 💡 For **much more accurate** analysis (real spending, patterns, and duplicates), connect your account via **Open Finance** with the button above." },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -142,8 +142,8 @@ export const CtrlAIChat = () => {
         recs.push({
           id: `dup-${key}`,
           type: "duplicate",
-          title: `Possível duplicata: ${arr.map((a) => a.name).join(", ")}`,
-          description: `${arr.length} assinaturas parecidas detectadas. Mantendo só a mais barata você economiza **${fmtBRL(total - min)}**/mês.`,
+          title: `Possible duplicate: ${arr.map((a) => a.name).join(", ")}`,
+          description: `${arr.length} similar subscriptions found. Keeping only the cheapest saves you **${fmtBRL(total - min)}**/month.`,
           subIds: arr.map((a) => a.id),
           saving: total - min,
         });
@@ -161,7 +161,7 @@ export const CtrlAIChat = () => {
             id: `unused-${s.id}`,
             type: "unused",
             title: `${s.name} parece pouco usada`,
-            description: `Não vi nenhuma transação relacionada nos últimos 90 dias. Cancelar economiza **${fmtBRL(Number(s.value))}**/mês.`,
+            description: `I found no related transactions in the last 90 days. Cancelling saves you **${fmtBRL(Number(s.value))}**/month.`,
             subIds: [s.id],
             saving: Number(s.value),
           });
@@ -183,8 +183,8 @@ export const CtrlAIChat = () => {
       const { data, error } = await supabase.functions.invoke("pluggy-connect-token", {
         body: updateItemId ? { itemId: updateItemId } : {},
       });
-      if (error) throw new Error(error.message || "Falha ao iniciar conexão");
-      if (!data?.accessToken) throw new Error(data?.error || "Token não recebido. Verifique as credenciais Pluggy.");
+      if (error) throw new Error(error.message || "Could not start the connection");
+      if (!data?.accessToken) throw new Error(data?.error || "No token received. Check the Pluggy credentials.");
 
       const pc = new window.PluggyConnect({
         connectToken: data.accessToken,
@@ -193,7 +193,7 @@ export const CtrlAIChat = () => {
         ...(updateItemId ? { updateItem: updateItemId } : {}),
         onSuccess: async (itemData: any) => {
           const newItemId = itemData?.item?.id || updateItemId;
-          toast({ title: "Banco conectado!", description: "Importando contas e transações…" });
+          toast({ title: "Bank connected!", description: "Importing accounts and transactions…" });
           const { data: syncData, error: syncErr } = await supabase.functions.invoke("pluggy-sync", {
             body: { itemId: newItemId },
           });
@@ -201,25 +201,25 @@ export const CtrlAIChat = () => {
           qc.invalidateQueries({ queryKey: ["pluggy-accounts"] });
           qc.invalidateQueries({ queryKey: ["txs-for-ai"] });
           if (syncErr) {
-            toast({ title: "Conectado, mas a importação falhou", description: syncErr.message, variant: "destructive" });
+            toast({ title: "Connected, but the import failed", description: syncErr.message, variant: "destructive" });
           } else {
             toast({
-              title: "Tudo pronto!",
-              description: `${syncData?.accounts ?? 0} conta(s) e ${syncData?.transactions ?? 0} transação(ões) importadas.`,
+              title: "All set!",
+              description: `${syncData?.accounts ?? 0} account(s) and ${syncData?.transactions ?? 0} transaction(s) imported.`,
             });
           }
         },
         onError: (err: any) => {
           const msg = err?.message || err?.data?.message || "Falha ao conectar";
           setConnectionError(msg);
-          toast({ title: "Erro no widget", description: msg, variant: "destructive" });
+          toast({ title: "Widget error", description: msg, variant: "destructive" });
         },
       });
       pc.init();
     } catch (e: any) {
       setScriptStatus("error");
       setConnectionError(e.message);
-      toast({ title: "Não foi possível conectar", description: e.message, variant: "destructive" });
+      toast({ title: "Could not connect", description: e.message, variant: "destructive" });
     } finally {
       setConnecting(false);
     }
@@ -228,11 +228,11 @@ export const CtrlAIChat = () => {
   const handleSync = async (itemId: string) => {
     toast({ title: "Sincronizando..." });
     const { data, error } = await supabase.functions.invoke("pluggy-sync", { body: { itemId } });
-    if (error) toast({ title: "Erro ao sincronizar", description: error.message, variant: "destructive" });
+    if (error) toast({ title: "Could not sync", description: error.message, variant: "destructive" });
     else {
       toast({
         title: "Sincronizado!",
-        description: `${data?.accounts ?? 0} conta(s) · ${data?.transactions ?? 0} transação(ões).`,
+        description: `${data?.accounts ?? 0} account(s) · ${data?.transactions ?? 0} transaction(s).`,
       });
       qc.invalidateQueries({ queryKey: ["pluggy-items"] });
       qc.invalidateQueries({ queryKey: ["pluggy-accounts"] });
@@ -241,7 +241,7 @@ export const CtrlAIChat = () => {
   };
 
   const handleRemove = async (id: string) => {
-    if (!(await confirmDialog({ title: "Remover este banco conectado?", description: "As transações importadas também serão apagadas.", confirmLabel: "Remover" }))) return;
+    if (!(await confirmDialog({ title: "Remove this connected bank?", description: "Imported transactions will also be deleted.", confirmLabel: "Remove" }))) return;
     await supabase.from("pluggy_items").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["pluggy-items"] });
     qc.invalidateQueries({ queryKey: ["pluggy-accounts"] });
@@ -250,8 +250,8 @@ export const CtrlAIChat = () => {
 
   const cancelSubscription = async (id: string) => {
     const { error } = await supabase.from("subscriptions").update({ is_active: false }).eq("id", id);
-    if (error) return toast({ title: "Erro", description: error.message, variant: "destructive" });
-    toast({ title: "Assinatura cancelada", description: "Removida da sua lista ativa." });
+    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    toast({ title: "Assinatura cancelada", description: "Removed from your active list." });
     qc.invalidateQueries({ queryKey: ["subs-for-ai"] });
     qc.invalidateQueries({ queryKey: ["all-subscriptions"] });
     qc.invalidateQueries({ queryKey: ["subscriptions"] });
@@ -263,12 +263,12 @@ export const CtrlAIChat = () => {
       const list = subs.filter((s: any) => rec.subIds.includes(s.id));
       const cheapest = list.reduce((m: any, x: any) => (Number(x.value) < Number(m.value) ? x : m), list[0]);
       const toCancel = list.filter((s: any) => s.id !== cheapest.id);
-      if (!(await confirmDialog({ title: `Cancelar ${toCancel.length} assinatura(s)?`, description: `${cheapest.name} continua ativa.`, confirmLabel: "Cancelar assinaturas", cancelLabel: "Voltar" }))) return;
+      if (!(await confirmDialog({ title: `Cancel ${toCancel.length} subscription(s)?`, description: `${cheapest.name} stays active.`, confirmLabel: "Cancelar assinaturas", cancelLabel: "Back" }))) return;
       for (const s of toCancel) await cancelSubscription(s.id);
     } else {
       const s = subs.find((x: any) => x.id === rec.subIds[0]);
       if (!s) return;
-      if (!(await confirmDialog({ title: `Cancelar "${s.name}"?`, confirmLabel: "Cancelar assinatura", cancelLabel: "Voltar" }))) return;
+      if (!(await confirmDialog({ title: `Cancel "${s.name}"?`, confirmLabel: "Cancel subscription", cancelLabel: "Back" }))) return;
       await cancelSubscription(s.id);
     }
     setDismissed((d) => new Set([...d, rec.id]));
@@ -292,7 +292,7 @@ export const CtrlAIChat = () => {
           setMessages((p) => [...p, {
             role: "assistant",
             limitReached: true,
-            content: "🚫 Você atingiu o limite de **5 perguntas/mês** do plano Free.\n\nFaça upgrade para **Premium** e tenha:\n\n- 💬 Conversas **ilimitadas** com a Ctrl AI\n- 📊 Análises detalhadas de gastos\n- 🔔 Alertas inteligentes em tempo real",
+            content: "🚫 You've reached the **5 questions/month** limit on the Free plan.\n\nUpgrade to **Premium** to get:\n\n- 💬 **Unlimited** conversations with Ctrl AI\n- 📊 Detailed spending analysis\n- 🔔 Smart real-time alerts",
           }]);
           return;
         }
@@ -300,7 +300,7 @@ export const CtrlAIChat = () => {
       }
       setMessages((p) => [...p, { role: "assistant", content: data.content }]);
     } catch (e: any) {
-      toast({ title: "Erro", description: e.message, variant: "destructive" });
+      toast({ title: "Error", description: e.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -314,7 +314,7 @@ export const CtrlAIChat = () => {
         </div>
         <div>
           <h1 className="text-3xl font-bold">Ctrl AI</h1>
-          <p className="text-sm text-muted-foreground">Sua assistente financeira inteligente com Open Finance</p>
+          <p className="text-sm text-muted-foreground">Your smart financial assistant with Open Finance</p>
         </div>
       </div>
 
@@ -323,7 +323,7 @@ export const CtrlAIChat = () => {
         <Card className="p-4 bg-card">
           <div className="flex items-center gap-2 mb-3">
             <Lightbulb className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold">Recomendações automáticas</h3>
+            <h3 className="font-semibold">Automatic recommendations</h3>
             <Badge variant="secondary" className="ml-auto">{recommendations.length}</Badge>
           </div>
           <div className="grid gap-2">
@@ -350,7 +350,7 @@ export const CtrlAIChat = () => {
                   </div>
                   <div className="flex gap-1 shrink-0">
                     <Button size="sm" onClick={() => applyRec(r)} className="bg-gradient-primary">
-                      {r.type === "duplicate" ? "Resolver" : "Cancelar"}
+                      {r.type === "duplicate" ? "Resolver" : "Cancel"}
                     </Button>
                     <Button size="icon" variant="ghost" onClick={() => setDismissed((d) => new Set([...d, r.id]))}>
                       <X className="h-4 w-4" />
@@ -368,10 +368,10 @@ export const CtrlAIChat = () => {
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <h3 className="font-semibold flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            Status da conexão Open Finance
+            Open Finance connection status
           </h3>
           <Badge variant="outline" className="gap-1 border-transparent text-primary dark:text-primary">
-            <ShieldCheck className="h-3 w-3" /> Conexão real (bancos oficiais)
+            <ShieldCheck className="h-3 w-3" /> Real connection (official banks)
           </Badge>
         </div>
 
@@ -380,7 +380,7 @@ export const CtrlAIChat = () => {
             <>
               <Loader2 className="h-5 w-5 text-primary animate-spin shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium">Carregando conexão segura…</p>
+                <p className="text-sm font-medium">Loading secure connection…</p>
                 <p className="text-xs text-muted-foreground">Isso normalmente leva alguns segundos.</p>
               </div>
             </>
@@ -389,10 +389,10 @@ export const CtrlAIChat = () => {
             <>
               <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium">Pronto para conectar seu banco</p>
+                <p className="text-sm font-medium">Ready to connect your bank</p>
                 <p className="text-xs text-muted-foreground">
-                  Você entra direto no ambiente do seu banco (Nubank, Itaú, Bradesco, Inter, C6 e outros).
-                  Nós recebemos apenas <strong>leitura</strong> de saldos e transações — nunca sua senha.
+                  You log in directly in your bank's own environment (Nubank, Itaú, Bradesco, Inter, C6, and others).
+                  We only receive <strong>read-only</strong> balances and transactions. We never see your password.
                 </p>
               </div>
             </>
@@ -401,9 +401,9 @@ export const CtrlAIChat = () => {
             <>
               <XCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">Não foi possível conectar</p>
+                <p className="text-sm font-medium">Could not connect</p>
                 <p className="text-xs text-muted-foreground wrap-break-word">
-                  {connectionError || "Falha ao carregar o widget. Verifique sua conexão ou desative bloqueadores de script."}
+                  {connectionError || "The widget failed to load. Check your connection or turn off script blockers."}
                 </p>
               </div>
               <Button
@@ -420,8 +420,8 @@ export const CtrlAIChat = () => {
 
         <p className="mt-2 inline-flex items-start gap-1 text-xs text-muted-foreground">
           <FlaskConical className="h-3 w-3 mt-0.5 shrink-0" />
-          Conexões em modo produção (bancos reais). Se aparecer o aviso "Aplicação demo" no widget, a
-          liberação de produção da conta Open Finance ainda está pendente de aprovação.
+          Connections run in production mode (real banks). If the "Demo application" warning shows in the widget, the
+          production approval for the Open Finance account is still pending.
         </p>
 
       </Card>
@@ -436,7 +436,7 @@ export const CtrlAIChat = () => {
           </Button>
         </div>
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhum banco conectado. Conecte via Open Finance para que a Ctrl AI leia seus gastos reais.</p>
+          <p className="text-sm text-muted-foreground">No bank connected. Connect via Open Finance so Ctrl AI can read your real spending.</p>
         ) : (
           <div className="grid gap-2">
             {items.map((it: any) => {
@@ -466,7 +466,7 @@ export const CtrlAIChat = () => {
                         </Button>
                       )}
                       <Button size="icon" variant="ghost" title="Sincronizar" onClick={() => handleSync(it.pluggy_item_id)}><RefreshCw className="h-4 w-4" /></Button>
-                      <Button size="icon" variant="ghost" title="Remover" onClick={() => handleRemove(it.id)}><Trash2 className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" title="Remove" onClick={() => handleRemove(it.id)}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </div>
                   {itemAccounts.length > 0 && (
@@ -521,7 +521,7 @@ export const CtrlAIChat = () => {
                         <Crown className="h-4 w-4 mr-2" /> Fazer upgrade para Premium
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => navigate("/pricing")}>
-                        Ver planos
+                        See plans
                       </Button>
                     </div>
                   )}
@@ -542,7 +542,7 @@ export const CtrlAIChat = () => {
 
         {messages.length <= 1 && (
           <div className="px-4 pb-2 flex flex-wrap gap-2">
-            {["Analise minhas assinaturas", "Onde posso economizar?", "Resumo do mês"].map((q) => (
+            {["Review my subscriptions", "Where can I save?", "Monthly summary"].map((q) => (
               <Button key={q} variant="outline" size="sm" onClick={() => send(q)}>{q}</Button>
             ))}
           </div>

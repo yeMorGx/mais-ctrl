@@ -100,17 +100,17 @@ export const AdminPayments = () => {
   ];
 
   const statusDistribution = [
-    { name: "Ativo", value: activeSubscriptions, color: "#10B981" },
+    { name: "Active", value: activeSubscriptions, color: "#10B981" },
     { name: "Cancelado", value: cancelledSubscriptions, color: "#EF4444" },
     { name: "Expirado", value: payments.filter(p => p.status === "expired").length, color: "#F59E0B" },
   ];
 
   const exportToCSV = () => {
     const csv = [
-      ["Data", "Usuário", "Email", "Plano", "Status", "Valor"],
+      ["Date", "User", "Email", "Plan", "Status", "Amount"],
       ...filteredPayments.map(p => [
         new Date(p.created_at).toLocaleDateString("en-US"),
-        p.profiles?.full_name || "Sem nome",
+        p.profiles?.full_name || "No name",
         p.profiles?.email || "",
         p.plan,
         p.status,
@@ -128,10 +128,10 @@ export const AdminPayments = () => {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { variant: "default" | "secondary" | "destructive", text: string }> = {
-      active: { variant: "default", text: "Ativo" },
+      active: { variant: "default", text: "Active" },
       cancelled: { variant: "destructive", text: "Cancelado" },
       expired: { variant: "secondary", text: "Expirado" },
-      pending: { variant: "secondary", text: "Pendente" },
+      pending: { variant: "secondary", text: "Pending" },
     };
     
     const config = variants[status] || { variant: "secondary", text: status };
@@ -143,14 +143,14 @@ export const AdminPayments = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Pagamentos & Relatórios</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Payments & reports</h2>
           <p className="text-muted-foreground">
-            Visualize e gerencie todos os pagamentos e transações
+            View and manage all payments and transactions
           </p>
         </div>
         <Button onClick={exportToCSV}>
           <Download className="h-4 w-4 mr-2" />
-          Exportar Relatório
+          Export report
         </Button>
       </div>
 
@@ -166,7 +166,7 @@ export const AdminPayments = () => {
           <CardContent>
             <div className="text-2xl font-bold">{(totalRevenue).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              +12.5% em relação ao mês anterior
+              +12.5% vs. last month
             </p>
           </CardContent>
         </Card>
@@ -179,7 +179,7 @@ export const AdminPayments = () => {
             <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(monthlyRecurring).toLocaleString("en-US", { style: "currency", currency: "BRL" })}/mês</div>
+            <div className="text-2xl font-bold">{(monthlyRecurring).toLocaleString("en-US", { style: "currency", currency: "BRL" })}/month</div>
             <p className="text-xs text-muted-foreground mt-1">
               {activeSubscriptions} assinaturas ativas
             </p>
@@ -189,14 +189,14 @@ export const AdminPayments = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total de Transações
+              Total transactions
             </CardTitle>
             <CreditCard className="h-4 w-4 text-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{payments.length}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Desde o início
+              Since the start
             </p>
           </CardContent>
         </Card>
@@ -204,7 +204,7 @@ export const AdminPayments = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Taxa de Conversão
+              Conversion rate
             </CardTitle>
             <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
@@ -224,8 +224,8 @@ export const AdminPayments = () => {
         {/* Revenue Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Evolução da Receita</CardTitle>
-            <CardDescription>Últimos 6 meses</CardDescription>
+            <CardTitle>Revenue trend</CardTitle>
+            <CardDescription>Last 6 months</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -239,7 +239,7 @@ export const AdminPayments = () => {
                   dataKey="revenue" 
                   stroke="hsl(var(--c-primary))" 
                   strokeWidth={2}
-                  name="Receita (R$)"
+                  name="Revenue (R$)"
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -249,8 +249,8 @@ export const AdminPayments = () => {
         {/* Status Distribution */}
         <Card>
           <CardHeader>
-            <CardTitle>Distribuição por Status</CardTitle>
-            <CardDescription>Visão geral das assinaturas</CardDescription>
+            <CardTitle>Breakdown by status</CardTitle>
+            <CardDescription>Subscriptions overview</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -281,9 +281,9 @@ export const AdminPayments = () => {
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <CardTitle>Histórico de Transações</CardTitle>
+              <CardTitle>Transaction history</CardTitle>
               <CardDescription>
-                Todas as transações e alterações de plano
+                All transactions and plan changes
               </CardDescription>
             </div>
           </div>
@@ -294,7 +294,7 @@ export const AdminPayments = () => {
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por usuário ou email..."
+                placeholder="Search by user or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9"
@@ -305,22 +305,22 @@ export const AdminPayments = () => {
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Status</SelectItem>
-                <SelectItem value="active">Ativo</SelectItem>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="cancelled">Cancelado</SelectItem>
                 <SelectItem value="expired">Expirado</SelectItem>
-                <SelectItem value="pending">Pendente</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
               </SelectContent>
             </Select>
             <Select value={filterPeriod} onValueChange={setFilterPeriod}>
               <SelectTrigger className="w-full md:w-[180px]">
-                <SelectValue placeholder="Período" />
+                <SelectValue placeholder="Period" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todo o período</SelectItem>
-                <SelectItem value="7">Últimos 7 dias</SelectItem>
-                <SelectItem value="30">Últimos 30 dias</SelectItem>
-                <SelectItem value="90">Últimos 90 dias</SelectItem>
+                <SelectItem value="all">All time</SelectItem>
+                <SelectItem value="7">Last 7 days</SelectItem>
+                <SelectItem value="30">Last 30 days</SelectItem>
+                <SelectItem value="90">Last 90 days</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -330,12 +330,12 @@ export const AdminPayments = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Usuário</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>User</TableHead>
                   <TableHead>Plano</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Valor</TableHead>
-                  <TableHead>Período</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Period</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -360,7 +360,7 @@ export const AdminPayments = () => {
                       <TableCell>
                         <div>
                           <p className="font-medium">
-                            {payment.profiles?.full_name || "Sem nome"}
+                            {payment.profiles?.full_name || "No name"}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {payment.profiles?.email}

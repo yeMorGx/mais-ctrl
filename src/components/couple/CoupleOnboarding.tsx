@@ -38,7 +38,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
     },
     enabled: !!user,
   });
-  const myName = me?.full_name || user?.email?.split("@")[0] || "Você";
+  const myName = me?.full_name || user?.email?.split("@")[0] || "You";
   const firstName = myName.split(" ")[0];
 
   const { data: invite } = useQuery({
@@ -91,16 +91,16 @@ export const CoupleOnboarding = ({ couple }: Props) => {
       } catch (e) {
         console.warn("Invite email failed", e);
         toast({
-          title: "Convite criado, mas o e-mail falhou",
-          description: "Compartilhe o link manualmente com seu par.",
+          title: "Invite created, but the email failed",
+          description: "Share the link with your partner manually.",
         });
       }
       qc.invalidateQueries({ queryKey: ["couple-invite", couple.id] });
-      toast({ title: "Convite enviado ❤️", description: "Compartilhe o link com seu par." });
+      toast({ title: "Invite sent ❤️", description: "Share the link with your partner." });
       setInviteeEmail("");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Tente novamente";
-      toast({ title: "Erro ao enviar", description: msg, variant: "destructive" });
+      toast({ title: "Could not send", description: msg, variant: "destructive" });
     } finally {
       setSending(false);
     }
@@ -132,7 +132,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
         <TwoHearts me={{ name: myName, avatarUrl: me?.avatar_url }} closeness={closeness} />
         <div className="text-center">
           <h2 className="text-2xl font-semibold tracking-tight">Um espaço só de vocês dois</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Contas da casa, metas e sonhos do casal no mesmo lugar, cada um com a sua parte.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Shared bills, goals, and dreams in one place, with each person's share.</p>
         </div>
         <InviteCard
           title={name}
@@ -156,7 +156,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
             className="h-12 text-base"
           />
           <Button type="submit" className="h-12 w-full text-base" disabled={!name || create.isPending}>
-            {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Criar nosso espaço <Heart className="ml-1 h-4 w-4" fill="currentColor" /></>}
+            {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Create our space <Heart className="ml-1 h-4 w-4" fill="currentColor" /></>}
           </Button>
         </form>
       </>,
@@ -171,21 +171,21 @@ export const CoupleOnboarding = ({ couple }: Props) => {
         <InviteCard
           title={couple.couple_name}
           placeholder=""
-          footer={<span>falta só o seu par aceitar</span>}
+          footer={<span>just waiting for your partner to accept</span>}
         />
         <div className="space-y-2">
-          <label htmlFor="partner-email" className="text-sm font-medium">E-mail de quem você quer chamar</label>
+          <label htmlFor="partner-email" className="text-sm font-medium">Email of the person you want to invite</label>
           <div className="flex gap-2">
             <Input
               id="partner-email"
               type="email"
-              placeholder="par@exemplo.com"
+              placeholder="partner@example.com"
               value={inviteeEmail}
               onChange={(e) => setInviteeEmail(e.target.value)}
               className="h-12"
             />
             <Button onClick={sendInvite} disabled={sending} className="h-12 px-5">
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Mail className="mr-1.5 h-4 w-4" />Enviar</>}
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Mail className="mr-1.5 h-4 w-4" />Send</>}
             </Button>
           </div>
         </div>

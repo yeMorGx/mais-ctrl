@@ -35,7 +35,7 @@ export const DateInput = ({ id, value, onChange, name, defaultValue, min, max, r
     id={id}
     name={name}
     {...(value !== undefined ? { value: toDate(value) } : { defaultValue: toDate(defaultValue) })}
-    aria-label={rest["aria-label"] ?? "Data"}
+    aria-label={rest["aria-label"] ?? "Date"}
     className={cn("w-full", className)}
     onChange={(d) => onChange?.({ target: { value: d ? d.toString() : "" } })}
     minValue={toDate(min) ?? undefined}

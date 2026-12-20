@@ -108,7 +108,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Erro ao atualizar plano",
+        title: "Could not update plan",
         description: error.message,
         variant: "destructive",
       });
@@ -123,9 +123,9 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Editar Plano</DialogTitle>
+          <DialogTitle>Edit plan</DialogTitle>
           <DialogDescription>
-            Modifique as informações do plano {plan.name}
+            Edit the details of the plan {plan.name}
           </DialogDescription>
         </DialogHeader>
 
@@ -133,7 +133,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
           {/* Basic Info */}
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="edit-name">Nome do Plano *</Label>
+              <Label htmlFor="edit-name">Plan name *</Label>
               <Input
                 id="edit-name"
                 placeholder="Ex: Premium"
@@ -144,7 +144,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-price">Preço (R$) *</Label>
+              <Label htmlFor="edit-price">Price (R$) *</Label>
               <Input
                 id="edit-price"
                 type="number"
@@ -159,10 +159,10 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-description">Descrição</Label>
+            <Label htmlFor="edit-description">Description</Label>
             <Textarea
               id="edit-description"
-              placeholder="Descreva os benefícios deste plano..."
+              placeholder="Describe what this plan includes..."
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={3}
@@ -171,7 +171,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="edit-billing_interval">Período de Cobrança</Label>
+              <Label htmlFor="edit-billing_interval">Billing period</Label>
               <Select
                 value={formData.billing_interval}
                 onValueChange={(value) => setFormData({ ...formData, billing_interval: value })}
@@ -180,9 +180,9 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="monthly">Mensal</SelectItem>
-                  <SelectItem value="yearly">Anual</SelectItem>
-                  <SelectItem value="lifetime">Vitalício</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
+                  <SelectItem value="lifetime">Lifetime</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -192,7 +192,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
               <Input
                 id="edit-max_subscriptions"
                 type="number"
-                placeholder="Deixe vazio para ilimitado"
+                placeholder="Leave empty for unlimited"
                 value={formData.max_subscriptions}
                 onChange={(e) => setFormData({ ...formData, max_subscriptions: e.target.value })}
               />
@@ -211,12 +211,12 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
 
           {/* Features */}
           <div className="space-y-2">
-            <Label>Recursos Incluídos</Label>
+            <Label>Included features</Label>
             <div className="space-y-2">
               {features.map((feature, index) => (
                 <div key={index} className="flex gap-2">
                   <Input
-                    placeholder="Ex: Dashboard avançado"
+                    placeholder="e.g. Advanced dashboard"
                     value={feature}
                     onChange={(e) => handleFeatureChange(index, e.target.value)}
                   />
@@ -249,9 +249,9 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
           <div className="space-y-4 pt-4 border-t">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label>Plano Ativo</Label>
+                <Label>Active plan</Label>
                 <p className="text-xs text-muted-foreground">
-                  Disponível para seleção pelos usuários
+                  Available for users to select
                 </p>
               </div>
               <Switch
@@ -264,7 +264,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
               <div className="space-y-0.5">
                 <Label>Marcar como Popular</Label>
                 <p className="text-xs text-muted-foreground">
-                  Destaca este plano na página de preços
+                  Highlights this plan on the pricing page
                 </p>
               </div>
               <Switch
@@ -281,11 +281,11 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
               onClick={() => onOpenChange(false)}
               disabled={loading}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Salvar Alterações
+              Save changes
             </Button>
           </DialogFooter>
         </form>

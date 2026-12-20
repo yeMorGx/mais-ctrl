@@ -34,11 +34,11 @@ export const CoupleSettings = ({ couple }: Props) => {
     try {
       const { error } = await db.from("couples").update({ couple_name: name, started_at: startedAt || null }).eq("id", couple.id);
       if (error) throw error;
-      toast({ title: "Configurações salvas" });
+      toast({ title: "Settings saved" });
       qc.invalidateQueries({ queryKey: ["couple"] });
       setOpen(false);
     } catch (e) {
-      toast({ title: "Erro", description: e instanceof Error ? e.message : "", variant: "destructive" });
+      toast({ title: "Error", description: e instanceof Error ? e.message : "", variant: "destructive" });
     } finally { setSaving(false); }
   };
 
@@ -50,16 +50,16 @@ export const CoupleSettings = ({ couple }: Props) => {
       if (isOwner) {
         const { error } = await db.from("couples").delete().eq("id", couple.id);
         if (error) throw error;
-        toast({ title: "Espaço +2 desfeito" });
+        toast({ title: "+2 space removed" });
       } else {
         const { error } = await db.from("couples").update({ partner_id: null, status: "pending" }).eq("id", couple.id);
         if (error) throw error;
-        toast({ title: "Você saiu do espaço +2" });
+        toast({ title: "You left the +2 space" });
       }
       qc.invalidateQueries({ queryKey: ["couple"] });
       setOpen(false);
     } catch (e) {
-      toast({ title: "Erro", description: e instanceof Error ? e.message : "", variant: "destructive" });
+      toast({ title: "Error", description: e instanceof Error ? e.message : "", variant: "destructive" });
     } finally { setDissolving(false); }
   };
 
@@ -72,28 +72,28 @@ export const CoupleSettings = ({ couple }: Props) => {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Configurações do +2</DialogTitle>
-          <DialogDescription>Personalize o espaço compartilhado.</DialogDescription>
+          <DialogTitle>+2 settings</DialogTitle>
+          <DialogDescription>Customize the shared space.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label>Nome do espaço</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: João & Maria" disabled={!isOwner} />
-            {!isOwner && <p className="mt-1 text-xs text-muted-foreground">Apenas o criador do espaço pode alterar o nome.</p>}
+            <Label>Space name</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alex & Sam" disabled={!isOwner} />
+            {!isOwner && <p className="mt-1 text-xs text-muted-foreground">Only the space creator can change the name.</p>}
           </div>
           <div>
-            <Label>Data de início</Label>
+            <Label>Start date</Label>
             <DateInput value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />
           </div>
 
           <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
             <p className="mb-1 text-sm font-semibold text-destructive">
-              {isOwner ? "Desfazer o par" : "Sair do espaço"}
+              {isOwner ? "Dissolve the pair" : "Leave the space"}
             </p>
             <p className="mb-3 text-xs text-muted-foreground">
               {isOwner
-                ? "Isso vai apagar o espaço +2 e todos os dados compartilhados (receitas, despesas, sonhos, timeline...). Ação irreversível."
-                : "Você vai deixar de fazer parte deste espaço. O criador poderá convidar outra pessoa depois."}
+                ? "This will delete the +2 space and all shared data (income, expenses, dreams, timeline...). This cannot be undone."
+                : "You will no longer be part of this space. The creator can invite someone else later."}
             </p>
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -106,14 +106,14 @@ export const CoupleSettings = ({ couple }: Props) => {
                   <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
                   <AlertDialogDescription>
                     {isOwner
-                      ? "Todos os dados do espaço +2 serão apagados permanentemente."
-                      : "Você sairá deste espaço +2. Poderá ser convidado(a) novamente pelo criador."}
+                      ? "All data in the +2 space will be permanently deleted."
+                      : "You will leave this +2 space. The creator can invite you again later."}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction onClick={dissolve} disabled={dissolving} className="bg-destructive hover:bg-destructive/90">
-                    {dissolving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirmar"}
+                    {dissolving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -121,9 +121,9 @@ export const CoupleSettings = ({ couple }: Props) => {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Fechar</Button>
+          <Button variant="outline" onClick={() => setOpen(false)}>Close</Button>
           <Button onClick={save} disabled={saving || !isOwner}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salvar"}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
           </Button>
         </DialogFooter>
       </DialogContent>

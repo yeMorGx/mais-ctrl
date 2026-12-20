@@ -42,7 +42,7 @@ export const AssetsSection = ({ coupleId }: Props) => {
       <CardHeader className="flex flex-row items-center justify-between">
         <div><CardTitle>Nosso patrimônio</CardTitle><CardDescription>Tudo que possuímos como casal</CardDescription></div>
         <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
-          <Plus className="mr-1 h-4 w-4" /> Adicionar
+          <Plus className="mr-1 h-4 w-4" /> Add
         </Button>
       </CardHeader>
       <CardContent>
@@ -78,12 +78,12 @@ export const AssetsSection = ({ coupleId }: Props) => {
                 <SelectContent>{Object.entries(CATS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-            <div><Label>Valor</Label><Input type="number" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /></div>
+            <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+            <div><Label>Amount</Label><Input type="number" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /></div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} disabled={!form.name || !form.value}>Salvar</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={save} disabled={!form.name || !form.value}>Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

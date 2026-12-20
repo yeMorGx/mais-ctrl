@@ -27,7 +27,7 @@ const emojiLabels: Record<string, { label: string; icon: React.ElementType; colo
   "😍": { label: "Adorei", icon: ThumbsUp, color: "text-primary" },
   "😊": { label: "Bom", icon: Smile, color: "text-primary" },
   "😐": { label: "Ok", icon: Meh, color: "text-warning" },
-  "😕": { label: "Não gostei", icon: Frown, color: "text-warning" },
+  "😕": { label: "Didn't like it", icon: Frown, color: "text-warning" },
   "😢": { label: "Muito ruim", icon: ThumbsDown, color: "text-destructive" },
 };
 
@@ -69,7 +69,7 @@ export const AdminFeedbacks = () => {
     },
     onError: (error: any) => {
       toast({
-        title: "Erro ao atualizar",
+        title: "Could not update",
         description: error.message,
         variant: "destructive",
       });
@@ -110,9 +110,9 @@ export const AdminFeedbacks = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Feedbacks dos Usuários</h2>
+          <h2 className="text-2xl font-bold">User feedback</h2>
           <p className="text-muted-foreground">
-            Visualize e analise os feedbacks enviados pelos usuários
+            View and analyze feedback sent by users
           </p>
         </div>
         <Button variant="outline" onClick={() => refetch()}>
@@ -152,7 +152,7 @@ export const AdminFeedbacks = () => {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Satisfação</CardTitle>
+            <CardTitle className="text-sm font-medium">Satisfaction</CardTitle>
             <Smile className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
@@ -181,7 +181,7 @@ export const AdminFeedbacks = () => {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Buscar por comentário, página..."
+                  placeholder="Search by comment, page..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9"
@@ -197,16 +197,16 @@ export const AdminFeedbacks = () => {
                 <SelectItem value="😍">😍 Adorei</SelectItem>
                 <SelectItem value="😊">😊 Bom</SelectItem>
                 <SelectItem value="😐">😐 Ok</SelectItem>
-                <SelectItem value="😕">😕 Não gostei</SelectItem>
+                <SelectItem value="😕"> 😕 Didn't like it</SelectItem>
                 <SelectItem value="😢">😢 Muito ruim</SelectItem>
               </SelectContent>
             </Select>
             <Select value={pageFilter} onValueChange={setPageFilter}>
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filtrar por página" />
+                <SelectValue placeholder="Filter by page" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todas as páginas</SelectItem>
+                <SelectItem value="all">All pages</SelectItem>
                 {uniquePages.map(page => (
                   <SelectItem key={page} value={page}>{page}</SelectItem>
                 ))}
@@ -274,7 +274,7 @@ export const AdminFeedbacks = () => {
                       <p className="text-xs text-muted-foreground mt-2">
                         {format(new Date(feedback.created_at), "MMM d, yyyy h:mm a", { locale: enUS })}
                         {feedback.user_id && (
-                          <span className="ml-2">• Usuário autenticado</span>
+                          <span className="ml-2">• Signed-in user</span>
                         )}
                       </p>
                     </div>

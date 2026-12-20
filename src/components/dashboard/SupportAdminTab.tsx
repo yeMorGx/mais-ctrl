@@ -113,8 +113,8 @@ export const SupportAdminTab = () => {
 
     if (error) {
       toast({
-        title: "Erro",
-        description: "Não foi possível enviar a mensagem",
+        title: "Error",
+        description: "Could not send the message",
         variant: "destructive"
       });
       return;
@@ -123,7 +123,7 @@ export const SupportAdminTab = () => {
     setMessageText("");
     toast({
       title: "Mensagem enviada",
-      description: "Sua resposta foi enviada com sucesso"
+      description: "Your reply was sent successfully"
     });
   };
 
@@ -135,8 +135,8 @@ export const SupportAdminTab = () => {
 
     if (error) {
       toast({
-        title: "Erro",
-        description: "Não foi possível atualizar o status",
+        title: "Error",
+        description: "Could not update the status",
         variant: "destructive"
       });
       return;
@@ -247,7 +247,7 @@ export const SupportAdminTab = () => {
 
                     <div className="flex gap-2">
                       <Textarea
-                        placeholder="Digite sua resposta..."
+                        placeholder="Type your reply..."
                         value={messageText}
                         onChange={(e) => setMessageText(e.target.value)}
                         onKeyDown={(e) => {
@@ -287,7 +287,7 @@ export const SupportAdminTab = () => {
                     contact.status === 'in_progress' ? 'secondary' :
                     'destructive'
                   }>
-                    {contact.status === 'pending' && 'Pendente'}
+                    {contact.status === 'pending' && 'Pending'}
                     {contact.status === 'in_progress' && 'Em Andamento'}
                     {contact.status === 'resolved' && 'Resolvido'}
                   </Badge>
@@ -328,7 +328,7 @@ export const SupportAdminTab = () => {
           {contacts.length === 0 && (
             <Card>
               <CardContent className="py-12">
-                <p className="text-center text-muted-foreground">Nenhum contato recebido</p>
+                <p className="text-center text-muted-foreground">No messages received</p>
               </CardContent>
             </Card>
           )}

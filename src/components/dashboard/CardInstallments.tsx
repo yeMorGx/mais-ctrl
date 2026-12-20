@@ -115,12 +115,12 @@ export function CardInstallments() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["card_installments"] });
-      toast({ title: "Parcela cadastrada com sucesso!" });
+      toast({ title: "Installment added successfully!" });
       resetForm();
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
-      toast({ title: "Erro ao cadastrar parcela", description: error.message, variant: "destructive" });
+      toast({ title: "Could not add the installment", description: error.message, variant: "destructive" });
     },
   });
 
@@ -131,13 +131,13 @@ export function CardInstallments() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["card_installments"] });
-      toast({ title: "Parcela atualizada!" });
+      toast({ title: "Installment updated!" });
       resetForm();
       setEditingInstallment(null);
       setIsDialogOpen(false);
     },
     onError: (error: any) => {
-      toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+      toast({ title: "Could not update", description: error.message, variant: "destructive" });
     },
   });
 
@@ -151,7 +151,7 @@ export function CardInstallments() {
       toast({ title: "Installment deleted!" });
     },
     onError: (error: any) => {
-      toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
+      toast({ title: "Could not delete", description: error.message, variant: "destructive" });
     },
   });
 
@@ -267,12 +267,12 @@ export function CardInstallments() {
           <DialogTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
-              Nova Parcela
+              New installment
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>{editingInstallment ? "Editar Parcela" : "Nova Parcela"}</DialogTitle>
+              <DialogTitle>{editingInstallment ? "Edit installment" : "New installment"}</DialogTitle>
               <DialogDescription>
                 {editingInstallment ? "Atualize os detalhes da parcela" : "Cadastre uma nova compra parcelada"}
               </DialogDescription>
@@ -289,7 +289,7 @@ export function CardInstallments() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="total_value">Valor Total (R$) *</Label>
+                  <Label htmlFor="total_value">Total amount (R$) *</Label>
                   <Input
                     id="total_value"
                     type="number"
@@ -314,7 +314,7 @@ export function CardInstallments() {
               </div>
               {formData.total_value && formData.total_installments && (
                 <div className="p-3 bg-primary/10 rounded-lg text-center">
-                  <span className="text-sm text-muted-foreground">Valor da parcela: </span>
+                  <span className="text-sm text-muted-foreground">Installment amount: </span>
                   <span className="font-bold text-primary">
                     {((parseFloat(formData.total_value) / parseInt(formData.total_installments))).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                   </span>
@@ -322,7 +322,7 @@ export function CardInstallments() {
               )}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="due_day">Dia de Vencimento *</Label>
+                  <Label htmlFor="due_day">Due day *</Label>
                   <Input
                     id="due_day"
                     type="number"
@@ -334,7 +334,7 @@ export function CardInstallments() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="start_date">Data da 1ª Parcela *</Label>
+                  <Label htmlFor="start_date">Date of 1st installment *</Label>
                   <DateInput
                     id="start_date"
                     value={formData.start_date}
@@ -369,7 +369,7 @@ export function CardInstallments() {
               <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
                 <div className="flex items-center gap-2">
                   <Bell className="h-4 w-4" />
-                  <Label htmlFor="alert">Alertas de vencimento</Label>
+                  <Label htmlFor="alert">Due-date alerts</Label>
                 </div>
                 <Switch
                   id="alert"
@@ -379,9 +379,9 @@ export function CardInstallments() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
               <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending}>
-                {editingInstallment ? "Salvar" : "Cadastrar"}
+                {editingInstallment ? "Save" : "Add"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -392,7 +392,7 @@ export function CardInstallments() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Mensal</CardTitle>
+            <CardTitle className="text-sm font-medium">Monthly total</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -402,7 +402,7 @@ export function CardInstallments() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Restante</CardTitle>
+            <CardTitle className="text-sm font-medium">Remaining total</CardTitle>
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -419,7 +419,7 @@ export function CardInstallments() {
             <div className="text-2xl font-bold">
               {activeInstallments.filter((i) => isDueSoon(i) || isOverdue(i)).length}
             </div>
-            <p className="text-xs text-muted-foreground">vencendo em 7 dias</p>
+            <p className="text-xs text-muted-foreground">due in 7 days</p>
           </CardContent>
         </Card>
       </div>
@@ -434,11 +434,11 @@ export function CardInstallments() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="text-center py-8 text-muted-foreground">Carregando...</div>
+            <div className="text-center py-8 text-muted-foreground">Loading...</div>
           ) : activeInstallments.length === 0 ? (
             <div className="text-center py-12">
               <CreditCard className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h3 className="font-medium text-lg">Nenhuma parcela ativa</h3>
+              <h3 className="font-medium text-lg">No active installments</h3>
               <p className="text-muted-foreground">Add a new installment purchase to get started!</p>
             </div>
           ) : (
@@ -470,7 +470,7 @@ export function CardInstallments() {
                             <Badge variant="destructive">Atrasada</Badge>
                           )}
                           {dueSoon && !overdue && (
-                            <Badge className="bg-warning">Vence em breve</Badge>
+                            <Badge className="bg-warning">Due soon</Badge>
                           )}
                           {installment.alert_enabled && (
                             <Bell className="h-3 w-3 text-primary" />
@@ -498,7 +498,7 @@ export function CardInstallments() {
                           className="flex-1 sm:flex-none"
                         >
                           <CheckCircle className="h-4 w-4 mr-1" />
-                          Paga
+                          Paid
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => openEditDialog(installment)}>
                           <Edit className="h-4 w-4" />
@@ -511,15 +511,15 @@ export function CardInstallments() {
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Excluir parcela?</AlertDialogTitle>
+                              <AlertDialogTitle>Delete installment?</AlertDialogTitle>
                               <AlertDialogDescription>
                                 Esta ação não pode ser desfeita. The installment "{installment.name}" will be permanently removed.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
                               <AlertDialogAction onClick={() => deleteMutation.mutate(installment.id)}>
-                                Excluir
+                                Delete
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>

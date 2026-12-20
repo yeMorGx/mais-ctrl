@@ -56,9 +56,9 @@ export const CheckinSection = ({ coupleId, weekIncome, weekExpense, paidCount, p
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Receitas</p><p className="font-semibold text-primary">{brl(weekIncome)}</p></div>
-          <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Despesas</p><p className="font-semibold text-destructive">{brl(weekExpense)}</p></div>
+          <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Expenses</p><p className="font-semibold text-destructive">{brl(weekExpense)}</p></div>
           <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Contas pagas</p><p className="font-semibold">{paidCount}</p></div>
-          <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Pendências</p><p className="font-semibold">{pendingCount}</p></div>
+          <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Pending</p><p className="font-semibold">{pendingCount}</p></div>
         </div>
         {checkin?.completed ? (
           <div className="flex items-center gap-2 rounded-lg bg-primary/10 p-3 text-sm text-primary dark:text-primary">

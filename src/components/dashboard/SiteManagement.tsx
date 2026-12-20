@@ -138,7 +138,7 @@ export const SiteManagement = () => {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="signups">Permitir Novos Cadastros</Label>
+              <Label htmlFor="signups">Allow new sign-ups</Label>
               <p className="text-sm text-muted-foreground">
                 Permite que novos usuários se cadastrem
               </p>
@@ -153,11 +153,11 @@ export const SiteManagement = () => {
           <Separator />
 
           <div className="space-y-2">
-            <Label htmlFor="site-name">Nome do Site</Label>
+            <Label htmlFor="site-name">Site name</Label>
             <Input
               id="site-name"
               defaultValue="+Ctrl"
-              placeholder="Nome da plataforma"
+              placeholder="Platform name"
             />
           </div>
 
@@ -167,7 +167,7 @@ export const SiteManagement = () => {
               id="support-email"
               type="email"
               defaultValue="suporte@maisctrl.com"
-              placeholder="email@exemplo.com"
+              placeholder="email@example.com"
             />
           </div>
 
@@ -244,7 +244,7 @@ export const SiteManagement = () => {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Alertas de Novos Usuários</Label>
+              <Label>New user alerts</Label>
               <p className="text-sm text-muted-foreground">
                 Notificar admins sobre novos cadastros
               </p>
@@ -256,7 +256,7 @@ export const SiteManagement = () => {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Alertas de Suporte</Label>
+              <Label>Support alerts</Label>
               <p className="text-sm text-muted-foreground">
                 Notificar sobre novas mensagens de suporte
               </p>

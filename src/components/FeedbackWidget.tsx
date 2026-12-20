@@ -77,8 +77,8 @@ export const FeedbackWidget = () => {
 
       setSubmitted(true);
       toast({
-        title: "Obrigado pelo feedback! 💜",
-        description: "Sua opinião nos ajuda a melhorar o +Ctrl.",
+        title: "Thanks for your feedback! 💜",
+        description: "Your feedback helps us improve +Ctrl.",
       });
 
       setTimeout(() => {
@@ -90,7 +90,7 @@ export const FeedbackWidget = () => {
     } catch (error) {
       console.error("Error submitting feedback:", error);
       toast({
-        title: "Erro ao enviar feedback",
+        title: "Could not send feedback",
         description: "Tente novamente mais tarde.",
         variant: "destructive",
       });
@@ -125,7 +125,7 @@ export const FeedbackWidget = () => {
           {submitted ? (
             <div className="p-6 text-center">
               <div className="text-5xl mb-3">🎉</div>
-              <h3 className="text-2xl" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>Obrigado!</h3>
+              <h3 className="text-2xl" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>Thank you!</h3>
               <p className="text-sm text-white/55">
                 Seu feedback foi enviado com sucesso.
               </p>
@@ -134,7 +134,7 @@ export const FeedbackWidget = () => {
             <>
               <div className="border-b border-white/10 p-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xl leading-tight" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>Como está sua experiência?</h3>
+                  <h3 className="text-xl leading-tight" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>How is your experience?</h3>
                   <Button
                     variant="ghost"
                     size="icon"

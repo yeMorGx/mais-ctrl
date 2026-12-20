@@ -61,8 +61,8 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
   const handleAddRole = async () => {
     if (!selectedRole || currentRoles.includes(selectedRole)) {
       toast({
-        title: "Role inválida",
-        description: "Selecione uma role válida que o usuário ainda não possui.",
+        title: "Invalid role",
+        description: "Select a valid role the user doesn't have yet.",
         variant: "destructive",
       });
       return;
@@ -137,7 +137,7 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
           <div className="flex items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2">
               <Shield className="h-5 w-5 text-primary" />
-              Gerenciar Funções
+              Manage roles
             </CardTitle>
             {isOwner && (
               <Button
@@ -146,7 +146,7 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
                 onClick={() => setShowCreateRole(true)}
               >
                 <Plus className="h-4 w-4 mr-2" />
-                Nova Função
+                New role
               </Button>
             )}
           </div>
@@ -154,10 +154,10 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
         <CardContent className="space-y-4">
           {/* Current Roles */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Funções Atuais</label>
+            <label className="text-sm font-medium">Current roles</label>
             <div className="flex flex-wrap gap-2">
               {currentRoles.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhuma função atribuída</p>
+                <p className="text-sm text-muted-foreground">No roles assigned</p>
               ) : (
                 currentRoles.map((role: string) => (
                   <Badge key={role} variant="secondary" className="gap-1 pr-1">
@@ -180,11 +180,11 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
 
           {/* Add New Role */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Adicionar Nova Função</label>
+            <label className="text-sm font-medium">Adicionar New role</label>
             <div className="flex gap-2">
               <Select value={selectedRole} onValueChange={setSelectedRole}>
                 <SelectTrigger className="flex-1">
-                  <SelectValue placeholder="Selecione uma função" />
+                  <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
                 <SelectContent>
                   {allRoles
@@ -215,8 +215,8 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
 
         <div className="p-3 bg-muted/50 rounded-lg">
           <p className="text-xs text-muted-foreground">
-            <strong>Dica:</strong> Funções controlam as permissões de acesso dos usuários. 
-            {isOwner && " Apenas o owner pode criar novas funções."}
+            <strong>Tip:</strong> Roles control what users can access. 
+            {isOwner && " Only the owner can create new roles."}
           </p>
         </div>
       </CardContent>

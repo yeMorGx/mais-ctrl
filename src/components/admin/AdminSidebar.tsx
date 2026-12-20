@@ -39,12 +39,12 @@ export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminS
       id: "dashboard",
     },
     {
-      title: "Usuários",
+      title: "Users",
       icon: Users,
       id: "users",
     },
     {
-      title: "Funções",
+      title: "Roles",
       icon: Shield,
       id: "roles",
     },
@@ -54,7 +54,7 @@ export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminS
       id: "plans",
     },
     {
-      title: "Pagamentos",
+      title: "Payments",
       icon: DollarSign,
       id: "payments",
     },
@@ -74,12 +74,12 @@ export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminS
       id: "changelog",
     },
     {
-      title: "Relatórios",
+      title: "Reports",
       icon: BarChart3,
       id: "reports",
     },
     {
-      title: "Configurações do Site",
+      title: "Site settings",
       icon: Settings,
       id: "site-settings",
     },

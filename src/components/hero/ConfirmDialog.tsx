@@ -50,8 +50,8 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
                 </AlertDialog.Body>
               )}
               <AlertDialog.Footer>
-                <Button variant="tertiary" onPress={() => finish(false)}>{opts?.cancelLabel ?? "Cancelar"}</Button>
-                <Button variant={danger ? "danger" : "primary"} onPress={() => finish(true)}>{opts?.confirmLabel ?? "Confirmar"}</Button>
+                <Button variant="tertiary" onPress={() => finish(false)}>{opts?.cancelLabel ?? "Cancel"}</Button>
+                <Button variant={danger ? "danger" : "primary"} onPress={() => finish(true)}>{opts?.confirmLabel ?? "Confirm"}</Button>
               </AlertDialog.Footer>
             </AlertDialog.Dialog>
           </AlertDialog.Container>

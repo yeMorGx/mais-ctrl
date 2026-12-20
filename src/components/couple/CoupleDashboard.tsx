@@ -91,7 +91,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
 
   const loading = false; // Sub-queries are hot; skeletons live in each section already.
 
-  const memberName = (id: string) => memberProfiles.find((p) => p.id === id)?.full_name?.split(" ")[0] || "Membro";
+  const memberName = (id: string) => memberProfiles.find((p) => p.id === id)?.full_name?.split(" ")[0] || "Member";
 
   return (
     <div className="space-y-6">
@@ -101,7 +101,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
           <button
             type="button"
             onClick={() => setMembersOpen(true)}
-            title="Ver visão individual de cada um"
+            title="See each person's individual view"
             className="group flex -space-x-3 rounded-full outline-hidden ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-destructive"
           >
             {memberProfiles.slice(0, 2).map((p) => (
@@ -138,7 +138,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Saldo do mês</p>
+            <p className="text-xs text-muted-foreground">Net for the month</p>
             <p className={cn("text-3xl font-bold tracking-tight", stats.savings >= 0 ? "text-primary" : "text-destructive")}>
               {brl(stats.savings)}
             </p>
@@ -154,16 +154,16 @@ export const CoupleDashboard = ({ couple }: Props) => {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-28" />)}</div>
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-          <StatCard icon={TrendingUp} label="Receita do casal" value={brl(stats.monthlyIncome)} accent="bg-primary/10 text-primary" />
-          <StatCard icon={TrendingDown} label="Despesas do mês" value={brl(stats.totalExpenses)} accent="bg-destructive/10 text-destructive" />
+          <StatCard icon={TrendingUp} label="Couple income" value={brl(stats.monthlyIncome)} accent="bg-primary/10 text-primary" />
+          <StatCard icon={TrendingDown} label="Expenses this month" value={brl(stats.totalExpenses)} accent="bg-destructive/10 text-destructive" />
           <StatCard icon={Wallet} label="Saldo atual" value={brl(stats.savings)} accent="bg-foreground/5 text-foreground" />
-          <StatCard icon={PiggyBank} label="Economia do mês" value={brl(Math.max(0, stats.savings))} accent="bg-primary/10 text-primary" />
-          <StatCard icon={Target} label="Sonhos" value={`${stats.dreamsAchieved}/${dreams.length}`} hint="conquistados" accent="bg-warning/10 text-warning" />
-          <StatCard icon={Landmark} label="Patrimônio" value={brl(stats.assetTotal)} accent="bg-primary/10 text-primary" />
+          <StatCard icon={PiggyBank} label="Saved this month" value={brl(Math.max(0, stats.savings))} accent="bg-primary/10 text-primary" />
+          <StatCard icon={Target} label="Dreams" value={`${stats.dreamsAchieved}/${dreams.length}`} hint="conquistados" accent="bg-warning/10 text-warning" />
+          <StatCard icon={Landmark} label="Assets" value={brl(stats.assetTotal)} accent="bg-primary/10 text-primary" />
           <StatCard icon={LineChart} label="Investimentos" value={brl(stats.investmentTotal)} accent="bg-primary/10 text-primary" />
           <StatCard
             icon={CalendarClock}
-            label="Próximo vencimento"
+            label="Next due date"
             value={stats.upcoming ? new Date(stats.upcoming.expense_date).toLocaleDateString("en-US") : "—"}
             hint={stats.upcoming ? brl(Number(stats.upcoming.amount)) : "nenhum"}
             accent="bg-warning/10 text-warning"
@@ -174,12 +174,12 @@ export const CoupleDashboard = ({ couple }: Props) => {
 
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="flex w-full flex-wrap justify-start gap-1 rounded-2xl bg-card/70 p-1.5 backdrop-blur-xl">
-          <TabsTrigger value="overview">Visão geral</TabsTrigger>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="incomes">Receitas</TabsTrigger>
-          <TabsTrigger value="expenses">Despesas</TabsTrigger>
-          <TabsTrigger value="dreams">Sonhos</TabsTrigger>
+          <TabsTrigger value="expenses">Expenses</TabsTrigger>
+          <TabsTrigger value="dreams">Dreams</TabsTrigger>
           <TabsTrigger value="investments">+Invest</TabsTrigger>
-          <TabsTrigger value="assets">Patrimônio</TabsTrigger>
+          <TabsTrigger value="assets">Assets</TabsTrigger>
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
           <TabsTrigger value="checkin">Check-in</TabsTrigger>
           <TabsTrigger value="achievements">Conquistas</TabsTrigger>

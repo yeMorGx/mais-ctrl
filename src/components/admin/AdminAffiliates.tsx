@@ -219,7 +219,7 @@ export const AdminAffiliates = () => {
       toast.success("Status do afiliado atualizado");
     },
     onError: () => {
-      toast.error("Erro ao atualizar status");
+      toast.error("Could not update status");
     },
   });
 
@@ -301,12 +301,12 @@ export const AdminAffiliates = () => {
       setPayoutNotes("");
       toast.success(
         variables.status === "paid" 
-          ? "Saque marcado como pago e notificação enviada" 
-          : "Saque rejeitado e notificação enviada"
+          ? "Withdrawal marked as paid and notification sent" 
+          : "Withdrawal rejected and notification sent"
       );
     },
     onError: () => {
-      toast.error("Erro ao processar saque");
+      toast.error("Could not process withdrawal");
     },
   });
 
@@ -344,17 +344,17 @@ export const AdminAffiliates = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
-        return <Badge className="bg-primary/10 text-primary">Ativo</Badge>;
+        return <Badge className="bg-primary/10 text-primary">Active</Badge>;
       case "blocked":
         return <Badge variant="destructive">Bloqueado</Badge>;
       case "pending":
-        return <Badge variant="secondary">Pendente</Badge>;
+        return <Badge variant="secondary">Pending</Badge>;
       case "approved":
         return <Badge className="bg-primary/10 text-primary">Aprovado</Badge>;
       case "available":
-        return <Badge className="bg-foreground/5 text-foreground">Disponível</Badge>;
+        return <Badge className="bg-foreground/5 text-foreground">Available</Badge>;
       case "paid":
-        return <Badge className="bg-primary/10 text-primary">Pago</Badge>;
+        return <Badge className="bg-primary/10 text-primary">Paid</Badge>;
       case "requested":
         return <Badge variant="secondary">Solicitado</Badge>;
       case "rejected":
@@ -371,7 +371,7 @@ export const AdminAffiliates = () => {
       <div>
         <h2 className="text-3xl font-bold mb-2">Afiliados</h2>
         <p className="text-muted-foreground">
-          Gerencie o programa de afiliados, aprove saques e acompanhe estatísticas
+          Manage the affiliate program, approve withdrawals, and track stats
         </p>
       </div>
 
@@ -399,7 +399,7 @@ export const AdminAffiliates = () => {
                 <UserCheck className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Indicações Aprovadas</p>
+                <p className="text-sm text-muted-foreground">Approved referrals</p>
                 <p className="text-2xl font-bold">{stats.approvedReferrals}</p>
                 <p className="text-xs text-muted-foreground">de {stats.totalReferrals} total</p>
               </div>
@@ -414,9 +414,9 @@ export const AdminAffiliates = () => {
                 <Clock className="h-6 w-6 text-warning" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Comissões Pendentes</p>
+                <p className="text-sm text-muted-foreground">Pending commissions</p>
                 <p className="text-2xl font-bold">{formatCurrency(stats.pendingCommissions)}</p>
-                <p className="text-xs text-muted-foreground">aguardando liberação</p>
+                <p className="text-xs text-muted-foreground">waiting to be released</p>
               </div>
             </div>
           </CardContent>
@@ -432,7 +432,7 @@ export const AdminAffiliates = () => {
                 <p className="text-sm text-muted-foreground">Saques Pendentes</p>
                 <p className="text-2xl font-bold">{stats.pendingPayouts}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatCurrency(stats.availableCommissions)} disponível
+                  {formatCurrency(stats.availableCommissions)} available
                 </p>
               </div>
             </div>
@@ -449,7 +449,7 @@ export const AdminAffiliates = () => {
                 <TrendingUp className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Total Pago em Comissões</p>
+                <p className="text-sm text-muted-foreground">Total commissions paid</p>
                 <p className="text-3xl font-bold text-primary">{formatCurrency(stats.paidCommissions)}</p>
               </div>
             </div>
@@ -485,11 +485,11 @@ export const AdminAffiliates = () => {
           </TabsTrigger>
           <TabsTrigger value="referrals" className="flex items-center gap-2">
             <UserCheck className="h-4 w-4" />
-            Indicações
+            Referrals
           </TabsTrigger>
           <TabsTrigger value="commissions" className="flex items-center gap-2">
             <Receipt className="h-4 w-4" />
-            Comissões
+            Commissions
           </TabsTrigger>
         </TabsList>
 
@@ -497,7 +497,7 @@ export const AdminAffiliates = () => {
         <TabsContent value="payouts">
           <Card>
             <CardHeader>
-              <CardTitle>Solicitações de Saque</CardTitle>
+              <CardTitle>Withdrawal requests</CardTitle>
               <CardDescription>
                 Gerencie os pedidos de saque dos afiliados
               </CardDescription>
@@ -509,19 +509,19 @@ export const AdminAffiliates = () => {
                 </div>
               ) : payoutRequests.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  Nenhuma solicitação de saque
+                  No withdrawal requests
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Afiliado</TableHead>
-                      <TableHead>Código</TableHead>
-                      <TableHead>Valor</TableHead>
+                      <TableHead>Code</TableHead>
+                      <TableHead>Amount</TableHead>
                       <TableHead>Chave PIX</TableHead>
-                      <TableHead>Data</TableHead>
+                      <TableHead>Date</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -603,7 +603,7 @@ export const AdminAffiliates = () => {
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder="Buscar afiliado..."
+                      placeholder="Search affiliate..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="pl-9 w-64"
@@ -614,7 +614,7 @@ export const AdminAffiliates = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Todos</SelectItem>
+                      <SelectItem value="all">All</SelectItem>
                       <SelectItem value="active">Ativos</SelectItem>
                       <SelectItem value="blocked">Bloqueados</SelectItem>
                     </SelectContent>
@@ -632,11 +632,11 @@ export const AdminAffiliates = () => {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Afiliado</TableHead>
-                      <TableHead>Código</TableHead>
+                      <TableHead>Code</TableHead>
                       <TableHead>Chave PIX</TableHead>
                       <TableHead>Cadastro</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -708,9 +708,9 @@ export const AdminAffiliates = () => {
         <TabsContent value="referrals">
           <Card>
             <CardHeader>
-              <CardTitle>Indicações</CardTitle>
+              <CardTitle>Referrals</CardTitle>
               <CardDescription>
-                Histórico de indicações e conversões
+                Referral history and conversions
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -718,10 +718,10 @@ export const AdminAffiliates = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Afiliado</TableHead>
-                    <TableHead>Usuário Indicado</TableHead>
+                    <TableHead>Referred user</TableHead>
                     <TableHead>Primeiro Acesso</TableHead>
                     <TableHead>Cadastro</TableHead>
-                    <TableHead>Aprovação</TableHead>
+                    <TableHead>Approval</TableHead>
                     <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -770,9 +770,9 @@ export const AdminAffiliates = () => {
         <TabsContent value="commissions">
           <Card>
             <CardHeader>
-              <CardTitle>Comissões</CardTitle>
+              <CardTitle>Commissions</CardTitle>
               <CardDescription>
-                Histórico de todas as comissões geradas
+                History of all commissions generated
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -780,10 +780,10 @@ export const AdminAffiliates = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Afiliado</TableHead>
-                    <TableHead>Valor</TableHead>
+                    <TableHead>Amount</TableHead>
                     <TableHead>Invoice Stripe</TableHead>
-                    <TableHead>Período</TableHead>
-                    <TableHead>Disponível em</TableHead>
+                    <TableHead>Period</TableHead>
+                    <TableHead>Available on</TableHead>
                     <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -832,12 +832,12 @@ export const AdminAffiliates = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {selectedPayout?.action === "approve" ? "Confirmar Pagamento" : "Rejeitar Saque"}
+              {selectedPayout?.action === "approve" ? "Confirm payment" : "Reject withdrawal"}
             </DialogTitle>
             <DialogDescription>
               {selectedPayout?.action === "approve" 
                 ? "Confirme que o pagamento foi realizado via PIX"
-                : "Informe o motivo da rejeição do saque"
+                : "Enter the reason for rejecting the withdrawal"
               }
             </DialogDescription>
           </DialogHeader>
@@ -850,7 +850,7 @@ export const AdminAffiliates = () => {
                   <span className="font-medium">{selectedPayout.affiliate?.profile?.full_name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Valor:</span>
+                  <span className="text-muted-foreground">Amount:</span>
                   <span className="font-bold text-lg">{formatCurrency(selectedPayout.amount_cents)}</span>
                 </div>
                 <div className="flex justify-between">
@@ -863,14 +863,14 @@ export const AdminAffiliates = () => {
 
               <div className="space-y-2">
                 <label className="text-sm font-medium">
-                  {selectedPayout.action === "approve" ? "Observações (opcional)" : "Motivo da rejeição"}
+                  {selectedPayout.action === "approve" ? "Notes (optional)" : "Reason for rejection"}
                 </label>
                 <Textarea
                   value={payoutNotes}
                   onChange={(e) => setPayoutNotes(e.target.value)}
                   placeholder={
                     selectedPayout.action === "approve"
-                      ? "Ex: Pago em 01/02/2025 às 14:30"
+                      ? "e.g. Paid on 02/01/2025 at 2:30 PM"
                       : "Informe o motivo..."
                   }
                   rows={3}
@@ -881,7 +881,7 @@ export const AdminAffiliates = () => {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setSelectedPayout(null)}>
-              Cancelar
+              Cancel
             </Button>
             <Button
               className={selectedPayout?.action === "approve" ? "bg-primary hover:bg-primary" : ""}
@@ -902,7 +902,7 @@ export const AdminAffiliates = () => {
               }}
             >
               {processPayoutMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {selectedPayout?.action === "approve" ? "Confirmar Pagamento" : "Rejeitar Saque"}
+              {selectedPayout?.action === "approve" ? "Confirm payment" : "Reject withdrawal"}
             </Button>
           </DialogFooter>
         </DialogContent>

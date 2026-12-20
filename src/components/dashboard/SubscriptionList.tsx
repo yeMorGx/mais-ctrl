@@ -106,7 +106,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
     if (error) {
       toast({
-        title: "Erro ao excluir",
+        title: "Could not delete",
         description: error.message,
         variant: "destructive",
       });
@@ -126,7 +126,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
       ? "Lifetime"
       : premiumPlan.status === "canceled"
         ? "(cancelado)"
-        : "Ativo";
+        : "Active";
     const subtitle = premiumPlan.isLifetime
       ? "Lifetime access — granted by the +Ctrl team"
       : endDate
@@ -180,7 +180,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
               <CreditCard className="w-10 h-10 text-muted-foreground" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold mb-2">Nenhuma assinatura cadastrada</h3>
+              <h3 className="text-lg font-semibold mb-2">No subscriptions yet</h3>
               <p className="text-muted-foreground">
                 Comece adicionando sua primeira assinatura para ter controle total dos seus gastos
               </p>
@@ -203,7 +203,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
   };
 
   const getFrequencyLabel = (frequency: string) => {
-    return frequency === "monthly" ? "Mensal" : "Anual";
+    return frequency === "monthly" ? "Monthly" : "Yearly";
   };
 
   const handleMarkAsPaid = async (subId: string, subName: string, isShared?: boolean) => {
@@ -220,7 +220,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     } else if (subId.startsWith("partner-")) {
       toast({
         title: "Can't mark as paid",
-        description: "Apenas o dono pode marcar a assinatura como paga.",
+        description: "Only the owner can mark the subscription as paid.",
         variant: "destructive",
       });
       return;
@@ -257,13 +257,13 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
     if (error) {
       toast({
-        title: "Erro ao marcar como paga",
+        title: "Could not mark as paid",
         description: error.message,
         variant: "destructive",
       });
     } else {
       toast({
-        title: "Assinatura marcada como paga",
+        title: "Subscription marked as paid",
         description: `${subName} was marked as paid. Next payment: ${format(nextRenewalDate, "MMM d, yyyy", { locale: enUS })}`,
       });
       onUpdate();
@@ -352,7 +352,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                     {isPaid ? (
                       <Badge className="bg-primary/10 text-primary dark:text-primary border-transparent hover:bg-primary/20">
                         <CheckCircle2 className="h-3 w-3 mr-1" />
-                        Paga
+                        Paid
                       </Badge>
                     ) : isPaymentDay ? (
                       <Button 

@@ -76,7 +76,7 @@ export const TeamManagement = () => {
     } catch (error) {
       console.error('Error fetching users:', error);
       toast({
-        title: "Erro",
+        title: "Error",
         description: "Couldn't load users",
         variant: "destructive"
       });
@@ -115,7 +115,7 @@ export const TeamManagement = () => {
     } catch (error) {
       console.error('Error adding role:', error);
       toast({
-        title: "Erro",
+        title: "Error",
         description: "Couldn't add the role",
         variant: "destructive"
       });
@@ -141,7 +141,7 @@ export const TeamManagement = () => {
     } catch (error) {
       console.error('Error removing role:', error);
       toast({
-        title: "Erro",
+        title: "Error",
         description: "Couldn't remove the role",
         variant: "destructive"
       });
@@ -246,8 +246,8 @@ export const TeamManagement = () => {
                 <SelectValue placeholder="Filtrar assinatura" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todas</SelectItem>
-                <SelectItem value="free">Grátis</SelectItem>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="free">Free</SelectItem>
                 <SelectItem value="premium">Premium</SelectItem>
               </SelectContent>
             </Select>
@@ -257,7 +257,7 @@ export const TeamManagement = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Usuários</CardTitle>
+          <CardTitle>Users</CardTitle>
           <CardDescription>
             {filteredUsers.length} usuário{filteredUsers.length !== 1 ? 's' : ''} encontrado{filteredUsers.length !== 1 ? 's' : ''}
           </CardDescription>
@@ -300,10 +300,10 @@ export const TeamManagement = () => {
                             </Badge>
                           ))
                         ) : (
-                          <Badge variant="outline">Usuário</Badge>
+                          <Badge variant="outline">User</Badge>
                         )}
                         <Badge variant={user.subscription?.plan === 'premium' ? 'default' : 'secondary'}>
-                          {user.subscription?.plan === 'premium' ? '⭐ Premium' : 'Grátis'}
+                          {user.subscription?.plan === 'premium' ? '⭐ Premium' : 'Free'}
                         </Badge>
                       </div>
                     </div>

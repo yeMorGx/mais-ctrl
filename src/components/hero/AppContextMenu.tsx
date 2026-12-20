@@ -73,10 +73,10 @@ export function AppContextMenu() {
     } }] : []),
     ...(pos.ticker === "invest" ? [{ key: "ticker-show", label: "Mostrar cotações no topo", icon: Eye, run: () => setTickerHidden(false) }] : []),
     ...(pos.selection ? [{ key: "copy", label: "Copiar", icon: Copy, hint: "Ctrl+C", run: () => copy(pos.selection, "Texto copiado") }] : []),
-    { key: "back", label: "Voltar", icon: ArrowLeft, hint: "Alt+←", run: () => window.history.back() },
+    { key: "back", label: "Back", icon: ArrowLeft, hint: "Alt+←", run: () => window.history.back() },
     { key: "forward", label: "Avançar", icon: ArrowRight, hint: "Alt+→", run: () => window.history.forward() },
     { key: "reload", label: "Recarregar", icon: RotateCw, hint: "F5", run: () => window.location.reload() },
-    { key: "home", label: "Visão geral", icon: Home, run: () => navigate("/dashboard") },
+    { key: "home", label: "Overview", icon: Home, run: () => navigate("/dashboard") },
     { key: "link", label: "Copiar link desta tela", icon: Link2, run: () => copy(window.location.href, "Link copiado") },
   ];
 

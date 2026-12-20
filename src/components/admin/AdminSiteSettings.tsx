@@ -103,13 +103,13 @@ export const AdminSiteSettings = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["site-settings"] });
       toast({
-        title: "Configuração salva!",
-        description: "As alterações foram aplicadas.",
+        title: "Setting saved!",
+        description: "Your changes were applied.",
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Erro ao salvar",
+        title: "Could not save",
         description: error.message,
         variant: "destructive",
       });
@@ -135,8 +135,8 @@ export const AdminSiteSettings = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Configurações do Site</h1>
-          <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
+          <h1 className="text-3xl font-bold">Site settings</h1>
+          <p className="text-muted-foreground">Manage all system settings</p>
         </div>
         <Button variant="outline" size="icon" onClick={() => refetch()}>
           <RefreshCw className="h-4 w-4" />
@@ -153,7 +153,7 @@ export const AdminSiteSettings = () => {
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats?.users || 0}</p>
-                <p className="text-sm text-muted-foreground">Usuários</p>
+                <p className="text-sm text-muted-foreground">Users</p>
               </div>
             </div>
           </CardContent>
@@ -166,7 +166,7 @@ export const AdminSiteSettings = () => {
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats?.subscriptions || 0}</p>
-                <p className="text-sm text-muted-foreground">Assinaturas</p>
+                <p className="text-sm text-muted-foreground">Subscriptions</p>
               </div>
             </div>
           </CardContent>
@@ -194,15 +194,15 @@ export const AdminSiteSettings = () => {
           </TabsTrigger>
           <TabsTrigger value="appearance" className="gap-2">
             <Palette className="h-4 w-4" />
-            Aparência
+            Appearance
           </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2">
             <Bell className="h-4 w-4" />
-            Notificações
+            Notifications
           </TabsTrigger>
           <TabsTrigger value="security" className="gap-2">
             <Shield className="h-4 w-4" />
-            Segurança
+            Security
           </TabsTrigger>
         </TabsList>
 
@@ -210,13 +210,13 @@ export const AdminSiteSettings = () => {
         <TabsContent value="general">
           <Card>
             <CardHeader>
-              <CardTitle>Configurações Gerais</CardTitle>
-              <CardDescription>Informações básicas do site</CardDescription>
+              <CardTitle>General settings</CardTitle>
+              <CardDescription>Basic site information</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="site-name">Nome do Site</Label>
+                  <Label htmlFor="site-name">Site name</Label>
                   <Input
                     id="site-name"
                     value={siteName}
@@ -233,7 +233,7 @@ export const AdminSiteSettings = () => {
                       className="pl-9"
                       value={supportEmail}
                       onChange={(e) => setSupportEmail(e.target.value)}
-                      placeholder="suporte@exemplo.com"
+                      placeholder="support@example.com"
                     />
                   </div>
                 </div>
@@ -245,9 +245,9 @@ export const AdminSiteSettings = () => {
                     <AlertTriangle className="h-5 w-5 text-warning" />
                   </div>
                   <div>
-                    <p className="font-medium">Modo de Manutenção</p>
+                    <p className="font-medium">Maintenance mode</p>
                     <p className="text-sm text-muted-foreground">
-                      Exibe uma mensagem de manutenção para todos os usuários
+                      Shows a maintenance message to all users
                     </p>
                   </div>
                 </div>
@@ -256,7 +256,7 @@ export const AdminSiteSettings = () => {
 
               <Button onClick={handleSaveGeneral}>
                 <Save className="h-4 w-4 mr-2" />
-                Salvar Alterações
+                Save changes
               </Button>
             </CardContent>
           </Card>
@@ -266,7 +266,7 @@ export const AdminSiteSettings = () => {
         <TabsContent value="appearance">
           <Card>
             <CardHeader>
-              <CardTitle>Aparência</CardTitle>
+              <CardTitle>Appearance</CardTitle>
               <CardDescription>Personalize a interface do site</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -287,7 +287,7 @@ export const AdminSiteSettings = () => {
 
               <div className="p-4 rounded-lg bg-muted/50">
                 <p className="text-sm text-muted-foreground">
-                  Mais opções de personalização estarão disponíveis em breve.
+                  More customization options will be available soon.
                 </p>
               </div>
             </CardContent>
@@ -298,8 +298,8 @@ export const AdminSiteSettings = () => {
         <TabsContent value="notifications">
           <Card>
             <CardHeader>
-              <CardTitle>Notificações</CardTitle>
-              <CardDescription>Configure as notificações do sistema</CardDescription>
+              <CardTitle>Notifications</CardTitle>
+              <CardDescription>Configure system notifications</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="p-4 rounded-lg bg-muted/50 flex items-center gap-3">
@@ -307,11 +307,11 @@ export const AdminSiteSettings = () => {
                 <div>
                   <p className="font-medium">Twilio Configurado</p>
                   <p className="text-sm text-muted-foreground">
-                    As credenciais do Twilio estão configuradas para SMS e WhatsApp. 
-                    Verifique o número no painel do Twilio para garantir que está habilitado para o Brasil.
+                    Twilio credentials are set up for SMS and WhatsApp. 
+                    Check the number in the Twilio dashboard to make sure it is enabled for the countries you message.
                   </p>
                 </div>
-                <Badge variant="outline" className="ml-auto">Ativo</Badge>
+                <Badge variant="outline" className="ml-auto">Active</Badge>
               </div>
 
               <div className="p-4 rounded-lg bg-muted/50 flex items-center gap-3">
@@ -319,10 +319,10 @@ export const AdminSiteSettings = () => {
                 <div>
                   <p className="font-medium">Resend Configurado</p>
                   <p className="text-sm text-muted-foreground">
-                    E-mails são enviados via Resend para o endereço cadastrado do usuário.
+                    Emails are sent via Resend to the user's registered address.
                   </p>
                 </div>
-                <Badge variant="outline" className="ml-auto">Ativo</Badge>
+                <Badge variant="outline" className="ml-auto">Active</Badge>
               </div>
             </CardContent>
           </Card>
@@ -332,30 +332,30 @@ export const AdminSiteSettings = () => {
         <TabsContent value="security">
           <Card>
             <CardHeader>
-              <CardTitle>Segurança</CardTitle>
-              <CardDescription>Configurações de segurança do sistema</CardDescription>
+              <CardTitle>Security</CardTitle>
+              <CardDescription>System security settings</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
                 <Shield className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="font-medium">Confirmação de E-mail</p>
+                  <p className="font-medium">Email confirmation</p>
                   <p className="text-sm text-muted-foreground">
-                    Usuários precisam confirmar o e-mail ao criar conta
+                    Users must confirm their email when creating an account
                   </p>
                 </div>
-                <Badge className="ml-auto bg-primary">Ativo</Badge>
+                <Badge className="ml-auto bg-primary">Active</Badge>
               </div>
 
               <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
                 <Shield className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="font-medium">Autenticação 2FA</p>
+                  <p className="font-medium">Two-factor authentication</p>
                   <p className="text-sm text-muted-foreground">
-                    Usuários podem ativar autenticação em duas etapas
+                    Users can turn on two-step verification
                   </p>
                 </div>
-                <Badge className="ml-auto bg-primary">Disponível</Badge>
+                <Badge className="ml-auto bg-primary">Available</Badge>
               </div>
 
               <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
@@ -363,10 +363,10 @@ export const AdminSiteSettings = () => {
                 <div>
                   <p className="font-medium">RLS (Row Level Security)</p>
                   <p className="text-sm text-muted-foreground">
-                    Todas as tabelas possuem políticas de segurança
+                    All tables have security policies
                   </p>
                 </div>
-                <Badge className="ml-auto bg-primary">Ativo</Badge>
+                <Badge className="ml-auto bg-primary">Active</Badge>
               </div>
             </CardContent>
           </Card>

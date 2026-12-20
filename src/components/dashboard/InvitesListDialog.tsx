@@ -52,14 +52,14 @@ export const InvitesListDialog = ({
       setInvites(data || []);
     } catch (error) {
       console.error("Error loading invites:", error);
-      toast.error("Erro ao carregar convites");
+      toast.error("Could not load invites");
     } finally {
       setLoading(false);
     }
   };
 
   const handleDeleteInvite = async (inviteId: string) => {
-    if (!(await confirmDialog({ title: "Excluir este convite?", description: "O link deixa de funcionar.", confirmLabel: "Excluir" }))) return;
+    if (!(await confirmDialog({ title: "Delete this invite?", description: "The link will stop working.", confirmLabel: "Delete" }))) return;
 
     try {
       const { error } = await supabase
@@ -69,11 +69,11 @@ export const InvitesListDialog = ({
 
       if (error) throw error;
 
-      toast.success("Convite excluído");
+      toast.success("Invite deleted");
       loadInvites();
     } catch (error) {
       console.error("Error deleting invite:", error);
-      toast.error("Erro ao excluir convite");
+      toast.error("Could not delete invite");
     }
   };
 
@@ -90,7 +90,7 @@ export const InvitesListDialog = ({
         return (
           <Badge variant="secondary">
             <Clock className="h-3 w-3 mr-1" />
-            Pendente
+            Pending
           </Badge>
         );
       default:
@@ -120,7 +120,7 @@ export const InvitesListDialog = ({
         ) : invites.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <Mail className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>Nenhum convite enviado ainda</p>
+            <p>No invites sent yet</p>
           </div>
         ) : (
           <div className="space-y-3">

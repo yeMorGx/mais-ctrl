@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
 const contactSchema = z.object({
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Email inválido"),
   subject: z.string().min(5, "Assunto deve ter pelo menos 5 caracteres"),
   message: z.string().min(10, "Mensagem deve ter pelo menos 10 caracteres"),
@@ -48,7 +48,7 @@ export const HelpTab = () => {
     } catch (error) {
       console.error("Error sending message:", error);
       toast({
-        title: "Erro ao enviar",
+        title: "Could not send",
         description: "Tente novamente mais tarde.",
         variant: "destructive",
       });
@@ -57,7 +57,7 @@ export const HelpTab = () => {
 
   const faqs = [
     {
-      question: "Como adicionar uma nova assinatura?",
+      question: "How do I add a new subscription?",
       answer:
         "Click the 'New subscription' button on the dashboard, fill in the details and click save.",
     },
@@ -69,10 +69,10 @@ export const HelpTab = () => {
     {
       question: "What is +Share?",
       answer:
-        "É um recurso exclusivo do +Premium que permite compartilhar assinaturas com parceiros e dividir os custos de forma automática.",
+        "A +Premium feature that lets you share subscriptions with partners and split the costs automatically.",
     },
     {
-      question: "Como cancelar minha assinatura do +Premium?",
+      question: "How do I cancel my +Premium subscription?",
       answer:
         "Go to the 'Plan' tab and click 'Manage subscription'. There you can cancel or pause at any time.",
     },
@@ -121,9 +121,9 @@ export const HelpTab = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome</FormLabel>
+                    <FormLabel>Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Seu nome" {...field} />
+                      <Input placeholder="Your name" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -136,7 +136,7 @@ export const HelpTab = () => {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="seu@email.com" {...field} />
+                      <Input type="email" placeholder="you@email.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -178,7 +178,7 @@ export const HelpTab = () => {
                 disabled={form.formState.isSubmitting}
               >
                 <Mail className="mr-2 h-4 w-4" />
-                {form.formState.isSubmitting ? "Enviando..." : "Enviar Mensagem"}
+                {form.formState.isSubmitting ? "Sending..." : "Send message"}
               </Button>
             </form>
           </Form>
@@ -194,7 +194,7 @@ export const HelpTab = () => {
               Em breve
             </span>
           </CardTitle>
-          <CardDescription>Fale com nosso suporte em tempo real</CardDescription>
+          <CardDescription>Talk to our support team in real time</CardDescription>
         </CardHeader>
         <CardContent>
           <Button variant="outline" className="w-full" disabled>

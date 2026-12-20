@@ -29,7 +29,7 @@ const getRenewalLabel = (frequency: string, date: string): string => {
   const day = renewalDate.getDate();
   const dayOfWeek = renewalDate.toLocaleDateString('en-US', { weekday: 'long' });
   switch (frequency) {
-    case "daily": return "Todo dia";
+    case "daily": return "Every day";
     case "weekly": return `Toda ${dayOfWeek.charAt(0).toUpperCase() + dayOfWeek.slice(1)}`;
     case "monthly": return `Todo dia ${day}`;
     case "quarterly": return `Todo dia ${day} (a cada 3 meses)`;
@@ -42,7 +42,7 @@ const getRenewalLabel = (frequency: string, date: string): string => {
 };
 
 const STEPS = [
-  { id: 1, title: "Básico", icon: Sparkles, desc: "Nome e valor" },
+  { id: 1, title: "Basic", icon: Sparkles, desc: "Name and amount" },
   { id: 2, title: "Billing", icon: CreditCard, desc: "Method and cycle" },
   { id: 3, title: "Usage", icon: FlaskConical, desc: "Trial and next charges" },
   { id: 4, title: "Review", icon: Check, desc: "Confirm" },
@@ -140,11 +140,11 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
         next_value: !planToCancel && sameValue === false && parseFloat(nextValue) > 0 ? parseFloat(nextValue) : null,
       });
       if (error) throw error;
-      toast({ title: hasTrial ? "Assinatura em teste adicionada!" : "Assinatura adicionada!", description: `${name} foi cadastrada com sucesso.` });
+      toast({ title: hasTrial ? "Trial subscription added!" : "Subscription added!", description: `${name} was added successfully.` });
       onSuccess();
       handleClose(false);
     } catch (error: any) {
-      toast({ title: "Erro ao adicionar", description: error.message, variant: "destructive" });
+      toast({ title: "Could not add", description: error.message, variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -159,7 +159,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
         {/* Stepper */}
         <div className="px-6 pt-6 pb-2">
           <DialogHeader className="mb-4">
-            <DialogTitle>Nova Assinatura</DialogTitle>
+            <DialogTitle>New subscription</DialogTitle>
             <DialogDescription>Etapa {step} de {STEPS.length} · {STEPS[step - 1].desc}</DialogDescription>
           </DialogHeader>
 
@@ -201,7 +201,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
               {step === 1 && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="name">Nome da assinatura</Label>
+                    <Label htmlFor="name">Subscription name</Label>
                     <div className="flex items-center gap-3">
                       <SubscriptionLogo name={name || " "} website={website} size={44} />
                       <div className="flex-1">
@@ -215,7 +215,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                     <p className="text-xs text-muted-foreground">If the logo does not show, paste the service website.</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="value">Valor (R$)</Label>
+                    <Label htmlFor="value">Amount (R$)</Label>
                     <Input id="value" type="number" step="0.01" min="0.01" placeholder="29,90" value={value} onChange={(e) => setValue(e.target.value)} />
                     <p className="text-xs text-muted-foreground">Quanto será cobrado a cada ciclo.</p>
                   </div>
@@ -229,8 +229,8 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                     <Select value={frequency} onValueChange={setFrequency}>
                       <SelectTrigger><SelectValue placeholder="How often do you pay?" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="monthly">Mensal</SelectItem>
-                        <SelectItem value="annual">Anual</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                        <SelectItem value="annual">Yearly</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -303,7 +303,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                           {trialDaysLeft > 0 && (
                             <div className="flex items-center gap-2 text-sm text-primary font-medium">
                               <FlaskConical className="h-4 w-4" />
-                              Faltam {trialDaysLeft} {trialDaysLeft === 1 ? "dia" : "dias"} de teste
+                              Faltam {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"} of trial
                             </div>
                           )}
                           <label className="flex items-center justify-between gap-3 pt-1 text-sm">
@@ -354,11 +354,11 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                 <div className="space-y-3">
                   <h3 className="font-semibold">Confira antes de adicionar</h3>
                   <div className="rounded-xl bg-secondary/60 divide-y divide-background/40">
-                    <Row label="Nome" value={name} />
+                    <Row label="Name" value={name} />
                     {cleanDomain(website) && <Row label="Site" value={cleanDomain(website)!} />}
-                    <Row label="Valor" value={`${(parseFloat(value || "0")).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`} />
+                    <Row label="Amount" value={`${(parseFloat(value || "0")).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`} />
                     <Row label="Frequency" value={frequencyLabel(frequency)} />
-                    <Row label="Pagamento" value={paymentLabel(paymentMethod)} />
+                    <Row label="Payment" value={paymentLabel(paymentMethod)} />
                     <Row label="Renewal" value={renewalLabel || renewalDate} />
                     <Row
                       label="Trial period"
@@ -389,7 +389,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
         {/* Footer */}
         <div className="flex items-center justify-between gap-3 px-6 py-4 border-t bg-muted/30">
           <Button type="button" variant="ghost" onClick={back} disabled={step === 1 || isLoading}>
-            <ChevronLeft className="h-4 w-4 mr-1" />Voltar
+            <ChevronLeft className="h-4 w-4 mr-1" />Back
           </Button>
           <Button type="button" variant="gradient" onClick={next} disabled={!canAdvance() || isLoading}>
             {isLoading ? "Saving..." : step === 4 ? (<>Add <Check className="h-4 w-4 ml-1" /></>) : (<>Next <ChevronRight className="h-4 w-4 ml-1" /></>)}
@@ -409,11 +409,11 @@ const Row = ({ label, value, highlight }: { label: string; value: string; highli
 
 type Usage = "regular" | "trial" | "paid_test";
 const USAGE_OPTIONS: { id: Usage; title: string; desc: string; icon: typeof Gift }[] = [
-  { id: "regular", title: "Já assino", desc: "Pago normalmente", icon: Check },
+  { id: "regular", title: "Already subscribed", desc: "I pay as usual", icon: Check },
   { id: "trial", title: "Free trial", desc: "Not paid yet", icon: Gift },
   { id: "paid_test", title: "Paid to test", desc: "Not continuing", icon: Ban },
 ];
 const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 
-const frequencyLabel = (f: string) => ({ daily: "Diária", weekly: "Semanal", monthly: "Mensal", quarterly: "Trimestral", annual: "Anual" }[f] || f);
+const frequencyLabel = (f: string) => ({ daily: "Daily", weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", annual: "Yearly" }[f] || f);
 const paymentLabel = (p: string) => ({ credit: "Credit card", debit: "Debit card", pix: "Bank transfer", boleto: "Bill payment" }[p] || p);

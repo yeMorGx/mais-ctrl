@@ -150,15 +150,15 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
       if (error) throw error;
 
       toast({
-        title: "Usuário adicionado",
-        description: "Função atribuída com sucesso.",
+        title: "User added",
+        description: "Role assigned successfully.",
       });
 
       refetch();
       refetchRoleUsers();
     } catch (error: any) {
       toast({
-        title: "Erro",
+        title: "Error",
         description: error.message,
         variant: "destructive",
       });
@@ -171,8 +171,8 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
     // Prevent removing the owner
     if (selectedRole === "owner" || userId === OWNER_USER_ID) {
       toast({
-        title: "Ação não permitida",
-        description: "O Owner não pode ser removido.",
+        title: "Action not allowed",
+        description: "The Owner cannot be removed.",
         variant: "destructive",
       });
       return;
@@ -188,15 +188,15 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
       if (error) throw error;
 
       toast({
-        title: "Usuário removido",
-        description: "Função removida com sucesso.",
+        title: "User removed",
+        description: "Role removed successfully.",
       });
 
       refetch();
       refetchRoleUsers();
     } catch (error: any) {
       toast({
-        title: "Erro",
+        title: "Error",
         description: error.message,
         variant: "destructive",
       });
@@ -206,8 +206,8 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
   const handleDeleteClick = (role: string) => {
     if (role === "owner") {
       toast({
-        title: "Ação não permitida",
-        description: "O Owner não pode ser removido.",
+        title: "Action not allowed",
+        description: "The Owner cannot be removed.",
         variant: "destructive",
       });
       return;
@@ -228,14 +228,14 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
       if (error) throw error;
 
       toast({
-        title: "Função removida",
-        description: `A função "${roleLabels[roleToDelete] || roleToDelete}" foi removida de todos os usuários.`,
+        title: "Role removed",
+        description: `The role "${roleLabels[roleToDelete] || roleToDelete}" was removed from all users.`,
       });
 
       refetch();
     } catch (error: any) {
       toast({
-        title: "Erro ao remover função",
+        title: "Could not remove role",
         description: error.message,
         variant: "destructive",
       });
@@ -278,15 +278,15 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Gerenciamento de Funções</CardTitle>
+              <CardTitle>Role management</CardTitle>
               <CardDescription>
-                Visualize e gerencie todas as funções do sistema
+                View and manage all system roles
               </CardDescription>
             </div>
             {isOwner && (
               <Button onClick={() => setShowCreateRole(true)}>
                 <Plus className="h-4 w-4 mr-2" />
-                Nova Função
+                New role
               </Button>
             )}
           </div>
@@ -300,7 +300,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
             <CardContent className="py-12 text-center">
               <Shield className="h-12 w-12 mx-auto text-muted-foreground mb-4 animate-pulse" />
               <p className="text-muted-foreground">
-                Nenhuma função cadastrada no sistema
+                No roles set up in the system
               </p>
               {isOwner && (
                 <Button
@@ -309,7 +309,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                   onClick={() => setShowCreateRole(true)}
                 >
                   <Plus className="h-4 w-4 mr-2" />
-                  Criar primeira função
+                  Create the first role
                 </Button>
               )}
             </CardContent>
@@ -351,7 +351,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                       </CardTitle>
                       <CardDescription className="flex items-center gap-1 mt-1">
                         <Users className="h-3 w-3" />
-                        {userCount} {userCount === 1 ? "usuário" : "usuários"}
+                        {userCount} {userCount === 1 ? "user" : "users"}
                       </CardDescription>
                     </div>
                   </div>
@@ -381,7 +381,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                 <Badge variant="outline" className={`w-full justify-center ${
                   role === 'owner' ? 'border-warning text-warning dark:text-warning' : ''
                 }`}>
-                  {role === 'owner' ? 'Controle Total do Sistema' : 'Função do sistema'}
+                  {role === 'owner' ? 'Full system control' : 'System role'}
                 </Badge>
               </CardContent>
             </Card>
@@ -392,24 +392,24 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
       {/* Info Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Sobre as Funções</CardTitle>
+          <CardTitle className="text-base">About roles</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            • <strong className="text-warning dark:text-warning">Owner (Rei):</strong> Controle absoluto do sistema. Pode criar/remover funções e gerenciar todos os aspectos.
+            • <strong className="text-warning dark:text-warning">Owner (King):</strong> Absolute control of the system. Can create/remove roles and manage every aspect.
           </p>
           <p>
-            • <strong>Admin:</strong> Acesso total ao painel administrativo, pode gerenciar usuários, planos e configurações.
+            • <strong>Admin:</strong> Full access to the admin panel. Can manage users, plans, and settings.
           </p>
           <p>
-            • <strong>Suporte:</strong> Pode visualizar tickets e mensagens de suporte, responder usuários.
+            • <strong>Support:</strong> Can view support tickets and messages, and reply to users.
           </p>
           <p>
-            • <strong>Moderador:</strong> Pode moderar conteúdo e gerenciar relatórios de usuários.
+            • <strong>Moderator:</strong> Can moderate content and manage user reports.
           </p>
           {isOwner && (
             <p className="pt-2 border-t">
-              <strong className="text-primary">Nota:</strong> Apenas o owner pode criar e remover funções do sistema.
+              <strong className="text-primary">Nota:</strong> Only the owner can create and remove system roles.
             </p>
           )}
         </CardContent>
@@ -429,26 +429,26 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
           <AlertDialogHeader>
             <div className="flex items-center gap-2 text-destructive mb-2">
               <AlertTriangle className="h-5 w-5" />
-              <AlertDialogTitle>Remover função?</AlertDialogTitle>
+              <AlertDialogTitle>Remove role?</AlertDialogTitle>
             </div>
             <AlertDialogDescription>
-              Você está prestes a remover permanentemente a função{" "}
-              <strong className="text-foreground">{roleLabels[roleToDelete || ""] || roleToDelete}</strong> de todos os usuários.
+              You are about to permanently remove the role{" "}
+              <strong className="text-foreground">{roleLabels[roleToDelete || ""] || roleToDelete}</strong> from all users.
               <br />
               <br />
-              Esta ação <strong className="text-destructive">não pode ser desfeita</strong>.
+              This action <strong className="text-destructive">cannot be undone</strong>.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="transition-all duration-200 hover:scale-105">
-              Cancelar
+              Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-all duration-200 hover:scale-105"
             >
               <Trash2 className="h-4 w-4 mr-2" />
-              Remover Função
+              Remove role
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -462,10 +462,10 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
               <span className="transition-all duration-200 hover:scale-110 inline-block">
                 {selectedRole && getRoleIcon(selectedRole)}
               </span>
-              Gerenciar Usuários - {selectedRole && (roleLabels[selectedRole] || selectedRole)}
+              Manage users - {selectedRole && (roleLabels[selectedRole] || selectedRole)}
             </DialogTitle>
             <DialogDescription>
-              Adicione ou remova usuários desta função
+              Add or remove users for this role
             </DialogDescription>
           </DialogHeader>
 
@@ -474,17 +474,17 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
             {selectedRole !== "owner" && (
               <Card className="animate-fade-in">
                 <CardHeader>
-                  <CardTitle className="text-sm">Adicionar Usuário</CardTitle>
+                  <CardTitle className="text-sm">Add user</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <Select onValueChange={handleAddUserToRole}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione um usuário" />
+                      <SelectValue placeholder="Select a user" />
                     </SelectTrigger>
                     <SelectContent>
                       {availableUsers.length === 0 ? (
                         <div className="p-2 text-sm text-muted-foreground text-center">
-                          Todos os usuários já possuem esta função
+                          All users already have this role
                         </div>
                       ) : (
                         availableUsers.map((user: any) => (
@@ -502,12 +502,12 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
             {/* Current Users */}
             <Card className="animate-fade-in">
               <CardHeader>
-                <CardTitle className="text-sm">Usuários com esta função</CardTitle>
+                <CardTitle className="text-sm">Users with this role</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {roleUsers.length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-4">
-                    Nenhum usuário com esta função
+                    No users with this role
                   </p>
                 ) : (
                   roleUsers.map((user: any) => (

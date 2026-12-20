@@ -30,7 +30,7 @@ type Expense = {
 
 interface Props { coupleId: string; ownerId: string; partnerId: string | null; }
 
-const STATUSES = { paid: { label: "Pago", icon: CheckCircle2, cls: "text-primary" }, pending: { label: "Pendente", icon: Clock, cls: "text-warning" }, overdue: { label: "Atrasado", icon: AlertCircle, cls: "text-destructive" } };
+const STATUSES = { paid: { label: "Paid", icon: CheckCircle2, cls: "text-primary" }, pending: { label: "Pending", icon: Clock, cls: "text-warning" }, overdue: { label: "Overdue", icon: AlertCircle, cls: "text-destructive" } };
 
 const isFixed = (r: string) => r !== "one_time";
 
@@ -83,7 +83,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
       setOpen(false);
       setForm({ name: "", category: "", amount: "", expense_date: new Date().toISOString().slice(0, 10), responsible: "both", status: "pending", recurrence: "monthly", notes: "" });
       toast({ title: "Despesa adicionada" });
-    } catch (e) { toast({ title: "Erro", description: e instanceof Error ? e.message : "", variant: "destructive" }); }
+    } catch (e) { toast({ title: "Error", description: e instanceof Error ? e.message : "", variant: "destructive" }); }
     finally { setSaving(false); }
   };
 
@@ -101,8 +101,8 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
     <Card className="animate-fade-in">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
-          <CardTitle>Gastos do casal</CardTitle>
-          <CardDescription>Todas as despesas em um só lugar</CardDescription>
+          <CardTitle>Couple spending</CardTitle>
+          <CardDescription>All expenses in one place</CardDescription>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
@@ -120,11 +120,11 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
         {/* Totals */}
         <div className="mb-4 grid grid-cols-2 gap-3">
           <div className="rounded-lg border bg-card/50 p-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground"><Repeat className="h-3 w-3" /> Fixas do mês</div>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground"><Repeat className="h-3 w-3" /> Fixed this month</div>
             <p className="text-lg font-semibold">{brl(totals.fixed)}</p>
           </div>
           <div className="rounded-lg border bg-card/50 p-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground"><Zap className="h-3 w-3" /> Avulsas do mês</div>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground"><Zap className="h-3 w-3" /> One-off this month</div>
             <p className="text-lg font-semibold">{brl(totals.one_time)}</p>
           </div>
         </div>
@@ -132,23 +132,23 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <Tabs value={kind} onValueChange={(v) => setKind(v as typeof kind)}>
             <TabsList>
-              <TabsTrigger value="all">Todas</TabsTrigger>
+              <TabsTrigger value="all">All</TabsTrigger>
               <TabsTrigger value="fixed"><Repeat className="mr-1 h-3 w-3" /> Fixas</TabsTrigger>
               <TabsTrigger value="one_time"><Zap className="mr-1 h-3 w-3" /> Avulsas</TabsTrigger>
             </TabsList>
           </Tabs>
           <Tabs value={status} onValueChange={(v) => setStatus(v as typeof status)}>
             <TabsList>
-              <TabsTrigger value="all">Todos</TabsTrigger>
-              <TabsTrigger value="pending">Pendentes</TabsTrigger>
-              <TabsTrigger value="paid">Pagos</TabsTrigger>
-              <TabsTrigger value="overdue">Atrasados</TabsTrigger>
+              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="pending">Pending</TabsTrigger>
+              <TabsTrigger value="paid">Paid</TabsTrigger>
+              <TabsTrigger value="overdue">Overdue</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
 
         {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
-        : filtered.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma despesa aqui.</p>
+        : filtered.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">No expenses here.</p>
         : <div className="space-y-2">
             {filtered.map((e) => {
               const S = STATUSES[e.status as keyof typeof STATUSES] || STATUSES.pending;
@@ -189,12 +189,12 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{isFixed(form.recurrence) ? "Nova despesa fixa" : "Nova despesa avulsa"}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{isFixed(form.recurrence) ? "New fixed expense" : "New one-off expense"}</DialogTitle></DialogHeader>
           <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2"><Label>Nome</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+            <div className="col-span-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
             <div><Label>Categoria</Label><Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Casa, Lazer..." /></div>
-            <div><Label>Valor</Label><Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
-            <div><Label>Data</Label><DateInput value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })} /></div>
+            <div><Label>Amount</Label><Input type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></div>
+            <div><Label>Date</Label><DateInput value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })} /></div>
             <div><Label>Tipo</Label>
               <Select value={isFixed(form.recurrence) ? "fixed" : "one_time"} onValueChange={(v) => setForm({ ...form, recurrence: v === "fixed" ? "monthly" : "one_time" })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -202,24 +202,24 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
               </Select>
             </div>
             {isFixed(form.recurrence) && (
-              <div><Label>Recorrência</Label>
+              <div><Label>Recurrence</Label>
                 <Select value={form.recurrence} onValueChange={(v) => setForm({ ...form, recurrence: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="monthly">Mensal</SelectItem><SelectItem value="weekly">Semanal</SelectItem><SelectItem value="yearly">Anual</SelectItem></SelectContent>
+                  <SelectContent><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="weekly">Weekly</SelectItem><SelectItem value="yearly">Yearly</SelectItem></SelectContent>
                 </Select>
               </div>
             )}
             <div><Label>Status</Label>
               <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="pending">Pendente</SelectItem><SelectItem value="paid">Pago</SelectItem><SelectItem value="overdue">Atrasado</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="pending">Pending</SelectItem><SelectItem value="paid">Paid</SelectItem><SelectItem value="overdue">Overdue</SelectItem></SelectContent>
               </Select>
             </div>
-            <div className="col-span-2"><Label>Observações</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <div className="col-span-2"><Label>Notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} disabled={saving || !form.name || !form.amount}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salvar"}</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={save} disabled={saving || !form.name || !form.amount}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

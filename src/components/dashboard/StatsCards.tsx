@@ -56,7 +56,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       <StatCard
         icon={<CreditCard className="w-6 h-6" />}
-        title="Total mensal"
+        title="Monthly total"
         value={`${(monthlyTotal).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`}
         subtitle={`${subscriptions.length} assinatura${subscriptions.length !== 1 ? 's' : ''} ativa${subscriptions.length !== 1 ? 's' : ''}`}
         gradient="from-primary to-primary/70"
@@ -67,7 +67,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
           icon={<TrendingUp className="w-6 h-6" />}
           title="Gasto anual"
           value={`${((monthlyTotal * 12)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`}
-          subtitle="Projeção baseada no mês atual"
+          subtitle="Projection based on the current month"
           gradient="from-foreground/5 to-foreground/5"
           onClick={() => onCardClick?.("analysis")}
           clickable
@@ -76,9 +76,9 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       
       <StatCard
         icon={<Calendar className="w-6 h-6" />}
-        title="Próximo pagamento"
+        title="Next payment"
         value={nextPayment ? format(toLocalDate(nextPayment.renewal_date), "dd/MM", { locale: enUS }) : "--"}
-        subtitle={nextPayment ? nextPayment.name : "Nenhuma data próxima"}
+        subtitle={nextPayment ? nextPayment.name : "No upcoming date"}
         gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("calendar")}
         clickable
@@ -86,9 +86,9 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       
       <StatCard
         icon={<AlertCircle className="w-6 h-6" />}
-        title="Alertas pendentes"
+        title="Pending alerts"
         value={alertsCount.toString()}
-        subtitle={alertsCount === 0 ? "Tudo em dia" : `${alertsCount} pagamento${alertsCount !== 1 ? 's' : ''} próximo${alertsCount !== 1 ? 's' : ''}`}
+        subtitle={alertsCount === 0 ? "All caught up" : `${alertsCount} upcoming payment${alertsCount !== 1 ? 's' : ''}`}
         gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("alerts")}
         clickable

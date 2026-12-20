@@ -25,7 +25,7 @@ const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
 const PLAN_NAME: Record<string, string> = {
   premium: "Premium",
   lifetime: "Premium vitalício",
-  basic: "Básico",
+  basic: "Basic",
 };
 
 type Props = {
@@ -129,10 +129,10 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
   const planName = PLAN_NAME[plan ?? ""] ?? "Plano pago";
   const validity =
     plan === "lifetime"
-      ? "Para sempre"
+      ? "Forever"
       : endDate
         ? new Date(endDate).toLocaleDateString("en-US")
-        : "Ativo";
+        : "Active";
   const number = (ticketId || userId).replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
   const firstName = name.trim().split(/\s+/)[0] || name;
 
@@ -185,7 +185,7 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
     >
       <Scissors className="h-6 w-6" strokeWidth={2.2} />
       <p className="text-[13px] font-bold uppercase tracking-[0.2em]">Rasgue aqui</p>
-      <p className="text-xs font-medium opacity-70">para ativar</p>
+      <p className="text-xs font-medium opacity-70">to activate</p>
     </div>
   );
 

@@ -14,35 +14,35 @@ import {
 const upcomingFeatures = [
   {
     icon: CreditCard,
-    title: "Parcelas de Cartão",
-    description: "Gerencie e acompanhe todas as parcelas do seu cartão de crédito",
+    title: "Card installments",
+    description: "Manage and track every installment on your credit card",
     status: "Em Desenvolvimento",
     statusColor: "bg-warning"
   },
   {
     icon: CheckSquare,
     title: "To Do List",
-    description: "Lista de tarefas integrada com lembretes e prioridades",
+    description: "Task list with built-in reminders and priorities",
     status: "Planejado",
     statusColor: "bg-secondary"
   },
   {
     icon: Bell,
     title: "Central de Lembretes",
-    description: "Lembretes personalizados para qualquer evento ou compromisso",
+    description: "Custom reminders for any event or commitment",
     status: "Planejado",
     statusColor: "bg-secondary"
   },
   {
     icon: Calendar,
     title: "Agenda Financeira",
-    description: "Calendário unificado com todas as suas obrigações financeiras",
+    description: "Unified calendar with all your financial obligations",
     status: "Em Análise",
     statusColor: "bg-primary"
   },
   {
     icon: Wallet,
-    title: "Controle de Gastos",
+    title: "Spending control",
     description: "Acompanhe seus gastos diários e categorize despesas",
     status: "Em Análise",
     statusColor: "bg-primary"

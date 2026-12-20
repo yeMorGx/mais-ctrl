@@ -62,9 +62,9 @@ interface FinancialOverviewProps {
 type SourceKey = "subscription" | "installment" | "financing" | "card" | "debt";
 
 const SOURCES: { key: SourceKey; label: string; color: string }[] = [
-  { key: "subscription", label: "Assinaturas", color: "hsl(var(--c-primary))" },
-  { key: "installment", label: "Parcelas", color: "#E8C77A" },
-  { key: "financing", label: "Financiamentos", color: "#6CB4EE" },
+  { key: "subscription", label: "Subscriptions", color: "hsl(var(--c-primary))" },
+  { key: "installment", label: "Installments", color: "#E8C77A" },
+  { key: "financing", label: "Financings", color: "#6CB4EE" },
   { key: "card", label: "Card statements", color: "#8E9A94" },
   { key: "debt", label: "Debts", color: "#FF5B3A" },
 ];
@@ -364,9 +364,9 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="6">Últimos 6 meses</SelectItem>
-                <SelectItem value="12">Últimos 12 meses</SelectItem>
-                <SelectItem value="24">Últimos 24 meses</SelectItem>
+                <SelectItem value="6">Last 6 months</SelectItem>
+                <SelectItem value="12">Last 12 months</SelectItem>
+                <SelectItem value="24">Last 24 months</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -375,7 +375,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
               className="h-8 text-xs"
               onClick={() => setActive(SOURCES.map((s) => s.key))}
             >
-              Tudo
+              All
             </Button>
           </div>
         </CardContent>
@@ -385,14 +385,14 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard
           icon={<DollarSign className="w-5 h-5" />}
-          title="Total Mensal (filtrado)"
+          title="Monthly total (filtered)"
           value={brl(filteredTotal)}
           subtitle={`${active.length}/${SOURCES.length} fontes`}
           gradient="from-zinc-800 to-zinc-950"
         />
         <StatCard
           icon={<CreditCard className="w-5 h-5" />}
-          title="Assinaturas"
+          title="Subscriptions"
           value={brl(totals.subscription)}
           subtitle={`${subscriptions.length} ativas`}
           gradient="from-foreground/5 to-foreground/5"
@@ -443,7 +443,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <MiniStatCard
           icon={<Building2 className="w-4 h-4" />}
-          title="Restante Parcelas"
+          title="Remaining installments"
           value={brl(totalRemainingInstallments)}
           color="text-primary"
         />
@@ -598,7 +598,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <Empty label="Nenhum gasto registrado" />
+              <Empty label="No spending recorded" />
             )}
           </CardContent>
         </Card>

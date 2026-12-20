@@ -103,7 +103,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
       setFeatures([""]);
     } catch (error: any) {
       toast({
-        title: "Erro ao criar plano",
+        title: "Could not create plan",
         description: error.message,
         variant: "destructive",
       });
@@ -116,7 +116,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Criar Novo Plano</DialogTitle>
+          <DialogTitle>Create new plan</DialogTitle>
           <DialogDescription>
             Adicione um novo plano de assinatura ao sistema
           </DialogDescription>
@@ -126,7 +126,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
           {/* Basic Info */}
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="name">Nome do Plano *</Label>
+              <Label htmlFor="name">Plan name *</Label>
               <Input
                 id="name"
                 placeholder="Ex: Premium"
@@ -137,7 +137,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="price">Preço (R$) *</Label>
+              <Label htmlFor="price">Price (R$) *</Label>
               <Input
                 id="price"
                 type="number"
@@ -152,10 +152,10 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Descrição</Label>
+            <Label htmlFor="description">Description</Label>
             <Textarea
               id="description"
-              placeholder="Descreva os benefícios deste plano..."
+              placeholder="Describe what this plan includes..."
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={3}
@@ -164,7 +164,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="billing_interval">Período de Cobrança</Label>
+              <Label htmlFor="billing_interval">Billing period</Label>
               <Select
                 value={formData.billing_interval}
                 onValueChange={(value) => setFormData({ ...formData, billing_interval: value })}
@@ -173,9 +173,9 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="monthly">Mensal</SelectItem>
-                  <SelectItem value="yearly">Anual</SelectItem>
-                  <SelectItem value="lifetime">Vitalício</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
+                  <SelectItem value="lifetime">Lifetime</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -185,7 +185,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
               <Input
                 id="max_subscriptions"
                 type="number"
-                placeholder="Deixe vazio para ilimitado"
+                placeholder="Leave empty for unlimited"
                 value={formData.max_subscriptions}
                 onChange={(e) => setFormData({ ...formData, max_subscriptions: e.target.value })}
               />
@@ -204,12 +204,12 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
 
           {/* Features */}
           <div className="space-y-2">
-            <Label>Recursos Incluídos</Label>
+            <Label>Included features</Label>
             <div className="space-y-2">
               {features.map((feature, index) => (
                 <div key={index} className="flex gap-2">
                   <Input
-                    placeholder="Ex: Dashboard avançado"
+                    placeholder="e.g. Advanced dashboard"
                     value={feature}
                     onChange={(e) => handleFeatureChange(index, e.target.value)}
                   />
@@ -242,9 +242,9 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
           <div className="space-y-4 pt-4 border-t">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label>Plano Ativo</Label>
+                <Label>Active plan</Label>
                 <p className="text-xs text-muted-foreground">
-                  Disponível para seleção pelos usuários
+                  Available for users to select
                 </p>
               </div>
               <Switch
@@ -257,7 +257,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
               <div className="space-y-0.5">
                 <Label>Marcar como Popular</Label>
                 <p className="text-xs text-muted-foreground">
-                  Destaca este plano na página de preços
+                  Highlights this plan on the pricing page
                 </p>
               </div>
               <Switch
@@ -274,7 +274,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
               onClick={() => onOpenChange(false)}
               disabled={loading}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

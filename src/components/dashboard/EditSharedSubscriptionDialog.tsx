@@ -82,7 +82,7 @@ export const EditSharedSubscriptionDialog = ({
     }
     if (partners.length <= 1) {
       toast({
-        title: "Ação não permitida",
+        title: "Action not allowed",
         description: "Deve haver pelo menos 1 participante",
         variant: "destructive"
       });
@@ -108,7 +108,7 @@ export const EditSharedSubscriptionDialog = ({
     if (!canSave) {
       toast({
         title: "The split doesn't add up",
-        description: hasNegative ? "Nenhuma parte pode ser negativa." : totalCents <= 0 ? "Informe o valor total." : diffCents > 0 ? `Faltam ${fmt(diffCents)} para chegar ao total.` : `As partes passam do total em ${fmt(diffCents)}.`,
+        description: hasNegative ? "No share can be negative." : totalCents <= 0 ? "Enter the total amount." : diffCents > 0 ? `Faltam ${fmt(diffCents)} para chegar ao total.` : `As partes passam do total em ${fmt(diffCents)}.`,
         variant: "destructive"
       });
       return;
@@ -156,7 +156,7 @@ export const EditSharedSubscriptionDialog = ({
       }
 
       toast({
-        title: "Assinatura atualizada!",
+        title: "Subscription updated!",
         description: "Changes were saved successfully"
       });
 
@@ -164,7 +164,7 @@ export const EditSharedSubscriptionDialog = ({
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Erro ao atualizar",
+        title: "Could not update",
         description: error.message,
         variant: "destructive"
       });
@@ -177,7 +177,7 @@ export const EditSharedSubscriptionDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Editar Assinatura Compartilhada</DialogTitle>
+          <DialogTitle>Edit shared subscription</DialogTitle>
           <DialogDescription>
             Atualize os dados da assinatura e gerencie os participantes
           </DialogDescription>
@@ -186,7 +186,7 @@ export const EditSharedSubscriptionDialog = ({
         <div className="space-y-6 py-4">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-name">Nome da Assinatura</Label>
+              <Label htmlFor="edit-name">Subscription name</Label>
               <Input
                 id="edit-name"
                 value={name}
@@ -196,7 +196,7 @@ export const EditSharedSubscriptionDialog = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="edit-total-value">Valor Total (R$)</Label>
+                <Label htmlFor="edit-total-value">Total amount (R$)</Label>
                 <Input
                   id="edit-total-value"
                   type="number"
@@ -239,8 +239,8 @@ export const EditSharedSubscriptionDialog = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="monthly">Mensal</SelectItem>
-                    <SelectItem value="yearly">Anual</SelectItem>
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="yearly">Yearly</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -301,7 +301,7 @@ export const EditSharedSubscriptionDialog = ({
               {diffCents < 0 && ` · passou ${fmt(diffCents)}`}
             </p>
             {hasNegative && (
-              <p className="text-sm text-destructive">Nenhuma parte pode ser negativa.</p>
+              <p className="text-sm text-destructive">No share can be negative.</p>
             )}
           </div>
 
@@ -313,7 +313,7 @@ export const EditSharedSubscriptionDialog = ({
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               type="button"

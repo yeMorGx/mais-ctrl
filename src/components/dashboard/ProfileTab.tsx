@@ -160,12 +160,12 @@ export const ProfileTab = () => {
       refetch();
       toast({
         title: "Foto atualizada",
-        description: "Sua foto de perfil foi atualizada com sucesso"
+        description: "Your profile photo was updated"
       });
     } catch (error) {
       console.error('Error uploading avatar:', error);
       toast({
-        title: "Erro ao fazer upload",
+        title: "Upload failed",
         description: "Couldn't update your photo",
         variant: "destructive"
       });
@@ -188,7 +188,7 @@ export const ProfileTab = () => {
 
     if (newPassword.length < 8) {
       toast({
-        title: "Senha muito curta",
+        title: "Password is too short",
         description: "The password must be at least 8 characters.",
         variant: "destructive"
       });
@@ -225,14 +225,14 @@ export const ProfileTab = () => {
       setConfirmPassword('');
 
       toast({
-        title: "Senha alterada com sucesso!",
+        title: "Password changed successfully!",
         description: "Sua nova senha já está ativa.",
       });
     } catch (error: unknown) {
       console.error('Error changing password:', error);
       const errorMessage = error instanceof Error ? error.message : "Tente novamente mais tarde.";
       toast({
-        title: "Erro ao alterar senha",
+        title: "Could not change password",
         description: errorMessage,
         variant: "destructive"
       });
@@ -317,16 +317,16 @@ export const ProfileTab = () => {
           <div className="grid gap-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Nome Completo</Label>
+                <Label htmlFor="name">Full name</Label>
                 <Input
                   id="name"
                   defaultValue={profile?.full_name || ''}
-                  placeholder="Seu nome completo"
+                  placeholder="Your full name"
                   disabled={!isEditing}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">E-mail</Label>
+                <Label htmlFor="email">Email</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -357,7 +357,7 @@ export const ProfileTab = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="income">Renda Mensal</Label>
+                <Label htmlFor="income">Monthly income</Label>
                 <div className="relative">
                   <DollarSign className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -376,7 +376,7 @@ export const ProfileTab = () => {
                   <Input
                     id="bank"
                     className="pl-9"
-                    placeholder="Nome do banco"
+                    placeholder="Bank name"
                     disabled={!isEditing}
                   />
                 </div>
@@ -391,7 +391,7 @@ export const ProfileTab = () => {
                   variant="outline"
                   onClick={() => setIsEditing(false)}
                 >
-                  Cancelar
+                  Cancel
                 </Button>
                 <Button className="bg-gradient-primary">
                   Save changes
@@ -410,7 +410,7 @@ export const ProfileTab = () => {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <CardTitle>Contas Vinculadas</CardTitle>
+            <CardTitle>Linked accounts</CardTitle>
             <Badge variant="secondary" className="animate-pulse">
               <Clock className="mr-1 h-3 w-3" />
               Em breve
@@ -445,7 +445,7 @@ export const ProfileTab = () => {
                 <Key className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="font-medium">Senha</p>
+                <p className="font-medium">Password</p>
                 <p className="text-sm text-muted-foreground">
                   Altere sua senha de acesso
                 </p>
@@ -464,7 +464,7 @@ export const ProfileTab = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Key className="h-5 w-5" />
-              Alterar Senha
+              Change password
             </DialogTitle>
             <DialogDescription>
               Enter your new password. It must be at least 8 characters.
@@ -473,21 +473,21 @@ export const ProfileTab = () => {
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="new-password">Nova Senha</Label>
+              <Label htmlFor="new-password">New password</Label>
               <Input
                 id="new-password"
                 type="password"
-                placeholder="Digite sua nova senha"
+                placeholder="Enter your new password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm-password">Confirmar Nova Senha</Label>
+              <Label htmlFor="confirm-password">Confirm new password</Label>
               <Input
                 id="confirm-password"
                 type="password"
-                placeholder="Confirme sua nova senha"
+                placeholder="Confirm your new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
@@ -496,7 +496,7 @@ export const ProfileTab = () => {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowPasswordDialog(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button onClick={handleChangePassword} disabled={isChangingPassword}>
               {isChangingPassword ? (
@@ -505,7 +505,7 @@ export const ProfileTab = () => {
                   Alterando...
                 </>
               ) : (
-                "Alterar Senha"
+                "Change password"
               )}
             </Button>
           </DialogFooter>

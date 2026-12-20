@@ -73,16 +73,16 @@ interface FinancingPayment {
 
 const financingSchema = z.object({
   asset_type: z.enum(["home", "vehicle", "land", "business", "education", "other"]),
-  name: z.string().trim().min(2, "Informe um nome").max(120, "Nome muito longo"),
+  name: z.string().trim().min(2, "Enter a name").max(120, "Name is too long"),
   institution: z.string().trim().max(120, "Institution name is too long").optional(),
-  financed_amount: z.coerce.number().positive("Valor financiado deve ser maior que zero"),
+  financed_amount: z.coerce.number().positive("Financed amount must be greater than zero"),
   down_payment: z.coerce.number().min(0, "Down payment cannot be negative"),
   interest_rate: z.coerce.number().min(0, "Rate cannot be negative").max(100, "Invalid rate"),
-  term_months: z.coerce.number().int().min(1, "Prazo inválido").max(600, "Prazo máximo de 600 meses"),
-  current_installment: z.coerce.number().int().min(1, "Parcela atual inválida"),
-  installment_value: z.coerce.number().positive("Valor da parcela deve ser maior que zero"),
+  term_months: z.coerce.number().int().min(1, "Invalid term").max(600, "Maximum term is 600 months"),
+  current_installment: z.coerce.number().int().min(1, "Invalid current installment"),
+  installment_value: z.coerce.number().positive("Installment amount must be greater than zero"),
   start_date: z.string().min(1, "Enter the start date"),
-  due_day: z.coerce.number().int().min(1, "Dia inválido").max(31, "Dia inválido"),
+  due_day: z.coerce.number().int().min(1, "Invalid day").max(31, "Invalid day"),
   status: z.enum(["active", "paused", "paid_off"]),
   alert_enabled: z.boolean(),
   notes: z.string().trim().max(800, "Notes are too long").optional(),
@@ -118,7 +118,7 @@ const assetOptions = [
 ] as const;
 
 const statusLabels: Record<FinancingStatus, string> = {
-  active: "Ativo",
+  active: "Active",
   paused: "Pausado",
   paid_off: "Quitado",
 };
@@ -259,10 +259,10 @@ export function FinancingControl() {
     onSuccess: (_, financing) => {
       queryClient.invalidateQueries({ queryKey: ["financings"] });
       queryClient.invalidateQueries({ queryKey: ["financing_payments"] });
-      toast({ title: financing.current_installment >= financing.term_months ? "Financiamento quitado" : "Parcela registrada" });
+      toast({ title: financing.current_installment >= financing.term_months ? "Financing paid off" : "Installment recorded" });
     },
     onError: (error: Error) => {
-      toast({ title: "Erro ao registrar pagamento", description: error.message, variant: "destructive" });
+      toast({ title: "Could not record the payment", description: error.message, variant: "destructive" });
     },
   });
 
@@ -314,27 +314,27 @@ export function FinancingControl() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Financiamentos</h2>
+          <h2 className="text-2xl font-bold">Financings</h2>
           <p className="text-muted-foreground">Home, vehicles, land, education and other financed assets.</p>
         </div>
         <Button className="bg-gradient-primary" onClick={() => setIsDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
-          Novo financiamento
+          New financing
         </Button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <SummaryCard icon={<Building2 className="h-5 w-5" />} title="Contratos ativos" value={String(summary.active.length)} subtitle={`${financings.length} no total`} />
-        <SummaryCard icon={<CircleDollarSign className="h-5 w-5" />} title="Parcela mensal" value={money(summary.monthly)} subtitle="Compromisso atual" />
+        <SummaryCard icon={<CircleDollarSign className="h-5 w-5" />} title="Monthly installment" value={money(summary.monthly)} subtitle="Current commitment" />
         <SummaryCard icon={<Receipt className="h-5 w-5" />} title="Saldo estimado" value={money(summary.remaining)} subtitle="A pagar" />
-        <SummaryCard icon={<CheckCircle2 className="h-5 w-5" />} title="Pago estimado" value={money(summary.paid)} subtitle={`de ${money(summary.principal)}`} />
+        <SummaryCard icon={<CheckCircle2 className="h-5 w-5" />} title="Estimated paid" value={money(summary.paid)} subtitle={`de ${money(summary.principal)}`} />
       </div>
 
       {financings.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
             <Home className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="text-lg font-semibold">Nenhum financiamento cadastrado</h3>
+            <h3 className="text-lg font-semibold">No financings added</h3>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Add homes, vehicles or any long-term installment contract to track balance, due dates and payoff.</p>
           </CardContent>
         </Card>
@@ -362,13 +362,13 @@ export function FinancingControl() {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Badge variant={financing.status === "paid_off" ? "secondary" : "default"}>{statusLabels[financing.status]}</Badge>
-                        {financing.alert_enabled && <Badge variant="outline"><Bell className="mr-1 h-3 w-3" />Alertas</Badge>}
+                        {financing.alert_enabled && <Badge variant="outline"><Bell className="mr-1 h-3 w-3" />Alerts</Badge>}
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid gap-3 sm:grid-cols-4">
-                      <Metric label="Parcela" value={money(financing.installment_value)} />
+                      <Metric label="Installment" value={money(financing.installment_value)} />
                       <Metric label="Atual" value={`${financing.current_installment}/${financing.term_months}`} />
                       <Metric label="Financiado" value={money(financing.financed_amount)} />
                       <Metric label="Taxa a.a." value={`${Number(financing.interest_rate).toFixed(2)}%`} />
@@ -387,7 +387,7 @@ export function FinancingControl() {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => setSelectedId(financing.id)}>History</Button>
-                        <Button variant="outline" size="sm" onClick={() => openEdit(financing)}><Pencil className="mr-2 h-4 w-4" />Editar</Button>
+                        <Button variant="outline" size="sm" onClick={() => openEdit(financing)}><Pencil className="mr-2 h-4 w-4" />Edit</Button>
                         {financing.status !== "paid_off" && (
                           <Button size="sm" onClick={() => payMutation.mutate(financing)} disabled={payMutation.isPending}>
                             <CheckCircle2 className="mr-2 h-4 w-4" />Pagar parcela
@@ -409,7 +409,7 @@ export function FinancingControl() {
             </CardHeader>
             <CardContent className="space-y-3">
               {!selectedFinancing || payments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhum pagamento registrado ainda.</p>
+                <p className="text-sm text-muted-foreground">No payments recorded yet.</p>
               ) : (
                 payments.map((payment) => (
                   <div key={payment.id} className="rounded-md p-3 bg-secondary/60">
@@ -417,7 +417,7 @@ export function FinancingControl() {
                       <span className="font-medium">Parcela {payment.installment_number}</span>
                       <span className="text-sm font-semibold">{money(payment.amount_paid)}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground">Pago em {format(parseISO(payment.paid_at), "dd/MM/yyyy")}</p>
+                    <p className="text-xs text-muted-foreground">Paid on {format(parseISO(payment.paid_at), "dd/MM/yyyy")}</p>
                     <p className="mt-1 text-xs text-muted-foreground">Saldo estimado: {money(payment.remaining_balance)}</p>
                   </div>
                 ))
@@ -430,8 +430,8 @@ export function FinancingControl() {
       <Dialog open={isDialogOpen} onOpenChange={(open) => (open ? setIsDialogOpen(true) : closeDialog())}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editing ? "Editar financiamento" : "Novo financiamento"}</DialogTitle>
-            <DialogDescription>Preencha os dados do contrato para acompanhar parcelas, saldo e vencimentos.</DialogDescription>
+            <DialogTitle>{editing ? "Edit financing" : "New financing"}</DialogTitle>
+            <DialogDescription>Fill in the contract details to track installments, balance, and due dates.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2 sm:grid-cols-2">
             <div className="space-y-2">
@@ -442,7 +442,7 @@ export function FinancingControl() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Nome do bem</Label>
+              <Label>Asset name</Label>
               <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Casa, carro, terreno..." maxLength={120} />
             </div>
             <div className="space-y-2">
@@ -450,7 +450,7 @@ export function FinancingControl() {
               <Input value={formData.institution} onChange={(e) => setFormData({ ...formData, institution: e.target.value })} maxLength={120} />
             </div>
             <div className="space-y-2">
-              <Label>Valor financiado</Label>
+              <Label>Financed amount</Label>
               <Input type="number" min="0" step="0.01" value={formData.financed_amount} onChange={(e) => setFormData({ ...formData, financed_amount: e.target.value })} />
             </div>
             <div className="space-y-2">
@@ -462,15 +462,15 @@ export function FinancingControl() {
               <Input type="number" min="0" max="100" step="0.01" value={formData.interest_rate} onChange={(e) => setFormData({ ...formData, interest_rate: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label>Prazo (meses)</Label>
+              <Label>Term (months)</Label>
               <Input type="number" min="1" max="600" value={formData.term_months} onChange={(e) => setFormData({ ...formData, term_months: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label>Parcela atual</Label>
+              <Label>Current installment</Label>
               <Input type="number" min="1" value={formData.current_installment} onChange={(e) => setFormData({ ...formData, current_installment: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label>Valor da parcela</Label>
+              <Label>Installment amount</Label>
               <Input type="number" min="0" step="0.01" value={formData.installment_value} onChange={(e) => setFormData({ ...formData, installment_value: e.target.value })} />
             </div>
             <div className="space-y-2">
@@ -478,7 +478,7 @@ export function FinancingControl() {
               <DateInput value={formData.start_date} onChange={(e) => setFormData({ ...formData, start_date: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label>Dia de vencimento</Label>
+              <Label>Due day</Label>
               <Input type="number" min="1" max="31" value={formData.due_day} onChange={(e) => setFormData({ ...formData, due_day: e.target.value })} />
             </div>
             <div className="space-y-2">
@@ -486,7 +486,7 @@ export function FinancingControl() {
               <Select value={formData.status} onValueChange={(value: FinancingStatus) => setFormData({ ...formData, status: value })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Ativo</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="paused">Pausado</SelectItem>
                   <SelectItem value="paid_off">Quitado</SelectItem>
                 </SelectContent>
@@ -494,7 +494,7 @@ export function FinancingControl() {
             </div>
             <div className="flex items-center justify-between rounded-md p-3 sm:col-span-2 bg-secondary/60">
               <div>
-                <Label>Alertas de vencimento</Label>
+                <Label>Due-date alerts</Label>
                 <p className="text-sm text-muted-foreground">Usar este financiamento nos lembretes financeiros.</p>
               </div>
               <Switch checked={formData.alert_enabled} onCheckedChange={(checked) => setFormData({ ...formData, alert_enabled: checked })} />
@@ -505,8 +505,8 @@ export function FinancingControl() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeDialog}>Cancelar</Button>
-            <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>{saveMutation.isPending ? "Salvando..." : "Salvar"}</Button>
+            <Button variant="outline" onClick={closeDialog}>Cancel</Button>
+            <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving..." : "Save"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -514,12 +514,12 @@ export function FinancingControl() {
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir financiamento?</AlertDialogTitle>
+            <AlertDialogTitle>Delete financing?</AlertDialogTitle>
             <AlertDialogDescription>This also deletes the payment history for this financing.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}>Excluir</AlertDialogAction>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

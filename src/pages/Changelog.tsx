@@ -14,7 +14,7 @@ const typeConfig = {
     className: "bg-primary/10 text-primary border-primary/20",
   },
   fix: {
-    label: "Correção",
+    label: "Fix",
     icon: Bug,
     className: "bg-destructive/10 text-destructive border-destructive/20",
   },
@@ -56,7 +56,7 @@ const Changelog = () => {
                 </span>
               </h1>
               <p className="text-xl text-muted-foreground">
-                Acompanhe todas as atualizações e melhorias do sistema
+                Follow every update and improvement to the system
               </p>
             </div>
 
@@ -112,7 +112,7 @@ const Changelog = () => {
               </div>
             ) : (
               <div className="text-center py-20 text-muted-foreground">
-                Nenhuma atualização disponível ainda.
+                No updates yet.
               </div>
             )}
           </div>
@@ -121,7 +121,7 @@ const Changelog = () => {
         {/* Footer */}
         <footer className="border-t border-border py-12">
           <div className="container mx-auto px-4 text-center text-muted-foreground">
-            <p>© 2025 +Ctrl. Todos os direitos reservados.</p>
+            <p>© 2025 +Ctrl. All rights reserved.</p>
           </div>
         </footer>
       </div>

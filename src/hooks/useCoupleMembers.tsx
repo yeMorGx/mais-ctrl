@@ -17,4 +17,4 @@ export const useCoupleMembers = (ownerId?: string, partnerId?: string | null) =>
 };
 
 export const memberFirstName = (m?: CoupleMember | null) =>
-  m?.full_name?.split(" ")[0] || "Membro";
+  m?.full_name?.split(" ")[0] || "Member";

@@ -25,7 +25,7 @@ export const useStatement = (enabled = true) => {
     },
   });
 
-  /** Quais hashes já existem (para mostrar quantas linhas são novas antes de confirmar). */
+  /** Which hashes already exist (to show how many rows are new before confirming). */
   const existingHashes = async (hashes: string[]) => {
     const found = new Set<string>();
     for (let i = 0; i < hashes.length; i += 200) {
@@ -57,15 +57,15 @@ export const useStatement = (enabled = true) => {
 };
 
 /**
- * Média de gasto dos últimos meses fechados do extrato importado (só saídas, sem transferências entre contas próprias
- * que a pessoa categorizou como "Transferências"). null se houver menos de 1 mês completo.
+ * Average spending over the last closed months of the imported statement (money out only, without transfers between your own accounts
+ * that the person categorized as "Transfers"). null if there is less than 1 full month.
  */
 export const averageMonthlySpend = (items: { posted_on: string; amount: number; category: string }[]) => {
   const now = monthKey(new Date().toISOString());
   const byMonth = new Map<string, number>();
   for (const t of items) {
     const m = monthKey(t.posted_on);
-    if (m >= now || t.amount >= 0 || t.category === "Transferências") continue;
+    if (m >= now || t.amount >= 0 || t.category === "Transfers") continue;
     byMonth.set(m, (byMonth.get(m) || 0) - t.amount);
   }
   const last = [...byMonth.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 3);

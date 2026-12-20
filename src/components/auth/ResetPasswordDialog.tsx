@@ -30,7 +30,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
   const reset = () => { setStep("email"); setCode(""); setPass(""); setConfirm(""); };
 
   const sendCode = async () => {
-    if (!email) return toast.error("Digite seu e-mail");
+    if (!email) return toast.error("Enter your email");
     setLoading(true);
     try {
       const { error } = await supabase.functions.invoke("send-reset-code", { body: { email } });
@@ -46,13 +46,13 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
   };
 
   const save = async () => {
-    if (passwordStrength(pass).strength < 80) return toast.error("A senha ainda está fraca");
+    if (passwordStrength(pass).strength < 80) return toast.error("Password is still too weak");
     if (pass !== confirm) return toast.error("Passwords don't match");
     setLoading(true);
     try {
       const { error } = await supabase.functions.invoke("verify-reset-code", { body: { email, code, newPassword: pass } });
       if (error) throw error;
-      toast.success("Senha trocada. Já pode entrar.");
+      toast.success("Password changed. You can log in now.");
       reset();
       onOpenChange(false);
     } catch (e) {
@@ -81,8 +81,8 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
         <div className="mt-4 space-y-5">
           {step === "email" && (
             <>
-              <Field label="E-mail" htmlFor="reset-email">
-                <TextInput id="reset-email" type="email" autoComplete="email" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Field label="Email" htmlFor="reset-email">
+                <TextInput id="reset-email" type="email" autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
               <PrimaryButton onClick={sendCode} disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}Send code</PrimaryButton>
             </>
@@ -99,7 +99,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
                   </InputOTPGroup>
                 </InputOTP>
               </div>
-              <PrimaryButton onClick={() => setStep("password")} disabled={code.length !== 4}>Continuar</PrimaryButton>
+              <PrimaryButton onClick={() => setStep("password")} disabled={code.length !== 4}>Continue</PrimaryButton>
               <div className="flex justify-between">
                 <TextButton onClick={() => setStep("email")}>Trocar e-mail</TextButton>
                 <TextButton onClick={sendCode} disabled={loading}>Resend code</TextButton>
@@ -109,7 +109,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
 
           {step === "password" && (
             <>
-              <Field label="Nova senha" htmlFor="new-password" hint={pass && <StrengthHint value={pass} />}>
+              <Field label="New password" htmlFor="new-password" hint={pass && <StrengthHint value={pass} />}>
                 <PasswordInput id="new-password" autoComplete="new-password" placeholder="At least 8 characters" value={pass} onChange={(e) => setPass(e.target.value)} />
               </Field>
               <Field label="Repita a nova senha" htmlFor="confirm-new-password"

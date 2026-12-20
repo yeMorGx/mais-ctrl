@@ -54,10 +54,10 @@ export const EditUserForm = ({ user, onSuccess, isOwner }: EditUserFormProps) =>
         );
 
         if (emailError || emailData?.error) {
-          console.error("Erro ao atualizar email:", emailError || emailData?.error);
+          console.error("Could not update email:", emailError || emailData?.error);
           toast({
-            title: "Atenção",
-            description: "O perfil foi atualizado mas o email pode precisar de confirmação.",
+            title: "Heads up",
+            description: "The profile was updated, but the email may need to be confirmed.",
           });
         }
       }
@@ -76,29 +76,29 @@ export const EditUserForm = ({ user, onSuccess, isOwner }: EditUserFormProps) =>
         );
 
         if (passwordError || passwordData?.error) {
-          console.error("Erro ao atualizar senha:", passwordError || passwordData?.error);
+          console.error("Could not update password:", passwordError || passwordData?.error);
           toast({
-            title: "Erro ao atualizar senha",
-            description: passwordError?.message || passwordData?.error || "Erro desconhecido",
+            title: "Could not update password",
+            description: passwordError?.message || passwordData?.error || "Unknown error",
             variant: "destructive",
           });
         } else {
           toast({
-            title: "Senha atualizada",
-            description: "A senha do usuário foi alterada com sucesso.",
+            title: "Password updated",
+            description: "The user's password was changed successfully.",
           });
         }
       }
 
       toast({
-        title: "Usuário atualizado!",
-        description: "As informações foram salvas com sucesso.",
+        title: "User updated!",
+        description: "The details were saved successfully.",
       });
 
       onSuccess();
     } catch (error: any) {
       toast({
-        title: "Erro ao atualizar",
+        title: "Could not update",
         description: error.message,
         variant: "destructive",
       });
@@ -110,17 +110,17 @@ export const EditUserForm = ({ user, onSuccess, isOwner }: EditUserFormProps) =>
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Editar Informações</CardTitle>
+        <CardTitle className="text-base">Edit details</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Nome Completo</Label>
+            <Label htmlFor="fullName">Full name</Label>
             <Input
               id="fullName"
               value={formData.fullName}
               onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-              placeholder="Nome do usuário"
+              placeholder="User name"
             />
           </div>
 
@@ -131,27 +131,27 @@ export const EditUserForm = ({ user, onSuccess, isOwner }: EditUserFormProps) =>
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="email@exemplo.com"
+              placeholder="email@example.com"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="newPassword">Nova Senha (opcional)</Label>
+            <Label htmlFor="newPassword">New password (optional)</Label>
             <Input
               id="newPassword"
               type="password"
               value={formData.newPassword}
               onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
-              placeholder="Deixe vazio para não alterar"
+              placeholder="Leave empty to keep it unchanged"
             />
             <p className="text-xs text-muted-foreground">
-              Mínimo de 6 caracteres. Deixe em branco para não alterar a senha.
+              At least 6 characters. Leave blank to keep the password unchanged.
             </p>
           </div>
 
           <Button type="submit" disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Salvar Alterações
+            Save changes
           </Button>
         </form>
       </CardContent>

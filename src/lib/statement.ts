@@ -1,39 +1,39 @@
-// Importação de extrato bancário (OFX e CSV). Tudo roda no navegador: o arquivo não sobe para lugar nenhum,
-// só as linhas confirmadas pela pessoa são salvas.
+// Bank statement import (OFX and CSV). Everything runs in the browser: the file is not uploaded anywhere,
+// only the rows the person confirms are saved.
 
 export type StatementRow = {
   posted_on: string;            // AAAA-MM-DD
   description: string;
-  amount: number;               // negativo = saída, positivo = entrada
+  amount: number;               // negative = money out, positive = money in
   fitid: string | null;         // id do banco (OFX), quando existe
   category: string;
-  hash: string;                 // identifica a linha para não importar duas vezes
+  hash: string;                 // identifies the row so it is not imported twice
 };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-/** Categorias por palavra-chave. Simples de propósito: a pessoa vê e a gente não inventa o que não sabe. */
+/** Categories by keyword. Kept simple on purpose: the person sees it, and we don't invent what we don't know. */
 const RULES: [string, RegExp][] = [
-  ["Alimentação", /ifood|rappi|restaurante|lanchonete|padaria|mercado|supermerc|atacad|hortifruti|acougue|pizzaria|burger|mc ?donald|starbucks/],
-  ["Transporte", /uber|99 ?app|99pop|cabify|posto|combustivel|shell|ipiranga|estaciona|pedagio|sem parar|metro|onibus|bilhete unico/],
-  ["Assinaturas", /netflix|spotify|disney|hbo|max\b|prime video|amazon prime|youtube|apple\.com|google one|icloud|crunchyroll|deezer|chatgpt|openai|claude|canva|notion|adobe|microsoft 365|globoplay|paramount/],
-  ["Moradia", /aluguel|condominio|iptu|luz|energia|enel|cemig|copel|agua|sabesp|gas\b|internet|vivo|claro|tim\b|oi\b|net\b/],
-  ["Saúde", /farmacia|drogaria|droga ?raia|drogasil|pague menos|hospital|clinica|laboratorio|plano de saude|unimed|amil|dentista/],
-  ["Educação", /escola|faculdade|universidade|curso|udemy|alura|coursera|duolingo|livraria/],
-  ["Lazer", /cinema|ingresso|steam|playstation|xbox|nintendo|show|teatro|viagem|hotel|airbnb|booking|latam|gol\b|azul\b/],
-  ["Compras", /amazon|mercado ?livre|shopee|magalu|magazine|americanas|shein|aliexpress|renner|c&a|zara|netshoes/],
-  ["Impostos e taxas", /iof|tarifa|anuidade|juros|multa|imposto|darf|receita federal/],
-  ["Renda", /salario|pagamento de salario|folha|proventos|rendimento|dividendo|pro-?labore|reembolso/],
-  ["Transferências", /pix|ted|doc\b|transferencia|transf\b/],
+  ["Food", /ifood|rappi|restaurante|lanchonete|padaria|mercado|supermerc|atacad|hortifruti|acougue|pizzaria|burger|mc ?donald|starbucks/],
+  ["Transport", /uber|99 ?app|99pop|cabify|posto|combustivel|shell|ipiranga|estaciona|pedagio|sem parar|metro|onibus|bilhete unico/],
+  ["Subscriptions", /netflix|spotify|disney|hbo|max\b|prime video|amazon prime|youtube|apple\.com|google one|icloud|crunchyroll|deezer|chatgpt|openai|claude|canva|notion|adobe|microsoft 365|globoplay|paramount/],
+  ["Housing", /aluguel|condominio|iptu|luz|energia|enel|cemig|copel|agua|sabesp|gas\b|internet|vivo|claro|tim\b|oi\b|net\b/],
+  ["Health", /farmacia|drogaria|droga ?raia|drogasil|pague menos|hospital|clinica|laboratorio|plano de saude|unimed|amil|dentista/],
+  ["Education", /escola|faculdade|universidade|curso|udemy|alura|coursera|duolingo|livraria/],
+  ["Entertainment", /cinema|ingresso|steam|playstation|xbox|nintendo|show|teatro|viagem|hotel|airbnb|booking|latam|gol\b|azul\b/],
+  ["Shopping", /amazon|mercado ?livre|shopee|magalu|magazine|americanas|shein|aliexpress|renner|c&a|zara|netshoes/],
+  ["Taxes and fees", /iof|tarifa|anuidade|juros|multa|imposto|darf|receita federal/],
+  ["Income", /salario|pagamento de salario|folha|proventos|rendimento|dividendo|pro-?labore|reembolso/],
+  ["Transfers", /pix|ted|doc\b|transferencia|transf\b/],
 ];
-export const CATEGORIES = [...RULES.map((r) => r[0]), "Outros"];
+export const CATEGORIES = [...RULES.map((r) => r[0]), "Other"];
 export const categorize = (description: string, amount: number) => {
   const d = norm(description);
-  for (const [cat, re] of RULES) if (re.test(d)) return amount > 0 && cat !== "Renda" && cat !== "Transferências" ? "Entradas" : cat;
-  return amount > 0 ? "Entradas" : "Outros";
+  for (const [cat, re] of RULES) if (re.test(d)) return amount > 0 && cat !== "Income" && cat !== "Transfers" ? "Money in" : cat;
+  return amount > 0 ? "Money in" : "Other";
 };
 
-/** Hash estável (FNV-1a) de data + valor + descrição normalizada. */
+/** Stable hash (FNV-1a) of date + amount + normalized description. */
 const hashOf = (parts: (string | number)[]) => {
   let h = 0x811c9dc5;
   for (const ch of parts.join("|")) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -43,7 +43,7 @@ const hashOf = (parts: (string | number)[]) => {
 const finish = (posted_on: string, description: string, amount: number, fitid: string | null, seen: Map<string, number>): StatementRow => {
   const clean = description.replace(/\s+/g, " ").trim();
   const base = hashOf([posted_on, amount.toFixed(2), norm(clean), fitid ?? ""]);
-  // Duas compras iguais no mesmo dia são lançamentos diferentes: ganham um número de ordem.
+  // Two identical purchases on the same day are different transactions: they get a sequence number.
   const n = (seen.get(base) ?? 0) + 1;
   seen.set(base, n);
   return { posted_on, description: clean, amount, fitid, category: categorize(clean, amount), hash: n === 1 ? base : `${base}-${n}` };
@@ -75,7 +75,7 @@ export const parseOFX = (text: string): { rows: StatementRow[]; account: string 
     const date = ofxDate(tag(body, "DTPOSTED"));
     const amount = ofxNumber(tag(body, "TRNAMT"));
     if (!date || amount == null) continue;
-    const desc = tag(body, "MEMO") || tag(body, "NAME") || "Sem descrição";
+    const desc = tag(body, "MEMO") || tag(body, "NAME") || "No description";
     rows.push(finish(date, desc.replace(/&amp;/g, "&"), amount, tag(body, "FITID") || null, seen));
   }
   const acct = tag(text, "ACCTID");
@@ -122,10 +122,10 @@ const csvDate = (s: string) => {
 
 export const parseCSV = (text: string): { rows: StatementRow[]; problem?: string } => {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) return { rows: [], problem: "O arquivo está vazio ou só tem uma linha." };
+  if (lines.length < 2) return { rows: [], problem: "The file is empty or has only one line." };
   const sep = [";", ",", "\t"].map((s) => [s, (lines[0].match(new RegExp(s === "\t" ? "\t" : `\\${s}`, "g")) || []).length] as const).sort((a, b) => b[1] - a[1])[0][0];
 
-  // Acha a linha de cabeçalho (alguns bancos põem texto antes) e as colunas pelo nome.
+  // Finds the header row (some banks put text above it) and the columns by name.
   let hi = lines.findIndex((l) => { const c = splitCSV(l, sep).map(norm); return c.some((x) => /data/.test(x)) && c.some((x) => /valor|credito|debito|entrada|saida/.test(x)); });
   const hasHeader = hi >= 0;
   if (!hasHeader) hi = -1;
@@ -138,7 +138,7 @@ export const parseCSV = (text: string): { rows: StatementRow[]; problem?: string
   const iCred = hasHeader ? find(/credito|entrada/) : -1;
   const iDeb = hasHeader ? find(/debito|saida/) : -1;
   if (iDate < 0 || (iAmt < 0 && iCred < 0 && iDeb < 0)) {
-    return { rows: [], problem: "Não achei as colunas de data e valor. O arquivo precisa ter uma coluna de data e uma de valor (ou crédito e débito)." };
+    return { rows: [], problem: "Could not find the date and amount columns. The file needs a date column and an amount column (or credit and debit)." };
   }
   if (iDesc < 0) iDesc = head.findIndex((_, k) => k !== iDate && k !== iAmt && k !== iCred && k !== iDeb);
 
@@ -155,16 +155,16 @@ export const parseCSV = (text: string): { rows: StatementRow[]; problem?: string
       amount = cr !== 0 || de !== 0 ? Math.abs(cr) - Math.abs(de) : null;
     }
     if (amount == null || amount === 0) continue;
-    rows.push(finish(date, c[iDesc] || "Sem descrição", amount, null, seen));
+    rows.push(finish(date, c[iDesc] || "No description", amount, null, seen));
   }
-  return { rows, problem: rows.length ? undefined : "Não encontrei lançamentos válidos nesse arquivo." };
+  return { rows, problem: rows.length ? undefined : "No valid transactions found in this file." };
 };
 
-/** Lê o arquivo pelo formato. */
+/** Reads the file by its format. */
 export const parseStatement = (name: string, text: string): { rows: StatementRow[]; account: string | null; problem?: string } => {
   if (/\.ofx$|\.qfx$/i.test(name) || /<OFX>|OFXHEADER/i.test(text.slice(0, 600))) {
     const r = parseOFX(text);
-    return { ...r, problem: r.rows.length ? undefined : "Não encontrei lançamentos nesse arquivo OFX." };
+    return { ...r, problem: r.rows.length ? undefined : "No transactions found in this OFX file." };
   }
   const r = parseCSV(text);
   return { rows: r.rows, account: null, problem: r.problem };
@@ -184,7 +184,7 @@ export const summarizeMonth = (rows: { amount: number; category: string }[]) => 
   };
 };
 
-/** Descrições que se repetem em 3+ meses com valor parecido: candidatas a assinatura. */
+/** Descriptions that repeat over 3+ months with a similar amount: likely subscriptions. */
 export const recurring = (rows: { posted_on: string; description: string; amount: number }[]) => {
   const groups = new Map<string, { desc: string; months: Set<string>; amounts: number[] }>();
   for (const r of rows) {

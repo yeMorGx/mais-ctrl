@@ -171,7 +171,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                 className="w-full"
                 onClick={() => onOpenChange(false)}
               >
-                Ver planos
+                See plans
               </Button>
             </Link>
           </div>

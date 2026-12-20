@@ -113,7 +113,7 @@ export const AdminUsers = () => {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { variant: "default" | "secondary" | "destructive", text: string }> = {
-      active: { variant: "default", text: "Ativo" },
+      active: { variant: "default", text: "Active" },
       cancelled: { variant: "secondary", text: "Cancelado" },
       expired: { variant: "destructive", text: "Expirado" },
     };
@@ -131,7 +131,7 @@ export const AdminUsers = () => {
         </Badge>
       );
     }
-    if (plan === "basic") return <Badge variant="secondary">Básico</Badge>;
+    if (plan === "basic") return <Badge variant="secondary">Basic</Badge>;
     return <Badge variant="outline">Free</Badge>;
   };
 
@@ -157,14 +157,14 @@ export const AdminUsers = () => {
       if (error) throw error;
 
       toast({
-        title: "Usuário excluído",
+        title: "User deleted",
         description: `${userToDelete.full_name || userToDelete.email} foi removido do sistema.`,
       });
 
       refetch();
     } catch (error: any) {
       toast({
-        title: "Erro ao excluir",
+        title: "Could not delete",
         description: error.message,
         variant: "destructive",
       });
@@ -176,7 +176,7 @@ export const AdminUsers = () => {
 
   const exportToCSV = () => {
     const csv = [
-      ["Nome", "Email", "Plano", "Status", "Data de Cadastro"],
+      ["Name", "Email", "Plan", "Status", "Sign-up date"],
       ...filteredUsers.map(u => [
         u.full_name || "",
         u.email || "",
@@ -200,13 +200,13 @@ export const AdminUsers = () => {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-3">
-            <CardDescription>Total de Usuários</CardDescription>
+            <CardDescription>Total users</CardDescription>
             <CardTitle className="text-3xl">{users.length}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-3">
-            <CardDescription>Usuários Premium</CardDescription>
+            <CardDescription>Premium users</CardDescription>
             <CardTitle className="text-3xl">
               {users.filter(u => u.subscription?.plan === "premium").length}
             </CardTitle>
@@ -214,7 +214,7 @@ export const AdminUsers = () => {
         </Card>
         <Card>
           <CardHeader className="pb-3">
-            <CardDescription>Novos (30 dias)</CardDescription>
+            <CardDescription>New (30 days)</CardDescription>
             <CardTitle className="text-3xl">
               {users.filter(u => {
                 const thirtyDaysAgo = new Date();
@@ -239,9 +239,9 @@ export const AdminUsers = () => {
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <CardTitle>Gerenciamento de Usuários</CardTitle>
+              <CardTitle>User management</CardTitle>
               <CardDescription>
-                Visualize, edite e gerencie todos os usuários do sistema
+                View, edit, and manage all system users
               </CardDescription>
             </div>
             <div className="flex gap-2">
@@ -251,7 +251,7 @@ export const AdminUsers = () => {
               </Button>
               <Button onClick={() => setShowAddUser(true)} size="sm">
                 <UserPlus className="h-4 w-4 mr-2" />
-                Adicionar Usuário
+                Add user
               </Button>
             </div>
           </div>
@@ -262,7 +262,7 @@ export const AdminUsers = () => {
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por nome ou email..."
+                placeholder="Search by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9"
@@ -271,10 +271,10 @@ export const AdminUsers = () => {
             <Select value={filterPlan} onValueChange={setFilterPlan}>
               <SelectTrigger className="w-full md:w-[180px]">
                 <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filtrar por plano" />
+                <SelectValue placeholder="Filter by plan" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Planos</SelectItem>
+                <SelectItem value="all">All plans</SelectItem>
                 <SelectItem value="free">Free</SelectItem>
                 <SelectItem value="premium">Premium</SelectItem>
               </SelectContent>
@@ -282,11 +282,11 @@ export const AdminUsers = () => {
             <Select value={filterStatus} onValueChange={setFilterStatus}>
               <SelectTrigger className="w-full md:w-[180px]">
                 <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filtrar por status" />
+                <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Status</SelectItem>
-                <SelectItem value="active">Ativo</SelectItem>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="cancelled">Cancelado</SelectItem>
                 <SelectItem value="expired">Expirado</SelectItem>
               </SelectContent>
@@ -298,25 +298,25 @@ export const AdminUsers = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Usuário</TableHead>
+                  <TableHead>User</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Plano</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Cadastro</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-8">
-                      Carregando usuários...
+                      Loading users...
                     </TableCell>
                   </TableRow>
                 ) : filteredUsers.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                      Nenhum usuário encontrado
+                      No users found
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -332,7 +332,7 @@ export const AdminUsers = () => {
                           </Avatar>
                           <div>
                             <div className="flex items-center gap-2">
-                              <p className="font-medium">{user.full_name || "Sem nome"}</p>
+                              <p className="font-medium">{user.full_name || "No name"}</p>
                               {user.roles && user.roles.length > 0 && (
                                 <div className="flex gap-1">
                                   {user.roles.map((role: string) => (
@@ -362,13 +362,13 @@ export const AdminUsers = () => {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={() => handleViewDetails(user)}>
                               Ver Detalhes
                             </DropdownMenuItem>
                             <DropdownMenuItem>
-                              Editar Usuário
+                              Edit user
                             </DropdownMenuItem>
                             <DropdownMenuItem>
                               Gerenciar Assinatura
@@ -378,7 +378,7 @@ export const AdminUsers = () => {
                               className="text-destructive"
                               onClick={() => handleDeleteClick(user)}
                             >
-                              Excluir Usuário
+                              Delete user
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -411,17 +411,17 @@ export const AdminUsers = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
             <AlertDialogDescription>
-              Você está prestes a excluir o usuário <strong>{userToDelete?.full_name || userToDelete?.email}</strong>.
-              Esta ação não pode ser desfeita e removerá permanentemente todos os dados do usuário.
+              You are about to delete the user <strong>{userToDelete?.full_name || userToDelete?.email}</strong>.
+              This action cannot be undone and will permanently remove all of the user's data.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Excluir Usuário
+              Delete user
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

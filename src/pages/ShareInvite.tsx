@@ -36,8 +36,8 @@ export default function ShareInvite() {
 
     if (error || !sub) {
       toast({
-        title: "Erro",
-        description: "Assinatura não encontrada",
+        title: "Error",
+        description: "Subscription not found",
         variant: "destructive"
       });
       return;
@@ -56,8 +56,8 @@ export default function ShareInvite() {
   const handleJoin = async () => {
     if (!user) {
       toast({
-        title: "Faça login",
-        description: "Você precisa estar logado para participar",
+        title: "Please log in",
+        description: "You need to be logged in to join",
         variant: "destructive"
       });
       navigate(`/auth?redirect=${encodeURIComponent(`/share/invite/${subscriptionId}`)}`);
@@ -66,19 +66,19 @@ export default function ShareInvite() {
 
     if (!name.trim()) {
       toast({
-        title: "Nome obrigatório",
-        description: "Digite seu nome para continuar",
+        title: "Name required",
+        description: "Enter your name to continue",
         variant: "destructive"
       });
       return;
     }
 
-    // Verificar se já está participando
+    // Check whether the user already joined
     const alreadyJoined = partners.some(p => p.user_id === user.id);
     if (alreadyJoined) {
       toast({
-        title: "Já participa",
-        description: "Você já está nesta assinatura compartilhada",
+        title: "Already joined",
+        description: "You already share this subscription",
         variant: "destructive"
       });
       navigate('/dashboard?tab=share');
@@ -88,11 +88,11 @@ export default function ShareInvite() {
     setJoining(true);
 
     try {
-      // Calcular novo valor dividido
+      // Calculate the new split amount
       const totalPartners = partners.length + 1;
       const newValue = (parseFloat(subscription.total_value) / totalPartners).toFixed(2);
 
-      // Adicionar novo parceiro
+      // Add the new participant
       const { error: insertError } = await supabase
         .from('shared_subscription_partners')
         .insert({
@@ -116,13 +116,13 @@ export default function ShareInvite() {
 
       toast({
         title: "Bem-vindo!",
-        description: `Você entrou em ${subscription.name}. Seu valor: R$ ${newValue}`
+        description: `You joined ${subscription.name}. Your share: R$ ${newValue}`
       });
 
       navigate('/dashboard?tab=share');
     } catch (error: any) {
       toast({
-        title: "Erro ao entrar",
+        title: "Could not join",
         description: error.message,
         variant: "destructive"
       });
@@ -134,7 +134,7 @@ export default function ShareInvite() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Carregando...</p>
+        <p className="text-muted-foreground">Loading...</p>
       </div>
     );
   }
@@ -144,8 +144,8 @@ export default function ShareInvite() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="max-w-md">
           <CardHeader>
-            <CardTitle>Assinatura não encontrada</CardTitle>
-            <CardDescription>O link pode estar inválido ou expirado</CardDescription>
+            <CardTitle>Subscription not found</CardTitle>
+            <CardDescription>The link may be invalid or expired</CardDescription>
           </CardHeader>
         </Card>
       </div>
@@ -171,7 +171,7 @@ export default function ShareInvite() {
               <div className="mx-auto w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mb-4">
                 <Share2 className="h-8 w-8 text-white" />
               </div>
-              <CardTitle className="text-2xl">Você foi convidado!</CardTitle>
+              <CardTitle className="text-2xl">You've been invited!</CardTitle>
               <CardDescription className="text-base">
                 Participe e economize dividindo custos
               </CardDescription>
@@ -180,17 +180,17 @@ export default function ShareInvite() {
             <CardContent className="space-y-6">
               <div className="bg-muted/50 rounded-lg p-6 space-y-4">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Assinatura</p>
+                  <p className="text-sm text-muted-foreground mb-1">Subscription</p>
                   <p className="text-xl font-semibold">{subscription.name}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Valor Total</p>
+                    <p className="text-sm text-muted-foreground mb-1">Total amount</p>
                     <p className="text-lg font-semibold">R$ {parseFloat(subscription.total_value).toFixed(2)}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Seu Valor</p>
+                    <p className="text-sm text-muted-foreground mb-1">Your share</p>
                     <p className="text-lg font-semibold text-primary">R$ {valuePerPerson}</p>
                   </div>
                 </div>
@@ -214,10 +214,10 @@ export default function ShareInvite() {
               {user ? (
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Seu Nome</Label>
+                    <Label htmlFor="name">Your name</Label>
                     <Input
                       id="name"
-                      placeholder="Como você quer aparecer"
+                      placeholder="How you want to appear"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                     />
@@ -229,7 +229,7 @@ export default function ShareInvite() {
                     onClick={handleJoin}
                     disabled={joining}
                   >
-                    {joining ? "Entrando..." : "Entrar e Dividir Custos"}
+                    {joining ? "Joining..." : "Join and split the cost"}
                   </Button>
                 </div>
               ) : (
@@ -238,13 +238,13 @@ export default function ShareInvite() {
                   size="lg"
                   onClick={() => navigate(`/auth?redirect=${encodeURIComponent(`/share/invite/${subscriptionId}`)}`)}
                 >
-                  Fazer Login para Participar
+                  Log in to join
                 </Button>
               )}
 
               <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
                 <p className="text-xs text-muted-foreground">
-                  💡 O valor será dividido igualmente entre todos. Quanto mais pessoas, menor o custo individual!
+                  💡 The cost will be split equally between everyone. The more people, the lower the individual cost!
                 </p>
               </div>
             </CardContent>

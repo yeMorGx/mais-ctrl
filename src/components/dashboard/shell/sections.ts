@@ -18,7 +18,7 @@ export const SECTIONS = {
   subscriptions: { key: "subscriptions", label: "Subscriptions", icon: Repeat, hint: "Services that charge every month or every year." },
   cards: {
     key: "cards", label: "Cards", icon: CreditCard, hint: "Each card's statements and installment purchases.",
-    subs: [{ key: "bills", label: "Faturas" }, { key: "installments", label: "Parcelas" }],
+    subs: [{ key: "bills", label: "Bills" }, { key: "installments", label: "Installments" }],
   },
   bills: {
     key: "bills", label: "Vencimentos", icon: CalendarClock, hint: "Tudo que vence, por data.",
@@ -38,7 +38,7 @@ export const SECTIONS = {
   analysis: { key: "analysis", label: "Analysis", icon: LineChart, hint: "How much each subscription weighs on your month." },
   share: { key: "share", label: "+Share", icon: Share2, hint: "Assinaturas divididas com outras pessoas." },
   account: {
-    key: "account", label: "Conta", icon: UserRound,
+    key: "account", label: "Account", icon: UserRound,
     subs: [{ key: "profile", label: "Profile and plan" }, { key: "settings", label: "Settings" }, { key: "help", label: "Help" }],
   },
   team: { key: "team", label: "Equipe", icon: Users, hint: "Quem tem acesso de admin ou suporte." },

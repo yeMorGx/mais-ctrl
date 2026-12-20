@@ -58,7 +58,7 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
         couple_id: coupleId,
         created_by: user.id,
         name: s.name,
-        category: "Assinatura",
+        category: "Subscription",
         amount: Number(s.value),
         expense_date: s.renewal_date,
         responsible: "both",
@@ -73,7 +73,7 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
       setSelected({});
       onOpenChange(false);
     } catch (e) {
-      toast({ title: "Erro", description: e instanceof Error ? e.message : "", variant: "destructive" });
+      toast({ title: "Error", description: e instanceof Error ? e.message : "", variant: "destructive" });
     } finally { setSaving(false); }
   };
 
@@ -114,7 +114,7 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={importSelected} disabled={saving || count === 0} className="bg-primary text-primary-foreground hover:bg-primary/90">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : `Importar ${count > 0 ? `(${count})` : ""}`}
           </Button>

@@ -133,7 +133,7 @@ export const DashboardHeader = () => {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="font-medium truncate">
-                            {profile?.full_name || "Usuário"}
+                            {profile?.full_name || "User"}
                           </p>
                           {isPremium && (
                             <Badge className="bg-gradient-primary text-primary-foreground text-[10px] px-1.5 py-0">
@@ -236,7 +236,7 @@ export const DashboardHeader = () => {
                       className="cursor-pointer"
                     >
                       <Settings className="h-4 w-4 mr-2" />
-                      Configurações
+                      Settings
                     </DropdownMenuItem>
                     
                     <DropdownMenuItem 
@@ -255,7 +255,7 @@ export const DashboardHeader = () => {
                     className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
                   >
                     <LogOut className="h-4 w-4 mr-2" />
-                    Sair
+                    Log out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

@@ -49,14 +49,14 @@ export const AdminReports = () => {
 
   const exportReport = () => {
     const csv = [
-      ["Relatório de Usuários e Assinaturas"],
-      ["Data", new Date().toLocaleDateString("en-US")],
+      ["Users and subscriptions report"],
+      ["Date", new Date().toLocaleDateString("en-US")],
       [""],
-      ["Métrica", "Valor"],
-      ["Total de Usuários", totalUsers],
-      ["Usuários Premium", premiumUsers],
-      ["Usuários Free", freeUsers],
-      ["Taxa de Conversão", `${conversionRate}%`],
+      ["Metric", "Value"],
+      ["Total users", totalUsers],
+      ["Premium users", premiumUsers],
+      ["Free users", freeUsers],
+      ["Conversion rate", `${conversionRate}%`],
       ["Receita Mensal Estimada", brl(monthlyRevenue)],
     ].map(row => row.join(",")).join("\n");
 
@@ -73,9 +73,9 @@ export const AdminReports = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Relatórios e Análises</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Reports and analytics</h2>
           <p className="text-muted-foreground">
-            Análises detalhadas de performance e métricas
+            Detailed performance and metrics analysis
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -85,15 +85,15 @@ export const AdminReports = () => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="7">Últimos 7 dias</SelectItem>
-              <SelectItem value="30">Últimos 30 dias</SelectItem>
-              <SelectItem value="90">Últimos 90 dias</SelectItem>
-              <SelectItem value="365">Último ano</SelectItem>
+              <SelectItem value="7">Last 7 days</SelectItem>
+              <SelectItem value="30">Last 30 days</SelectItem>
+              <SelectItem value="90">Last 90 days</SelectItem>
+              <SelectItem value="365">Last year</SelectItem>
             </SelectContent>
           </Select>
           <Button onClick={exportReport}>
             <Download className="h-4 w-4 mr-2" />
-            Exportar Relatório
+            Export report
           </Button>
         </div>
       </div>
@@ -103,14 +103,14 @@ export const AdminReports = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total de Usuários
+              Total users
             </CardTitle>
             <Users className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalUsers}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              +12% vs. mês anterior
+              +12% vs. last month
             </p>
           </CardContent>
         </Card>
@@ -118,14 +118,14 @@ export const AdminReports = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Usuários Premium
+              Premium users
             </CardTitle>
             <CreditCard className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{premiumUsers}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              {conversionRate}% de conversão
+              {conversionRate}% conversion
             </p>
           </CardContent>
         </Card>
@@ -150,7 +150,7 @@ export const AdminReports = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Taxa de Conversão
+              Conversion rate
             </CardTitle>
             <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
@@ -166,14 +166,14 @@ export const AdminReports = () => {
       {/* User Distribution */}
       <Card>
         <CardHeader>
-          <CardTitle>Distribuição de Usuários</CardTitle>
+          <CardTitle>User breakdown</CardTitle>
           <CardDescription>Free vs. Premium</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">Usuários Premium</span>
+                <span className="text-sm font-medium">Premium users</span>
                 <span className="text-sm text-muted-foreground">{premiumUsers} ({conversionRate}%)</span>
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">
@@ -185,7 +185,7 @@ export const AdminReports = () => {
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">Usuários Free</span>
+                <span className="text-sm font-medium">Free users</span>
                 <span className="text-sm text-muted-foreground">{freeUsers} ({(100 - parseFloat(conversionRate)).toFixed(1)}%)</span>
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">
@@ -198,7 +198,7 @@ export const AdminReports = () => {
 
             <div className="pt-4 space-y-2 border-t">
               <div className="flex items-center justify-between text-sm">
-                <span>Receita Média por Usuário (ARPU)</span>
+                <span>Average revenue per user (ARPU)</span>
                 <span className="font-semibold">
                   {brl(totalUsers > 0 ? monthlyRevenue / totalUsers : 0)}
                 </span>

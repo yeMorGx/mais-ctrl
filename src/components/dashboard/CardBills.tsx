@@ -124,7 +124,7 @@ export function CardBills() {
       });
       return;
     }
-    toast({ title: editing ? "Fatura atualizada" : "Fatura adicionada" });
+    toast({ title: editing ? "Bill updated" : "Bill added" });
     setOpen(false);
     setForm(emptyForm);
     setEditing(null);
@@ -141,7 +141,7 @@ export function CardBills() {
 
   const remove = async (bill: CardBill) => {
     await (supabase as any).from("credit_card_bills").delete().eq("id", bill.id);
-    toast({ title: "Fatura removida" });
+    toast({ title: "Bill removed" });
     refresh();
   };
 
@@ -169,7 +169,7 @@ export function CardBills() {
     }
     const { error } = await (supabase as any).from("credit_card_bills").insert(rows);
     if (error) {
-      toast({ title: "Erro ao copiar", description: error.message, variant: "destructive" });
+      toast({ title: "Could not copy", description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: `${rows.length} statement(s) copied from last month` });
@@ -202,13 +202,13 @@ export function CardBills() {
               <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm" onClick={openNew}>
-                    <Plus className="mr-1 h-4 w-4" /> Fatura
+                    <Plus className="mr-1 h-4 w-4" /> Bill
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>
-                      {editing ? "Editar fatura" : `Nova fatura · ${format(month, "MMMM yyyy", { locale: enUS })}`}
+                      {editing ? "Edit bill" : `New bill · ${format(month, "MMMM yyyy", { locale: enUS })}`}
                     </DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
@@ -222,7 +222,7 @@ export function CardBills() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label>Valor da fatura</Label>
+                        <Label>Bill amount</Label>
                         <Input
                           type="number"
                           step="0.01"
@@ -232,7 +232,7 @@ export function CardBills() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Vencimento</Label>
+                        <Label>Due date</Label>
                         <DateInput
                           value={form.due_date}
                           onChange={(e) => setForm({ ...form, due_date: e.target.value })}
@@ -250,15 +250,15 @@ export function CardBills() {
                     </div>
                     <div className="flex items-center justify-between rounded-lg p-3 bg-secondary/60">
                       <div>
-                        <p className="text-sm font-medium">Fatura já paga</p>
+                        <p className="text-sm font-medium">Bill already paid</p>
                         <p className="text-xs text-muted-foreground">Some no total, mas conta como quitada</p>
                       </div>
                       <Switch checked={form.is_paid} onCheckedChange={(v) => setForm({ ...form, is_paid: v })} />
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-                    <Button onClick={save} disabled={saving}>{saving ? "Salvando..." : "Salvar"}</Button>
+                    <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                    <Button onClick={save} disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -269,9 +269,9 @@ export function CardBills() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <SummaryPill label="Month total" value={brl(totals.total)} icon={<CreditCard className="h-4 w-4" />} tone="primary" />
             <SummaryPill label="Em aberto" value={brl(totals.open)} icon={<Clock className="h-4 w-4" />} tone="amber" />
-            <SummaryPill label="Pago" value={brl(totals.paid)} icon={<CheckCircle2 className="h-4 w-4" />} tone="emerald" />
+            <SummaryPill label="Paid" value={brl(totals.paid)} icon={<CheckCircle2 className="h-4 w-4" />} tone="emerald" />
             <SummaryPill
-              label="Total no ano"
+              label="Total this year"
               value={brl(totals.yearTotal)}
               icon={<Wallet className="h-4 w-4" />}
               tone="violet"
@@ -319,7 +319,7 @@ export function CardBills() {
                           onClick={() => togglePaid(b)}
                           className={`text-xs font-medium ${b.is_paid ? "text-primary" : "text-warning"} hover:underline`}
                         >
-                          {b.is_paid ? "Paga" : "Marcar como paga"}
+                          {b.is_paid ? "Paid" : "Marcar como paga"}
                         </button>
                       </div>
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(b)}>

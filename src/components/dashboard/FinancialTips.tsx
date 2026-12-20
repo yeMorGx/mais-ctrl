@@ -5,32 +5,32 @@ export const FinancialTips = () => {
   const tips = [
     {
       icon: <TrendingDown className="h-5 w-5" />,
-      title: "Reduza Assinaturas Não Utilizadas",
-      description: "Cancele serviços que você não usa há mais de 2 meses. Em média, pessoas economizam R$ 150/mês fazendo isso.",
+      title: "Cut unused subscriptions",
+      description: "Cancel services you have not used in over 2 months. On average, people save R$ 150/month by doing this.",
       color: "from-primary to-primary"
     },
     {
       icon: <PiggyBank className="h-5 w-5" />,
       title: "Negocie Planos Anuais",
-      description: "Planos anuais costumam ter desconto de 20-50%. Considere mudar para anual nas assinaturas que você realmente usa.",
+      description: "Yearly plans often cost 20-50% less. Consider switching to yearly for the subscriptions you really use.",
       color: "from-foreground/5 to-foreground/5"
     },
     {
       icon: <Target className="h-5 w-5" />,
-      title: "Defina um Limite Mensal",
-      description: "Estabeleça um teto de gastos com assinaturas (ex: 5% da sua renda) e monitore mensalmente.",
+      title: "Set a monthly limit",
+      description: "Set a spending cap for subscriptions (e.g. 5% of your income) and review it monthly.",
       color: "from-primary to-primary/70"
     },
     {
       icon: <AlertTriangle className="h-5 w-5" />,
       title: "Evite Renovações Automáticas",
-      description: "Configure alertas 7 dias antes de renovações para avaliar se ainda vale a pena manter o serviço.",
+      description: "Set alerts 7 days before renewals to decide whether the service is still worth keeping.",
       color: "from-warning to-destructive"
     },
     {
       icon: <CheckCircle className="h-5 w-5" />,
       title: "Use o +Share",
-      description: "Divida custos de assinaturas com familiares ou amigos. Economize até 75% em serviços de streaming.",
+      description: "Split subscription costs with family or friends. Save up to 75% on streaming services.",
       color: "from-primary to-primary/70"
     }
   ];

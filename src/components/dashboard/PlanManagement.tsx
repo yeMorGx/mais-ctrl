@@ -59,7 +59,7 @@ export const PlanManagement = ({
         return;
       }
       
-      toast.error("Erro ao abrir portal de gerenciamento");
+      toast.error("Could not open the billing portal");
     } catch (err) {
       console.error('Portal error:', err);
       toast.error("Couldn't connect to the payment service");
@@ -101,7 +101,7 @@ export const PlanManagement = ({
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            <strong>Sua assinatura expirou</strong> - Renove agora para recuperar o acesso aos recursos premium.
+            <strong>Your subscription expired</strong> - Renew now to get your premium features back.
           </AlertDescription>
         </Alert>
       )}
@@ -125,7 +125,7 @@ export const PlanManagement = ({
                 {isPremium && !isExpired
                   ? isCancelled 
                     ? "Subscription cancelled - access until the end of the period"
-                    : "Todos os recursos liberados"
+                    : "All features unlocked"
                   : "Recursos limitados"}
               </CardDescription>
             </div>
@@ -133,7 +133,7 @@ export const PlanManagement = ({
               variant={isPremium && !isExpired ? (isCancelled ? "destructive" : "default") : "secondary"}
               className={isPremium && !isCancelled && !isExpired ? "bg-gradient-primary" : ""}
             >
-              {isExpired ? "Expirado" : isPremium ? (isCancelled ? "Cancelado" : "Ativo") : "Free"}
+              {isExpired ? "Expirado" : isPremium ? (isCancelled ? "Cancelado" : "Active") : "Free"}
             </Badge>
           </div>
         </CardHeader>
@@ -145,7 +145,7 @@ export const PlanManagement = ({
                   <p className="font-semibold">+Premium</p>
                   <p className="text-sm text-muted-foreground">Monthly R$ 29.90 · Yearly R$ 179.90 (R$ 14.99/month)</p>
                 </div>
-                <p className="text-sm text-muted-foreground text-right">Valor e ciclo exatos<br />no portal de pagamento</p>
+                <p className="text-sm text-muted-foreground text-right">Exact amount and cycle<br />in the billing portal</p>
               </div>
               {formattedEndDate && (
                 <div className={`flex items-center gap-2 text-sm ${isCancelled ? 'text-warning dark:text-warning font-medium' : 'text-muted-foreground'}`}>
@@ -185,10 +185,10 @@ export const PlanManagement = ({
       {isPremium && hasStripeSubscription && (
         <Card>
           <CardHeader>
-            <CardTitle>Gerenciar Assinatura</CardTitle>
+            <CardTitle>Manage subscription</CardTitle>
             <CardDescription>
               {isCancelled 
-                ? "Renove sua assinatura para continuar usando os recursos premium"
+                ? "Renew your subscription to keep using premium features"
                 : "Options for managing your plan"
               }
             </CardDescription>

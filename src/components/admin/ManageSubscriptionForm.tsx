@@ -56,7 +56,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
       };
 
       if (plan === "lifetime") {
-        // Vitalícia: no expiration
+        // Lifetime: no expiration
         payload.current_period_end = null;
         payload.current_period_start = new Date().toISOString();
         payload.stripe_subscription_id = null;
@@ -96,7 +96,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
       }
 
       const planLabel =
-        plan === "lifetime" ? "Vitalícia (+Premium permanente)" :
+        plan === "lifetime" ? "Lifetime (+Premium forever)" :
         plan === "premium" ? (status === "trialing" ? "+Premium Trial (teste)" : "+Premium") : "Free";
 
       toast({
@@ -119,9 +119,9 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Gerenciar Assinatura</CardTitle>
+        <CardTitle className="text-base">Manage subscription</CardTitle>
         <CardDescription>
-          Altere o plano, status, conceda acesso vitalício ou defina uma data de expiração personalizada
+          Change the plan and status, grant lifetime access, or set a custom expiry date
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -133,7 +133,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
               {plan === "lifetime" ? (
                 <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                   <InfinityIcon className="h-3 w-3" />
-                  Vitalícia
+                  Lifetime
                 </Badge>
               ) : isTrial ? (
                 <Badge variant="secondary" className="gap-1">
@@ -149,7 +149,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
                 <Badge variant="outline">Free</Badge>
               )}
               <Badge variant={status === "active" ? "default" : "secondary"}>
-                {status === "active" ? "Ativo" : status === "trialing" ? "Em teste" : status}
+                {status === "active" ? "Active" : status === "trialing" ? "Em teste" : status}
               </Badge>
             </div>
           </div>
@@ -163,8 +163,8 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="free">Free (Gratuito)</SelectItem>
-                <SelectItem value="premium">+Premium (R$ 29,90/mês ou R$ 179,90/ano)</SelectItem>
-                <SelectItem value="lifetime">Vitalícia (+Premium permanente)</SelectItem>
+                <SelectItem value="premium">+Premium (R$ 29.90/month or R$ 179.90/year)</SelectItem>
+                <SelectItem value="lifetime">Lifetime (+Premium forever)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -177,11 +177,11 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="active">Ativo</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="trialing">Em teste (trial)</SelectItem>
                 <SelectItem value="cancelled">Cancelado</SelectItem>
                 <SelectItem value="expired">Expirado</SelectItem>
-                <SelectItem value="pending">Pendente</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -190,7 +190,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
           {plan === "premium" && (
             <div className="space-y-2">
               <Label>
-                {isTrial ? "Data final do teste (+Premium Trial)" : "Data de expiração personalizada (opcional)"}
+                {isTrial ? "Trial end date (+Premium Trial)" : "Custom expiry date (optional)"}
               </Label>
               <DateInput
                 min={new Date().toISOString().slice(0, 10)}
@@ -213,8 +213,8 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
               </div>
               <p className="text-xs text-muted-foreground">
                 {isTrial
-                  ? "O usuário terá acesso completo ao +Premium até esta data. Depois disso ele volta automaticamente para o Free."
-                  : "Defina manualmente até quando o usuário terá acesso +Premium. Deixe em branco para manter o ciclo normal do Stripe."}
+                  ? "The user will have full +Premium access until this date. After that, they automatically go back to Free."
+                  : "Set manually how long the user will have +Premium access. Leave blank to keep the normal Stripe cycle."}
               </p>
             </div>
           )}
@@ -230,7 +230,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
                   )}{" "}
                   dia(s)
                 </span>{" "}
-                (até {new Date(customEnd + "T12:00:00").toLocaleDateString("en-US")}).
+                (until {new Date(customEnd + "T12:00:00").toLocaleDateString("en-US")}).
               </p>
             </div>
           )}
@@ -239,21 +239,21 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
           {plan === "lifetime" && status === "active" && (
             <div className="p-3 bg-primary/10 rounded-lg">
               <p className="text-xs text-muted-foreground">
-                ♾️ Acesso vitalício: o usuário terá +Premium permanentemente, sem cobrança recorrente e sem data de expiração.
+                ♾️ Lifetime access: the user keeps +Premium permanently, with no recurring charge and no expiry date.
               </p>
             </div>
           )}
           {plan === "premium" && status === "active" && (
             <div className="p-3 bg-primary/10 rounded-lg">
               <p className="text-xs text-muted-foreground">
-                ℹ️ Ao ativar o +Premium, o usuário terá acesso a todas as funcionalidades imediatamente.
+                ℹ️ Once +Premium is on, the user gets access to all features right away.
               </p>
             </div>
           )}
 
           <Button type="submit" disabled={loading} className="w-full">
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Salvar Alterações
+            Save changes
           </Button>
         </form>
       </CardContent>

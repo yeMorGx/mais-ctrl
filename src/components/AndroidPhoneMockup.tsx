@@ -50,7 +50,7 @@ function createScreenTexture() {
   context.fillText("Olá, Gabriel", 34, 128);
   context.fillStyle = "#ffffff";
   context.font = "800 42px Arial, sans-serif";
-  context.fillText("Visão geral", 34, 178);
+  context.fillText("Overview", 34, 178);
 
   const summaryGradient = context.createLinearGradient(34, 226, 566, 510);
   summaryGradient.addColorStop(0, "#7c3aed");
@@ -60,13 +60,13 @@ function createScreenTexture() {
   context.fill();
   context.fillStyle = "rgba(255, 255, 255, 0.7)";
   context.font = "600 20px Arial, sans-serif";
-  context.fillText("Gastos este mês", 68, 280);
+  context.fillText("Spending this month", 68, 280);
   context.fillStyle = "#ffffff";
   context.font = "800 56px Arial, sans-serif";
   context.fillText("R$ 1.248,90", 68, 356);
   context.fillStyle = "rgba(255, 255, 255, 0.68)";
   context.font = "500 18px Arial, sans-serif";
-  context.fillText("↓ 8,4% em relação ao mês passado", 68, 410);
+  context.fillText("↓ 8.4% vs. last month", 68, 410);
 
   context.strokeStyle = "rgba(255, 255, 255, 0.34)";
   context.lineWidth = 5;
@@ -83,8 +83,8 @@ function createScreenTexture() {
   context.fillText("Próximos pagamentos", 34, 596);
 
   const payments = [
-    { name: "Netflix", value: "R$ 55,90", color: "#e50914", day: "Hoje" },
-    { name: "Spotify", value: "R$ 21,90", color: "#1ed760", day: "Amanhã" },
+    { name: "Netflix", value: "R$ 55,90", color: "#e50914", day: "Today" },
+    { name: "Spotify", value: "R$ 21,90", color: "#1ed760", day: "Tomorrow" },
     { name: "Adobe Creative Cloud", value: "R$ 124,00", color: "#ff4b26", day: "18 Jun" },
   ];
 
@@ -117,7 +117,7 @@ function createScreenTexture() {
   context.fillText("+", 62, 1079);
   context.fillStyle = "#ffffff";
   context.font = "700 19px Arial, sans-serif";
-  context.fillText("Adicionar assinatura", 106, 1078);
+  context.fillText("Add subscription", 106, 1078);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -311,14 +311,14 @@ export function AndroidPhoneMockup({ className = "" }: AndroidPhoneMockupProps) 
       ref={containerRef}
       className={`relative h-[560px] w-full touch-pan-y select-none sm:h-[620px] ${className}`}
       role="img"
-      aria-label="Mockup 3D de um celular Android com o aplicativo MaisCtrl"
+      aria-label="3D mockup of an Android phone running the MaisCtrl app"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
       {webglUnavailable && (
         <div className="absolute inset-0 grid place-items-center rounded-4xl border border-border/70 bg-card/80 p-8 text-center text-sm text-muted-foreground">
           <div>
-            <p className="font-semibold text-foreground">MaisCtrl para Android</p>
-            <p className="mt-2">Ative a aceleração gráfica para visualizar o mockup 3D.</p>
+            <p className="font-semibold text-foreground">MaisCtrl for Android</p>
+            <p className="mt-2">Turn on hardware acceleration to view the 3D mockup.</p>
           </div>
         </div>
       )}

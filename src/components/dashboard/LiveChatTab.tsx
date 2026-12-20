@@ -106,7 +106,7 @@ export const LiveChatTab = () => {
       queryClient.invalidateQueries({ queryKey: ["chat-sessions"] });
       toast({
         title: "Conversa atribuída",
-        description: "Você está agora responsável por esta conversa.",
+        description: "You are now responsible for this conversation.",
       });
     },
   });
@@ -170,7 +170,7 @@ export const LiveChatTab = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Chat ao Vivo - Painel de Atendimento</h1>
+          <h1 className="text-3xl font-bold mb-2">Live chat - Support panel</h1>
           <p className="text-muted-foreground">
             Atenda seus clientes em tempo real
           </p>
@@ -211,13 +211,13 @@ export const LiveChatTab = () => {
                   >
                     <div className="flex items-start justify-between mb-1">
                       <p className="font-medium text-sm">
-                        {session.profiles?.full_name || "Usuário Anônimo"}
+                        {session.profiles?.full_name || "Anonymous user"}
                       </p>
                       <Badge 
                         variant={session.status === "open" ? "default" : "secondary"}
                         className="text-xs"
                       >
-                        {session.status === "open" ? "Nova" : "Em atendimento"}
+                        {session.status === "open" ? "New" : "In progress"}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -233,7 +233,7 @@ export const LiveChatTab = () => {
                 {sessions.length === 0 && (
                   <div className="text-center py-8 text-muted-foreground">
                     <MessageSquare className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                    <p>Nenhuma conversa ativa</p>
+                    <p>No active conversations</p>
                   </div>
                 )}
               </div>
@@ -248,7 +248,7 @@ export const LiveChatTab = () => {
               <CardHeader className="border-b">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle>{selectedSessionData?.profiles?.full_name || "Usuário"}</CardTitle>
+                    <CardTitle>{selectedSessionData?.profiles?.full_name || "User"}</CardTitle>
                     <p className="text-sm text-muted-foreground mt-1">
                       {selectedSessionData?.profiles?.email}
                     </p>
@@ -308,7 +308,7 @@ export const LiveChatTab = () => {
                   <div className="p-4 border-t">
                     <div className="flex gap-2">
                       <Input
-                        placeholder="Digite sua mensagem..."
+                        placeholder="Type your message..."
                         value={messageText}
                         onChange={(e) => setMessageText(e.target.value)}
                         onKeyPress={(e) => {
@@ -333,7 +333,7 @@ export const LiveChatTab = () => {
             <div className="flex items-center justify-center h-full">
               <div className="text-center text-muted-foreground">
                 <MessageSquare className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                <p>Selecione uma conversa para começar</p>
+                <p>Select a conversation to start</p>
               </div>
             </div>
           )}

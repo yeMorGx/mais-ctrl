@@ -48,7 +48,7 @@ export const AddUserDialog = ({ open, onOpenChange, onRefetch }: AddUserDialogPr
       if (data?.error) throw new Error(data.error);
 
       toast({
-        title: "Usuário criado com sucesso!",
+        title: "User created successfully!",
         description: `${formData.email} foi adicionado ao sistema.`,
       });
 
@@ -57,7 +57,7 @@ export const AddUserDialog = ({ open, onOpenChange, onRefetch }: AddUserDialogPr
       setFormData({ email: "", password: "", fullName: "" });
     } catch (error: any) {
       toast({
-        title: "Erro ao criar usuário",
+        title: "Could not create user",
         description: error.message,
         variant: "destructive",
       });
@@ -70,18 +70,18 @@ export const AddUserDialog = ({ open, onOpenChange, onRefetch }: AddUserDialogPr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Adicionar Novo Usuário</DialogTitle>
+          <DialogTitle>Add new user</DialogTitle>
           <DialogDescription>
-            Crie uma nova conta de usuário no sistema
+            Create a new user account in the system
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Nome Completo</Label>
+            <Label htmlFor="fullName">Full name</Label>
             <Input
               id="fullName"
-              placeholder="João Silva"
+              placeholder="Alex Smith"
               value={formData.fullName}
               onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
               required
@@ -101,11 +101,11 @@ export const AddUserDialog = ({ open, onOpenChange, onRefetch }: AddUserDialogPr
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Senha Inicial</Label>
+            <Label htmlFor="password">Initial password</Label>
             <Input
               id="password"
               type="password"
-              placeholder="Mínimo 6 caracteres"
+              placeholder="At least 6 characters"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               required
@@ -120,11 +120,11 @@ export const AddUserDialog = ({ open, onOpenChange, onRefetch }: AddUserDialogPr
               onClick={() => onOpenChange(false)}
               disabled={loading}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Criar Usuário
+              Create user
             </Button>
           </DialogFooter>
         </form>

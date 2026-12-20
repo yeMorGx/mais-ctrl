@@ -32,8 +32,8 @@ type InviteInfo = {
 
 const brl = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 const FREQ: Record<string, { label: string; per: string }> = {
-  monthly: { label: "Mensal", per: "/mês" },
-  yearly: { label: "Anual", per: "/ano" },
+  monthly: { label: "Monthly", per: "/month" },
+  yearly: { label: "Yearly", per: "/year" },
 };
 const muted = "rgba(244,241,234,.55)";
 
@@ -77,12 +77,12 @@ export default function Invite() {
     const { data, error } = await supabase.rpc("accept_share_invite", { p_token: token });
     setAccepting(false);
     if (error) {
-      toast.error(error.message || "Não foi possível aceitar o convite");
+      toast.error(error.message || "Could not accept the invite");
       return;
     }
     const result = (data as { result?: string } | null)?.result;
     if (result === "already") {
-      toast.info("Você já participa desta assinatura");
+      toast.info("You already share this subscription");
       navigate("/dashboard?tab=share");
       return;
     }
@@ -139,7 +139,7 @@ export default function Invite() {
                 <div className="relative z-2 px-7 pb-7 pt-8 sm:px-9">
                   <div className="text-center">
                     <ShinyText
-                      text="Convite para dividir"
+                      text="Invite to split"
                       color="rgba(244,241,234,.5)"
                       shineColor={MINT}
                       speed={2.6}
@@ -154,16 +154,16 @@ export default function Invite() {
 
                   <h1 className="text-center text-[2rem] leading-[1.05] tracking-[-0.01em] sm:text-[2.3rem]" style={serif}>
                     {accepted ? (
-                      <>Pronto, agora você divide <em style={{ color: MINT }}>{info.name}</em></>
+                      <>Done, you now split <em style={{ color: MINT }}>{info.name}</em></>
                     ) : (
                       <>
-                        {info.inviter_name} quer dividir <em style={{ color: MINT }}>{info.name}</em> com você
+                        {info.inviter_name} wants to split <em style={{ color: MINT }}>{info.name}</em> with you
                       </>
                     )}
                   </h1>
 
                   <div className="mt-7 rounded-2xl px-5 py-5 text-center" style={{ background: "rgba(244,241,234,.04)" }}>
-                    <p className="text-xs font-medium uppercase tracking-[.16em]" style={{ color: muted }}>Sua parte</p>
+                    <p className="text-xs font-medium uppercase tracking-[.16em]" style={{ color: muted }}>Your share</p>
                     {custom ? (
                       <p className="mt-2 text-[15px]">{info.inviter_name} define quanto cada um paga.</p>
                     ) : (
@@ -177,7 +177,7 @@ export default function Invite() {
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
                     <Stat label="Total" value={brl(Number(info.total_value))} />
                     <Stat label="Pessoas" value={String(people)} />
-                    <Stat label="Próxima" value={renewal && !isNaN(renewal.getTime()) ? format(renewal, "dd MMM", { locale: enUS }) : "—"} />
+                    <Stat label="Next" value={renewal && !isNaN(renewal.getTime()) ? format(renewal, "dd MMM", { locale: enUS }) : "—"} />
                   </dl>
 
                   <div className="mt-7">
@@ -193,7 +193,7 @@ export default function Invite() {
                   </div>
 
                   <p className="mt-5 text-center text-xs" style={{ color: "rgba(244,241,234,.4)" }}>
-                    {custom ? "A divisão é personalizada pelo dono da assinatura." : "O valor é dividido igualmente entre todos os participantes."}
+                    {custom ? "The split is customized by the subscription owner." : "The cost is split equally among all participants."}
                   </p>
                 </div>
               )}
@@ -273,23 +273,23 @@ const Actions = ({
 }) => {
   const primary = { background: MINT, color: INK };
   if (accepted)
-    return <button className={btn} style={primary} onClick={onOpen}>Abrir +Share <ArrowRight className="h-4 w-4" /></button>;
+    return <button className={btn} style={primary} onClick={onOpen}>Open +Share <ArrowRight className="h-4 w-4" /></button>;
   if (info.is_owner || info.is_partner)
     return (
       <div className="space-y-3 text-center">
         <p className="text-sm" style={{ color: muted }}>
-          {info.is_owner ? "Esta assinatura é sua." : "Você já participa desta assinatura."}
+          {info.is_owner ? "This subscription is yours." : "You already share this subscription."}
         </p>
-        <button className={btn} style={primary} onClick={onOpen}>Abrir +Share <ArrowRight className="h-4 w-4" /></button>
+        <button className={btn} style={primary} onClick={onOpen}>Open +Share <ArrowRight className="h-4 w-4" /></button>
       </div>
     );
   if (info.status !== "pending")
-    return <p className="text-center text-sm" style={{ color: muted }}>Este convite já foi usado. Peça um link novo para {info.inviter_name}.</p>;
+    return <p className="text-center text-sm" style={{ color: muted }}>This invite has already been used. Ask {info.inviter_name} for a new link.</p>;
   if (!logged)
     return (
       <div className="space-y-3">
-        <button className={btn} style={primary} onClick={onLogin}>Entrar para aceitar <ArrowRight className="h-4 w-4" /></button>
-        <p className="text-center text-xs" style={{ color: muted }}>Não tem conta? Você cria uma na próxima tela, sem custo.</p>
+        <button className={btn} style={primary} onClick={onLogin}>Log in to accept <ArrowRight className="h-4 w-4" /></button>
+        <p className="text-center text-xs" style={{ color: muted }}>No account? You can create one on the next screen, for free.</p>
       </div>
     );
   return (
@@ -310,8 +310,8 @@ const InvalidBody = () => (
     <span className="mx-auto grid h-14 w-14 place-items-center rounded-full" style={{ background: "rgba(244,241,234,.06)" }}>
       <Link2Off className="h-6 w-6" style={{ color: muted }} />
     </span>
-    <h1 className="mt-6 text-[2rem] leading-[1.05]" style={serif}>Convite não encontrado</h1>
+    <h1 className="mt-6 text-[2rem] leading-[1.05]" style={serif}>Invite not found</h1>
     <p className="mt-3 text-sm" style={{ color: muted }}>O link pode estar incompleto ou ter sido apagado por quem enviou.</p>
-    <Link to="/" className={`${btn} mt-8`} style={{ background: "rgba(244,241,234,.08)", color: PAPER }}>Ir para o site</Link>
+    <Link to="/" className={`${btn} mt-8`} style={{ background: "rgba(244,241,234,.08)", color: PAPER }}>Go to the site</Link>
   </div>
 );

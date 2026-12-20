@@ -23,8 +23,8 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
     
     if (!roleName.trim()) {
       toast({
-        title: "Nome inválido",
-        description: "Por favor, insira um nome para a função.",
+        title: "Invalid name",
+        description: "Please enter a name for the role.",
         variant: "destructive",
       });
       return;
@@ -32,11 +32,11 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
 
     setLoading(true);
     try {
-      // Simplesmente informar que a função foi criada
-      // O admin pode começar a usar esta função imediatamente
+      // Just report that the role was created
+      // The admin can start using this role right away
       toast({
-        title: "Função criada!",
-        description: `A função "${roleName}" está disponível para uso.`,
+        title: "Role created!",
+        description: `The role "${roleName}" is ready to use.`,
       });
 
       setRoleName("");
@@ -44,7 +44,7 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: "Erro",
+        title: "Error",
         description: error.message,
         variant: "destructive",
       });
@@ -59,16 +59,16 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Crown className="h-5 w-5 text-primary" />
-            Criar Nova Função (Owner)
+            Create new role (Owner)
           </DialogTitle>
           <DialogDescription>
-            Apenas o owner pode criar novas funções no sistema
+            Only the owner can create new roles in the system
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleCreateRole} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="roleName">Nome da Função</Label>
+            <Label htmlFor="roleName">Role name</Label>
             <Input
               id="roleName"
               value={roleName}
@@ -83,7 +83,7 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
 
           <div className="p-3 bg-muted/50 rounded-lg">
             <p className="text-xs text-muted-foreground">
-              <strong>Atenção:</strong> Esta função estará disponível para ser atribuída a qualquer usuário do sistema.
+              <strong>Heads up:</strong> This role will be available to assign to any user in the system.
             </p>
           </div>
 
@@ -95,7 +95,7 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
               onClick={() => onOpenChange(false)}
               disabled={loading}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -104,7 +104,7 @@ export const CreateRoleDialog = ({ open, onOpenChange, onSuccess }: CreateRoleDi
               disabled={loading}
             >
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Criar Função
+              Create role
             </Button>
           </div>
         </form>

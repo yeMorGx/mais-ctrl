@@ -7,10 +7,10 @@ import { InstallmentsScreen, MonthScreen, NoticeScreen, Screen, ShareScreen } fr
 gsap.registerPlugin(ScrollTrigger);
 
 const CHAPTERS: { k: string; t: ReactNode; d: string; screen: (pinned: boolean) => ReactNode; glow: string }[] = [
-  { k: "Abriu, viu", t: <>Quanto sai no mês, <i style={{ color: MINT }}>antes</i> de sair.</>, d: "Cada assinatura com o dia da cobrança e o total do mês no topo. Sem planilha.", screen: () => <MonthScreen />, glow: MINT },
-  { k: "Avisa antes", t: <>O aviso chega <i style={{ color: MINT }}>antes</i> da cobrança.</>, d: "Por e-mail ou WhatsApp, com quantos dias de antecedência você escolher. Dá tempo de cancelar o que não usa.", screen: () => <NoticeScreen play={false} />, glow: MINT },
-  { k: "Divide", t: <>Dividiu a assinatura? Cada um vê <i style={{ color: MINT }}>a sua parte</i>.</>, d: "No +Share você chama as pessoas pelo WhatsApp e marca quem já pagou.", screen: () => <ShareScreen />, glow: CORAL },
-  { k: "Parcelas", t: <>Toda parcela, com a data em que <i style={{ color: MINT }}>acaba</i>.</>, d: "Quanto falta pagar de cada compra e em que mês a fatura fica mais leve.", screen: (pinned) => <InstallmentsScreen scrubbed={pinned} />, glow: MINT },
+  { k: "Open it, see it", t: <>What goes out this month, <i style={{ color: MINT }}>before</i> it goes.</>, d: "Every subscription with its charge day and the monthly total at the top. No spreadsheet.", screen: () => <MonthScreen />, glow: MINT },
+  { k: "Heads-up", t: <>The alert arrives <i style={{ color: MINT }}>before</i> the charge.</>, d: "By email or WhatsApp, with as many days of notice as you choose. Enough time to cancel what you don't use.", screen: () => <NoticeScreen play={false} />, glow: MINT },
+  { k: "Split", t: <>Split a subscription? Everyone sees <i style={{ color: MINT }}>their share</i>.</>, d: "With +Share you invite people over WhatsApp and mark who has paid.", screen: () => <ShareScreen />, glow: CORAL },
+  { k: "Installments", t: <>Every installment, with the date it <i style={{ color: MINT }}>ends</i>.</>, d: "How much is left on each purchase, and the month your statement gets lighter.", screen: (pinned) => <InstallmentsScreen scrubbed={pinned} />, glow: MINT },
 ];
 
 const Kicker = ({ n, k }: { n: number; k: string }) => (
@@ -19,7 +19,7 @@ const Kicker = ({ n, k }: { n: number; k: string }) => (
   </div>
 );
 
-/** Computador: a tela fica parada e troca de capítulo enquanto você rola. */
+/** Desktop: the screen stays still and changes chapter as you scroll. */
 const Pinned = () => {
   const root = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -32,7 +32,7 @@ const Pinned = () => {
       gsap.set([...texts.slice(1), ...screens.slice(1)], { autoAlpha: 0 });
       gsap.set(texts.slice(1), { y: 50 });
       gsap.set(screens.slice(1), { y: 80, scale: 0.94 });
-      // a rolagem só escolhe o capítulo; a troca anda sozinha até o fim, então parar no meio nunca deixa a tela vazia
+      // scrolling only picks the chapter; the switch runs on its own to the end, so stopping halfway never leaves the screen empty
       const bars = gsap.utils.toArray<HTMLElement>(".ds-bar");
       let current = 0;
       const show = (next: number) => {
@@ -84,7 +84,7 @@ const Pinned = () => {
   );
 };
 
-/** Celular: um capítulo depois do outro, sem prender a rolagem. */
+/** Phone: one chapter after another, without locking scroll. */
 const Stacked = () => (
   <section className="space-y-24 px-5 py-20" style={{ background: INK, color: PAPER }}>
     {CHAPTERS.map((c, i) => (

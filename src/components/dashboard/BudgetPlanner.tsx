@@ -26,7 +26,7 @@ const METHODS: MethodDef[] = [
   { id: "70_20_10", label: "70 / 20 / 10", description: "70% essenciais · 20% investir · 10% lazer", needs: 70, wants: 10, savings: 20 },
   { id: "80_10_10", label: "80 / 10 / 10", description: "80% essenciais · 10% investir · 10% lazer", needs: 80, wants: 10, savings: 10 },
   { id: "50_30_20", label: "50 / 30 / 20", description: "50% essenciais · 30% desejos · 20% investir", needs: 50, wants: 30, savings: 20 },
-  { id: "custom",   label: "Personalizado", description: "Defina seus próprios percentuais", needs: 60, wants: 20, savings: 20 },
+  { id: "custom",   label: "Custom", description: "Set your own percentages", needs: 60, wants: 20, savings: 20 },
 ];
 
 function monthlyValue(value: number, frequency?: string) {
@@ -105,10 +105,10 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
       <CardHeader className="pb-3">
         <CardTitle className="text-lg font-medium flex items-center gap-2">
           <PiggyBank className="w-5 h-5 text-primary" />
-          Planejador de orçamento
+          Budget planner
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Métodos de divisão da sua renda para equilibrar essenciais, desejos e poupança.
+          Ways to split your income to balance needs, wants and savings.
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -127,14 +127,14 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
           </div>
           {income > 0 && (
             <div className="text-sm text-muted-foreground">
-              Você já tem <span className="font-semibold text-foreground">{(fixedSpend).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</span> em gastos fixos
+              You already have <span className="font-semibold text-foreground">{(fixedSpend).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</span> em gastos fixos
             </div>
           )}
         </div>
 
         {/* Method selector */}
         <div className="space-y-2">
-          <Label>Método de divisão</Label>
+          <Label>Split method</Label>
           <Tabs value={method} onValueChange={(v) => setMethod(v as MethodId)}>
             <TabsList className="grid grid-cols-2 md:grid-cols-4 w-full">
               {METHODS.map(m => (
@@ -162,7 +162,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
             </div>
             {totalPct !== 100 && (
               <p className="col-span-3 text-xs text-warning flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Os percentuais somam {totalPct}%. O ideal é 100%.
+                <AlertTriangle className="w-3 h-3" /> The percentages add up to {totalPct}%. They should total 100%.
               </p>
             )}
           </div>
@@ -200,7 +200,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
             <div className="flex items-center justify-between text-sm">
               <span className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-primary" />
-                Gastos fixos vs orçamento de essenciais
+                Fixed spending vs. needs budget
               </span>
               <span className={overNeeds ? "text-destructive font-semibold" : "text-primary font-semibold"}>
                 {(fixedSpend).toLocaleString("en-US", { style: "currency", currency: "BRL" })} / {(budget.needs).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
@@ -209,11 +209,11 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
             <Progress value={needsUsedPct} className={overNeeds ? "[&>div]:bg-destructive" : ""} />
             {overNeeds ? (
               <p className="text-xs text-destructive flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Seus fixos ultrapassam o orçamento de essenciais em {((fixedSpend - budget.needs)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}. Reveja assinaturas e parcelas.
+                <AlertTriangle className="w-3 h-3" /> Your fixed costs exceed the needs budget by {((fixedSpend - budget.needs)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}. Reveja assinaturas e parcelas.
               </p>
             ) : (
               <p className="text-xs text-primary flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Sobram {((budget.needs - fixedSpend)).toLocaleString("en-US", { style: "currency", currency: "BRL" })} dentro dos essenciais.
+                <CheckCircle2 className="w-3 h-3" /> Left over {((budget.needs - fixedSpend)).toLocaleString("en-US", { style: "currency", currency: "BRL" })} dentro dos essenciais.
               </p>
             )}
           </div>
@@ -259,7 +259,7 @@ function BudgetBlock({
       <p className="text-xs text-muted-foreground mb-2">{subtitle}</p>
       <p className="text-2xl font-bold">{(amount).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
       {typeof used === "number" && (
-        <p className="text-xs text-muted-foreground mt-1">Uso atual: {(used).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
+        <p className="text-xs text-muted-foreground mt-1">Current use: {(used).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
       )}
     </div>
   );

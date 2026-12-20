@@ -14,32 +14,32 @@ export type Section = {
 };
 
 export const SECTIONS = {
-  overview: { key: "overview", label: "Visão geral", icon: Home, hint: "O que entra, o que sai e o que vence este mês." },
-  subscriptions: { key: "subscriptions", label: "Assinaturas", icon: Repeat, hint: "Serviços que cobram todo mês ou todo ano." },
+  overview: { key: "overview", label: "Overview", icon: Home, hint: "What comes in, what goes out and what is due this month." },
+  subscriptions: { key: "subscriptions", label: "Subscriptions", icon: Repeat, hint: "Services that charge every month or every year." },
   cards: {
-    key: "cards", label: "Cartões", icon: CreditCard, hint: "Faturas de cada cartão e compras parceladas.",
+    key: "cards", label: "Cards", icon: CreditCard, hint: "Each card's statements and installment purchases.",
     subs: [{ key: "bills", label: "Faturas" }, { key: "installments", label: "Parcelas" }],
   },
   bills: {
     key: "bills", label: "Vencimentos", icon: CalendarClock, hint: "Tudo que vence, por data.",
-    subs: [{ key: "calendar", label: "Calendário" }, { key: "alerts", label: "Renovações" }],
+    subs: [{ key: "calendar", label: "Calendar" }, { key: "alerts", label: "Renewals" }],
   },
   statement: { key: "statement", label: "Extrato", icon: Receipt, hint: "Importe o extrato do banco e veja para onde foi o dinheiro." },
   debts: {
-    key: "debts", label: "Dívidas", icon: Landmark, hint: "Quem te deve, o que você deve e financiamentos.",
-    subs: [{ key: "debto", label: "Debto" }, { key: "loans", label: "Empréstimos" }, { key: "financings", label: "Financiamentos" }],
+    key: "debts", label: "Debts", icon: Landmark, hint: "Who owes you, what you owe and financing.",
+    subs: [{ key: "debto", label: "Debto" }, { key: "loans", label: "Loans" }, { key: "financings", label: "Financing" }],
   },
   investments: {
-    key: "investments", label: "+Invest", icon: TrendingUp, hint: "Ações, FIIs, cripto e renda fixa com o valor de hoje.",
+    key: "investments", label: "+Invest", icon: TrendingUp, hint: "Stocks, ETFs, crypto and fixed income at today's value.",
     subs: [{ key: "wallet", label: "Carteira" }, { key: "watchlist", label: "Favoritos" }, { key: "calculators", label: "Calculadoras" }],
   },
   tasks: { key: "tasks", label: "Tarefas", icon: ListChecks, hint: "Lembretes de pagar, cancelar ou conferir." },
   "ctrl-ai": { key: "ctrl-ai", label: "Ctrl AI", icon: Sparkles },
-  analysis: { key: "analysis", label: "Análise", icon: LineChart, hint: "Quanto cada assinatura pesa no seu mês." },
+  analysis: { key: "analysis", label: "Analysis", icon: LineChart, hint: "How much each subscription weighs on your month." },
   share: { key: "share", label: "+Share", icon: Share2, hint: "Assinaturas divididas com outras pessoas." },
   account: {
     key: "account", label: "Conta", icon: UserRound,
-    subs: [{ key: "profile", label: "Perfil e plano" }, { key: "settings", label: "Configurações" }, { key: "help", label: "Ajuda" }],
+    subs: [{ key: "profile", label: "Profile and plan" }, { key: "settings", label: "Settings" }, { key: "help", label: "Help" }],
   },
   team: { key: "team", label: "Equipe", icon: Users, hint: "Quem tem acesso de admin ou suporte." },
   "site-management": { key: "site-management", label: "Site", icon: Globe },

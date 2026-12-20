@@ -44,13 +44,13 @@ export const PlanManagement = ({
       
       if (errorMessage) {
         if (errorMessage.includes('authenticated') || errorMessage.includes('session') || errorMessage.includes('401')) {
-          toast.error("Sessão expirada. Faça login novamente.");
+          toast.error("Session expired. Please sign in again.");
           navigate('/auth');
           return;
         }
         
         if (errorMessage.includes('No Stripe customer') || errorMessage.includes('not found')) {
-          toast.info("Você ainda não possui uma assinatura ativa no Stripe. Assine o plano Premium primeiro.");
+          toast.info("You don't have an active Stripe subscription yet. Subscribe to Premium first.");
           navigate('/pricing');
           return;
         }
@@ -62,7 +62,7 @@ export const PlanManagement = ({
       toast.error("Erro ao abrir portal de gerenciamento");
     } catch (err) {
       console.error('Portal error:', err);
-      toast.error("Erro ao conectar com o serviço de pagamento");
+      toast.error("Couldn't connect to the payment service");
     } finally {
       setIsLoading(false);
     }
@@ -87,7 +87,7 @@ export const PlanManagement = ({
         <Alert variant="destructive" className="border-warning bg-warning/10">
           <AlertTriangle className="h-4 w-4 text-warning" />
           <AlertDescription className="text-warning dark:text-warning">
-            <strong>Assinatura cancelada</strong> - Você ainda tem acesso aos recursos premium até{' '}
+            <strong>Subscription cancelled</strong> - You still have access to Premium features until{' '}
             <strong>{formattedEndDate}</strong>
             {daysRemaining > 0 && (
               <span> ({daysRemaining} {daysRemaining === 1 ? 'dia restante' : 'dias restantes'})</span>
@@ -124,7 +124,7 @@ export const PlanManagement = ({
               <CardDescription>
                 {isPremium && !isExpired
                   ? isCancelled 
-                    ? "Assinatura cancelada - acesso até o fim do período"
+                    ? "Subscription cancelled - access until the end of the period"
                     : "Todos os recursos liberados"
                   : "Recursos limitados"}
               </CardDescription>
@@ -143,7 +143,7 @@ export const PlanManagement = ({
               <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
                 <div>
                   <p className="font-semibold">+Premium</p>
-                  <p className="text-sm text-muted-foreground">Mensal R$ 29,90 · Anual R$ 179,90 (R$ 14,99/mês)</p>
+                  <p className="text-sm text-muted-foreground">Monthly R$ 29.90 · Yearly R$ 179.90 (R$ 14.99/month)</p>
                 </div>
                 <p className="text-sm text-muted-foreground text-right">Valor e ciclo exatos<br />no portal de pagamento</p>
               </div>
@@ -152,8 +152,8 @@ export const PlanManagement = ({
                   <Calendar className="h-4 w-4" />
                   <span>
                     {isCancelled 
-                      ? `Acesso até: ${formattedEndDate}`
-                      : `Próxima renovação: ${formattedEndDate}`
+                      ? `Access until: ${formattedEndDate}`
+                      : `Next renewal: ${formattedEndDate}`
                     }
                   </span>
                 </div>
@@ -162,7 +162,7 @@ export const PlanManagement = ({
           ) : (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Faça upgrade para o plano +Premium e desbloqueie todos os recursos
+                Upgrade to +Premium and unlock every feature
               </p>
               <Button
                 className="w-full bg-gradient-primary"
@@ -189,7 +189,7 @@ export const PlanManagement = ({
             <CardDescription>
               {isCancelled 
                 ? "Renove sua assinatura para continuar usando os recursos premium"
-                : "Opções de gerenciamento do seu plano"
+                : "Options for managing your plan"
               }
             </CardDescription>
           </CardHeader>
@@ -221,7 +221,7 @@ export const PlanManagement = ({
                   ) : (
                     <XCircle className="mr-2 h-4 w-4" />
                   )}
-                  Desativar Cobrança Recorrente
+                  Turn off recurring billing
                   <ExternalLink className="ml-auto h-4 w-4" />
                 </Button>
                 <Button 
@@ -242,17 +242,17 @@ export const PlanManagement = ({
         </Card>
       )}
 
-      {/* Benefícios */}
+      {/* Benefits */}
       <Card>
         <CardHeader>
-          <CardTitle>Benefícios do +Premium</CardTitle>
+          <CardTitle>+Premium benefits</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="space-y-2 text-sm">
             {[
               "Assinaturas ilimitadas",
-              "Relatórios detalhados",
-              "Análise financeira avançada",
+              "Detailed reports",
+              "Advanced financial analysis",
               "+Share - Divida assinaturas",
               "Gráficos e insights",
               "Suporte prioritário",

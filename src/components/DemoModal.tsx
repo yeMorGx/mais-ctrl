@@ -23,10 +23,10 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            Demonstração do +Ctrl
+            +Ctrl demo
           </DialogTitle>
           <DialogDescription className="text-base">
-            Veja como você pode ter controle total das suas assinaturas
+            See how you can take full control of your subscriptions
           </DialogDescription>
         </DialogHeader>
 
@@ -44,9 +44,9 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                     <Play className="w-10 h-10 text-primary-foreground ml-1" />
                   </div>
                   <div>
-                    <p className="text-xl font-bold mb-2">Assista à demonstração completa</p>
+                    <p className="text-xl font-bold mb-2">Watch the full demo</p>
                     <p className="text-sm text-muted-foreground">
-                      Veja todas as funcionalidades em ação (2 min)
+                      See every feature in action (2 min)
                     </p>
                   </div>
                 </div>
@@ -56,7 +56,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                 <iframe
                   className="w-full h-full"
                   src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
-                  title="Demonstração +Ctrl"
+                  title="+Ctrl demo"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
@@ -71,8 +71,8 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
             <div>
               <h3 className="text-lg font-semibold mb-2">Gerencie todas as suas assinaturas</h3>
               <p className="text-muted-foreground">
-                Adicione Netflix, Spotify, Amazon Prime e todas as suas assinaturas em um só lugar. 
-                Acompanhe valores, datas de renovação e muito mais.
+                Add Netflix, Spotify, Amazon Prime and all your subscriptions in one place. 
+                Track amounts, renewal dates and much more.
               </p>
             </div>
           </div>
@@ -85,7 +85,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
             <div>
               <h3 className="text-lg font-semibold mb-2">Receba alertas inteligentes</h3>
               <p className="text-muted-foreground">
-                Seja notificado antes das cobranças, nunca mais seja pego de surpresa. 
+                Get notified before charges, and never get caught off guard again. 
                 Configure alertas personalizados para cada assinatura.
               </p>
             </div>
@@ -100,7 +100,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
               <h3 className="text-lg font-semibold mb-2">Visualize seus gastos</h3>
               <p className="text-muted-foreground">
                 Gráficos interativos mostram onde seu dinheiro está indo. 
-                Identifique oportunidades de economia e tome decisões informadas.
+                Spot savings opportunities and make informed decisions.
               </p>
             </div>
           </div>
@@ -114,7 +114,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
               <h3 className="text-lg font-semibold mb-2">Calendário de pagamentos</h3>
               <p className="text-muted-foreground">
                 Veja todos os seus pagamentos futuros em um calendário visual. 
-                Planeje seu orçamento com antecedência.
+                Plan your budget ahead of time.
               </p>
             </div>
           </div>
@@ -132,7 +132,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                 </span>
               </h3>
               <p className="text-muted-foreground">
-                Divida assinaturas com amigos e família. O +Ctrl calcula automaticamente 
+                Split subscriptions with friends and family. +Ctrl calculates automatically 
                 quanto cada pessoa deve pagar e envia lembretes.
               </p>
             </div>
@@ -145,7 +145,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                 <TrendingUp className="w-16 h-16 mx-auto text-primary" />
                 <p className="text-lg font-medium">Interface intuitiva e moderna</p>
                 <p className="text-sm text-muted-foreground max-w-md">
-                  Dashboard completo com visualizações em tempo real dos seus gastos
+                  Full dashboard with real-time views of your spending
                 </p>
               </div>
             </div>
@@ -160,7 +160,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
                 className="w-full group"
                 onClick={() => onOpenChange(false)}
               >
-                Começar gratuitamente
+                Start for free
                 <ArrowRight className="group-hover:translate-x-1 transition-transform" />
               </Button>
             </Link>

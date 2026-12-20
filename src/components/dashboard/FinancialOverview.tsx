@@ -65,8 +65,8 @@ const SOURCES: { key: SourceKey; label: string; color: string }[] = [
   { key: "subscription", label: "Assinaturas", color: "hsl(var(--c-primary))" },
   { key: "installment", label: "Parcelas", color: "#E8C77A" },
   { key: "financing", label: "Financiamentos", color: "#6CB4EE" },
-  { key: "card", label: "Faturas de cartão", color: "#8E9A94" },
-  { key: "debt", label: "Dívidas", color: "#FF5B3A" },
+  { key: "card", label: "Card statements", color: "#8E9A94" },
+  { key: "debt", label: "Debts", color: "#FF5B3A" },
 ];
 
 const brl = (v: number) => (Number(v) || 0).toLocaleString("en-US", { style: "currency", currency: "BRL" });
@@ -406,9 +406,9 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
         />
         <StatCard
           icon={<Receipt className="w-5 h-5" />}
-          title="Faturas do mês"
+          title="Statements this month"
           value={brl(totals.card)}
-          subtitle={`${cardBills.length} lançadas`}
+          subtitle={`${cardBills.length} entered`}
           gradient="from-warning to-warning"
         />
       </div>
@@ -416,25 +416,25 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <MiniStatCard
           icon={<TrendingUp className="w-4 h-4" />}
-          title="Projeção Anual"
+          title="Annual projection"
           value={brl(filteredTotal * 12)}
           color="text-foreground"
         />
         <MiniStatCard
           icon={<BarChart3 className="w-4 h-4" />}
-          title="Média do período"
+          title="Period average"
           value={brl(avgMonth)}
           color="text-primary"
         />
         <MiniStatCard
           icon={<Flame className="w-4 h-4" />}
-          title="Mês que mais gastou"
+          title="Highest spending month"
           value={maxMonth ? `${maxMonth.label} · ${brl(maxMonth.total)}` : "—"}
           color="text-destructive"
         />
         <MiniStatCard
           icon={<PiggyBank className="w-4 h-4" />}
-          title="Total do período"
+          title="Period total"
           value={brl(periodTotal)}
           color="text-primary"
         />
@@ -449,7 +449,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
         />
         <MiniStatCard
           icon={<Calendar className="w-4 h-4" />}
-          title="Pagamentos Próximos"
+          title="Upcoming payments"
           value={`${upcomingPayments}`}
           color="text-warning"
         />
@@ -461,7 +461,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
         />
         <MiniStatCard
           icon={<Receipt className="w-4 h-4" />}
-          title="Tarefas Concluídas"
+          title="Completed tasks"
           value={`${completedTasks}/${tasks.length}`}
           color="text-primary"
         />
@@ -472,10 +472,10 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-primary" />
-            Evolução dos gastos consolidados
+            Combined spending over time
           </CardTitle>
           <CardDescription className="text-xs">
-            Todas as fontes selecionadas, mês a mês
+            All selected sources, month by month
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -514,7 +514,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
             Mapa de calor dos gastos
           </CardTitle>
           <CardDescription className="text-xs">
-            Quanto mais claro, maior o gasto do mês
+            The lighter the color, the higher the month's spending
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -571,7 +571,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-primary" />
-              Distribuição por fonte
+              Breakdown by source
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -627,7 +627,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <Empty label="Nenhum lançamento" />
+              <Empty label="No entries" />
             )}
           </CardContent>
         </Card>
@@ -636,7 +636,7 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <Wallet className="w-4 h-4 text-primary" />
-              Composição mensal por fonte
+              Monthly mix by source
             </CardTitle>
             <CardDescription className="text-xs">Empilhado por tipo de gasto</CardDescription>
           </CardHeader>

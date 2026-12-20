@@ -91,8 +91,8 @@ export const ProfileTab = () => {
         toast({
           title: "Tipo de arquivo inválido",
           description: isPremium 
-            ? "Apenas JPG, PNG, GIF e WEBP são permitidos"
-            : "Apenas JPG, PNG e WEBP são permitidos. GIFs são exclusivos para usuários Premium",
+            ? "Only JPG, PNG, GIF and WEBP files are allowed"
+            : "Only JPG, PNG and WEBP files are allowed. GIFs are for Premium users only",
           variant: "destructive"
         });
         return;
@@ -102,7 +102,7 @@ export const ProfileTab = () => {
       if (file.size > 5242880) {
         toast({
           title: "Arquivo muito grande",
-          description: "O tamanho máximo é 5MB",
+          description: "The maximum size is 5MB",
           variant: "destructive"
         });
         return;
@@ -143,7 +143,7 @@ export const ProfileTab = () => {
 
         toast({
           title: "Imagem inadequada",
-          description: "A imagem contém conteúdo inapropriado e não pode ser usada",
+          description: "This image contains inappropriate content and cannot be used",
           variant: "destructive"
         });
         return;
@@ -166,7 +166,7 @@ export const ProfileTab = () => {
       console.error('Error uploading avatar:', error);
       toast({
         title: "Erro ao fazer upload",
-        description: "Não foi possível atualizar sua foto",
+        description: "Couldn't update your photo",
         variant: "destructive"
       });
     } finally {
@@ -179,8 +179,8 @@ export const ProfileTab = () => {
     
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Senhas não conferem",
-        description: "A nova senha e a confirmação devem ser iguais.",
+        title: "Passwords don't match",
+        description: "The new password and the confirmation must match.",
         variant: "destructive"
       });
       return;
@@ -189,7 +189,7 @@ export const ProfileTab = () => {
     if (newPassword.length < 8) {
       toast({
         title: "Senha muito curta",
-        description: "A senha deve ter no mínimo 8 caracteres.",
+        description: "The password must be at least 8 characters.",
         variant: "destructive"
       });
       return;
@@ -248,7 +248,7 @@ export const ProfileTab = () => {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className={isPremium ? 'bg-gradient-primary bg-clip-text text-transparent' : ''}>
-                Informações Pessoais
+                Personal information
               </CardTitle>
               <CardDescription>Gerencie seus dados pessoais</CardDescription>
             </div>
@@ -352,7 +352,7 @@ export const ProfileTab = () => {
                 disabled={!isEditing}
               />
               <p className="text-xs text-muted-foreground">
-                Usado para notificações via SMS e WhatsApp
+                Used for SMS and WhatsApp notifications
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -394,7 +394,7 @@ export const ProfileTab = () => {
                   Cancelar
                 </Button>
                 <Button className="bg-gradient-primary">
-                  Salvar Alterações
+                  Save changes
                 </Button>
               </>
             ) : (
@@ -416,26 +416,26 @@ export const ProfileTab = () => {
               Em breve
             </Badge>
           </div>
-          <CardDescription>Conecte suas contas bancárias e cartões</CardDescription>
+          <CardDescription>Connect your bank accounts and cards</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="p-6 bg-muted/30 rounded-lg border border-dashed text-center">
             <Building2 className="h-10 w-10 mx-auto text-muted-foreground/50 mb-3" />
             <p className="text-sm text-muted-foreground">
-              A funcionalidade de vincular contas bancárias e cartões estará disponível em breve
+              Connecting bank accounts and cards is coming soon
             </p>
           </div>
         </CardContent>
       </Card>
 
-      {/* Segurança */}
+      {/* Security */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" />
-            Segurança
+            Security
           </CardTitle>
-          <CardDescription>Gerencie a segurança da sua conta</CardDescription>
+          <CardDescription>Manage your account security</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Change Password */}
@@ -467,7 +467,7 @@ export const ProfileTab = () => {
               Alterar Senha
             </DialogTitle>
             <DialogDescription>
-              Digite sua nova senha. Ela deve ter no mínimo 8 caracteres.
+              Enter your new password. It must be at least 8 characters.
             </DialogDescription>
           </DialogHeader>
 

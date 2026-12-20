@@ -74,8 +74,8 @@ export const EditSharedSubscriptionDialog = ({
     const target = partners.find(p => p.id === partnerId);
     if (target && isOwnerRow(target)) {
       toast({
-        title: "Ação não permitida",
-        description: "Você é o dono e não pode sair da própria divisão.",
+        title: "Action not allowed",
+        description: "You are the owner and cannot leave your own split.",
         variant: "destructive"
       });
       return;
@@ -107,7 +107,7 @@ export const EditSharedSubscriptionDialog = ({
   const handleSave = async () => {
     if (!canSave) {
       toast({
-        title: "A divisão não fecha",
+        title: "The split doesn't add up",
         description: hasNegative ? "Nenhuma parte pode ser negativa." : totalCents <= 0 ? "Informe o valor total." : diffCents > 0 ? `Faltam ${fmt(diffCents)} para chegar ao total.` : `As partes passam do total em ${fmt(diffCents)}.`,
         variant: "destructive"
       });
@@ -157,7 +157,7 @@ export const EditSharedSubscriptionDialog = ({
 
       toast({
         title: "Assinatura atualizada!",
-        description: "As alterações foram salvas com sucesso"
+        description: "Changes were saved successfully"
       });
 
       onSuccess();
@@ -207,7 +207,7 @@ export const EditSharedSubscriptionDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="edit-renewal-date">Data de Renovação</Label>
+                <Label htmlFor="edit-renewal-date">Renewal date</Label>
                 <DateInput
                   id="edit-renewal-date"
                   value={renewalDate}
@@ -218,14 +218,14 @@ export const EditSharedSubscriptionDialog = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="edit-payment-method">Método de Pagamento</Label>
+                <Label htmlFor="edit-payment-method">Payment method</Label>
                 <Select value={paymentMethod} onValueChange={setPaymentMethod}>
                   <SelectTrigger id="edit-payment-method">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="credit">Crédito</SelectItem>
-                    <SelectItem value="debit">Débito</SelectItem>
+                    <SelectItem value="credit">Credit</SelectItem>
+                    <SelectItem value="debit">Debit</SelectItem>
                     <SelectItem value="pix">PIX</SelectItem>
                     <SelectItem value="boleto">Boleto</SelectItem>
                   </SelectContent>
@@ -233,7 +233,7 @@ export const EditSharedSubscriptionDialog = ({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="edit-frequency">Frequência</Label>
+                <Label htmlFor="edit-frequency">Frequency</Label>
                 <Select value={frequency} onValueChange={setFrequency}>
                   <SelectTrigger id="edit-frequency">
                     <SelectValue />
@@ -254,7 +254,7 @@ export const EditSharedSubscriptionDialog = ({
                 <p className="mt-1 text-xs text-muted-foreground">
                   {mode === "equal"
                     ? "Dividido igualmente. Quem entrar depois redivide sozinho."
-                    : "Valores definidos por você. Quem entrar depois começa com R$ 0,00."}
+                    : "Amounts set by you. Anyone who joins later starts at R$ 0.00."}
                 </p>
               </div>
               <Button type="button" variant="outline" size="sm" onClick={() => splitEqually()} disabled={partners.length === 0}>
@@ -286,7 +286,7 @@ export const EditSharedSubscriptionDialog = ({
                       size="icon"
                       onClick={() => handleRemovePartner(partner.id)}
                       disabled={partners.length <= 1 || isOwnerRow(partner)}
-                      title={isOwnerRow(partner) ? "O dono não sai da própria divisão" : undefined}
+                      title={isOwnerRow(partner) ? "The owner cannot leave their own split" : undefined}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
@@ -322,7 +322,7 @@ export const EditSharedSubscriptionDialog = ({
               onClick={handleSave}
               disabled={isLoading || !canSave}
             >
-              {isLoading ? "Salvando..." : "Salvar Alterações"}
+              {isLoading ? "Saving..." : "Save changes"}
             </Button>
           </div>
         </div>

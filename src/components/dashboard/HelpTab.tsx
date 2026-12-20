@@ -59,27 +59,27 @@ export const HelpTab = () => {
     {
       question: "Como adicionar uma nova assinatura?",
       answer:
-        "Clique no botão 'Nova Assinatura' no dashboard, preencha as informações e clique em salvar.",
+        "Click the 'New subscription' button on the dashboard, fill in the details and click save.",
     },
     {
       question: "Como funciona o plano +Premium?",
       answer:
-        "O plano +Premium oferece assinaturas ilimitadas, relatórios avançados, +Share e muito mais por R$ 29,90/mês ou R$ 179,90/ano (R$ 14,99/mês no anual).",
+        "The +Premium plan includes unlimited subscriptions, advanced reports, +Share and more for R$ 29.90/month or R$ 179.90/year (R$ 14.99/month on the yearly plan).",
     },
     {
-      question: "O que é o +Share?",
+      question: "What is +Share?",
       answer:
         "É um recurso exclusivo do +Premium que permite compartilhar assinaturas com parceiros e dividir os custos de forma automática.",
     },
     {
       question: "Como cancelar minha assinatura do +Premium?",
       answer:
-        "Acesse a aba 'Plano' e clique em 'Gerenciar Assinatura'. Lá você pode cancelar ou pausar a qualquer momento.",
+        "Go to the 'Plan' tab and click 'Manage subscription'. There you can cancel or pause at any time.",
     },
     {
-      question: "Posso exportar meus relatórios?",
+      question: "Can I export my reports?",
       answer:
-        "Sim! Usuários +Premium podem exportar relatórios em PDF e Excel na aba de Relatórios.",
+        "Yes! +Premium users can export reports as PDF and Excel from the Reports tab.",
     },
   ];
 
@@ -89,7 +89,7 @@ export const HelpTab = () => {
       <Card>
         <CardHeader>
           <CardTitle>Perguntas Frequentes</CardTitle>
-          <CardDescription>Respostas para as dúvidas mais comuns</CardDescription>
+          <CardDescription>Answers to the most common questions</CardDescription>
         </CardHeader>
         <CardContent>
           <Accordion type="single" collapsible className="w-full">
@@ -111,7 +111,7 @@ export const HelpTab = () => {
       <Card>
         <CardHeader>
           <CardTitle>Entre em Contato</CardTitle>
-          <CardDescription>Envie sua dúvida ou sugestão</CardDescription>
+          <CardDescription>Send your question or suggestion</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -163,7 +163,7 @@ export const HelpTab = () => {
                     <FormLabel>Mensagem</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Descreva sua dúvida ou sugestão..."
+                        placeholder="Describe your question or suggestion..."
                         rows={5}
                         {...field}
                       />
@@ -202,7 +202,7 @@ export const HelpTab = () => {
             Em Desenvolvimento
           </Button>
           <p className="text-xs text-muted-foreground text-center mt-2">
-            Esta funcionalidade estará disponível em breve
+            This feature is coming soon
           </p>
         </CardContent>
       </Card>

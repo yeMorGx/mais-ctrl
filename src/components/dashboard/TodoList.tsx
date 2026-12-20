@@ -49,15 +49,15 @@ interface Task {
 
 const priorityConfig = {
   low: { label: "Baixa", color: "bg-primary", icon: Flag },
-  medium: { label: "Média", color: "bg-warning", icon: Flag },
+  medium: { label: "Medium", color: "bg-warning", icon: Flag },
   high: { label: "Alta", color: "bg-destructive", icon: Flag },
 };
 
 const defaultCategories = [
   "Trabalho",
   "Pessoal",
-  "Finanças",
-  "Saúde",
+  "Finance",
+  "Health",
   "Estudos",
   "Casa",
   "Outros",
@@ -147,7 +147,7 @@ export function TodoList() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      toast({ title: "Tarefa excluída!" });
+      toast({ title: "Task deleted!" });
     },
     onError: (error: any) => {
       toast({ title: "Erro ao excluir tarefa", description: error.message, variant: "destructive" });
@@ -191,7 +191,7 @@ export function TodoList() {
 
   const handleSubmit = () => {
     if (!formData.title.trim()) {
-      toast({ title: "Digite um título para a tarefa", variant: "destructive" });
+      toast({ title: "Enter a task title", variant: "destructive" });
       return;
     }
 
@@ -214,7 +214,7 @@ export function TodoList() {
   const getDueDateLabel = (dateStr: string) => {
     const date = parseISO(dateStr);
     if (isToday(date)) return "Hoje";
-    if (isTomorrow(date)) return "Amanhã";
+    if (isTomorrow(date)) return "Tomorrow";
     if (isPast(date)) return "Atrasada";
     return format(date, "dd/MM", { locale: enUS });
   };
@@ -236,7 +236,7 @@ export function TodoList() {
         <div>
           <h2 className="text-2xl font-bold">Lista de Tarefas</h2>
           <p className="text-muted-foreground">
-            {pendingCount} pendente{pendingCount !== 1 && "s"} • {completedCount} concluída{completedCount !== 1 && "s"}
+            {pendingCount} pending • {completedCount} completed
           </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={(open) => {
@@ -256,12 +256,12 @@ export function TodoList() {
             <DialogHeader>
               <DialogTitle>{editingTask ? "Editar Tarefa" : "Nova Tarefa"}</DialogTitle>
               <DialogDescription>
-                {editingTask ? "Atualize os detalhes da tarefa" : "Adicione uma nova tarefa à sua lista"}
+                {editingTask ? "Update the task details" : "Add a new task to your list"}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Título *</Label>
+                <Label htmlFor="title">Title *</Label>
                 <Input
                   id="title"
                   placeholder="Ex: Pagar conta de luz"
@@ -270,7 +270,7 @@ export function TodoList() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Descrição</Label>
+                <Label htmlFor="description">Description</Label>
                 <Textarea
                   id="description"
                   placeholder="Detalhes adicionais..."
@@ -287,7 +287,7 @@ export function TodoList() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="low">🟢 Baixa</SelectItem>
-                      <SelectItem value="medium">🟡 Média</SelectItem>
+                      <SelectItem value="medium">🟡 Medium</SelectItem>
                       <SelectItem value="high">🔴 Alta</SelectItem>
                     </SelectContent>
                   </Select>
@@ -357,7 +357,7 @@ export function TodoList() {
                 </TabsTrigger>
                 <TabsTrigger value="completed" className="gap-2">
                   <CheckCircle2 className="h-4 w-4" />
-                  Concluídas ({completedCount})
+                  Completed ({completedCount})
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -370,7 +370,7 @@ export function TodoList() {
                 <SelectContent>
                   <SelectItem value="all">Todas</SelectItem>
                   <SelectItem value="high">🔴 Alta</SelectItem>
-                  <SelectItem value="medium">🟡 Média</SelectItem>
+                  <SelectItem value="medium">🟡 Medium</SelectItem>
                   <SelectItem value="low">🟢 Baixa</SelectItem>
                 </SelectContent>
               </Select>
@@ -398,10 +398,10 @@ export function TodoList() {
             <div className="text-center py-12">
               <CheckCircle2 className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
               <h3 className="font-medium text-lg">
-                {activeTab === "pending" ? "Nenhuma tarefa pendente" : "Nenhuma tarefa concluída"}
+                {activeTab === "pending" ? "No pending tasks" : "No completed tasks"}
               </h3>
               <p className="text-muted-foreground">
-                {activeTab === "pending" ? "Adicione uma nova tarefa para começar!" : "Complete algumas tarefas para vê-las aqui"}
+                {activeTab === "pending" ? "Add a new task to get started!" : "Complete some tasks to see them here"}
               </p>
             </div>
           ) : (

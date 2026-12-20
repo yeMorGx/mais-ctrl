@@ -46,8 +46,8 @@ export const SiteManagement = () => {
 
   const handleSaveSettings = () => {
     toast({
-      title: "Configurações salvas",
-      description: "As configurações do site foram atualizadas com sucesso.",
+      title: "Settings saved",
+      description: "The site settings were updated successfully.",
     });
   };
 
@@ -56,7 +56,7 @@ export const SiteManagement = () => {
       <div>
         <h1 className="text-3xl font-bold mb-2">Gerenciamento do Site</h1>
         <p className="text-muted-foreground">
-          Configurações gerais e estatísticas da plataforma
+          General settings and platform stats
         </p>
       </div>
 
@@ -113,16 +113,16 @@ export const SiteManagement = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5" />
-            Configurações Gerais
+            General settings
           </CardTitle>
           <CardDescription>
-            Configurações principais da plataforma
+            Main platform settings
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="maintenance">Modo Manutenção</Label>
+              <Label htmlFor="maintenance">Maintenance mode</Label>
               <p className="text-sm text-muted-foreground">
                 Desabilita o acesso ao site para usuários comuns
               </p>
@@ -173,10 +173,10 @@ export const SiteManagement = () => {
 
           <div className="flex gap-2">
             <Button onClick={handleSaveSettings} className="bg-gradient-primary">
-              Salvar Configurações
+              Save settings
             </Button>
             <Button variant="outline">
-              Restaurar Padrões
+              Restore defaults
             </Button>
           </div>
         </CardContent>
@@ -187,16 +187,16 @@ export const SiteManagement = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" />
-            Segurança
+            Security
           </CardTitle>
           <CardDescription>
-            Configurações de segurança e proteção
+            Security and protection settings
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Autenticação em Dois Fatores</Label>
+              <Label>Two-factor authentication</Label>
               <p className="text-sm text-muted-foreground">
                 Exigir 2FA para todos os usuários
               </p>
@@ -210,7 +210,7 @@ export const SiteManagement = () => {
             <div className="space-y-0.5">
               <Label>Logs de Auditoria</Label>
               <p className="text-sm text-muted-foreground">
-                Registrar todas as ações dos usuários
+                Log all user actions
               </p>
             </div>
             <Switch defaultChecked />
@@ -220,7 +220,7 @@ export const SiteManagement = () => {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Proteção contra Força Bruta</Label>
+              <Label>Brute-force protection</Label>
               <p className="text-sm text-muted-foreground">
                 Limitar tentativas de login
               </p>
@@ -235,10 +235,10 @@ export const SiteManagement = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell className="h-5 w-5" />
-            Notificações
+            Notifications
           </CardTitle>
           <CardDescription>
-            Configurar alertas e notificações do sistema
+            Set up system alerts and notifications
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -268,7 +268,7 @@ export const SiteManagement = () => {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Relatórios Diários</Label>
+              <Label>Daily reports</Label>
               <p className="text-sm text-muted-foreground">
                 Enviar resumo diário por email
               </p>

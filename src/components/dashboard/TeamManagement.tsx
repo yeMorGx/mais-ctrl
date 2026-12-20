@@ -77,7 +77,7 @@ export const TeamManagement = () => {
       console.error('Error fetching users:', error);
       toast({
         title: "Erro",
-        description: "Não foi possível carregar os usuários",
+        description: "Couldn't load users",
         variant: "destructive"
       });
     } finally {
@@ -97,8 +97,8 @@ export const TeamManagement = () => {
       if (error) {
         if (error.code === '23505') {
           toast({
-            title: "Função já existe",
-            description: "Este usuário já possui essa função",
+            title: "Role already exists",
+            description: "This user already has this role",
             variant: "destructive"
           });
           return;
@@ -107,8 +107,8 @@ export const TeamManagement = () => {
       }
 
       toast({
-        title: "Função adicionada",
-        description: `Função ${role} adicionada com sucesso`
+        title: "Role added",
+        description: `Role ${role} added successfully`
       });
 
       fetchAllUsers();
@@ -116,7 +116,7 @@ export const TeamManagement = () => {
       console.error('Error adding role:', error);
       toast({
         title: "Erro",
-        description: "Não foi possível adicionar a função",
+        description: "Couldn't add the role",
         variant: "destructive"
       });
     }
@@ -133,8 +133,8 @@ export const TeamManagement = () => {
       if (error) throw error;
 
       toast({
-        title: "Função removida",
-        description: "Função removida com sucesso"
+        title: "Role removed",
+        description: "Role removed successfully"
       });
 
       fetchAllUsers();
@@ -142,7 +142,7 @@ export const TeamManagement = () => {
       console.error('Error removing role:', error);
       toast({
         title: "Erro",
-        description: "Não foi possível remover a função",
+        description: "Couldn't remove the role",
         variant: "destructive"
       });
     }
@@ -183,11 +183,11 @@ export const TeamManagement = () => {
   };
 
   const roleNames: Record<string, string> = {
-    admin: "Administração",
+    admin: "Administration",
     support: "Atendimento",
     technology: "Tecnologia",
     marketing: "Marketing",
-    management: "Gestão"
+    management: "Management"
   };
 
   const availableRoles = ["admin", "support", "technology", "marketing", "management"];
@@ -214,7 +214,7 @@ export const TeamManagement = () => {
         <CardHeader>
           <CardTitle>Gerenciamento de Usuários</CardTitle>
           <CardDescription>
-            Gerencie todos os usuários, suas funções e assinaturas
+            Manage all users, their roles and subscriptions
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -231,13 +231,13 @@ export const TeamManagement = () => {
             <Select value={filterRole} onValueChange={setFilterRole}>
               <SelectTrigger className="w-full sm:w-[180px]">
                 <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filtrar função" />
+                <SelectValue placeholder="Filter by role" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todas funções</SelectItem>
+                <SelectItem value="all">All roles</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="support">Suporte</SelectItem>
-                <SelectItem value="none">Sem função</SelectItem>
+                <SelectItem value="none">No role</SelectItem>
               </SelectContent>
             </Select>
             <Select value={filterSubscription} onValueChange={setFilterSubscription}>

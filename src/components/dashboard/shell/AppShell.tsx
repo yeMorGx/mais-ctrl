@@ -85,7 +85,7 @@ const groupsFor = (access: ShellAccess): { title?: string; items: SectionKey[] }
 const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 const initials = (name: string, email: string) =>
   (name.trim() ? name.trim().split(/\s+/).map((n) => n[0]).slice(0, 2).join("") : email.slice(0, 2)).toUpperCase();
-const whenLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" : format(d, "EEE, MMM d", { locale: enUS }));
+const whenLabel = (d: Date) => (isToday(d) ? "Today" : isTomorrow(d) ? "Tomorrow" : format(d, "EEE, MMM d", { locale: enUS }));
 
 /** Moldura do painel: menu lateral + topo no computador; topo + barra embaixo no celular. */
 export const AppShell = (p: Props) => {
@@ -217,7 +217,7 @@ export const AppShell = (p: Props) => {
               <button key={key} type="button" onClick={() => go(key)} aria-current={on ? "page" : undefined}
                 className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", on ? "text-primary" : "text-muted-foreground")}>
                 <s.icon className="h-5 w-5" strokeWidth={on ? 2.2 : 1.8} />
-                {key === "overview" ? "Início" : s.label}
+                {key === "overview" ? "Home" : s.label}
               </button>
             );
           })}
@@ -231,7 +231,7 @@ export const AppShell = (p: Props) => {
 
         <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
           <SheetContent side="bottom" className="max-h-[88svh] overflow-y-auto rounded-t-3xl bg-background p-0" style={sans}>
-            <SheetTitle className="sr-only">Mais opções do painel</SheetTitle>
+            <SheetTitle className="sr-only">More dashboard options</SheetTitle>
             <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-border" />
             <div className="space-y-6 px-4 pb-8 pt-4">
               <SpaceToggle space={space} onChange={(s) => { onSpaceChange(s); setMoreOpen(false); }} />
@@ -316,7 +316,7 @@ export const AppShell = (p: Props) => {
   );
 };
 
-/* ---------- peças ---------- */
+/* ---------- pieces ---------- */
 
 const IconButton = ({ label, children, className, onClick }: { label: string; children: ReactNode; className?: string; onClick?: () => void }) => (
   <button type="button" aria-label={label} onClick={onClick}
@@ -362,10 +362,10 @@ const NavItem = ({ section, active, count, locked, collapsed, onClick, large }: 
 };
 
 const SpaceToggle = ({ space, onChange, vertical }: { space: Space; onChange: (s: Space) => void; vertical?: boolean }) => {
-  const opts = [["solo", "Meu espaço", User], ["couple", "+2 casal", Heart]] as const;
+  const opts = [["solo", "My space", User], ["couple", "+2 couple", Heart]] as const;
   if (vertical) {
     return (
-      <div className="flex flex-col gap-1 rounded-xl bg-secondary p-1" role="group" aria-label="Espaço">
+      <div className="flex flex-col gap-1 rounded-xl bg-secondary p-1" role="group" aria-label="Space">
         {opts.map(([key, label, Icon]) => (
           <Tooltip key={key}>
             <TooltipTrigger asChild>
@@ -381,7 +381,7 @@ const SpaceToggle = ({ space, onChange, vertical }: { space: Space; onChange: (s
     );
   }
   return (
-    <div className="grid grid-cols-2 rounded-xl bg-secondary p-1" role="group" aria-label="Espaço">
+    <div className="grid grid-cols-2 rounded-xl bg-secondary p-1" role="group" aria-label="Space">
       {opts.map(([key, label, Icon]) => {
         const on = space === key;
         return (
@@ -436,7 +436,7 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-medium">{user.name}</span>
               <span className="block truncate text-[12px] text-muted-foreground">
-                {user.isLifetime ? "Premium vitalício" : user.isPremium ? "Premium" : user.isBasic ? "Básico" : "Plano Free"}
+                {user.isLifetime ? "Lifetime Premium" : user.isPremium ? "Premium" : user.isBasic ? "Basic" : "Free plan"}
               </span>
             </span>
             <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -448,7 +448,7 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
       <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuItem onClick={() => onAccount("profile")} className="cursor-pointer"><User className="mr-2 h-4 w-4" /> Perfil e plano</DropdownMenuItem>
-      <DropdownMenuItem onClick={() => onAccount("settings")} className="cursor-pointer"><Settings className="mr-2 h-4 w-4" /> Configurações</DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onAccount("settings")} className="cursor-pointer"><Settings className="mr-2 h-4 w-4" /> Settings</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onAccount("help")} className="cursor-pointer"><HelpCircle className="mr-2 h-4 w-4" /> Ajuda</DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild className="cursor-pointer">
@@ -468,7 +468,7 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`Vencimentos dos próximos 7 dias: ${items.length}`}
+        <button type="button" aria-label={`Due in the next 7 days: ${items.length}`}
           className="relative grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
           <Bell className="h-[18px] w-[18px]" />
           {items.length > 0 && (
@@ -480,11 +480,11 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[340px] p-0">
         <div className="flex items-baseline justify-between border-b border-border px-4 py-3">
-          <p className="text-sm font-semibold">Próximos 7 dias</p>
+          <p className="text-sm font-semibold">Next 7 days</p>
           <p className="text-xs tabular-nums text-muted-foreground">{brl(items.reduce((s, i) => s + i.value, 0))}</p>
         </div>
         {items.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nada vence nos próximos 7 dias.</p>
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nothing is due in the next 7 days.</p>
         ) : (
           <ul className="max-h-[320px] overflow-y-auto py-1">
             {items.map((i) => (
@@ -522,13 +522,13 @@ const NewMenu = ({ onNew }: { onNew: (what: NewAction) => void }) => (
     <DropdownMenuContent align="end" className="w-[220px]">
       <DropdownMenuItem onClick={() => onNew("subscription")} className="cursor-pointer">Assinatura</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("installment")} className="cursor-pointer">Compra parcelada</DropdownMenuItem>
-      <DropdownMenuItem onClick={() => onNew("debt")} className="cursor-pointer">Dívida ou empréstimo</DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onNew("debt")} className="cursor-pointer">Debt or loan</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("task")} className="cursor-pointer">Tarefa</DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
 );
 
-/* ---------- cabeçalho de cada tela ---------- */
+/* ---------- header of each screen ---------- */
 
 export const PageHeader = ({ section, sub, onSub, actions, showTitle = true }: {
   section: Section;
@@ -538,7 +538,7 @@ export const PageHeader = ({ section, sub, onSub, actions, showTitle = true }: {
   showTitle?: boolean;
 }) => (
   <div className={cn((actions || (section.subs && onSub)) && "mb-6")}>
-    {/* Sem título visível: a tela já está marcada no menu. O h1 fica só para leitores de tela. */}
+    {/* No visible title: the screen is already marked in the menu. The h1 is only for screen readers. */}
     {showTitle && <h1 className="sr-only">{section.label}</h1>}
     {showTitle && actions && <div className="flex flex-wrap justify-end gap-3">{actions}</div>}
     {section.subs && onSub && (

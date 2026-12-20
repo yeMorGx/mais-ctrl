@@ -24,7 +24,7 @@ export function AppContextMenu() {
   useEffect(() => {
     if (!inApp) return;
     const onMenu = (e: MouseEvent) => {
-      if (isEditable(e.target) || e.shiftKey) return; // Shift + botão direito abre o do navegador
+      if (isEditable(e.target) || e.shiftKey) return; // Shift + right-click opens the browser menu
       e.preventDefault();
       // Faixa de cotações: o menu ganha a opção de ocultar do topo (ou voltar a mostrar).
       const zone = (e.target as HTMLElement | null)?.closest?.("[data-ctx]")?.getAttribute("data-ctx");
@@ -62,19 +62,19 @@ export function AppContextMenu() {
       await navigator.clipboard.writeText(text);
       toast.success(msg);
     } catch {
-      toast.error("Não foi possível copiar");
+      toast.error("Could not copy");
     }
   };
 
   const items: Item[] = [
-    ...(pos.ticker === "top" ? [{ key: "ticker-hide", label: "Ocultar cotações do topo", icon: EyeOff, run: () => {
+    ...(pos.ticker === "top" ? [{ key: "ticker-hide", label: "Hide quotes from the top", icon: EyeOff, run: () => {
       setTickerHidden(true);
-      toast.success("Cotações ocultas do topo", { description: "Elas continuam no +Invest." });
+      toast.success("Quotes hidden from the top", { description: "They are still in +Invest." });
     } }] : []),
-    ...(pos.ticker === "invest" ? [{ key: "ticker-show", label: "Mostrar cotações no topo", icon: Eye, run: () => setTickerHidden(false) }] : []),
+    ...(pos.ticker === "invest" ? [{ key: "ticker-show", label: "Show quotes at the top", icon: Eye, run: () => setTickerHidden(false) }] : []),
     ...(pos.selection ? [{ key: "copy", label: "Copiar", icon: Copy, hint: "Ctrl+C", run: () => copy(pos.selection, "Texto copiado") }] : []),
     { key: "back", label: "Back", icon: ArrowLeft, hint: "Alt+←", run: () => window.history.back() },
-    { key: "forward", label: "Avançar", icon: ArrowRight, hint: "Alt+→", run: () => window.history.forward() },
+    { key: "forward", label: "Forward", icon: ArrowRight, hint: "Alt+→", run: () => window.history.forward() },
     { key: "reload", label: "Recarregar", icon: RotateCw, hint: "F5", run: () => window.location.reload() },
     { key: "home", label: "Overview", icon: Home, run: () => navigate("/dashboard") },
     { key: "link", label: "Copiar link desta tela", icon: Link2, run: () => copy(window.location.href, "Link copiado") },

@@ -41,7 +41,7 @@ export const useCoupleCreate = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (coupleName: string) => {
-      if (!user) throw new Error("Sem sessão");
+      if (!user) throw new Error("No session");
       const { data, error } = await db
         .from("couples")
         .insert({ owner_id: user.id, couple_name: coupleName, status: "pending" })

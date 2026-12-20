@@ -212,7 +212,7 @@ export const TeamManagement = () => {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Gerenciamento de Usuários</CardTitle>
+          <CardTitle>User management</CardTitle>
           <CardDescription>
             Manage all users, their roles and subscriptions
           </CardDescription>
@@ -222,7 +222,7 @@ export const TeamManagement = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Buscar por nome ou email..."
+                placeholder="Search by name or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -243,7 +243,7 @@ export const TeamManagement = () => {
             <Select value={filterSubscription} onValueChange={setFilterSubscription}>
               <SelectTrigger className="w-full sm:w-[180px]">
                 <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filtrar assinatura" />
+                <SelectValue placeholder="Filter subscription" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All</SelectItem>
@@ -265,7 +265,7 @@ export const TeamManagement = () => {
         <CardContent>
           {loading ? (
             <div className="text-center py-8 text-muted-foreground">
-              Carregando usuários...
+              Loading users...
             </div>
           ) : (
             <div className="space-y-3">
@@ -340,7 +340,7 @@ export const TeamManagement = () => {
               ))}
               {filteredUsers.length === 0 && (
                 <p className="text-center text-muted-foreground py-8">
-                  Nenhum usuário encontrado
+                  No users found
                 </p>
               )}
             </div>

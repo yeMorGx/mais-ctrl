@@ -180,7 +180,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
               <CardContent>
                 {subscriptions.length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-4">
-                    Nenhuma assinatura cadastrada
+                    No subscriptions yet
                   </p>
                 ) : (
                   <div className="space-y-3">

@@ -27,11 +27,11 @@ export const TimelineSection = ({ coupleId }: Props) => {
     <Card className="animate-fade-in">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Activity className="h-5 w-5" /> Nossa timeline</CardTitle>
-        <CardDescription>Tudo que aconteceu no espaço</CardDescription>
+        <CardDescription>Everything that happened in the space</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
-        : items.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Sem atividades ainda.</p>
+        : items.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">No activity yet.</p>
         : <div className="space-y-3">
             {items.slice(0, 50).map((a) => {
               const p = profileMap.get(a.actor_id);

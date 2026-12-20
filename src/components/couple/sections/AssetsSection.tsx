@@ -15,7 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 const db = supabase as any;
 type Asset = { id: string; category: string; name: string; value: number };
 
-const CATS = { dinheiro: "Dinheiro", investimento: "Investimentos", veiculo: "Veículos", imovel: "Imóveis", eletronico: "Eletrônicos", outro: "Outros" };
+const CATS = { dinheiro: "Dinheiro", investimento: "Investimentos", veiculo: "Veículos", imovel: "Imóveis", eletronico: "Electronics", outro: "Outros" };
 
 interface Props { coupleId: string; }
 
@@ -40,14 +40,14 @@ export const AssetsSection = ({ coupleId }: Props) => {
   return (
     <Card className="animate-fade-in">
       <CardHeader className="flex flex-row items-center justify-between">
-        <div><CardTitle>Nosso patrimônio</CardTitle><CardDescription>Tudo que possuímos como casal</CardDescription></div>
+        <div><CardTitle>Our assets</CardTitle><CardDescription>Everything we own as a couple</CardDescription></div>
         <Button onClick={() => setOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90">
           <Plus className="mr-1 h-4 w-4" /> Add
         </Button>
       </CardHeader>
       <CardContent>
         {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
-        : assets.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Nada por aqui ainda.</p>
+        : assets.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Nothing here yet.</p>
         : <div className="space-y-4">
             {grouped.filter((g) => g.items.length > 0).map((g) => (
               <div key={g.key}>
@@ -70,7 +70,7 @@ export const AssetsSection = ({ coupleId }: Props) => {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Novo item de patrimônio</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>New asset</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div><Label>Categoria</Label>
               <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>

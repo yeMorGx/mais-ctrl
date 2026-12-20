@@ -523,7 +523,7 @@ export const AdminRoles = ({ isOwner }: AdminRolesProps) => {
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium text-sm">{user.full_name || "Sem nome"}</p>
+                          <p className="font-medium text-sm">{user.full_name || "No name"}</p>
                           <p className="text-xs text-muted-foreground">{user.email}</p>
                         </div>
                       </div>

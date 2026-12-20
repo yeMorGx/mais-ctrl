@@ -105,7 +105,7 @@ export const LiveChatTab = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["chat-sessions"] });
       toast({
-        title: "Conversa atribuída",
+        title: "Conversation assigned",
         description: "You are now responsible for this conversation.",
       });
     },

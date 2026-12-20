@@ -93,7 +93,7 @@ export const AddUserDialog = ({ open, onOpenChange, onRefetch }: AddUserDialogPr
             <Input
               id="email"
               type="email"
-              placeholder="usuario@exemplo.com"
+              placeholder="user@example.com"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               required

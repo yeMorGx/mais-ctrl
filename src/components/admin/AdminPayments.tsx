@@ -213,7 +213,7 @@ export const AdminPayments = () => {
               {payments.length > 0 ? ((activeSubscriptions / payments.length) * 100).toFixed(1) : 0}%
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Free para Premium
+              Free to Premium
             </p>
           </CardContent>
         </Card>
@@ -342,13 +342,13 @@ export const AdminPayments = () => {
                 {isLoading ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-8">
-                      Carregando pagamentos...
+                      Loading payments...
                     </TableCell>
                   </TableRow>
                 ) : filteredPayments.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                      Nenhum pagamento encontrado
+                      No payments found
                     </TableCell>
                   </TableRow>
                 ) : (

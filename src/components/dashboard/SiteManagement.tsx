@@ -65,14 +65,14 @@ export const SiteManagement = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Total de Usuários
+              Total users
             </CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats?.totalUsers || 0}</div>
             <p className="text-xs text-muted-foreground">
-              Usuários cadastrados
+              Registered users
             </p>
           </CardContent>
         </Card>
@@ -124,7 +124,7 @@ export const SiteManagement = () => {
             <div className="space-y-0.5">
               <Label htmlFor="maintenance">Maintenance mode</Label>
               <p className="text-sm text-muted-foreground">
-                Desabilita o acesso ao site para usuários comuns
+                Disables site access for regular users
               </p>
             </div>
             <Switch
@@ -140,7 +140,7 @@ export const SiteManagement = () => {
             <div className="space-y-0.5">
               <Label htmlFor="signups">Allow new sign-ups</Label>
               <p className="text-sm text-muted-foreground">
-                Permite que novos usuários se cadastrem
+                Lets new users sign up
               </p>
             </div>
             <Switch
@@ -198,7 +198,7 @@ export const SiteManagement = () => {
             <div className="space-y-0.5">
               <Label>Two-factor authentication</Label>
               <p className="text-sm text-muted-foreground">
-                Exigir 2FA para todos os usuários
+                Require 2FA for all users
               </p>
             </div>
             <Badge variant="secondary">Em breve</Badge>
@@ -270,7 +270,7 @@ export const SiteManagement = () => {
             <div className="space-y-0.5">
               <Label>Daily reports</Label>
               <p className="text-sm text-muted-foreground">
-                Enviar resumo diário por email
+                Send a daily summary by email
               </p>
             </div>
             <Switch />

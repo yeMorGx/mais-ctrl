@@ -57,7 +57,7 @@ export const AdminReports = () => {
       ["Premium users", premiumUsers],
       ["Free users", freeUsers],
       ["Conversion rate", `${conversionRate}%`],
-      ["Receita Mensal Estimada", brl(monthlyRevenue)],
+      ["Estimated monthly revenue", brl(monthlyRevenue)],
     ].map(row => row.join(",")).join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
@@ -157,7 +157,7 @@ export const AdminReports = () => {
           <CardContent>
             <div className="text-2xl font-bold">{conversionRate}%</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Free para Premium
+              Free to Premium
             </p>
           </CardContent>
         </Card>

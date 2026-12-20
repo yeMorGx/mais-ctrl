@@ -71,7 +71,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5 text-primary" />
-          Alertas de Renovação
+          Renewal alerts
         </CardTitle>
         <CardDescription>Pagamentos próximos e vencidos</CardDescription>
       </CardHeader>
@@ -113,7 +113,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                         <p className="mt-0.5 text-xs font-medium text-warning">You were only going to try it: cancel before it charges.</p>
                       ) : alert.next_value && Number(alert.next_value) !== Number(alert.value) ? (
                         <p className="mt-0.5 text-xs font-medium text-warning">
-                          Vai cobrar {Number(alert.next_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}, não mais {Number(alert.value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}.
+                          Will charge {Number(alert.next_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}, not {Number(alert.value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}.
                         </p>
                       ) : null}
                     </div>

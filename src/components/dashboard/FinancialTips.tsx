@@ -23,7 +23,7 @@ export const FinancialTips = () => {
     },
     {
       icon: <AlertTriangle className="h-5 w-5" />,
-      title: "Evite Renovações Automáticas",
+      title: "Avoid automatic renewals",
       description: "Set alerts 7 days before renewals to decide whether the service is still worth keeping.",
       color: "from-warning to-destructive"
     },

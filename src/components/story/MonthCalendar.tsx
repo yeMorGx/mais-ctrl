@@ -7,7 +7,7 @@ import { BrandBadge } from "./brands";
 gsap.registerPlugin(ScrollTrigger);
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const OFFSET = 2; // dezembro de 2026 começa numa terça
+const OFFSET = 2; // December 2026 starts on a Tuesday
 const DAYS = 31;
 const ordinal = (n: number) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 

@@ -64,7 +64,7 @@ export function AdminPreviewSection() {
         <div>
           <h3 className="font-semibold text-foreground">Área Exclusiva Admin</h3>
           <p className="text-sm text-muted-foreground">
-            Preview das funcionalidades em desenvolvimento - visível apenas para administradores
+            Preview of features in development - visible to admins only
           </p>
         </div>
         <Badge variant="outline" className="ml-auto border-primary text-primary">
@@ -114,7 +114,7 @@ export function AdminPreviewSection() {
           <CardTitle>Dashboard Completo em Breve</CardTitle>
           <CardDescription className="max-w-md mx-auto">
             Estamos trabalhando para transformar este dashboard em uma central completa 
-            para gerenciar suas finanças, tarefas e lembretes em um só lugar.
+            to manage your money, tasks, and reminders in one place.
           </CardDescription>
         </CardHeader>
       </Card>

@@ -98,7 +98,7 @@ export const CoupleSettings = ({ couple }: Props) => {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="sm">
-                  {isOwner ? <><Trash2 className="mr-1 h-4 w-4" /> Desfazer par</> : <><LogOut className="mr-1 h-4 w-4" /> Sair do +2</>}
+                  {isOwner ? <><Trash2 className="mr-1 h-4 w-4" /> Dissolve the pair</> : <><LogOut className="mr-1 h-4 w-4" /> Leave +2</>}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>

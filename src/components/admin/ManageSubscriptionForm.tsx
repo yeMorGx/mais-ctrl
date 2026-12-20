@@ -100,14 +100,14 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
         plan === "premium" ? (status === "trialing" ? "+Premium Trial (teste)" : "+Premium") : "Free";
 
       toast({
-        title: "Assinatura atualizada!",
+        title: "Subscription updated!",
         description: `Plano alterado para ${planLabel}.`,
       });
 
       onSuccess();
     } catch (error: any) {
       toast({
-        title: "Erro ao atualizar assinatura",
+        title: "Could not update subscription",
         description: error.message,
         variant: "destructive",
       });

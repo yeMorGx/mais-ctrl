@@ -51,13 +51,13 @@ export const CheckinSection = ({ coupleId, weekIncome, weekExpense, paidCount, p
     <Card className="animate-fade-in border-destructive/20">
       <CardHeader>
         <CardTitle>Revisão financeira da semana</CardTitle>
-        <CardDescription>Um momento para conversar sobre as finanças, juntos.</CardDescription>
+        <CardDescription>A moment to talk about money together.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Receitas</p><p className="font-semibold text-primary">{brl(weekIncome)}</p></div>
           <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Expenses</p><p className="font-semibold text-destructive">{brl(weekExpense)}</p></div>
-          <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Contas pagas</p><p className="font-semibold">{paidCount}</p></div>
+          <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Paid bills</p><p className="font-semibold">{paidCount}</p></div>
           <div className="rounded-lg border bg-card/50 p-3"><p className="text-xs text-muted-foreground">Pending</p><p className="font-semibold">{pendingCount}</p></div>
         </div>
         {checkin?.completed ? (
@@ -66,7 +66,7 @@ export const CheckinSection = ({ coupleId, weekIncome, weekExpense, paidCount, p
           </div>
         ) : (
           <Button onClick={complete} disabled={saving} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Concluir revisão"}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Finish review"}
           </Button>
         )}
       </CardContent>

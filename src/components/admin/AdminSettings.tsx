@@ -87,7 +87,7 @@ export const AdminSettings = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="company-name">Nome da Empresa</Label>
+                  <Label htmlFor="company-name">Company name</Label>
                   <Input id="company-name" defaultValue="SubManager Inc." />
                 </div>
 
@@ -224,7 +224,7 @@ export const AdminSettings = () => {
                       <Switch defaultChecked />
                     </div>
                     <div className="flex items-center justify-between">
-                      <Label className="font-normal">Novo ticket de suporte</Label>
+                      <Label className="font-normal">New support ticket</Label>
                       <Switch defaultChecked />
                     </div>
                   </div>

@@ -49,12 +49,12 @@ interface Installment {
 }
 
 const categories = [
-  "Eletrônicos",
-  "Eletrodomésticos",
-  "Móveis",
-  "Vestuário",
-  "Saúde",
-  "Educação",
+  "Electronics",
+  "Appliances",
+  "Furniture",
+  "Clothing",
+  "Health",
+  "Education",
   "Viagem",
   "Outros",
 ];
@@ -513,7 +513,7 @@ export function CardInstallments() {
                             <AlertDialogHeader>
                               <AlertDialogTitle>Delete installment?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                Esta ação não pode ser desfeita. The installment "{installment.name}" will be permanently removed.
+                                This action cannot be undone. The installment "{installment.name}" will be permanently removed.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

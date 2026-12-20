@@ -28,11 +28,11 @@ export const CoupleInsights = ({ totalIncome, totalExpenses, fixedExpenses, savi
   if (nextDream && savings > 0) {
     const remaining = nextDream.target_amount - nextDream.current_amount;
     const months = Math.ceil(remaining / Math.max(savings, 1));
-    insights.push(`No ritmo atual, o sonho "${nextDream.name}" será conquistado em ~${months} ${months === 1 ? "mês" : "meses"}.`);
+    insights.push(`At this pace, the dream "${nextDream.name}" will be reached in ~${months} ${months === 1 ? "month" : "months"}.`);
   }
 
   if (investmentTotal > 10000) insights.push(`O patrimônio investido já passou de ${brl(investmentTotal)} — parabéns!`);
-  if (!insights.length) insights.push("Comece cadastrando receitas e despesas para ver insights personalizados.");
+  if (!insights.length) insights.push("Start by adding income and expenses to see personalized insights.");
 
   return (
     <Card className="animate-fade-in border-border bg-card">

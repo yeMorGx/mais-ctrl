@@ -106,7 +106,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
-            <Download className="mr-1 h-4 w-4" /> Importar do Meu Espaço
+            <Download className="mr-1 h-4 w-4" /> Importar do My space
           </Button>
           <Button size="sm" variant="outline" onClick={openOneTime}>
             <Zap className="mr-1 h-4 w-4" /> Avulso

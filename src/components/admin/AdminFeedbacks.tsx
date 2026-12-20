@@ -190,10 +190,10 @@ export const AdminFeedbacks = () => {
             </div>
             <Select value={emojiFilter} onValueChange={setEmojiFilter}>
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filtrar por emoji" />
+                <SelectValue placeholder="Filter by emoji" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os emojis</SelectItem>
+                <SelectItem value="all">All emojis</SelectItem>
                 <SelectItem value="😍">😍 Adorei</SelectItem>
                 <SelectItem value="😊">😊 Bom</SelectItem>
                 <SelectItem value="😐">😐 Ok</SelectItem>
@@ -223,17 +223,17 @@ export const AdminFeedbacks = () => {
             Feedbacks ({filteredFeedbacks.length})
           </CardTitle>
           <CardDescription>
-            Ative o switch para exibir o feedback na landing page
+            Turn on the switch to show feedback on the landing page
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-8 text-muted-foreground">
-              Carregando feedbacks...
+              Loading feedback...
             </div>
           ) : filteredFeedbacks.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              Nenhum feedback encontrado
+              No feedback found
             </div>
           ) : (
             <div className="space-y-4">

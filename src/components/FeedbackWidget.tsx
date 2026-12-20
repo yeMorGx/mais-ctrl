@@ -127,7 +127,7 @@ export const FeedbackWidget = () => {
               <div className="text-5xl mb-3">🎉</div>
               <h3 className="text-2xl" style={{ fontFamily: '"Instrument Serif", Georgia, serif' }}>Thank you!</h3>
               <p className="text-sm text-white/55">
-                Seu feedback foi enviado com sucesso.
+                Your feedback was sent successfully.
               </p>
             </div>
           ) : (
@@ -145,7 +145,7 @@ export const FeedbackWidget = () => {
                   </Button>
                 </div>
                 <p className="mt-1 text-sm text-white/55">
-                  Seu feedback nos ajuda a melhorar!
+                  Your feedback helps us improve!
                 </p>
               </div>
 

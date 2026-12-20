@@ -54,7 +54,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
       qc.invalidateQueries({ queryKey: ["couple_incomes", coupleId] });
       setOpen(false);
       setForm({ member_id: user.id, name: "", amount: "", recurrence: "monthly" });
-      toast({ title: "Receita adicionada" });
+      toast({ title: "Income added" });
     } catch (e) {
       toast({ title: "Error", description: e instanceof Error ? e.message : "", variant: "destructive" });
     } finally { setSaving(false); }
@@ -81,7 +81,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
         {isLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : incomes.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma receita cadastrada ainda.</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">No income added yet.</p>
         ) : (
           <div className="space-y-2">
             {incomes.map((i) => {
@@ -113,7 +113,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Nova receita</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>New income</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
               <Label>De quem é?</Label>

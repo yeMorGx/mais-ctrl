@@ -86,7 +86,7 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar assinaturas, tarefas ou parcelas..."
+            placeholder="Search subscriptions, tasks, or installments..."
             value={filters.query}
             onChange={(e) => updateFilter('query', e.target.value)}
             className="pl-9 pr-9"
@@ -176,7 +176,7 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
               checked={filters.dateRange === 'month'}
               onCheckedChange={() => updateFilter('dateRange', 'month')}
             >
-              Este mês
+              This month
             </DropdownMenuCheckboxItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -236,7 +236,7 @@ export function UnifiedSearch({ filters, onFiltersChange, resultCount }: Unified
               <Calendar className="h-3 w-3" />
               {filters.dateRange === 'today' && 'Today'}
               {filters.dateRange === 'week' && 'Esta semana'}
-              {filters.dateRange === 'month' && 'Este mês'}
+              {filters.dateRange === 'month' && 'This month'}
               <X 
                 className="h-3 w-3 ml-1 cursor-pointer hover:text-destructive" 
                 onClick={() => updateFilter('dateRange', 'all')}

@@ -115,7 +115,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
         {/* Income input */}
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end">
           <div className="space-y-2">
-            <Label htmlFor="income">Sua renda mensal (R$)</Label>
+            <Label htmlFor="income">Your monthly income (R$)</Label>
             <Input
               id="income"
               type="number"
@@ -172,7 +172,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <BudgetBlock
             title="Essenciais"
-            subtitle="Contas fixas, moradia, transporte"
+            subtitle="Fixed bills, housing, transport"
             percent={pct.needs}
             amount={budget.needs}
             used={fixedSpend}

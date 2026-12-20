@@ -86,7 +86,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
               <h3 className="text-lg font-semibold mb-2">Receba alertas inteligentes</h3>
               <p className="text-muted-foreground">
                 Get notified before charges, and never get caught off guard again. 
-                Configure alertas personalizados para cada assinatura.
+                Set custom alerts for each subscription.
               </p>
             </div>
           </div>
@@ -99,7 +99,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
             <div>
               <h3 className="text-lg font-semibold mb-2">Visualize seus gastos</h3>
               <p className="text-muted-foreground">
-                Gráficos interativos mostram onde seu dinheiro está indo. 
+                Interactive charts show where your money is going. 
                 Spot savings opportunities and make informed decisions.
               </p>
             </div>
@@ -111,9 +111,9 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
               <Calendar className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold mb-2">Calendário de pagamentos</h3>
+              <h3 className="text-lg font-semibold mb-2">Payment calendar</h3>
               <p className="text-muted-foreground">
-                Veja todos os seus pagamentos futuros em um calendário visual. 
+                See all your upcoming payments on a visual calendar. 
                 Plan your budget ahead of time.
               </p>
             </div>

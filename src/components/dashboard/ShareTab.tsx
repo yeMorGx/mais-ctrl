@@ -225,7 +225,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
 
     toast({
       title: "Account created!",
-      description: "Compartilhe o link para dividir os custos. O valor será dividido automaticamente conforme pessoas entrarem."
+      description: "Share the link to split the costs. The amount is divided automatically as people join."
     });
   };
 
@@ -282,7 +282,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                 <DialogHeader>
                   <DialogTitle>Create shared account</DialogTitle>
                   <DialogDescription>
-                    Crie a assinatura e compartilhe o link. O valor será dividido automaticamente entre todos que entrarem.
+                    Create the subscription and share the link. The amount is split automatically among everyone who joins.
                   </DialogDescription>
                 </DialogHeader>
                 
@@ -554,7 +554,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
             Como funciona o +Share?
           </CardTitle>
           <CardDescription>
-            Simples, seguro e rápido - comece a economizar em minutos
+            Simple, secure, and fast - start saving in minutes
           </CardDescription>
         </CardHeader>
         <CardContent>

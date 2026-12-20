@@ -20,7 +20,7 @@ export const SpaceSwitcher = ({ space, onChange }: Props) => {
         )}
       >
         <User className="h-4 w-4" />
-        Meu Espaço
+        My space
       </button>
       <button
         type="button"

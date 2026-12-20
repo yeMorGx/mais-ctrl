@@ -122,7 +122,7 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
       .from("plan_ticket_seen")
       .upsert({ user_id: userId, signature, seen_at: new Date().toISOString() }, { onConflict: "user_id" })
       .then(({ error }) => {
-        if (error) console.warn("plan_ticket_seen: não gravou", error.message);
+        if (error) console.warn("plan_ticket_seen: not saved", error.message);
       });
   };
 

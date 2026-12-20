@@ -201,7 +201,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
           </div>
         )}
         <p className="text-center text-xs text-muted-foreground">
-          Enquanto espera, você já pode cadastrar as contas do casal. Tudo aparece para o seu par assim que o convite for aceito.
+          While you wait, you can already add shared bills. Everything shows up for your partner as soon as the invite is accepted.
         </p>
       </>,
     );

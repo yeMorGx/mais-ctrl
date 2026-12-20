@@ -251,7 +251,7 @@ export const CtrlAIChat = () => {
   const cancelSubscription = async (id: string) => {
     const { error } = await supabase.from("subscriptions").update({ is_active: false }).eq("id", id);
     if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
-    toast({ title: "Assinatura cancelada", description: "Removed from your active list." });
+    toast({ title: "Subscription cancelled", description: "Removed from your active list." });
     qc.invalidateQueries({ queryKey: ["subs-for-ai"] });
     qc.invalidateQueries({ queryKey: ["all-subscriptions"] });
     qc.invalidateQueries({ queryKey: ["subscriptions"] });

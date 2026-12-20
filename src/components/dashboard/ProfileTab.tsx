@@ -226,7 +226,7 @@ export const ProfileTab = () => {
 
       toast({
         title: "Password changed successfully!",
-        description: "Sua nova senha já está ativa.",
+        description: "Your new password is now active.",
       });
     } catch (error: unknown) {
       console.error('Error changing password:', error);
@@ -399,7 +399,7 @@ export const ProfileTab = () => {
               </>
             ) : (
               <Button onClick={() => setIsEditing(true)}>
-                Editar Perfil
+                Edit profile
               </Button>
             )}
           </div>
@@ -447,7 +447,7 @@ export const ProfileTab = () => {
               <div>
                 <p className="font-medium">Password</p>
                 <p className="text-sm text-muted-foreground">
-                  Altere sua senha de acesso
+                  Change your password
                 </p>
               </div>
             </div>

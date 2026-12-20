@@ -325,7 +325,7 @@ export const SettingsTab = () => {
       } else {
         content += `
 📋 MINHAS ASSINATURAS
-   Nenhuma assinatura cadastrada.
+   No subscriptions yet.
 `;
       }
 
@@ -616,7 +616,7 @@ If you have questions, contact our support team.
           <div className="space-y-2">
             <Label htmlFor="reminder-time" className="flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              Horário dos avisos
+              Reminder time
             </Label>
             <Select 
               value={notifPrefs.reminder_time} 

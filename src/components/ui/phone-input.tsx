@@ -10,16 +10,16 @@ const countryCodes = [
   { code: "+351", country: "PT", flag: "🇵🇹", name: "Portugal" },
   { code: "+34", country: "ES", flag: "🇪🇸", name: "Espanha" },
   { code: "+44", country: "UK", flag: "🇬🇧", name: "Reino Unido" },
-  { code: "+33", country: "FR", flag: "🇫🇷", name: "França" },
+  { code: "+33", country: "FR", flag: "🇫🇷", name: "France" },
   { code: "+49", country: "DE", flag: "🇩🇪", name: "Alemanha" },
-  { code: "+39", country: "IT", flag: "🇮🇹", name: "Itália" },
-  { code: "+81", country: "JP", flag: "🇯🇵", name: "Japão" },
+  { code: "+39", country: "IT", flag: "🇮🇹", name: "Italy" },
+  { code: "+81", country: "JP", flag: "🇯🇵", name: "Japan" },
   { code: "+86", country: "CN", flag: "🇨🇳", name: "China" },
   { code: "+91", country: "IN", flag: "🇮🇳", name: "Índia" },
   { code: "+54", country: "AR", flag: "🇦🇷", name: "Argentina" },
   { code: "+56", country: "CL", flag: "🇨🇱", name: "Chile" },
-  { code: "+52", country: "MX", flag: "🇲🇽", name: "México" },
-  { code: "+57", country: "CO", flag: "🇨🇴", name: "Colômbia" },
+  { code: "+52", country: "MX", flag: "🇲🇽", name: "Mexico" },
+  { code: "+57", country: "CO", flag: "🇨🇴", name: "Colombia" },
 ];
 
 interface PhoneInputProps {

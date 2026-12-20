@@ -14,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Email inválido"),
+  email: z.string().email("Invalid email"),
   subject: z.string().min(5, "Assunto deve ter pelo menos 5 caracteres"),
   message: z.string().min(10, "Mensagem deve ter pelo menos 10 caracteres"),
 });

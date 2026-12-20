@@ -83,7 +83,7 @@ export const AdminChangelog = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-changelogs"] });
       toast({
         title: "Changelog criado!",
-        description: "A entrada foi publicada com sucesso.",
+        description: "The entry was published successfully.",
       });
       resetForm();
       setShowCreateDialog(false);
@@ -141,7 +141,7 @@ export const AdminChangelog = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-changelogs"] });
       toast({
         title: "Changelog removido!",
-        description: "A entrada foi removida com sucesso.",
+        description: "The entry was removed successfully.",
       });
     },
     onError: (error: any) => {
@@ -228,7 +228,7 @@ export const AdminChangelog = () => {
         <Card>
           <CardContent className="pt-6">
             <div className="text-2xl font-bold">{changelogs.length}</div>
-            <p className="text-sm text-muted-foreground">Total de entradas</p>
+            <p className="text-sm text-muted-foreground">Total entries</p>
           </CardContent>
         </Card>
         <Card>
@@ -427,7 +427,7 @@ export const AdminChangelog = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Edit className="h-5 w-5" />
-              Editar Entrada
+              Edit entry
             </DialogTitle>
             <DialogDescription>
               Update the changelog details

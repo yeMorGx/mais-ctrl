@@ -108,7 +108,7 @@ export const ChangelogNotification = () => {
             Novidades do Sistema
           </DialogTitle>
           <DialogDescription>
-            Confira as últimas atualizações e melhorias
+            Check out the latest updates and improvements
           </DialogDescription>
         </DialogHeader>
 

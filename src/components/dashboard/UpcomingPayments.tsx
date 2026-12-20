@@ -34,11 +34,11 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
     <div className="grid md:grid-cols-2 gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Calendário de Pagamentos</CardTitle>
-          <CardDescription>Selecione uma data para ver os pagamentos</CardDescription>
+          <CardTitle>Payment calendar</CardTitle>
+          <CardDescription>Select a date to see the payments</CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center">
-          <Calendar aria-label="Calendário de pagamentos" value={selected} onChange={(d) => d && setSelected(d as CalendarDate)}>
+          <Calendar aria-label="Payment calendar" value={selected} onChange={(d) => d && setSelected(d as CalendarDate)}>
             <Calendar.Header>
               <Calendar.NavButton slot="previous" />
               <Calendar.Heading />
@@ -71,7 +71,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
           <CardDescription>
             {paymentsOnDate.length > 0
               ? `${paymentsOnDate.length} pagamento(s) agendado(s)`
-              : "Nenhum pagamento nesta data"}
+              : "No payments on this date"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -99,7 +99,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
             </div>
           ) : (
             <div className="text-center py-8 text-muted-foreground">
-              <p>Nenhum pagamento agendado para esta data</p>
+              <p>No payments scheduled for this date</p>
             </div>
           )}
         </CardContent>

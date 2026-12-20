@@ -56,13 +56,13 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
             size="icon"
             onClick={() => navigate("/dashboard")}
             className="rounded-full"
-            title="Voltar para +Ctrl"
+            title="Back to +Ctrl"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           
           <div>
-            <h1 className="text-xl font-bold">Painel Administrativo</h1>
+            <h1 className="text-xl font-bold">Admin panel</h1>
             <p className="text-sm text-muted-foreground">
               Gerencie todo o sistema +Ctrl
             </p>

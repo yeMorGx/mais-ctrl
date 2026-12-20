@@ -21,10 +21,10 @@ export const SECTIONS = {
     subs: [{ key: "bills", label: "Bills" }, { key: "installments", label: "Installments" }],
   },
   bills: {
-    key: "bills", label: "Vencimentos", icon: CalendarClock, hint: "Tudo que vence, por data.",
+    key: "bills", label: "Due dates", icon: CalendarClock, hint: "Everything that is due, by date.",
     subs: [{ key: "calendar", label: "Calendar" }, { key: "alerts", label: "Renewals" }],
   },
-  statement: { key: "statement", label: "Extrato", icon: Receipt, hint: "Importe o extrato do banco e veja para onde foi o dinheiro." },
+  statement: { key: "statement", label: "Statement", icon: Receipt, hint: "Import your bank statement and see where the money went." },
   debts: {
     key: "debts", label: "Debts", icon: Landmark, hint: "Who owes you, what you owe and financing.",
     subs: [{ key: "debto", label: "Debto" }, { key: "loans", label: "Loans" }, { key: "financings", label: "Financing" }],
@@ -36,7 +36,7 @@ export const SECTIONS = {
   tasks: { key: "tasks", label: "Tarefas", icon: ListChecks, hint: "Lembretes de pagar, cancelar ou conferir." },
   "ctrl-ai": { key: "ctrl-ai", label: "Ctrl AI", icon: Sparkles },
   analysis: { key: "analysis", label: "Analysis", icon: LineChart, hint: "How much each subscription weighs on your month." },
-  share: { key: "share", label: "+Share", icon: Share2, hint: "Assinaturas divididas com outras pessoas." },
+  share: { key: "share", label: "+Share", icon: Share2, hint: "Subscriptions split with other people." },
   account: {
     key: "account", label: "Account", icon: UserRound,
     subs: [{ key: "profile", label: "Profile and plan" }, { key: "settings", label: "Settings" }, { key: "help", label: "Help" }],

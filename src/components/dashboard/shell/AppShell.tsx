@@ -505,7 +505,7 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
         )}
         <button type="button" onClick={() => { setOpen(false); onSeeAll(); }}
           className="w-full border-t border-border px-4 py-2.5 text-left text-sm font-medium text-primary hover:bg-secondary/60">
-          Ver calendário de vencimentos
+          See the due-date calendar
         </button>
       </PopoverContent>
     </Popover>

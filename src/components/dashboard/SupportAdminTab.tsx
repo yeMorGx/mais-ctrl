@@ -195,7 +195,7 @@ export const SupportAdminTab = () => {
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="font-semibold text-sm">Usuário {userId.slice(0, 8)}</span>
+                            <span className="font-semibold text-sm">User {userId.slice(0, 8)}</span>
                             {unreadCount > 0 && (
                               <Badge variant="destructive" className="h-5 w-5 p-0 flex items-center justify-center text-xs">
                                 {unreadCount}
@@ -215,7 +215,7 @@ export const SupportAdminTab = () => {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="text-lg">
-                  {selectedChat ? `Chat com Usuário ${selectedChat.slice(0, 8)}` : 'Selecione uma conversa'}
+                  {selectedChat ? `Chat com User ${selectedChat.slice(0, 8)}` : 'Selecione uma conversa'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -265,7 +265,7 @@ export const SupportAdminTab = () => {
                   </div>
                 ) : (
                   <div className="h-[464px] flex items-center justify-center text-muted-foreground">
-                    Selecione uma conversa para começar
+                    Select a conversation to start
                   </div>
                 )}
               </CardContent>

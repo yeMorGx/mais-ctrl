@@ -71,7 +71,7 @@ export const useAuth = () => {
       return { data, error: null, needsConfirmation: false };
     } catch (error: any) {
       toast({
-        title: "Erro ao criar conta",
+        title: "Could not create account",
         description: error.message,
         variant: "destructive",
       });
@@ -123,7 +123,7 @@ export const useAuth = () => {
       // Só mostrar erro se não for relacionado a sessão
       if (!error.message?.includes('session') && !error.message?.includes('Session')) {
         toast({
-          title: "Erro ao sair",
+          title: "Could not log out",
           description: error.message,
           variant: "destructive",
         });

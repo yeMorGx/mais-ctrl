@@ -13,7 +13,7 @@ export const DevelopmentBanner = () => {
     try { return localStorage.getItem(HIDE_KEY) !== "1"; } catch { return true; }
   });
   const hideForever = () => {
-    try { localStorage.setItem(HIDE_KEY, "1"); } catch { /* sem storage: só fecha */ }
+    try { localStorage.setItem(HIDE_KEY, "1"); } catch { /* no storage: just close */ }
     setIsVisible(false);
   };
   const location = useLocation();
@@ -90,15 +90,15 @@ export const DevelopmentBanner = () => {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Fechar aviso"
+              aria-label="Close notice"
               className="absolute right-2 top-1/2 h-6 w-6 -translate-y-1/2 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
             >
               <X className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setIsVisible(false)}>Fechar só desta vez</DropdownMenuItem>
-            <DropdownMenuItem onSelect={hideForever}>Não exibir novamente</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setIsVisible(false)}>Close for now</DropdownMenuItem>
+            <DropdownMenuItem onSelect={hideForever}> Don't show again</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

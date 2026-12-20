@@ -96,7 +96,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       trendUp: true,
     },
     {
-      title: "Receita Mensal",
+      title: "Monthly revenue",
       value: `${(monthlyRevenue).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`,
       icon: DollarSign,
       description: "Monthly R$ 29.90 · yearly R$ 14.99/month",
@@ -171,7 +171,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         {/* Revenue Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Receita Mensal</CardTitle>
+            <CardTitle>Monthly revenue</CardTitle>
             <CardDescription>Last 6 months</CardDescription>
           </CardHeader>
           <CardContent>

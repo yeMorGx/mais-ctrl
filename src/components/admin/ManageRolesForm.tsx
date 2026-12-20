@@ -88,7 +88,7 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
       onSuccess();
     } catch (error: any) {
       toast({
-        title: "Erro ao adicionar role",
+        title: "Could not add role",
         description: error.message,
         variant: "destructive",
       });
@@ -116,7 +116,7 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
       onSuccess();
     } catch (error: any) {
       toast({
-        title: "Erro ao remover role",
+        title: "Could not remove role",
         description: error.message,
         variant: "destructive",
       });
@@ -180,7 +180,7 @@ export const ManageRolesForm = ({ user, onSuccess, isOwner }: ManageRolesFormPro
 
           {/* Add New Role */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Adicionar New role</label>
+            <label className="text-sm font-medium">Add new role</label>
             <div className="flex gap-2">
               <Select value={selectedRole} onValueChange={setSelectedRole}>
                 <SelectTrigger className="flex-1">

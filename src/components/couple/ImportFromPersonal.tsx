@@ -67,7 +67,7 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
       }));
       const { error } = await db.from("couple_expenses").insert(rows);
       if (error) throw error;
-      await logCoupleActivity(coupleId, user.id, `importou ${rows.length} assinatura(s) do Meu Espaço`, "expense");
+      await logCoupleActivity(coupleId, user.id, `importou ${rows.length} assinatura(s) do My space`, "expense");
       qc.invalidateQueries({ queryKey: ["couple_expenses", coupleId] });
       toast({ title: "Importado", description: `${rows.length} item(ns) adicionados ao +2` });
       setSelected({});
@@ -83,14 +83,14 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Download className="h-4 w-4" /> Importar do Meu Espaço</DialogTitle>
-          <DialogDescription>Traga suas assinaturas pessoais para o +2 como despesas do casal.</DialogDescription>
+          <DialogTitle className="flex items-center gap-2"><Download className="h-4 w-4" /> Import from My space</DialogTitle>
+          <DialogDescription>Bring your personal subscriptions into +2 as couple expenses.</DialogDescription>
         </DialogHeader>
 
         {isLoading ? (
           <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : subs.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma assinatura ativa em Meu Espaço.</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">No active subscriptions in My space.</p>
         ) : (
           <>
             <div className="flex items-center justify-between text-xs">
@@ -116,7 +116,7 @@ export const ImportFromPersonal = ({ coupleId, open, onOpenChange }: Props) => {
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={importSelected} disabled={saving || count === 0} className="bg-primary text-primary-foreground hover:bg-primary/90">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : `Importar ${count > 0 ? `(${count})` : ""}`}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : `Import ${count > 0 ? `(${count})` : ""}`}
           </Button>
         </DialogFooter>
       </DialogContent>

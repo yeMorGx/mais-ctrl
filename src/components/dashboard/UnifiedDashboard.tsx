@@ -258,7 +258,7 @@ export const UnifiedDashboard = ({
               <div>
                 <h3 className="font-semibold text-lg">Ganhe 20% indicando o +Ctrl</h3>
                 <p className="text-sm text-muted-foreground">
-                  Comissão recorrente enquanto seus indicados usarem a plataforma
+                  Recurring commission for as long as your referrals use the platform
                 </p>
               </div>
             </div>
@@ -317,7 +317,7 @@ function QuickSummaryCard({
           </div>
         )}
         {items.length === 0 && (
-          <p className="text-sm text-muted-foreground">Nenhum item</p>
+          <p className="text-sm text-muted-foreground">No items</p>
         )}
       </CardContent>
     </Card>

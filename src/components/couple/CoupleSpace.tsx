@@ -27,11 +27,11 @@ export const CoupleSpace = () => {
       try {
         const { error } = await db.rpc("accept_couple_invite", { _token: token });
         if (error) throw error;
-        toast({ title: "Você entrou no espaço +2 ❤️" });
+        toast({ title: "You joined the +2 space ❤️" });
         params.delete("couple_token"); setParams(params, { replace: true });
         qc.invalidateQueries({ queryKey: ["couple"] });
       } catch (e) {
-        toast({ title: "Não foi possível aceitar", description: e instanceof Error ? e.message : "", variant: "destructive" });
+        toast({ title: "Could not accept", description: e instanceof Error ? e.message : "", variant: "destructive" });
         params.delete("couple_token"); setParams(params, { replace: true });
       }
     })();

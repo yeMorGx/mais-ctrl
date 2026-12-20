@@ -47,7 +47,7 @@ function createScreenTexture() {
 
   context.fillStyle = "rgba(255, 255, 255, 0.58)";
   context.font = "500 22px Arial, sans-serif";
-  context.fillText("Olá, Gabriel", 34, 128);
+  context.fillText("Hi, Gabriel", 34, 128);
   context.fillStyle = "#ffffff";
   context.font = "800 42px Arial, sans-serif";
   context.fillText("Overview", 34, 178);
@@ -80,7 +80,7 @@ function createScreenTexture() {
 
   context.fillStyle = "#f7f7f8";
   context.font = "800 28px Arial, sans-serif";
-  context.fillText("Próximos pagamentos", 34, 596);
+  context.fillText("Upcoming payments", 34, 596);
 
   const payments = [
     { name: "Netflix", value: "R$ 55,90", color: "#e50914", day: "Today" },

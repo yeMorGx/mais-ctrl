@@ -3,135 +3,135 @@ import { B, LegalPage, Pending, UL, type LegalSection } from "@/components/legal
 
 const sections: LegalSection[] = [
   {
-    id: "quem-somos",
-    title: "Quem oferece o serviço",
+    id: "who-we-are",
+    title: "Who provides the service",
     body: (
       <>
-        <p>O MaisCtrl (também escrito +Ctrl) é oferecido por <Pending>nome completo ou razão social e CPF/CNPJ do responsável</Pending>, aqui chamado de "nós".</p>
-        <p>Ao criar uma conta ou usar o MaisCtrl pelo site ou pelo app Android, você concorda com estes termos e com a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>. Se não concordar, não use o serviço.</p>
+        <p>MaisCtrl (also written +Ctrl) is provided by <Pending>full legal name or company name and tax ID of the operator</Pending>, referred to here as "we".</p>
+        <p>By creating an account or using MaisCtrl on the website or the Android app, you agree to these terms and to the <Link to="/privacy" className="underline underline-offset-2">Privacy Policy</Link>. If you do not agree, do not use the service.</p>
       </>
     ),
   },
   {
-    id: "o-servico",
-    title: "O que o MaisCtrl faz",
+    id: "the-service",
+    title: "What MaisCtrl does",
     body: (
       <>
-        <p>O MaisCtrl é uma ferramenta de organização financeira pessoal. Com ele você pode:</p>
+        <p>MaisCtrl is a personal finance organizer. With it you can:</p>
         <UL>
-          <li>cadastrar assinaturas, cartões, faturas, parcelas, financiamentos, empréstimos e dívidas;</li>
-          <li>receber avisos antes dos vencimentos;</li>
-          <li>ver gráficos e totais do mês e do ano;</li>
-          <li>dividir uma assinatura com outras pessoas (+Share) e organizar as finanças a dois (+Couple);</li>
-          <li>conectar contas bancárias pelo Open Finance, se quiser;</li>
-          <li>conversar com a Ctrl AI sobre os seus números.</li>
+          <li>track subscriptions, cards, bills, installments, loans and debts;</li>
+          <li>get alerts before due dates;</li>
+          <li>see charts and totals for the month and the year;</li>
+          <li>split a subscription with other people (+Share) and manage shared finances as a couple (+Couple);</li>
+          <li>connect bank accounts through open banking, if you choose;</li>
+          <li>chat with Ctrl AI about your numbers.</li>
         </UL>
-        <p><B>O MaisCtrl não é banco, não movimenta dinheiro e não faz pagamentos por você.</B> Ele mostra e organiza informações. Pagar, cancelar ou contratar continua sendo feito por você, direto com cada empresa.</p>
+        <p><B>MaisCtrl is not a bank, does not move money and does not make payments for you.</B> It shows and organizes information. Paying, cancelling or signing up is still done by you, directly with each company.</p>
       </>
     ),
   },
   {
-    id: "conta",
-    title: "Sua conta",
+    id: "your-account",
+    title: "Your account",
     body: (
       <UL>
-        <li>Você precisa ter 18 anos ou mais.</li>
-        <li>Use dados verdadeiros no cadastro e mantenha o e-mail atualizado, porque é por ele que recuperamos o acesso.</li>
-        <li>A senha é pessoal. Se desconfiar que alguém entrou na sua conta, troque a senha e fale com o suporte.</li>
-        <li>Você é responsável pelo que for feito na sua conta.</li>
+        <li>You must be 18 or older.</li>
+        <li>Use real details when you sign up and keep your email up to date, because that is how we recover access.</li>
+        <li>Your password is personal. If you think someone accessed your account, change the password and contact support.</li>
+        <li>You are responsible for what is done in your account.</li>
       </UL>
     ),
   },
   {
-    id: "planos",
-    title: "Planos, cobrança e cancelamento",
+    id: "plans-billing",
+    title: "Plans, billing and cancellation",
     body: (
       <>
         <UL>
-          <li><B>Grátis:</B> até 5 assinaturas cadastradas, sem cobrança e sem pedir cartão.</li>
-          <li><B>Premium mensal:</B> R$ 29,90 por mês.</li>
-          <li><B>Premium anual:</B> R$ 179,90 por ano, com 3 dias de teste grátis.</li>
+          <li><B>Free:</B> up to 5 subscriptions, no charge and no card required.</li>
+          <li><B>Premium monthly:</B> $9.99 per month.</li>
+          <li><B>Premium yearly:</B> $59.99 per year, with a 3-day free trial.</li>
         </UL>
-        <p>Os pagamentos são processados pela Stripe. Nós não vemos nem guardamos o número do seu cartão.</p>
-        <p><B>Renovação.</B> O Premium renova sozinho no fim de cada período (mês ou ano), no mesmo valor, até você cancelar. Se o preço mudar, avisamos por e-mail antes da renovação seguinte.</p>
-        <p><B>Teste grátis.</B> No plano anual, a cobrança acontece no fim dos 3 dias. Se cancelar antes disso, não é cobrado nada.</p>
-        <p><B>Cancelamento.</B> Você pode cancelar quando quiser, na área de assinatura do painel. O Premium continua ativo até o fim do período já pago e depois a conta volta para o plano grátis, sem apagar seus dados.</p>
+        <p>Payments are processed by Stripe. We do not see or store your card number.</p>
+        <p><B>Renewal.</B> Premium renews automatically at the end of each period (month or year), at the same price, until you cancel. If the price changes, we will email you before the next renewal.</p>
+        <p><B>Free trial.</B> On the yearly plan, the charge happens at the end of the 3 days. If you cancel before then, nothing is charged.</p>
+        <p><B>Cancellation.</B> You can cancel at any time from the subscription area of the dashboard. Premium stays active until the end of the period you already paid for, and then the account returns to the free plan without deleting your data.</p>
       </>
     ),
   },
   {
-    id: "reembolso",
-    title: "Direito de arrependimento e reembolso",
+    id: "refunds",
+    title: "Right to cancel and refunds",
     body: (
       <>
-        <p>Como a compra é feita pela internet, você pode desistir em até <B>7 dias</B> depois do pagamento e receber o valor de volta por inteiro, sem precisar explicar o motivo (art. 49 do Código de Defesa do Consumidor).</p>
-        <p>Para isso, fale com a gente pela <Link to="/support" className="underline underline-offset-2">página de suporte</Link>. O estorno é feito no mesmo meio de pagamento usado na compra. O prazo para aparecer na fatura depende do banco ou da operadora do cartão.</p>
-        <p>Depois dos 7 dias, o cancelamento vale para as próximas cobranças, sem devolução do período em andamento.</p>
+        <p>Refund terms are set by the <Pending>refund policy to be confirmed by counsel</Pending>. Until then, to ask for a refund, contact us through the <Link to="/support" className="underline underline-offset-2">support page</Link>.</p>
+        <p>Refunds are paid back to the original payment method. How long it takes to appear on your statement depends on your bank or card issuer.</p>
+        <p>After a cancellation, it applies to future charges and does not refund the period already in progress.</p>
       </>
     ),
   },
   {
-    id: "informacoes",
-    title: "Sobre os números e a Ctrl AI",
+    id: "information",
+    title: "About the numbers and Ctrl AI",
     body: (
       <UL>
-        <li>Os valores mostrados vêm do que você cadastra e, se você conectar, dos dados enviados pelos bancos via Open Finance. Se algo estiver errado na origem, vai aparecer errado aqui também.</li>
-        <li>Avisos de vencimento dependem de datas corretas e de o seu aparelho ou e-mail receber a mensagem. Não deixe de acompanhar suas contas por outros meios.</li>
-        <li>A Ctrl AI responde com base nos seus dados e pode errar. As respostas são informativas e <B>não são recomendação de investimento</B> nem consultoria financeira.</li>
+        <li>The amounts shown come from what you enter and, if you connect an account, from data sent by your bank. If something is wrong at the source, it will be wrong here too.</li>
+        <li>Due date alerts depend on correct dates and on your device or email receiving the message. Keep track of your bills through other means too.</li>
+        <li>Ctrl AI answers based on your data and can be wrong. Its answers are informational and are <B>not investment advice</B> or financial consulting.</li>
       </UL>
     ),
   },
   {
-    id: "uso",
-    title: "O que não é permitido",
+    id: "prohibited-use",
+    title: "What you may not do",
     body: (
       <UL>
-        <li>usar o MaisCtrl para algo ilegal ou para enganar outras pessoas;</li>
-        <li>tentar acessar contas ou dados de outras pessoas;</li>
-        <li>atrapalhar o funcionamento do serviço, sobrecarregar os servidores ou explorar falhas;</li>
-        <li>usar convites do +Share ou do +Couple para enviar mensagens a quem não pediu;</li>
-        <li>copiar ou revender o serviço.</li>
+        <li>use MaisCtrl for anything illegal or to deceive other people;</li>
+        <li>try to access other people's accounts or data;</li>
+        <li>interfere with the service, overload our servers or exploit bugs;</li>
+        <li>use +Share or +Couple invites to send messages to people who did not ask for them;</li>
+        <li>copy or resell the service.</li>
       </UL>
     ),
   },
   {
-    id: "afiliados",
-    title: "Programa de afiliados",
+    id: "affiliates",
+    title: "Affiliate program",
     body: (
-      <p>Se você participa do programa de afiliados, as comissões seguem as regras mostradas na área de afiliados do painel. Podemos recusar ou cancelar comissões de indicações falsas, autoindicações ou compras estornadas.</p>
+      <p>If you take part in the affiliate program, commissions follow the rules shown in the affiliate area of the dashboard. We may refuse or cancel commissions from fake referrals, self-referrals or refunded purchases.</p>
     ),
   },
   {
-    id: "disponibilidade",
-    title: "Disponibilidade e responsabilidade",
+    id: "availability",
+    title: "Availability and liability",
     body: (
       <>
-        <p>Trabalhamos para manter o MaisCtrl no ar e seus dados seguros, mas o serviço pode ficar fora do ar por manutenção ou por falhas de fornecedores (hospedagem, bancos, Open Finance).</p>
-        <p>Nada nestes termos limita direitos que a lei garante a você como consumidor.</p>
+        <p>We work to keep MaisCtrl online and your data secure, but the service may be unavailable during maintenance or because of failures at our providers (hosting, banks, open banking).</p>
+        <p>Nothing in these terms limits rights you have under the law as a consumer. <Pending>liability limits to be reviewed by counsel</Pending></p>
       </>
     ),
   },
   {
-    id: "encerramento",
-    title: "Encerramento da conta",
+    id: "ending",
+    title: "Ending your account",
     body: (
-      <p>Você pode parar de usar e pedir a exclusão da conta a qualquer momento (veja como na <Link to="/privacy#direitos" className="underline underline-offset-2">Política de Privacidade</Link>). Podemos suspender contas que descumpram estes termos, avisando por e-mail sempre que possível.</p>
+      <p>You can stop using MaisCtrl and ask for your account to be deleted at any time (see how in the <Link to="/privacy#rights" className="underline underline-offset-2">Privacy Policy</Link>). We may suspend accounts that break these terms, notifying you by email when possible.</p>
     ),
   },
   {
-    id: "mudancas",
-    title: "Mudanças nestes termos",
+    id: "changes",
+    title: "Changes to these terms",
     body: (
-      <p>Se mudarmos algo importante, avisamos por e-mail ou no painel antes de a mudança valer. A data no topo desta página mostra a última atualização.</p>
+      <p>If we change something important, we will tell you by email or in the dashboard before the change takes effect. The date at the top of this page shows the last update.</p>
     ),
   },
   {
-    id: "lei",
-    title: "Lei e contato",
+    id: "law-contact",
+    title: "Governing law and contact",
     body: (
       <>
-        <p>Estes termos seguem as leis do Brasil. Qualquer disputa pode ser levada ao foro da cidade onde você mora.</p>
-        <p>Dúvidas: <Link to="/support" className="underline underline-offset-2">página de suporte</Link> ou <Pending>e-mail de contato</Pending>.</p>
+        <p><Pending>governing law and venue to be confirmed by counsel</Pending></p>
+        <p>Questions: <Link to="/support" className="underline underline-offset-2">support page</Link> or <Pending>contact email</Pending>.</p>
       </>
     ),
   },
@@ -139,18 +139,18 @@ const sections: LegalSection[] = [
 
 const Terms = () => (
   <LegalPage
-    kicker="Termos de Serviço"
-    title="As regras de uso do MaisCtrl"
-    updated="16 de dezembro de 2026"
+    kicker="Terms of Service"
+    title="The rules for using MaisCtrl"
+    updated="December 16, 2026"
     summary={[
-      "O plano grátis cobre até 5 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano.",
-      "O Premium renova sozinho e você cancela quando quiser, no próprio painel.",
-      "Desistiu em até 7 dias depois de pagar? Devolvemos o valor inteiro.",
-      "O MaisCtrl organiza informações. Ele não é banco e não paga contas por você.",
-      "A Ctrl AI pode errar e não dá recomendação de investimento.",
+      "The free plan covers up to 5 subscriptions. Premium is $9.99 a month or $59.99 a year.",
+      "Premium renews automatically, and you can cancel anytime from the dashboard.",
+      "Changed your mind within 7 days of paying? We refund the full amount.",
+      "MaisCtrl organizes information. It is not a bank and does not pay your bills.",
+      "Ctrl AI can be wrong and does not give investment advice.",
     ]}
     sections={sections}
-    other={{ to: "/privacy", label: "Política de Privacidade" }}
+    other={{ to: "/privacy", label: "Privacy Policy" }}
   />
 );
 

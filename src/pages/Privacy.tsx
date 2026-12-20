@@ -3,148 +3,148 @@ import { B, LegalPage, Pending, UL, type LegalSection } from "@/components/legal
 
 const sections: LegalSection[] = [
   {
-    id: "controlador",
-    title: "Quem cuida dos seus dados",
+    id: "controller",
+    title: "Who looks after your data",
     body: (
       <>
-        <p>O responsável pelos dados tratados no MaisCtrl (o "controlador", na LGPD) é <Pending>nome completo ou razão social e CPF/CNPJ</Pending>.</p>
-        <p>Para qualquer assunto de privacidade, fale com <Pending>e-mail de privacidade que alguém lê</Pending> ou use a <Link to="/support" className="underline underline-offset-2">página de suporte</Link>.</p>
+        <p>The party responsible for the data processed by MaisCtrl (the "controller") is <Pending>full legal name or company name and tax ID</Pending>.</p>
+        <p>For any privacy question, contact <Pending>privacy email that someone reads</Pending> or use the <Link to="/support" className="underline underline-offset-2">support page</Link>.</p>
       </>
     ),
   },
   {
-    id: "dados",
-    title: "Quais dados coletamos",
+    id: "data",
+    title: "What data we collect",
     body: (
       <>
-        <p><B>Que você informa:</B></p>
+        <p><B>What you give us:</B></p>
         <UL>
-          <li>cadastro: nome, e-mail e senha (guardada de forma criptografada);</li>
-          <li>perguntas do cadastro: o que você quer organizar, as assinaturas que marcou, a forma de pagamento, se divide contas e quando quer ser avisado. Se você responder, também guardamos a <B>faixa de renda</B> e se você costuma guardar ou investir (você pode escolher "Prefiro não dizer"). Essas respostas ficam na sua conta, protegidas para que só você acesse pelo app, e servem só para montar e personalizar o seu painel;</li>
-          <li>o que você cadastra no painel: assinaturas, cartões e faturas, parcelas, financiamentos, empréstimos, dívidas, categorias e datas de vencimento;</li>
-          <li>+Share e +Couple: e-mail das pessoas que você convida e os dados que vocês compartilham;</li>
-          <li>conversas com a Ctrl AI, mensagens ao suporte e respostas da pesquisa de feedback;</li>
-          <li>afiliados: dados para pagamento das comissões, como a chave Pix.</li>
+          <li>sign-up details: name, email and password (stored encrypted);</li>
+          <li>onboarding questions: what you want to organize, the subscriptions you picked, how you pay, whether you split bills and when you want to be alerted. If you answer, we also store your <B>income range</B> and whether you usually save or invest (you can choose "Prefer not to say"). These answers stay in your account, protected the same way as the rest of your data;</li>
+          <li>what you add in the dashboard: subscriptions, cards and statements, installments, loans, debts, categories and due dates;</li>
+          <li>+Share and +Couple: the email addresses of people you invite and the data you choose to share with them;</li>
+          <li>conversations with Ctrl AI, messages to support and feedback survey answers;</li>
+          <li>affiliates: payment details for commissions, such as a bank transfer key.</li>
         </UL>
-        <p><B>Se você conectar um banco pelo Open Finance:</B> nome da instituição, contas, saldos e transações que o banco enviar. A conexão só acontece se você autorizar, e você pode desconectar quando quiser.</p>
-        <p><B>Pagamentos:</B> o Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
-        <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura, e a página em que você estava ao enviar um feedback.</p>
+        <p><B>If you connect a bank through open banking:</B> the institution name, accounts, balances and transactions the bank sends. The connection only happens if you authorize it, and you can disconnect at any time.</p>
+        <p><B>Payments:</B> Premium is paid through Stripe. We only receive the subscription status (active, cancelled, trial) and the plan. <B>We never receive your card number.</B></p>
+        <p><B>Collected automatically:</B> technical access data (such as IP address, browser and time), needed to keep your account secure, and the page you were on when you sent feedback.</p>
       </>
     ),
   },
   {
-    id: "uso",
-    title: "Para que usamos",
+    id: "use",
+    title: "What we use it for",
     body: (
       <UL>
-        <li><B>Fazer o app funcionar:</B> mostrar seu painel, somar valores, gerar gráficos e mandar avisos de vencimento (execução do contrato com você).</li>
-        <li><B>Ctrl AI:</B> quando você faz uma pergunta, enviamos ao provedor de IA o necessário para responder, como saldos, até 50 transações recentes, assinaturas e financiamentos (execução do contrato).</li>
-        <li><B>Cobrança do Premium</B> e cumprimento de obrigações legais e fiscais.</li>
-        <li><B>Segurança:</B> evitar fraude e acesso indevido (legítimo interesse).</li>
-        <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha e avisos de cobrança. E-mails de novidades só com a sua permissão, e você pode sair quando quiser.</li>
-        <li><B>Melhorar o produto</B> com base em feedback e em erros reportados (legítimo interesse).</li>
+        <li><B>Running the app:</B> showing your dashboard, adding up amounts, drawing charts and sending due date alerts (to perform our contract with you).</li>
+        <li><B>Ctrl AI:</B> when you ask a question, we send the AI provider what it needs to answer, such as balances, up to 50 recent transactions, subscriptions and loans (to perform our contract).</li>
+        <li><B>Premium billing</B> and meeting legal and tax obligations.</li>
+        <li><B>Security:</B> preventing fraud and unauthorized access (legitimate interest).</li>
+        <li><B>Communication:</B> emails about your account, such as confirmations, password resets and billing alerts. Product news only with your permission, and you can opt out at any time.</li>
+        <li><B>Improving the product</B> based on feedback and reported errors (legitimate interest).</li>
       </UL>
     ),
   },
   {
-    id: "compartilhamento",
-    title: "Com quem compartilhamos",
+    id: "sharing",
+    title: "Who we share it with",
     body: (
       <>
-        <p><B>Não vendemos seus dados.</B> Compartilhamos só com os fornecedores que fazem o serviço funcionar, e só o necessário:</p>
+        <p><B>We do not sell your data.</B> We only share it with the providers that run the service, and only what is needed:</p>
         <UL>
-          <li><B>Supabase:</B> banco de dados, login e funções do servidor;</li>
-          <li><B>Vercel:</B> hospedagem do site;</li>
-          <li><B>Stripe:</B> pagamentos do Premium;</li>
-          <li><B>Pluggy:</B> conexão com bancos pelo Open Finance, se você usar;</li>
-          <li><B>Resend:</B> envio de e-mails;</li>
-          <li><B>Twilio:</B> envio de notificações por mensagem;</li>
-          <li><B>Provedor de IA da Ctrl AI:</B> <Pending>nome da empresa de IA</Pending>;</li>
-          <li><B>Google Fonts e Simple Icons:</B> carregam fontes e logos de marcas no seu navegador. Eles recebem dados técnicos de acesso, como o IP, mas não os seus dados financeiros.</li>
+          <li><B>Supabase:</B> database, login and server functions;</li>
+          <li><B>Vercel:</B> website hosting;</li>
+          <li><B>Stripe:</B> Premium payments;</li>
+          <li><B>Pluggy:</B> open banking connections, if you use them;</li>
+          <li><B>Resend:</B> email delivery;</li>
+          <li><B>Twilio:</B> message notifications;</li>
+          <li><B>Ctrl AI provider:</B> <Pending>name of the AI company</Pending>;</li>
+          <li><B>Google Fonts and Simple Icons:</B> load fonts and brand logos in your browser. They receive technical access data, such as your IP address, but not your financial data.</li>
         </UL>
-        <p>Com as pessoas que você convida para o +Share ou o +Couple, compartilhamos apenas o que você escolher dividir. Também podemos entregar dados a autoridades quando a lei exigir.</p>
+        <p>With people you invite to +Share or +Couple, we only share what you choose to split. We may also provide data to authorities when the law requires it.</p>
       </>
     ),
   },
   {
-    id: "internacional",
-    title: "Dados fora do Brasil",
+    id: "international",
+    title: "Data stored outside your country",
     body: (
-      <p>Parte desses fornecedores guarda ou processa dados em servidores fora do Brasil, como nos Estados Unidos. Nesses casos, usamos fornecedores que oferecem garantias de proteção de dados compatíveis com a LGPD.</p>
+      <p>Some of these providers store or process data on servers outside your country, including in the United States. In those cases we use providers that offer appropriate data protection safeguards. <Pending>transfer and cross-border terms to be confirmed by counsel</Pending></p>
     ),
   },
   {
     id: "cookies",
-    title: "Cookies e armazenamento no navegador",
+    title: "Cookies and browser storage",
     body: (
       <>
         <UL>
-          <li><B>Sessão:</B> guardamos no seu navegador o acesso à conta, para você não precisar entrar toda vez.</li>
-          <li><B>Preferências:</B> coisas como tema e avisos que você já fechou.</li>
-          <li><B>Indicação de afiliado:</B> se você chegou pelo link de um afiliado, guardamos o código <code>maisctrl_ref</code> por 30 dias, para creditar a indicação.</li>
+          <li><B>Session:</B> we keep your account access in your browser, so you do not have to sign in every time.</li>
+          <li><B>Preferences:</B> things like theme and banners you already closed.</li>
+          <li><B>Affiliate referral:</B> if you arrived through an affiliate link, we store the <code>maisctrl_ref</code> code for 30 days so the referral can be credited.</li>
         </UL>
-        <p>Hoje não usamos cookies de publicidade nem de rastreamento de terceiros.</p>
+        <p>We do not currently use advertising cookies or third-party tracking cookies.</p>
       </>
     ),
   },
   {
-    id: "seguranca",
-    title: "Segurança",
+    id: "security",
+    title: "Security",
     body: (
-      <p>Usamos conexão criptografada (HTTPS), senhas criptografadas e regras no banco de dados para que cada pessoa só acesse os próprios dados. Nenhum sistema é 100% imune a falhas. Se acontecer um incidente que possa causar risco ou dano relevante a você, avisamos você e a ANPD, como manda a LGPD.</p>
+      <p>We use encrypted connections (HTTPS), encrypted passwords and database rules so that each person can only access their own data. No system is 100% immune to failures. If an incident happens that could pose a serious risk or harm to you, we will notify you and the relevant authorities as required by law. <Pending>breach notification process to be confirmed by counsel</Pending></p>
     ),
   },
   {
-    id: "retencao",
-    title: "Por quanto tempo guardamos",
+    id: "retention",
+    title: "How long we keep it",
     body: (
-      <p>Guardamos seus dados enquanto a conta existir. Quando você pede a exclusão, apagamos os dados da conta, exceto o que a lei nos obriga a manter por mais tempo, como registros de pagamento para fins fiscais e registros de acesso por 6 meses (Marco Civil da Internet).</p>
+      <p>We keep your data for as long as your account exists. When you ask for deletion, we erase your account data, except what the law requires us to keep longer, such as payment records for tax purposes and access logs for the period required by law. <Pending>retention periods to be confirmed by counsel</Pending></p>
     ),
   },
   {
-    id: "direitos",
-    title: "Seus direitos",
+    id: "rights",
+    title: "Your rights",
     body: (
       <>
-        <p>Pela LGPD, você pode a qualquer momento:</p>
+        <p>Depending on where you live, you can at any time:</p>
         <UL>
-          <li>confirmar se tratamos seus dados e pedir uma cópia deles;</li>
-          <li>corrigir dados errados ou desatualizados;</li>
-          <li>pedir a exclusão da conta e dos dados;</li>
-          <li>desconectar bancos do Open Finance e revogar permissões;</li>
-          <li>saber com quem compartilhamos seus dados;</li>
-          <li>reclamar na ANPD (Autoridade Nacional de Proteção de Dados).</li>
+          <li>confirm whether we process your data and ask for a copy;</li>
+          <li>correct wrong or outdated data;</li>
+          <li>ask us to delete your account and data;</li>
+          <li>disconnect banks through open banking and revoke permissions;</li>
+          <li>know who we share your data with;</li>
+          <li>file a complaint with your local privacy regulator.</li>
         </UL>
-        <p>Para isso, fale com a gente pela <Link to="/support" className="underline underline-offset-2">página de suporte</Link>. Respondemos em até 15 dias.</p>
+        <p>To do this, contact us through the <Link to="/support" className="underline underline-offset-2">support page</Link>. We reply within 15 days. <Pending>rights and response times by jurisdiction to be confirmed by counsel</Pending></p>
       </>
     ),
   },
   {
-    id: "menores",
-    title: "Menores de idade",
-    body: <p>O MaisCtrl é para maiores de 18 anos. Se soubermos que uma conta é de menor de idade, ela será encerrada.</p>,
+    id: "minors",
+    title: "Minors",
+    body: <p>MaisCtrl is for people 18 and older. If we learn that an account belongs to a minor, we will close it.</p>,
   },
   {
-    id: "mudancas",
-    title: "Mudanças nesta política",
-    body: <p>Se mudarmos algo importante, avisamos por e-mail ou no painel antes de a mudança valer. A data no topo mostra a última atualização.</p>,
+    id: "changes",
+    title: "Changes to this policy",
+    body: <p>If we change something important, we will tell you by email or in the dashboard before the change takes effect. The date at the top shows the last update.</p>,
   },
 ];
 
 const Privacy = () => (
   <LegalPage
-    kicker="Política de Privacidade"
-    title="O que fazemos com os seus dados"
-    updated="16 de dezembro de 2026"
+    kicker="Privacy Policy"
+    title="What we do with your data"
+    updated="December 16, 2026"
     summary={[
-      "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
-      "Não vendemos seus dados e não usamos cookies de publicidade.",
-      "Não recebemos o número do seu cartão. O pagamento do Premium é feito pela Stripe.",
-      "Só conectamos seu banco pelo Open Finance se você autorizar, e você pode desconectar quando quiser.",
-      "Você pode pedir uma cópia dos seus dados ou a exclusão da conta a qualquer momento.",
+      "We use your data to run the app: dashboard, due date alerts and Ctrl AI.",
+      "We do not sell your data and do not use advertising cookies.",
+      "We never receive your card number. Premium payments are handled by Stripe.",
+      "We only connect your bank through open banking if you authorize it, and you can disconnect at any time.",
+      "You can ask for a copy of your data or for your account to be deleted at any time.",
     ]}
     sections={sections}
-    other={{ to: "/terms", label: "Termos de Serviço" }}
+    other={{ to: "/terms", label: "Terms of Service" }}
   />
 );
 

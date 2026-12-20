@@ -6,7 +6,7 @@ import { CORAL, DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/c
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
-/** Página de texto legal no visual da landing: índice fixo à esquerda, texto em papel claro. */
+/** Legal text page in the landing style: fixed index on the left, text on light paper. */
 export const LegalPage = ({ kicker, title, updated, summary, sections, other }: {
   kicker: string;
   title: string;
@@ -45,12 +45,12 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
         <div className="mx-auto max-w-6xl px-6 pb-16 pt-10 md:pb-20 md:pt-14">
           <p className="text-xs uppercase tracking-[0.22em]" style={{ color: MINT }}>{kicker}</p>
           <h1 className="mt-4 text-[3rem] leading-[0.95] tracking-[-0.02em] md:text-[5rem]" style={serif}>{title}</h1>
-          <p className="mt-5 text-sm" style={{ color: "rgba(244,241,234,.5)" }}>Última atualização: {updated}</p>
+          <p className="mt-5 text-sm" style={{ color: "rgba(244,241,234,.5)" }}>Last updated: {updated}</p>
         </div>
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 md:py-20 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <nav className="hidden lg:block" aria-label="Seções">
+        <nav className="hidden lg:block" aria-label="Sections">
           <ol className="sticky top-8 space-y-1 border-l" style={{ borderColor: "rgba(11,16,14,.1)" }}>
             {sections.map((s, i) => (
               <li key={s.id}>
@@ -71,7 +71,7 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
                 <li key={t} className="flex gap-3"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: MINT }} />{t}</li>
               ))}
             </ul>
-            <p className="mt-5 text-xs" style={{ color: "rgba(244,241,234,.5)" }}>O resumo ajuda a ler, mas o que vale é o texto completo abaixo.</p>
+            <p className="mt-5 text-xs" style={{ color: "rgba(244,241,234,.5)" }}>The summary helps you read, but the full text below is what applies.</p>
           </section>
 
           {sections.map((s, i) => (
@@ -92,11 +92,11 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
   );
 };
 
-/* peças de texto */
+/* text pieces */
 export const UL = ({ children }: { children: ReactNode }) => <ul className="list-disc space-y-2 pl-5 marker:text-[#0C3B2C]">{children}</ul>;
 export const B = ({ children }: { children: ReactNode }) => <strong className="font-semibold" style={{ color: INK }}>{children}</strong>;
 
-/** Informação que o Gabriel ainda precisa passar. Aparece destacada pra não ir pro ar sem querer. */
+/** Information still to be provided. Highlighted so it does not go live by mistake. */
 export const Pending = ({ children }: { children: ReactNode }) => (
   <mark className="rounded px-1.5 py-0.5 text-[0.9em] font-medium" style={{ background: "rgba(255,91,58,.15)", color: CORAL }}>[A definir: {children}]</mark>
 );

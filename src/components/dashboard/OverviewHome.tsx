@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   addDays, eachDayOfInterval, endOfMonth, format, isSameDay, isToday, isTomorrow, startOfDay, startOfMonth, startOfWeek, endOfWeek, isSameMonth,
 } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { ArrowRight, CalendarClock, CreditCard, Landmark, ListChecks, Plus, Repeat } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -15,7 +15,7 @@ import { KIND_META, type BillKind, type UnifiedBill } from "./UnifiedBills";
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/** Cores do mês: verde de destaque em tons, aviso só para dívida. */
+/** Month colors: green highlights in shades, warnings only for debt. */
 const KIND_COLOR: Record<BillKind, string> = {
   subscription: "hsl(var(--c-primary))",
   card: "hsl(var(--c-primary) / .62)",
@@ -25,7 +25,7 @@ const KIND_COLOR: Record<BillKind, string> = {
 };
 const KIND_ORDER: BillKind[] = ["subscription", "card", "installment", "financing", "debt"];
 const KIND_PLURAL: Record<BillKind, string> = {
-  subscription: "Assinaturas", card: "Faturas", installment: "Parcelas", financing: "Financiamentos", debt: "Dívidas",
+  subscription: "Subscriptions", card: "Card bills", installment: "Installments", financing: "Financing", debt: "Debts",
 };
 
 type Props = {
@@ -72,13 +72,13 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
   }, [bills]);
 
   const pendingTasks = tasks.filter((t) => !t.completed);
-  const monthName = cap(format(today, "MMMM 'de' yyyy", { locale: ptBR }));
+  const monthName = cap(format(today, "MMMM yyyy", { locale: enUS }));
   const daysLeft = Math.round((monthEnd.getTime() - today.getTime()) / 86_400_000) + 1;
   const empty = bills.length === 0;
 
   return (
     <div className="space-y-3">
-      {/* ---------- o mês ---------- */}
+      {/* ---------- the month ---------- */}
       <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="rounded-[20px] bg-card p-6 sm:p-8">
           <p className="text-[13px] font-medium text-muted-foreground">{monthName}</p>
@@ -87,13 +87,13 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
           </h1>
           <p className="mt-3 text-[15px] text-muted-foreground">
             {m.month.length === 0
-              ? "Nada mais vence até o fim do mês."
-              : <>ainda vence até {format(monthEnd, "d/MM")} em <b className="font-medium text-foreground">{m.month.length} {m.month.length === 1 ? "cobrança" : "cobranças"}</b>. Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"} pro mês acabar.</>}
+              ? "Nothing else is due before the end of the month."
+              : <>still due by {format(monthEnd, "MMM d")} in <b className="font-medium text-foreground">{m.month.length} {m.month.length === 1 ? "charge" : "charges"}</b>. Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"} pro mês acabar.</>}
           </p>
 
           {m.byKind.length > 0 && (
             <>
-              <div className="mt-8 flex h-3 gap-[3px] overflow-hidden rounded-full" role="img" aria-label="Divisão do que vence no mês por tipo">
+              <div className="mt-8 flex h-3 gap-[3px] overflow-hidden rounded-full" role="img" aria-label="Breakdown of what is due this month by type">
                 {m.byKind.map((x) => (
                   <div key={x.kind} style={{ width: `${(x.total / m.total) * 100}%`, background: KIND_COLOR[x.kind] }} />
                 ))}
@@ -124,7 +124,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
           {m.receivable > 0 && (
             <button type="button" onClick={() => onGo("debts", "debto")}
               className="mt-3 flex w-full items-center justify-between rounded-2xl bg-secondary px-4 py-3 text-left text-[14px] transition-colors hover:bg-secondary/70">
-              <span><span className="text-muted-foreground">Te devem </span><b className="font-semibold tabular-nums">{brl(m.receivable)}</b><span className="text-muted-foreground"> (não entra na conta acima)</span></span>
+              <span><span className="text-muted-foreground">Owed to you </span><b className="font-semibold tabular-nums">{brl(m.receivable)}</b><span className="text-muted-foreground"> (não entra na conta acima)</span></span>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
             </button>
           )}
@@ -137,16 +137,16 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
         <EmptyStart onAddSubscription={onAddSubscription} onGo={onGo} />
       ) : (
         <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-          {/* ---------- próximas cobranças ---------- */}
+          {/* ---------- upcoming charges ---------- */}
           <div className="rounded-[20px] bg-card">
             <div className="flex items-center justify-between px-6 pb-2 pt-5">
-              <h2 className="text-[17px] font-semibold">Próximos 30 dias</h2>
+              <h2 className="text-[17px] font-semibold">Next 30 days</h2>
               <button type="button" onClick={() => onGo("bills", "calendar")} className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline">
                 Ver todos <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
             {m.next30.length === 0 ? (
-              <p className="px-6 pb-6 pt-2 text-sm text-muted-foreground">Nenhuma cobrança nos próximos 30 dias.</p>
+              <p className="px-6 pb-6 pt-2 text-sm text-muted-foreground">No charges in the next 30 days.</p>
             ) : (
               <UpcomingList bills={m.next30.slice(0, 8)} />
             )}
@@ -154,9 +154,9 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
 
           {/* ---------- atalhos ---------- */}
           <div className="grid grid-cols-2 gap-3 self-start">
-            <Tile wide icon={Repeat} label="Assinaturas" value={brl(m.subsMonthly)} note={`${subscriptionCount} ${subscriptionCount === 1 ? "ativa" : "ativas"} · por mês`} onClick={() => onGo("subscriptions")} />
-            <Tile icon={CreditCard} label="Parcelas" value={brl(m.installmentsMonthly)} note={`${m.installmentsCount} ${m.installmentsCount === 1 ? "compra" : "compras"} · por mês`} onClick={() => onGo("cards", "installments")} />
-            <Tile icon={Landmark} label="Dívidas" value={brl(m.owe)} note="você paga por mês" onClick={() => onGo("debts")} />
+            <Tile wide icon={Repeat} label="Subscriptions" value={brl(m.subsMonthly)} note={`${subscriptionCount} ${subscriptionCount === 1 ? "active" : "active"} · per month`} onClick={() => onGo("subscriptions")} />
+            <Tile icon={CreditCard} label="Installments" value={brl(m.installmentsMonthly)} note={`${m.installmentsCount} ${m.installmentsCount === 1 ? "purchase" : "purchases"} · per month`} onClick={() => onGo("cards", "installments")} />
+            <Tile icon={Landmark} label="Debts" value={brl(m.owe)} note="you pay per month" onClick={() => onGo("debts")} />
             <Tile icon={ListChecks} label="Tarefas" value={String(pendingTasks.length)} note={pendingTasks[0]?.title ?? "nenhuma pendente"} onClick={() => onGo("tasks")} />
           </div>
         </section>
@@ -165,9 +165,9 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
   );
 };
 
-/* ---------- peças ---------- */
+/* ---------- pieces ---------- */
 
-const dayLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" : cap(format(d, "EEEE, d 'de' MMMM", { locale: ptBR })));
+const dayLabel = (d: Date) => (isToday(d) ? "Today" : isTomorrow(d) ? "Tomorrow" : cap(format(d, "EEEE, MMMM d", { locale: enUS })));
 
 const UpcomingList = ({ bills }: { bills: UnifiedBill[] }) => {
   const groups: { day: Date; items: UnifiedBill[] }[] = [];
@@ -254,9 +254,9 @@ const Tile = ({ icon: Icon, label, value, note, onClick, wide }: { wide?: boolea
 
 const EmptyStart = ({ onAddSubscription, onGo }: { onAddSubscription: () => void; onGo: (tab: string, sub?: string) => void }) => (
   <section className="rounded-[20px] border border-dashed border-border p-8">
-    <h2 className="text-[1.9rem] leading-tight" style={serif}>Cadastre o que você paga todo mês</h2>
+    <h2 className="text-[1.9rem] leading-tight" style={serif}>Add what you pay every month</h2>
     <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">
-      Com as assinaturas e as parcelas do cartão aqui, o painel mostra quanto ainda sai no mês e avisa antes de cada cobrança.
+      With your subscriptions and card installments here, the dashboard shows what still goes out this month and alerts you before each charge.
     </p>
     <div className="mt-6 flex flex-wrap gap-2">
       <button type="button" onClick={onAddSubscription} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-[14px] font-semibold text-primary-foreground">
@@ -266,7 +266,7 @@ const EmptyStart = ({ onAddSubscription, onGo }: { onAddSubscription: () => void
         Compra parcelada
       </button>
       <button type="button" onClick={() => onGo("debts")} className="inline-flex h-10 items-center rounded-xl px-4 text-[14px] font-medium hover:bg-secondary bg-secondary/60">
-        Dívida
+        Debt
       </button>
     </div>
   </section>

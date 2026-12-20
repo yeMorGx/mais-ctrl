@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { MessageSquare, Search, RefreshCw, Smile, Frown, Meh, ThumbsUp, ThumbsDown, Globe } from "lucide-react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 interface Feedback {
   id: string;
@@ -272,7 +272,7 @@ export const AdminFeedbacks = () => {
                         <p className="text-sm text-foreground mt-2">{feedback.comment}</p>
                       )}
                       <p className="text-xs text-muted-foreground mt-2">
-                        {format(new Date(feedback.created_at), "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
+                        {format(new Date(feedback.created_at), "MMM d, yyyy h:mm a", { locale: enUS })}
                         {feedback.user_id && (
                           <span className="ml-2">• Usuário autenticado</span>
                         )}

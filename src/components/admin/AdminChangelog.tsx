@@ -20,7 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 interface ChangelogEntry {
   id: string;
@@ -290,7 +290,7 @@ export const AdminChangelog = () => {
                       </p>
                       <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {format(new Date(entry.published_at), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                        {format(new Date(entry.published_at), "MMM d, yyyy", { locale: enUS })}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">

@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Sparkles, Bug, TrendingUp, ExternalLink, Calendar, Paperclip } from "lucide-react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 interface ChangelogEntry {
   id: string;
@@ -139,7 +139,7 @@ export const ChangelogNotification = () => {
                       <div className="flex items-center gap-4 mt-3">
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
-                          {format(new Date(entry.published_at), "dd 'de' MMMM", { locale: ptBR })}
+                          {format(new Date(entry.published_at), "MMMM d", { locale: enUS })}
                         </span>
                         {entry.attachment_url && (
                           <a

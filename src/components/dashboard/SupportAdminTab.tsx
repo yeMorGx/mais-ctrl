@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { MessageSquare, Mail, Send, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { TeamManagement } from "./TeamManagement";
 
 interface SupportMessage {
@@ -237,7 +237,7 @@ export const SupportAdminTab = () => {
                             >
                               <p className="text-sm">{msg.message}</p>
                               <p className="text-xs opacity-70 mt-1">
-                                {format(new Date(msg.created_at), "HH:mm", { locale: ptBR })}
+                                {format(new Date(msg.created_at), "HH:mm", { locale: enUS })}
                               </p>
                             </div>
                           </div>

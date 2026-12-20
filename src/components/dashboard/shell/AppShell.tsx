@@ -4,7 +4,7 @@ import {
   Bell, ChevronsUpDown, Heart, HelpCircle, Settings, Lock, LogOut, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, User, Wallet,
 } from "lucide-react";
 import { format, isToday, isTomorrow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { LogoMark } from "@/components/Logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -85,7 +85,7 @@ const groupsFor = (access: ShellAccess): { title?: string; items: SectionKey[] }
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const initials = (name: string, email: string) =>
   (name.trim() ? name.trim().split(/\s+/).map((n) => n[0]).slice(0, 2).join("") : email.slice(0, 2)).toUpperCase();
-const whenLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" : format(d, "EEE, d 'de' MMM", { locale: ptBR }));
+const whenLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" : format(d, "EEE, MMM d", { locale: enUS }));
 
 /** Moldura do painel: menu lateral + topo no computador; topo + barra embaixo no celular. */
 export const AppShell = (p: Props) => {

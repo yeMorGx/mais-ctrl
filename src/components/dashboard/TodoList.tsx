@@ -28,7 +28,7 @@ import {
   Filter
 } from "lucide-react";
 import { format, isToday, isTomorrow, isPast, parseISO } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { DateInput } from "@/components/hero/DateInput";
 
 interface Task {
@@ -216,7 +216,7 @@ export function TodoList() {
     if (isToday(date)) return "Hoje";
     if (isTomorrow(date)) return "Amanhã";
     if (isPast(date)) return "Atrasada";
-    return format(date, "dd/MM", { locale: ptBR });
+    return format(date, "dd/MM", { locale: enUS });
   };
 
   const filteredTasks = tasks.filter((task) => {

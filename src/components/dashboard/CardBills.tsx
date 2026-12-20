@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { format, addMonths, startOfMonth, parseISO } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { getBrandLogoUrl } from "@/lib/subscriptionLogos";
 import { DateInput } from "@/components/hero/DateInput";
 
@@ -192,7 +192,7 @@ export function CardBills() {
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <span className="min-w-[110px] text-center text-sm font-medium capitalize">
-                  {format(month, "MMMM yyyy", { locale: ptBR })}
+                  {format(month, "MMMM yyyy", { locale: enUS })}
                 </span>
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth(addMonths(month, 1))}>
                   <ChevronRight className="h-4 w-4" />
@@ -208,7 +208,7 @@ export function CardBills() {
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>
-                      {editing ? "Editar fatura" : `Nova fatura · ${format(month, "MMMM yyyy", { locale: ptBR })}`}
+                      {editing ? "Editar fatura" : `Nova fatura · ${format(month, "MMMM yyyy", { locale: enUS })}`}
                     </DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
@@ -288,7 +288,7 @@ export function CardBills() {
           ) : monthBills.length === 0 ? (
             <div className="py-10 text-center">
               <CreditCard className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">Nenhuma fatura lançada em {format(month, "MMMM yyyy", { locale: ptBR })}</p>
+              <p className="text-sm text-muted-foreground">Nenhuma fatura lançada em {format(month, "MMMM yyyy", { locale: enUS })}</p>
               <Button variant="outline" size="sm" className="mt-3" onClick={openNew}>
                 <Plus className="mr-1 h-4 w-4" /> Lançar primeira fatura
               </Button>
@@ -306,7 +306,7 @@ export function CardBills() {
                       <div className="min-w-0">
                         <p className="truncate font-medium">{b.card_name}</p>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          {b.due_date && <span>Vence {format(parseISO(b.due_date), "dd MMM", { locale: ptBR })}</span>}
+                          {b.due_date && <span>Vence {format(parseISO(b.due_date), "dd MMM", { locale: enUS })}</span>}
                           {b.notes && <span className="truncate">• {b.notes}</span>}
                         </div>
                       </div>

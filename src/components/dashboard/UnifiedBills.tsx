@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { format, parseISO, isAfter, differenceInDays, startOfMonth, endOfMonth, addMonths } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 export type BillKind = "subscription" | "installment" | "financing" | "debt" | "card";
 type Nature = "fixed" | "variable";
@@ -168,7 +168,7 @@ export function useUnifiedBills(subscriptions: any[]) {
       const ref = parseISO(c.reference_month);
       list.push({
         id: `c-${c.id}`,
-        name: `${c.card_name} · ${format(ref, "MMM/yy", { locale: ptBR })}`,
+        name: `${c.card_name} · ${format(ref, "MMM/yy", { locale: enUS })}`,
         value: Number(c.amount) || 0,
         dueDate: c.due_date ? parseISO(c.due_date) : ref,
         kind: "card",
@@ -234,7 +234,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
             {filtered.map((b) => {
               const km = KIND_META[b.kind];
               const days = differenceInDays(b.dueDate, new Date());
-              const dueLabel = days < 0 ? `Atrasada ${Math.abs(days)}d` : days === 0 ? "Hoje" : days <= 7 ? `Em ${days}d` : format(b.dueDate, "dd MMM", { locale: ptBR });
+              const dueLabel = days < 0 ? `Atrasada ${Math.abs(days)}d` : days === 0 ? "Hoje" : days <= 7 ? `Em ${days}d` : format(b.dueDate, "dd MMM", { locale: enUS });
               const urgent = days >= 0 && days <= 3;
               return (
                 <div

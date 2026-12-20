@@ -5,7 +5,7 @@ import { getLocalTimeZone, today, type CalendarDate } from "@internationalized/d
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 interface Subscription {
   id: string;
@@ -66,7 +66,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
       <Card>
         <CardHeader>
           <CardTitle>
-            {format(selectedDate, "d 'de' MMMM", { locale: ptBR })}
+            {format(selectedDate, "MMMM d", { locale: enUS })}
           </CardTitle>
           <CardDescription>
             {paymentsOnDate.length > 0

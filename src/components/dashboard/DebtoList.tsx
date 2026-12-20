@@ -56,7 +56,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { format, parseISO, differenceInDays, isPast, isToday } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { DateInput } from "@/components/hero/DateInput";
 
 interface Debt {
@@ -412,7 +412,7 @@ export const DebtoList = () => {
                             <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                               <span className="flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                Vence: {format(parseISO(debt.payment_date), "dd/MM/yyyy", { locale: ptBR })}
+                                Vence: {format(parseISO(debt.payment_date), "dd/MM/yyyy", { locale: enUS })}
                               </span>
                               {debt.is_installment && debt.current_installment && debt.total_installments && (
                                 <span className="flex items-center gap-1">

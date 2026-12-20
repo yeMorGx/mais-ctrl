@@ -48,7 +48,7 @@ import {
   Receipt
 } from "lucide-react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { toast } from "sonner";
 
 export const AdminAffiliates = () => {
@@ -547,7 +547,7 @@ export const AdminAffiliates = () => {
                           </code>
                         </TableCell>
                         <TableCell>
-                          {format(new Date(payout.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                          {format(new Date(payout.created_at), "dd/MM/yyyy HH:mm", { locale: enUS })}
                         </TableCell>
                         <TableCell>{getStatusBadge(payout.status)}</TableCell>
                         <TableCell className="text-right">
@@ -663,7 +663,7 @@ export const AdminAffiliates = () => {
                           )}
                         </TableCell>
                         <TableCell>
-                          {format(new Date(affiliate.created_at), "dd/MM/yyyy", { locale: ptBR })}
+                          {format(new Date(affiliate.created_at), "dd/MM/yyyy", { locale: enUS })}
                         </TableCell>
                         <TableCell>{getStatusBadge(affiliate.status)}</TableCell>
                         <TableCell className="text-right">
@@ -743,17 +743,17 @@ export const AdminAffiliates = () => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        {format(new Date(referral.first_seen_at), "dd/MM/yyyy", { locale: ptBR })}
+                        {format(new Date(referral.first_seen_at), "dd/MM/yyyy", { locale: enUS })}
                       </TableCell>
                       <TableCell>
                         {referral.signup_at 
-                          ? format(new Date(referral.signup_at), "dd/MM/yyyy", { locale: ptBR })
+                          ? format(new Date(referral.signup_at), "dd/MM/yyyy", { locale: enUS })
                           : "—"
                         }
                       </TableCell>
                       <TableCell>
                         {referral.approved_at 
-                          ? format(new Date(referral.approved_at), "dd/MM/yyyy", { locale: ptBR })
+                          ? format(new Date(referral.approved_at), "dd/MM/yyyy", { locale: enUS })
                           : "—"
                         }
                       </TableCell>
@@ -809,13 +809,13 @@ export const AdminAffiliates = () => {
                       <TableCell>
                         {commission.period_start && commission.period_end ? (
                           <span className="text-sm">
-                            {format(new Date(commission.period_start), "dd/MM", { locale: ptBR })} - {" "}
-                            {format(new Date(commission.period_end), "dd/MM/yy", { locale: ptBR })}
+                            {format(new Date(commission.period_start), "dd/MM", { locale: enUS })} - {" "}
+                            {format(new Date(commission.period_end), "dd/MM/yy", { locale: enUS })}
                           </span>
                         ) : "—"}
                       </TableCell>
                       <TableCell>
-                        {format(new Date(commission.available_at), "dd/MM/yyyy", { locale: ptBR })}
+                        {format(new Date(commission.available_at), "dd/MM/yyyy", { locale: enUS })}
                       </TableCell>
                       <TableCell>{getStatusBadge(commission.status)}</TableCell>
                     </TableRow>

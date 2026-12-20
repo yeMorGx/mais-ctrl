@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, CreditCard, CheckCircle2 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { toLocalDate } from "@/lib/dates";
@@ -130,7 +130,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     const subtitle = premiumPlan.isLifetime
       ? "Acesso vitalício — concedido pela equipe +Ctrl"
       : endDate
-        ? `${premiumPlan.status === "canceled" ? "Acesso até" : "Renova em"} ${format(endDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}`
+        ? `${premiumPlan.status === "canceled" ? "Acesso até" : "Renova em"} ${format(endDate, "MMM d, yyyy", { locale: enUS })}`
         : "Plano ativo";
     return (
       <div className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl gap-4 bg-card">
@@ -264,7 +264,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     } else {
       toast({
         title: "Assinatura marcada como paga",
-        description: `${subName} foi marcada como paga. Próximo pagamento: ${format(nextRenewalDate, "dd/MM/yyyy", { locale: ptBR })}`,
+        description: `${subName} foi marcada como paga. Próximo pagamento: ${format(nextRenewalDate, "dd/MM/yyyy", { locale: enUS })}`,
       });
       onUpdate();
     }
@@ -312,7 +312,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                       {sub.plan_to_cancel && (
                         <Badge className="text-xs flex items-center gap-1 bg-warning/15 text-warning border border-transparent hover:bg-warning/20">
                           <Ban className="w-3 h-3" />
-                          Cancelar até {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "dd/MM", { locale: ptBR })}
+                          Cancelar até {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "dd/MM", { locale: enUS })}
                         </Badge>
                       )}
                       {sub.is_shared && (
@@ -324,7 +324,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                     </div>
                     <div className="flex flex-wrap gap-2 mt-1">
                       <p className="text-sm text-muted-foreground">
-                        {isOnTrial ? 'Fim do teste' : 'Próximo'}: {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "dd/MM/yyyy", { locale: ptBR })}
+                        {isOnTrial ? 'Fim do teste' : 'Próximo'}: {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "dd/MM/yyyy", { locale: enUS })}
                       </p>
                       <Badge variant="outline" className="text-xs">
                         {getPaymentMethodLabel(sub.payment_method)}

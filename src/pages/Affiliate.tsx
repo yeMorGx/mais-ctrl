@@ -2,7 +2,7 @@ import { useState } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { ArrowLeft, Check, Clock, Copy, Link2, Loader2, Percent, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const MINT = "#1FD18A";
 const MIN_PAYOUT_CENTS = 5000;
 const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const day = (iso: string, withTime = false) => format(new Date(iso), withTime ? "dd/MM/yyyy HH:mm" : "dd/MM/yyyy", { locale: ptBR });
+const day = (iso: string, withTime = false) => format(new Date(iso), withTime ? "dd/MM/yyyy HH:mm" : "dd/MM/yyyy", { locale: enUS });
 const linkFor = (code: string) => `https://maisctrl.com/?ref=${code}`;
 
 const STATUS: Record<string, { label: string; tone: "mint" | "warn" | "muted" | "bad" }> = {

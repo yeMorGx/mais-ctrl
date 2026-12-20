@@ -3,7 +3,7 @@ import { AnimatedBackground } from "@/components/AnimatedBackground";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { Sparkles, Bug, Zap, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -92,8 +92,8 @@ const Changelog = () => {
                               v{entry.version}
                             </Badge>
                             <span className="text-sm text-muted-foreground">
-                              {format(new Date(entry.published_at), "d 'de' MMMM 'de' yyyy", {
-                                locale: ptBR,
+                              {format(new Date(entry.published_at), "MMM d, yyyy", {
+                                locale: enUS,
                               })}
                             </span>
                           </div>

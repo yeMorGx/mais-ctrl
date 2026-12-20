@@ -27,7 +27,7 @@ import {
   AlertTriangle
 } from "lucide-react";
 import { format, addMonths, parseISO, isBefore, isAfter, startOfMonth, endOfMonth } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { DateInput } from "@/components/hero/DateInput";
 
 interface Installment {
@@ -479,7 +479,7 @@ export function CardInstallments() {
                         <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Calendar className="h-4 w-4" />
-                            Vence dia {installment.due_day} - {format(nextDue, "dd/MM/yyyy", { locale: ptBR })}
+                            Vence dia {installment.due_day} - {format(nextDue, "dd/MM/yyyy", { locale: enUS })}
                           </span>
                         </div>
                         <div className="mt-3">

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { ArrowRight, Check, Loader2, Link2Off } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -177,7 +177,7 @@ export default function Invite() {
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
                     <Stat label="Total" value={brl(Number(info.total_value))} />
                     <Stat label="Pessoas" value={String(people)} />
-                    <Stat label="Próxima" value={renewal && !isNaN(renewal.getTime()) ? format(renewal, "dd MMM", { locale: ptBR }) : "—"} />
+                    <Stat label="Próxima" value={renewal && !isNaN(renewal.getTime()) ? format(renewal, "dd MMM", { locale: enUS }) : "—"} />
                   </dl>
 
                   <div className="mt-7">

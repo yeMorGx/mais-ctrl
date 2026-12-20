@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import {
   Banknote,
   CheckCircle2,
@@ -309,7 +309,7 @@ export function LoansControl() {
                   </div>
 
                   <p className="text-xs text-muted-foreground">
-                    Início em {format(parseISO(loan.start_date), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                    Início em {format(parseISO(loan.start_date), "MMM d, yyyy", { locale: enUS })}
                   </p>
                   {loan.notes && <p className="text-sm text-muted-foreground">{loan.notes}</p>}
 

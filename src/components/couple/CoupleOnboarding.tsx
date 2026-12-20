@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Heart, Copy, Mail, Loader2, Check } from "lucide-react";
 import { publicOrigin } from "@/lib/native";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { CORAL, FloatingHearts, InviteCard, TwoHearts } from "./CoupleLove";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -137,7 +137,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
         <InviteCard
           title={name}
           placeholder={`${firstName} & ...`}
-          footer={`desde ${format(new Date(), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}`}
+          footer={`desde ${format(new Date(), "MMM d, yyyy", { locale: enUS })}`}
         />
         <form
           className="space-y-3"

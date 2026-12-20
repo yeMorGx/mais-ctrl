@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addMonths, differenceInDays, format, parseISO } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { z } from "zod";
 import {
   AlertCircle,
@@ -383,7 +383,7 @@ export function FinancingControl() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         {daysUntilDue < 0 ? <AlertCircle className="h-4 w-4 text-destructive" /> : <Calendar className="h-4 w-4" />}
-                        Próximo vencimento: {format(nextDue, "dd/MM/yyyy", { locale: ptBR })}
+                        Próximo vencimento: {format(nextDue, "dd/MM/yyyy", { locale: enUS })}
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => setSelectedId(financing.id)}>Histórico</Button>

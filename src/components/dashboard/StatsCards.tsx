@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CreditCard, TrendingUp, Calendar, AlertCircle } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { toLocalDate } from "@/lib/dates";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 interface Subscription {
   id: string;
@@ -77,7 +77,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       <StatCard
         icon={<Calendar className="w-6 h-6" />}
         title="Próximo pagamento"
-        value={nextPayment ? format(toLocalDate(nextPayment.renewal_date), "dd/MM", { locale: ptBR }) : "--"}
+        value={nextPayment ? format(toLocalDate(nextPayment.renewal_date), "dd/MM", { locale: enUS }) : "--"}
         subtitle={nextPayment ? nextPayment.name : "Nenhuma data próxima"}
         gradient="from-primary to-primary/70"
         onClick={() => onCardClick?.("calendar")}

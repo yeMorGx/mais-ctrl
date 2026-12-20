@@ -26,7 +26,7 @@ import {
   parseISO,
   isSameMonth,
 } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import {
   PieChart,
   Pie,
@@ -251,8 +251,8 @@ export function FinancialOverview({ subscriptions }: FinancialOverviewProps) {
       const total = active.reduce((t, k) => t + values[k], 0);
       list.push({
         date: m,
-        label: format(m, "MMM/yy", { locale: ptBR }),
-        monthName: format(m, "MMMM yyyy", { locale: ptBR }),
+        label: format(m, "MMM/yy", { locale: enUS }),
+        monthName: format(m, "MMMM yyyy", { locale: enUS }),
         total,
         ...values,
       });

@@ -80,7 +80,7 @@ const Dashboard = () => {
     window.scrollTo({ top: 0 });
   };
 
-  // +Invest: página de um ativo (?tab=investments&ativo=PETR4).
+  // +Invest: single asset page (?tab=investments&ativo=PETR4).
   const ativo = searchParams.get("ativo")?.toUpperCase() ?? null;
   const openAsset = (symbol: string) => {
     const next = new URLSearchParams(searchParams);
@@ -120,7 +120,7 @@ const Dashboard = () => {
       if (error) {
         if (error.message?.includes('session') || error.message?.includes('401')) {
           if (!silent) {
-            toast({ title: "Sessão expirada", description: "Por favor, faça login novamente", variant: "destructive" });
+            toast({ title: "Sessão expirada", description: "Please sign in again", variant: "destructive" });
             navigate("/auth");
           }
           return null;
@@ -136,8 +136,8 @@ const Dashboard = () => {
           toast({
             title: "Assinatura verificada",
             description: data.plan === 'lifetime'
-              ? "Você tem o +Premium vitalício (permanente) ativo!"
-              : data.plan === 'premium' ? "Você tem o plano +Premium ativo!" : "Você está no plano Free",
+              ? "Your lifetime +Premium is active!"
+              : data.plan === 'premium' ? "Your +Premium plan is active!" : "You are on the Free plan",
           });
         }
         return data;
@@ -172,13 +172,13 @@ const Dashboard = () => {
     for (let attempt = 0; attempt < 6; attempt++) {
       const result = await handleCheckSubscription(attempt > 0);
       if (result?.plan === 'basic') {
-        toast({ title: "🎉 Bem-vindo ao +Básico!", description: "Seu plano foi ativado. Enviamos um e-mail de confirmação." });
+        toast({ title: "🎉 Welcome to +Basic!", description: "Your plan is active. We sent you a confirmation email." });
         break;
       }
       if (result?.plan === 'premium' || result?.plan === 'lifetime') {
         toast({
           title: "🎉 Bem-vindo ao +Premium!",
-          description: "Seu plano foi ativado. Enviamos um e-mail de confirmação.",
+          description: "Your plan is active. We sent you a confirmation email.",
         });
         firePremiumPush();
         await queryClient.invalidateQueries({ queryKey: ["userSubscription"] });
@@ -221,7 +221,7 @@ const Dashboard = () => {
   // Fetch all subscriptions (normal + shared)
   const { data: subscriptions = [], refetch } = useAllSubscriptions();
   const bills = useUnifiedBills(subscriptions);
-  // traz pro painel o que a pessoa marcou no onboarding do "Começar grátis"
+  // brings what the person picked in the "Start free" onboarding into the dashboard
   const refetchAll = useCallback(() => { refetch(); queryClient.invalidateQueries(); }, [refetch, queryClient]);
   useOnboardingImport(user?.id, refetchAll);
 
@@ -265,14 +265,14 @@ const Dashboard = () => {
   const isSubscriptionExpired = subscriptionEndDate ? subscriptionEndDate < new Date() : false;
   
   // Premium if plan is premium AND (status is active OR status is canceled but not expired yet)
-  // OR if plan is lifetime (vitalícia, granted by admin)
+  // OR if plan is lifetime (granted by admin)
   const isLifetime = userSubscription?.plan === "lifetime" && userSubscription?.status === "active";
   const isPremium = isLifetime || (userSubscription?.plan === "premium" && 
     (userSubscription?.status === "active" || 
      (userSubscription?.status === "canceled" && !isSubscriptionExpired)));
   
   const isOwner = user?.id === OWNER_ID;
-  // +Básico: até 15 assinaturas; recursos só do Premium continuam travados (usam isPremium)
+  // +Basic: up to 15 subscriptions; Premium-only features stay locked (they use isPremium)
   const isBasic = !isPremium && userSubscription?.plan === "basic" &&
     (userSubscription?.status === "active" || (userSubscription?.status === "canceled" && !isSubscriptionExpired));
   const isFreeUser = !isPremium;
@@ -305,7 +305,7 @@ const Dashboard = () => {
     enabled: !!user,
   });
 
-  // Participa de alguma assinatura dividida por outra pessoa (convidado do +Share)
+  // Takes part in a subscription split by someone else (+Share invitee)
   const { data: isSharePartner = false } = useQuery({
     queryKey: ["sharePartner", user?.id],
     queryFn: async () => {
@@ -346,7 +346,7 @@ const Dashboard = () => {
     .map((b) => ({ id: b.id, name: b.name, value: b.value, dueDate: b.dueDate, kindLabel: KIND_META[b.kind].label, isSubscription: b.kind === "subscription", website: b.website }));
 
   const shellUser = {
-    name: dashProfile?.full_name || user.email?.split("@")[0] || "Você",
+    name: dashProfile?.full_name || user.email?.split("@")[0] || "You",
     email: user.email || "",
     avatarUrl: dashProfile?.avatar_url,
     isPremium,
@@ -362,7 +362,7 @@ const Dashboard = () => {
     isLiveChatAgent,
     isAffiliate: !!affiliate,
   };
-  // telas que só aparecem pra quem tem acesso; quem cair nelas pelo link volta pra visão geral
+  // screens only shown to people with access; anyone who lands on them through a link goes back to overview
   const allowed: Record<string, boolean> = {
     share: access.canShare,
     team: isOwner,
@@ -385,7 +385,7 @@ const Dashboard = () => {
       variant={hasReachedLimit ? "outline" : "default"}
     >
       {hasReachedLimit ? <Lock className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
-      {hasReachedLimit ? `Limite de ${planLimit} no plano ${isBasic ? "Básico" : "Free"}` : "Nova assinatura"}
+      {hasReachedLimit ? `Limit of ${planLimit} on the ${isBasic ? "Basic" : "Free"} plan` : "New subscription"}
     </Button>
   );
 
@@ -430,9 +430,9 @@ const Dashboard = () => {
             : isPremium && user ? (sub === "watchlist" ? <WatchlistTab onOpen={openAsset} />
               : <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live onOpenAsset={openAsset} />) : (
               <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
-                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> O +Invest faz parte do Premium</p>
+                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> +Invest is part of Premium</p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Cadastre ações, FIIs, cripto, CDB e Tesouro e acompanhe as cotações na hora: cripto ao vivo, ações e dólar atualizados a cada poucos minutos.
+                  Add stocks, ETFs, crypto and bonds, and track prices as they move: live crypto, and stocks and forex updated every few minutes.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button className="rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
@@ -446,7 +446,7 @@ const Dashboard = () => {
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   const { error } = await (supabase as any).from("investments").insert({ ...draft, user_id: user.id });
                   if (error) { toast({ title: "Erro ao salvar", description: error.message, variant: "destructive" }); return; }
-                  toast({ title: "Adicionado à carteira", description: draft.name });
+                  toast({ title: "Added to portfolio", description: draft.name });
                   queryClient.invalidateQueries({ queryKey: ["investments", user.id] });
                   setWalletPreset(null);
                 }} />
@@ -468,9 +468,9 @@ const Dashboard = () => {
               <BudgetPlanner subscriptions={subscriptions} />
               {isPremium ? <FinancialAnalysis subscriptions={subscriptions} /> : (
                 <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
-                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do Premium</p>
+                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Per-subscription split is part of Premium</p>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Mostra o total mensal das suas assinaturas e quanto cada uma representa nesse total.
+                    Shows the monthly total of your subscriptions and how much each one makes up of that total.
                   </p>
                   <Button className="mt-5 rounded-full" onClick={() => navigate("/pricing")}>Ver planos</Button>
                 </div>

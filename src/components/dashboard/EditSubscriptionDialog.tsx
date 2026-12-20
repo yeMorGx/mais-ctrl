@@ -36,7 +36,7 @@ interface EditSubscriptionDialogProps {
   onSuccess: () => void;
 }
 
-// Lista única e ordenada de marcas (nome canônico) a partir do mapa de slugs
+// Single sorted list of brands (canonical name) from the slug map
 const BRANDS = Array.from(
   new Map(
     Object.entries(brandSlugs).map(([label, slug]) => [slug, { label, slug }])
@@ -70,7 +70,7 @@ export const EditSubscriptionDialog = ({
   }, [subscription]);
 
   const handleSelectBrand = (label: string) => {
-    // Capitaliza a primeira letra de cada palavra para exibição
+    // Capitalize the first letter of each word for display
     const pretty = label.replace(/\b\w/g, (c) => c.toUpperCase());
     setName(pretty);
     setBrandOpen(false);
@@ -128,7 +128,7 @@ export const EditSubscriptionDialog = ({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Editar Assinatura</DialogTitle>
-          <DialogDescription>Atualize as informações e corrija a logo</DialogDescription>
+          <DialogDescription>Update the details and fix the logo</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -137,12 +137,12 @@ export const EditSubscriptionDialog = ({
             <SubscriptionLogo name={name || " "} website={website} size={48} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{name || "Sem nome"}</p>
-              <p className="text-xs text-muted-foreground">A logo vem do nome. Se não aparecer, informe o site.</p>
+              <p className="text-xs text-muted-foreground">The logo comes from the name. If it does not show, enter the website.</p>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Marca / Serviço</Label>
+            <Label>Brand / Service</Label>
             <Popover open={brandOpen} onOpenChange={setBrandOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -168,7 +168,7 @@ export const EditSubscriptionDialog = ({
                   <CommandList className="max-h-64">
                     <CommandEmpty>
                       <div className="text-sm text-muted-foreground py-2">
-                        Nenhuma marca encontrada. Você pode digitar o nome livremente abaixo.
+                        No brand found. You can type the name freely below.
                       </div>
                     </CommandEmpty>
                     <CommandGroup>
@@ -186,7 +186,7 @@ export const EditSubscriptionDialog = ({
                               loading="lazy"
                               className="w-4 h-4 object-contain rounded-[3px]"
                               onError={(e) => {
-                                // CDN sem a marca: troca por um cartão genérico (mesmo traço do lucide CreditCard)
+                                // CDN has no logo for the brand: swap in a generic card (same stroke as lucide CreditCard)
                                 const img = e.currentTarget as HTMLImageElement;
                                 img.onerror = null;
                                 img.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9e9e9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>');
@@ -244,7 +244,7 @@ export const EditSubscriptionDialog = ({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="frequency">Frequência</Label>
+              <Label htmlFor="frequency">Frequency</Label>
               <Select value={frequency} onValueChange={setFrequency} required>
                 <SelectTrigger id="frequency">
                   <SelectValue placeholder="Selecione" />
@@ -264,8 +264,8 @@ export const EditSubscriptionDialog = ({
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="credit">Cartão de Crédito</SelectItem>
-                <SelectItem value="debit">Cartão de Débito</SelectItem>
+                <SelectItem value="credit">Credit card</SelectItem>
+                <SelectItem value="debit">Debit card</SelectItem>
                 <SelectItem value="pix">PIX</SelectItem>
                 <SelectItem value="boleto">Boleto</SelectItem>
               </SelectContent>
@@ -275,21 +275,21 @@ export const EditSubscriptionDialog = ({
           <div className="space-y-3 rounded-xl bg-muted/30 p-3">
             <label className="flex items-center justify-between gap-3 text-sm">
               <span>
-                Vou cancelar antes da próxima cobrança
-                <span className="block text-xs text-muted-foreground">Paguei só para testar. Vamos te lembrar de cancelar.</span>
+                I'll cancel before the next charge
+                <span className="block text-xs text-muted-foreground">Paid only to test. We'll remind you to cancel.</span>
               </span>
               <Switch checked={planToCancel} onCheckedChange={setPlanToCancel} />
             </label>
             {!planToCancel && (
               <div className="space-y-1.5">
-                <Label htmlFor="next-value">Valor das próximas cobranças <span className="font-normal text-muted-foreground">(se mudar)</span></Label>
+                <Label htmlFor="next-value">Amount of the next charges <span className="font-normal text-muted-foreground">(if it changes)</span></Label>
                 <Input id="next-value" type="number" step="0.01" min="0.01" placeholder="Igual ao atual" value={nextValue} onChange={(e) => setNextValue(e.target.value)} />
               </div>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="renewal-date">Data de renovação</Label>
+            <Label htmlFor="renewal-date">Renewal date</Label>
             <DateInput
               id="renewal-date"
               name="renewal-date"

@@ -12,4 +12,4 @@ export function equalSplitCents<T extends { id: string; user_id?: string | null 
   return Object.fromEntries(partners.map((p, i) => [p.id, base + (i === ownerIdx ? rest : 0)]));
 }
 
-export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const brl = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "BRL" });

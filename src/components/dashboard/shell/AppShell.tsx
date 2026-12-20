@@ -82,7 +82,7 @@ const groupsFor = (access: ShellAccess): { title?: string; items: SectionKey[] }
   ];
 };
 
-const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 const initials = (name: string, email: string) =>
   (name.trim() ? name.trim().split(/\s+/).map((n) => n[0]).slice(0, 2).join("") : email.slice(0, 2)).toUpperCase();
 const whenLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" : format(d, "EEE, MMM d", { locale: enUS }));

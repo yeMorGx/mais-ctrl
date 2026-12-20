@@ -81,17 +81,17 @@ export const targetDistance = (price: number | null, target: number | null) =>
 
 /* ---------- formatos ---------- */
 
-export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-export const fmtNum = (n: number | null, digits = 2) => (n == null ? "—" : n.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits }));
+export const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
+export const fmtNum = (n: number | null, digits = 2) => (n == null ? "—" : n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }));
 /** Fração → % (0,068 → 6,80%). */
-export const fmtFracPct = (n: number | null) => (n == null ? "—" : `${(n * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`);
+export const fmtFracPct = (n: number | null) => (n == null ? "—" : `${(n * 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`);
 export const fmtPct = (n: number | null, sign = false) =>
-  n == null ? "—" : `${sign && n > 0 ? "+" : ""}${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+  n == null ? "—" : `${sign && n > 0 ? "+" : ""}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 /** R$ 2,3 tri / R$ 328,1 bi / R$ 12,7 mi. */
 export const fmtBig = (n: number | null) => {
   if (n == null) return "—";
   const a = Math.abs(n);
-  const f = (v: number, s: string) => `R$ ${(n < 0 ? "-" : "")}${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ${s}`;
+  const f = (v: number, s: string) => `R$ ${(n < 0 ? "-" : "")}${v.toLocaleString("en-US", { maximumFractionDigits: 1 })} ${s}`;
   if (a >= 1e12) return f(a / 1e12, "tri");
   if (a >= 1e9) return f(a / 1e9, "bi");
   if (a >= 1e6) return f(a / 1e6, "mi");

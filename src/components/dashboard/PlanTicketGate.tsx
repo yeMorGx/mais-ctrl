@@ -131,7 +131,7 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
     plan === "lifetime"
       ? "Para sempre"
       : endDate
-        ? new Date(endDate).toLocaleDateString("pt-BR")
+        ? new Date(endDate).toLocaleDateString("en-US")
         : "Ativo";
   const number = (ticketId || userId).replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
   const firstName = name.trim().split(/\s+/)[0] || name;

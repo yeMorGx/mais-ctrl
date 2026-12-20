@@ -9,7 +9,7 @@ import {
 import { Languages } from "lucide-react";
 
 const languages = [
-  { code: "pt-BR", name: "Português", flag: "🇧🇷" },
+  { code: "en-US", name: "Português", flag: "🇧🇷" },
   { code: "en", name: "English", flag: "🇺🇸" },
   { code: "es", name: "Español", flag: "🇪🇸" },
   { code: "ar", name: "العربية", flag: "🇸🇦" },

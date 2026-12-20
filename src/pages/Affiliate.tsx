@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 const MINT = "#1FD18A";
 const MIN_PAYOUT_CENTS = 5000;
-const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const money = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "BRL" });
 const day = (iso: string, withTime = false) => format(new Date(iso), withTime ? "dd/MM/yyyy HH:mm" : "dd/MM/yyyy", { locale: enUS });
 const linkFor = (code: string) => `https://maisctrl.com/?ref=${code}`;
 

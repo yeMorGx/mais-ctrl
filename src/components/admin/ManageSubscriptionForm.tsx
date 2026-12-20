@@ -230,7 +230,7 @@ export const ManageSubscriptionForm = ({ user, onSuccess }: ManageSubscriptionFo
                   )}{" "}
                   dia(s)
                 </span>{" "}
-                (até {new Date(customEnd + "T12:00:00").toLocaleDateString("pt-BR")}).
+                (até {new Date(customEnd + "T12:00:00").toLocaleDateString("en-US")}).
               </p>
             </div>
           )}

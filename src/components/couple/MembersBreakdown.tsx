@@ -108,7 +108,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                           <div key={e.id} className="flex items-center justify-between rounded-lg border bg-card/50 p-2.5 text-sm">
                             <div>
                               <span>{e.name}</span>
-                              <span className="ml-2 text-xs text-muted-foreground">{new Date(e.expense_date).toLocaleDateString("pt-BR")}</span>
+                              <span className="ml-2 text-xs text-muted-foreground">{new Date(e.expense_date).toLocaleDateString("en-US")}</span>
                             </div>
                             <span className="font-medium">{brl(Number(e.amount))}</span>
                           </div>

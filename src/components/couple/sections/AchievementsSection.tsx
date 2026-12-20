@@ -90,7 +90,7 @@ export const AchievementsSection = ({ coupleId, totalInvested, monthsSaving, dre
                 <p className="mb-2 text-xs text-muted-foreground">{c.desc}</p>
                 <Progress value={progress} className="h-1.5" />
                 {unlocked && state?.unlocked_at && (
-                  <p className="mt-2 text-xs text-destructive">Desbloqueada em {new Date(state.unlocked_at).toLocaleDateString("pt-BR")}</p>
+                  <p className="mt-2 text-xs text-destructive">Desbloqueada em {new Date(state.unlocked_at).toLocaleDateString("en-US")}</p>
                 )}
               </div>
             );

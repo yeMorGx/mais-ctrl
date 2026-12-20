@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { KIND_META, type BillKind, type UnifiedBill } from "./UnifiedBills";
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 
 /** Month colors: green highlights in shades, warnings only for debt. */
 const KIND_COLOR: Record<BillKind, string> = {

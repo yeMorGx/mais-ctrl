@@ -124,7 +124,7 @@ const statusLabels: Record<FinancingStatus, string> = {
 };
 
 const money = (value: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(value || 0));
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(Number(value || 0));
 
 const financingClient = supabase as any;
 

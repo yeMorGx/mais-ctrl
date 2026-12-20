@@ -257,7 +257,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-semibold">{(b.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+                    <p className="font-semibold">{(b.value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
                     <p className={`text-xs ${urgent ? "text-warning font-medium" : "text-muted-foreground"}`}>{dueLabel}</p>
                   </div>
                 </div>
@@ -279,7 +279,7 @@ function TotalPill({ label, value, icon, tone }: { label: string; value: number;
   return (
     <div className={`p-3 rounded-xl bg-linear-to-br ${toneClass} border`}>
       <div className="flex items-center gap-2 text-xs opacity-80">{icon}<span>{label}</span></div>
-      <p className="text-xl font-bold mt-1">{(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+      <p className="text-xl font-bold mt-1">{(value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
     </div>
   );
 }

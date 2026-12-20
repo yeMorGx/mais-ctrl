@@ -27,14 +27,14 @@ const getRenewalLabel = (frequency: string, date: string): string => {
   if (!date || !frequency) return "";
   const renewalDate = new Date(date + 'T00:00:00');
   const day = renewalDate.getDate();
-  const dayOfWeek = renewalDate.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const dayOfWeek = renewalDate.toLocaleDateString('en-US', { weekday: 'long' });
   switch (frequency) {
     case "daily": return "Todo dia";
     case "weekly": return `Toda ${dayOfWeek.charAt(0).toUpperCase() + dayOfWeek.slice(1)}`;
     case "monthly": return `Todo dia ${day}`;
     case "quarterly": return `Todo dia ${day} (a cada 3 meses)`;
     case "annual": {
-      const month = renewalDate.toLocaleDateString('pt-BR', { month: 'long' });
+      const month = renewalDate.toLocaleDateString('en-US', { month: 'long' });
       return `Todo dia ${day} de ${month}`;
     }
     default: return "";
@@ -43,9 +43,9 @@ const getRenewalLabel = (frequency: string, date: string): string => {
 
 const STEPS = [
   { id: 1, title: "Básico", icon: Sparkles, desc: "Nome e valor" },
-  { id: 2, title: "Cobrança", icon: CreditCard, desc: "Forma e ciclo" },
-  { id: 3, title: "Uso", icon: FlaskConical, desc: "Teste e próximas cobranças" },
-  { id: 4, title: "Revisão", icon: Check, desc: "Confirmar" },
+  { id: 2, title: "Billing", icon: CreditCard, desc: "Method and cycle" },
+  { id: 3, title: "Usage", icon: FlaskConical, desc: "Trial and next charges" },
+  { id: 4, title: "Review", icon: Check, desc: "Confirm" },
 ];
 
 export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubscriptionDialogProps) => {
@@ -60,7 +60,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
   const [frequency, setFrequency] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const [renewalDate, setRenewalDate] = useState("");
-  // Como a pessoa está usando: assinante normal, teste grátis ou pagou só para testar.
+  // How the person is using it: regular subscriber, free trial or paid only to test.
   const [usage, setUsage] = useState<Usage | null>(null);
   const [trialEndDate, setTrialEndDate] = useState("");
   const [cancelAfterTrial, setCancelAfterTrial] = useState(false);
@@ -122,7 +122,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
     if (!user) return;
     const cap = userSubscription?.plan === 'free' ? 5 : userSubscription?.plan === 'basic' ? 15 : null;
     if (cap && (subscriptionCount || 0) >= cap) {
-      toast({ title: "Limite atingido", description: `O plano ${cap === 5 ? "gratuito" : "Básico"} permite até ${cap} assinaturas. Faça upgrade para o +Premium.`, variant: "destructive" });
+      toast({ title: "Limite atingido", description: `The ${cap === 5 ? "free" : "Basic"} plan allows up to ${cap} subscriptions. Upgrade to +Premium.`, variant: "destructive" });
       return;
     }
     setIsLoading(true);
@@ -212,7 +212,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                   <div className="space-y-2">
                     <Label htmlFor="website">Site <span className="font-normal text-muted-foreground">(opcional)</span></Label>
                     <WebsiteInput id="website" brandName={name} placeholder="ex.: elevenlabs.io" value={website} onChange={setWebsite} />
-                    <p className="text-xs text-muted-foreground">Se a logo não aparecer, cole o site do serviço.</p>
+                    <p className="text-xs text-muted-foreground">If the logo does not show, paste the service website.</p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="value">Valor (R$)</Label>
@@ -225,9 +225,9 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
               {step === 2 && (
                 <>
                   <div className="space-y-2">
-                    <Label>Frequência</Label>
+                    <Label>Frequency</Label>
                     <Select value={frequency} onValueChange={setFrequency}>
-                      <SelectTrigger><SelectValue placeholder="Com que frequência você paga?" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder="How often do you pay?" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="monthly">Mensal</SelectItem>
                         <SelectItem value="annual">Anual</SelectItem>
@@ -239,15 +239,15 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                     <Select value={paymentMethod} onValueChange={setPaymentMethod}>
                       <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="credit">Cartão de Crédito</SelectItem>
-                        <SelectItem value="debit">Cartão de Débito</SelectItem>
+                        <SelectItem value="credit">Credit card</SelectItem>
+                        <SelectItem value="debit">Debit card</SelectItem>
                         <SelectItem value="pix">PIX</SelectItem>
                         <SelectItem value="boleto">Boleto</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="renewal" className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />Data de renovação</Label>
+                    <Label htmlFor="renewal" className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />Renewal date</Label>
                     <DateInput id="renewal" value={renewalDate} onChange={(e) => setRenewalDate(e.target.value)} />
                     {renewalLabel && (
                       <div className="flex items-center gap-2 text-sm text-primary font-medium bg-primary/10 rounded-md px-3 py-2">
@@ -261,7 +261,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
               {step === 3 && (
                 <div className="space-y-5">
                   <div className="space-y-2">
-                    <Label>Como você está usando?</Label>
+                    <Label>How are you using it?</Label>
                     <div className="grid grid-cols-3 gap-2">
                       {USAGE_OPTIONS.map((o) => {
                         const Icon = o.icon;
@@ -293,7 +293,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                         className="overflow-hidden"
                       >
                         <div className="p-4 rounded-xl border border-dashed border-primary/40 bg-primary/5 space-y-3">
-                          <Label htmlFor="trial-end">Quando termina o período de teste?</Label>
+                          <Label htmlFor="trial-end">When does the trial end?</Label>
                           <DateInput
                             id="trial-end"
                             value={trialEndDate}
@@ -307,7 +307,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                             </div>
                           )}
                           <label className="flex items-center justify-between gap-3 pt-1 text-sm">
-                            <span>Quero cancelar antes de começar a pagar</span>
+                            <span>I want to cancel before I start paying</span>
                             <Switch checked={cancelAfterTrial} onCheckedChange={setCancelAfterTrial} />
                           </label>
                         </div>
@@ -319,14 +319,14 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                     <div className="flex items-start gap-2 p-3 rounded-xl bg-warning/10">
                       <Ban className="h-4 w-4 text-warning mt-0.5 shrink-0" />
                       <p className="text-xs text-warning">
-                        Vamos te lembrar de cancelar antes da {hasTrial ? "primeira cobrança" : "próxima cobrança"}.
+                        We'll remind you to cancel before the {hasTrial ? "first charge" : "next charge"}.
                       </p>
                     </div>
                   )}
 
                   {usage && !planToCancel && (
                     <div className="space-y-2">
-                      <Label>As próximas cobranças são do mesmo valor?</Label>
+                      <Label>Are the next charges the same amount?</Label>
                       <div className="grid grid-cols-2 gap-2">
                         <button type="button" onClick={() => { setSameValue(true); setNextValue(""); }}
                           className={cn("p-3 rounded-xl border-2 text-left text-sm font-medium transition-all hover:border-primary/50", sameValue === true ? "border-primary bg-primary/5" : "border-border")}>
@@ -334,15 +334,15 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                         </button>
                         <button type="button" onClick={() => setSameValue(false)}
                           className={cn("p-3 rounded-xl border-2 text-left text-sm font-medium transition-all hover:border-primary/50", sameValue === false ? "border-primary bg-primary/5" : "border-border")}>
-                          Não, o valor muda
-                          <span className="block text-xs font-normal text-muted-foreground">Promoção ou desconto</span>
+                          No, the amount changes
+                          <span className="block text-xs font-normal text-muted-foreground">Promotion or discount</span>
                         </button>
                       </div>
                       {sameValue === false && (
                         <div className="space-y-2 pt-1">
-                          <Label htmlFor="next-value">Valor a partir da próxima cobrança (R$)</Label>
+                          <Label htmlFor="next-value">Amount from the next charge ($)</Label>
                           <Input id="next-value" type="number" step="0.01" min="0.01" placeholder="Ex.: 39,90" value={nextValue} onChange={(e) => setNextValue(e.target.value)} />
-                          <p className="text-xs text-muted-foreground">Vamos avisar antes da cobrança no valor novo, para você decidir se continua.</p>
+                          <p className="text-xs text-muted-foreground">We'll alert you before the new amount is charged, so you can decide whether to keep it.</p>
                         </div>
                       )}
                     </div>
@@ -356,27 +356,27 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                   <div className="rounded-xl bg-secondary/60 divide-y divide-background/40">
                     <Row label="Nome" value={name} />
                     {cleanDomain(website) && <Row label="Site" value={cleanDomain(website)!} />}
-                    <Row label="Valor" value={`${(parseFloat(value || "0")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`} />
-                    <Row label="Frequência" value={frequencyLabel(frequency)} />
+                    <Row label="Valor" value={`${(parseFloat(value || "0")).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`} />
+                    <Row label="Frequency" value={frequencyLabel(frequency)} />
                     <Row label="Pagamento" value={paymentLabel(paymentMethod)} />
-                    <Row label="Renovação" value={renewalLabel || renewalDate} />
+                    <Row label="Renewal" value={renewalLabel || renewalDate} />
                     <Row
-                      label="Período de teste"
+                      label="Trial period"
                       value={hasTrial && trialEndDate
-                        ? `Termina em ${new Date(trialEndDate).toLocaleDateString('pt-BR')} (${trialDaysLeft}d)`
-                        : usage === "paid_test" ? "Paguei para testar" : "Não"}
+                        ? `Termina em ${new Date(trialEndDate).toLocaleDateString('en-US')} (${trialDaysLeft}d)`
+                        : usage === "paid_test" ? "Paid to test" : "No"}
                       highlight={!!hasTrial || usage === "paid_test"}
                     />
                     {planToCancel && <Row label="Depois" value="Vou cancelar" highlight />}
                     {!planToCancel && sameValue === false && parseFloat(nextValue) > 0 && (
-                      <Row label="Próximas cobranças" value={brl(parseFloat(nextValue))} highlight />
+                      <Row label="Next charges" value={brl(parseFloat(nextValue))} highlight />
                     )}
                   </div>
                   {hasTrial && (
                     <div className="flex items-start gap-2 p-3 rounded-md bg-warning/10">
                       <FlaskConical className="h-4 w-4 text-warning mt-0.5 shrink-0" />
                       <p className="text-xs text-warning dark:text-warning">
-                        Esta assinatura ficará marcada como <strong>Em teste</strong> no dashboard até {new Date(trialEndDate).toLocaleDateString('pt-BR')}.
+                        This subscription will be marked as <strong>On trial</strong> in the dashboard until {new Date(trialEndDate).toLocaleDateString('en-US')}.
                       </p>
                     </div>
                   )}
@@ -392,7 +392,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
             <ChevronLeft className="h-4 w-4 mr-1" />Voltar
           </Button>
           <Button type="button" variant="gradient" onClick={next} disabled={!canAdvance() || isLoading}>
-            {isLoading ? "Salvando..." : step === 4 ? (<>Adicionar <Check className="h-4 w-4 ml-1" /></>) : (<>Próximo <ChevronRight className="h-4 w-4 ml-1" /></>)}
+            {isLoading ? "Saving..." : step === 4 ? (<>Add <Check className="h-4 w-4 ml-1" /></>) : (<>Next <ChevronRight className="h-4 w-4 ml-1" /></>)}
           </Button>
         </div>
       </DialogContent>
@@ -410,10 +410,10 @@ const Row = ({ label, value, highlight }: { label: string; value: string; highli
 type Usage = "regular" | "trial" | "paid_test";
 const USAGE_OPTIONS: { id: Usage; title: string; desc: string; icon: typeof Gift }[] = [
   { id: "regular", title: "Já assino", desc: "Pago normalmente", icon: Check },
-  { id: "trial", title: "Teste grátis", desc: "Ainda não paguei", icon: Gift },
-  { id: "paid_test", title: "Paguei para testar", desc: "Não vou continuar", icon: Ban },
+  { id: "trial", title: "Free trial", desc: "Not paid yet", icon: Gift },
+  { id: "paid_test", title: "Paid to test", desc: "Not continuing", icon: Ban },
 ];
-const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 
 const frequencyLabel = (f: string) => ({ daily: "Diária", weekly: "Semanal", monthly: "Mensal", quarterly: "Trimestral", annual: "Anual" }[f] || f);
-const paymentLabel = (p: string) => ({ credit: "Cartão de Crédito", debit: "Cartão de Débito", pix: "PIX", boleto: "Boleto" }[p] || p);
+const paymentLabel = (p: string) => ({ credit: "Credit card", debit: "Debit card", pix: "Bank transfer", boleto: "Bill payment" }[p] || p);

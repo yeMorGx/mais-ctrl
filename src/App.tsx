@@ -39,7 +39,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <TooltipProvider>
-        <I18nProvider locale="pt-BR">
+        <I18nProvider locale="en-US">
         <ConfirmProvider>
         <BrowserRouter>
           <NativeBridge />

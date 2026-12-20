@@ -72,7 +72,7 @@ export const PlanManagement = ({
   const subscriptionEndDate = subscriptionEnd ? new Date(subscriptionEnd) : null;
   const isExpired = subscriptionEndDate ? subscriptionEndDate < new Date() : false;
   const formattedEndDate = subscriptionEndDate 
-    ? subscriptionEndDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? subscriptionEndDate.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
     : null;
   
   // Calculate days remaining

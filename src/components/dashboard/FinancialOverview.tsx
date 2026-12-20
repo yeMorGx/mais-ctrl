@@ -69,7 +69,7 @@ const SOURCES: { key: SourceKey; label: string; color: string }[] = [
   { key: "debt", label: "Dívidas", color: "#FF5B3A" },
 ];
 
-const brl = (v: number) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (v: number) => (Number(v) || 0).toLocaleString("en-US", { style: "currency", currency: "BRL" });
 
 function monthlyValue(value: number, frequency?: string) {
   const v = Number(value) || 0;

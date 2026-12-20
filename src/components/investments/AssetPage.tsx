@@ -232,7 +232,7 @@ const PriceChart = ({ points, range, onRange, loading }: { points: HistoryPoint[
   const up = (change ?? 0) >= 0;
   const color = up ? MINT : "hsl(var(--c-destructive))";
   const long = range === "5y" || range === "max";
-  const data = useMemo(() => points.map((p) => ({ ...p, label: new Date(p.t).toLocaleDateString("pt-BR", long ? { month: "short", year: "2-digit" } : { day: "2-digit", month: "short" }) })), [points, long]);
+  const data = useMemo(() => points.map((p) => ({ ...p, label: new Date(p.t).toLocaleDateString("en-US", long ? { month: "short", year: "2-digit" } : { day: "2-digit", month: "short" }) })), [points, long]);
   return (
     <div className="rounded-[20px] bg-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -263,7 +263,7 @@ const PriceChart = ({ points, range, onRange, loading }: { points: HistoryPoint[
                 </defs>
                 <CartesianGrid stroke="hsl(0 0% 100% / 0.05)" vertical={false} />
                 <XAxis dataKey="label" tick={tick} axisLine={false} tickLine={false} minTickGap={28} />
-                <YAxis domain={["auto", "auto"]} tickFormatter={(v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} tick={tick} axisLine={false} tickLine={false} width={56} />
+                <YAxis domain={["auto", "auto"]} tickFormatter={(v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 })} tick={tick} axisLine={false} tickLine={false} width={56} />
                 <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: "hsl(0 0% 62%)" }} formatter={(v: number) => [brl(v), "Fechamento"]} />
                 <Area type="monotone" dataKey="c" stroke={color} strokeWidth={2} fill="url(#assetFill)" />
               </AreaChart>
@@ -364,7 +364,7 @@ const Dividends = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
             <BarChart data={byYear} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
               <CartesianGrid stroke="hsl(0 0% 100% / 0.05)" vertical={false} />
               <XAxis dataKey="year" tick={tick} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} tick={tick} axisLine={false} tickLine={false} width={48} />
+              <YAxis tickFormatter={(v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 })} tick={tick} axisLine={false} tickLine={false} width={48} />
               <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: "hsl(0 0% 62%)" }} cursor={{ fill: "hsl(0 0% 100% / 0.04)" }} formatter={(v: number) => [brl(v), "Total no ano"]} />
               <Bar dataKey="total" fill={MINT} radius={[6, 6, 0, 0]} />
             </BarChart>
@@ -372,7 +372,7 @@ const Dividends = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
         </div>
         {magic != null && (
           <p className="mt-4 rounded-xl bg-secondary/60 p-3.5 text-sm">
-            <span className="font-semibold">Magic Number: {magic.toLocaleString("pt-BR")} cotas</span>
+            <span className="font-semibold">Magic Number: {magic.toLocaleString("en-US")} cotas</span>
             <span className="text-muted-foreground"> ({brl(magic * a.price!)}) para o último rendimento comprar uma cota nova.</span>
           </p>
         )}
@@ -388,7 +388,7 @@ const Dividends = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
               <span className="truncate">{d.label === "JCP" ? "JCP" : d.label.charAt(0) + d.label.slice(1).toLowerCase()}</span>
               <span className="tabular-nums text-muted-foreground">{fmtDate(d.exDate)}</span>
               <span className="tabular-nums text-muted-foreground">{fmtDate(d.paymentDate)}</span>
-              <span className="text-right font-medium tabular-nums">{d.rate.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 4 })}</span>
+              <span className="text-right font-medium tabular-nums">{d.rate.toLocaleString("en-US", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 4 })}</span>
             </li>
           ))}
         </ul>
@@ -405,7 +405,7 @@ const About = ({ a, fii }: { a: AssetDetail; fii: boolean }) => {
   const facts = [
     ["Setor", p.sector], ["Segmento", p.industry], ["Listagem", p.listingSegment],
     ["CNPJ", p.cnpj?.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") ?? null],
-    [fii ? "Administrador" : "Funcionários", fii ? p.administrator : p.employees?.toLocaleString("pt-BR") ?? null],
+    [fii ? "Administrador" : "Funcionários", fii ? p.administrator : p.employees?.toLocaleString("en-US") ?? null],
   ].filter(([, v]) => v) as [string, string][];
   if (!p.summary && !facts.length) return null;
   return (

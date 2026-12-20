@@ -5,8 +5,8 @@ import { CRYPTO_IDS, type LiveTick, type MarketData } from "@/lib/investments";
 type TickerItem = { key: string; label: string; price: number | null; changePct: number | null; unit?: "brl" | "pct"; live?: boolean };
 
 const fmtPrice = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: n < 1 ? 4 : 2 });
-const fmtPct = (n: number) => `${n >= 0 ? "+" : ""}${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+  n.toLocaleString("en-US", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: n < 1 ? 4 : 2 });
+const fmtPct = (n: number) => `${n >= 0 ? "+" : ""}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
 /** Monta a faixa: Ibovespa, dólar, euro, cripto ao vivo, ações e índices do Banco Central. */
 export const tickerItems = (market: MarketData | undefined, live: Record<string, LiveTick>, cryptoPairs: string[], stocks: string[]): TickerItem[] => {
@@ -46,8 +46,8 @@ const Item = ({ item }: { item: TickerItem }) => {
   }, [item.price]);
 
   const value = item.price == null ? "—"
-    : item.unit === "pct" && item.key !== "ibov" ? `${item.price.toLocaleString("pt-BR")}%`
-    : item.key === "ibov" ? item.price.toLocaleString("pt-BR", { maximumFractionDigits: 0 })
+    : item.unit === "pct" && item.key !== "ibov" ? `${item.price.toLocaleString("en-US")}%`
+    : item.key === "ibov" ? item.price.toLocaleString("en-US", { maximumFractionDigits: 0 })
     : fmtPrice(item.price);
 
   return (

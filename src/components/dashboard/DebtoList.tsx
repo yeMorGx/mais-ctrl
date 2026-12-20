@@ -248,7 +248,7 @@ export const DebtoList = () => {
   };
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(value);
   };
 
   const getPaymentStatus = (debt: Debt) => {

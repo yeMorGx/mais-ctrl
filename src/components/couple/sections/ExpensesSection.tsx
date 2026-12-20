@@ -166,7 +166,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
                     <div>
                       <p className="font-medium">{e.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {memberFirstName(author)} · {new Date(e.expense_date).toLocaleDateString("pt-BR")}
+                        {memberFirstName(author)} · {new Date(e.expense_date).toLocaleDateString("en-US")}
                         {e.category ? ` · ${e.category}` : ""}
                       </p>
                     </div>

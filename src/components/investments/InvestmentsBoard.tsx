@@ -36,7 +36,7 @@ type Props = {
 };
 
 const fmtDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-const qty = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 8 });
+const qty = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 8 });
 
 export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: Props) => {
   const qc = useQueryClient();
@@ -209,7 +209,7 @@ const Row = ({ item, onEdit, onDelete, onOpen }: { item: Valued; onEdit: () => v
       return `${ticker ? `${ticker} · ` : ""}${qty(Number(item.quantity))} ${p === "crypto" ? "un." : "cotas"}${price}`;
     }
     if (p === "fixed" && item.rate_mode && item.rate_value != null) {
-      const rate = Number(item.rate_value).toLocaleString("pt-BR");
+      const rate = Number(item.rate_value).toLocaleString("en-US");
       const label = item.rate_mode === "cdi" ? `${rate}% do CDI` : item.rate_mode === "selic" ? `${rate}% da Selic` : item.rate_mode === "pre" ? `${rate}% a.a.` : `IPCA + ${rate}%`;
       return `${label}${item.start_date ? ` · desde ${fmtDate(item.start_date)}` : ""}${item.maturity_date ? ` · vence ${fmtDate(item.maturity_date)}` : ""}`;
     }

@@ -76,7 +76,7 @@ const STATUS_META: Record<LoanStatus, { label: string; variant: "default" | "sec
 };
 
 const brl = (v: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(v) || 0);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(Number(v) || 0);
 
 const emptyForm = {
   name: "",

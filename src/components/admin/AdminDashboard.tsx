@@ -97,7 +97,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
     {
       title: "Receita Mensal",
-      value: `${(monthlyRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
+      value: `${(monthlyRevenue).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`,
       icon: DollarSign,
       description: "Mensal R$ 29,90 · anual R$ 14,99/mês",
       trend: null as string | null,

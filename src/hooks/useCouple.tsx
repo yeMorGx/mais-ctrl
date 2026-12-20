@@ -106,4 +106,4 @@ export const startOfWeek = (d = new Date()) => {
 };
 
 export const brl = (v: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(v || 0);

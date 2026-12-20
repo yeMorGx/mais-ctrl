@@ -50,7 +50,7 @@ export const AdminReports = () => {
   const exportReport = () => {
     const csv = [
       ["Relatório de Usuários e Assinaturas"],
-      ["Data", new Date().toLocaleDateString("pt-BR")],
+      ["Data", new Date().toLocaleDateString("en-US")],
       [""],
       ["Métrica", "Valor"],
       ["Total de Usuários", totalUsers],

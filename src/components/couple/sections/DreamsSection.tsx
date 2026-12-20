@@ -104,7 +104,7 @@ export const DreamsSection = ({ coupleId }: Props) => {
                       <span>de {brl(Number(d.target_amount))}</span>
                     </div>
                     <Progress value={pct} className="h-2" />
-                    {d.deadline && <p className="text-xs text-muted-foreground">Até {new Date(d.deadline).toLocaleDateString("pt-BR")}</p>}
+                    {d.deadline && <p className="text-xs text-muted-foreground">Até {new Date(d.deadline).toLocaleDateString("en-US")}</p>}
                     <Button variant="outline" size="sm" className="w-full" onClick={() => setContribOpen(d)}>Contribuir</Button>
                   </div>
                 </div>

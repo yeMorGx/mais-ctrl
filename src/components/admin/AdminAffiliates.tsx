@@ -274,7 +274,7 @@ export const AdminAffiliates = () => {
       // Send notification email
       if (affiliateEmail && payoutAmount) {
         const formatCurrency = (cents: number) => {
-          return new Intl.NumberFormat("pt-BR", {
+          return new Intl.NumberFormat("en-US", {
             style: "currency",
             currency: "BRL",
           }).format(cents / 100);
@@ -335,7 +335,7 @@ export const AdminAffiliates = () => {
   });
 
   const formatCurrency = (cents: number) => {
-    return new Intl.NumberFormat("pt-BR", {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "BRL",
     }).format(cents / 100);

@@ -47,7 +47,7 @@ const FEATURES: { label: string; free: boolean | string; basic: boolean | string
   { label: "Suporte prioritário", free: false, basic: false, premium: true },
 ];
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 
 const Pricing = () => {
   const [loading, setLoading] = useState(false);

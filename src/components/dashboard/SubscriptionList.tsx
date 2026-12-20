@@ -51,7 +51,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingShared, setEditingShared] = useState<any | null>(null);
 
-  // Compartilhada (shared-<id>): abre a edição do +Share, que grava em shared_subscriptions e nos participantes.
+  // Shared (shared-<id>): opens +Share editing, which saves to shared_subscriptions and the participants.
   const openEdit = async (sub: Subscription) => {
     if (sub.id.startsWith("shared-")) {
       const realId = sub.id.replace("shared-", "");
@@ -60,7 +60,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
         supabase.from("shared_subscription_partners").select("*").eq("shared_subscription_id", realId),
       ]);
       if (error || !shared) {
-        toast({ title: "Não foi possível abrir a edição", description: error?.message, variant: "destructive" });
+        toast({ title: "Couldn't open editing", description: error?.message, variant: "destructive" });
         return;
       }
       setEditingShared({ ...shared, shared_subscription_partners: partners || [] });
@@ -70,7 +70,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     setIsEditDialogOpen(true);
   };
   const handleDelete = async (id: string, name: string, isShared?: boolean) => {
-    const confirmed = await confirmDialog({ title: `Excluir "${name}"?`, description: "Essa ação não pode ser desfeita.", confirmLabel: "Excluir" });
+    const confirmed = await confirmDialog({ title: `Delete "${name}"?`, description: "This action cannot be undone.", confirmLabel: "Delete" });
     if (!confirmed) return;
 
     // Extrair o UUID real removendo prefixos
@@ -82,8 +82,8 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
       isSharedSub = true;
     } else if (id.startsWith("partner-")) {
       toast({
-        title: "Não é possível excluir",
-        description: "Você é parceiro desta assinatura. Apenas o dono pode excluí-la.",
+        title: "Can't delete",
+        description: "You are a partner in this subscription. Only the owner can delete it.",
         variant: "destructive",
       });
       return;
@@ -112,7 +112,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
       });
     } else {
       toast({
-        title: "Assinatura excluída",
+        title: "Subscription deleted",
         description: `${name} foi removida com sucesso`,
       });
       onUpdate();
@@ -123,14 +123,14 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     if (!premiumPlan) return null;
     const endDate = premiumPlan.endDate ? new Date(premiumPlan.endDate) : null;
     const statusLabel = premiumPlan.isLifetime
-      ? "Vitalícia"
+      ? "Lifetime"
       : premiumPlan.status === "canceled"
         ? "(cancelado)"
         : "Ativo";
     const subtitle = premiumPlan.isLifetime
-      ? "Acesso vitalício — concedido pela equipe +Ctrl"
+      ? "Lifetime access — granted by the +Ctrl team"
       : endDate
-        ? `${premiumPlan.status === "canceled" ? "Acesso até" : "Renova em"} ${format(endDate, "MMM d, yyyy", { locale: enUS })}`
+        ? `${premiumPlan.status === "canceled" ? "Access until" : "Renews on"} ${format(endDate, "MMM d, yyyy", { locale: enUS })}`
         : "Plano ativo";
     return (
       <div className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl gap-4 bg-card">
@@ -147,7 +147,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
               {premiumPlan.isLifetime && (
                 <Badge variant="outline" className="text-xs flex items-center gap-1 border-transparent">
                   <InfinityIcon className="w-3 h-3" />
-                  Vitalícia
+                  Lifetime
                 </Badge>
               )}
             </div>
@@ -194,8 +194,8 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
   const getPaymentMethodLabel = (method: string) => {
     const labels: Record<string, string> = {
-      credit: "Crédito",
-      debit: "Débito",
+      credit: "Credit",
+      debit: "Debit",
       pix: "PIX",
       boleto: "Boleto"
     };
@@ -219,7 +219,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
       isSharedSub = true;
     } else if (subId.startsWith("partner-")) {
       toast({
-        title: "Não é possível marcar como paga",
+        title: "Can't mark as paid",
         description: "Apenas o dono pode marcar a assinatura como paga.",
         variant: "destructive",
       });
@@ -264,7 +264,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
     } else {
       toast({
         title: "Assinatura marcada como paga",
-        description: `${subName} foi marcada como paga. Próximo pagamento: ${format(nextRenewalDate, "dd/MM/yyyy", { locale: enUS })}`,
+        description: `${subName} was marked as paid. Next payment: ${format(nextRenewalDate, "MMM d, yyyy", { locale: enUS })}`,
       });
       onUpdate();
     }
@@ -287,7 +287,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
 
             const renewalDate = toLocalDate(sub.renewal_date);
             const daysUntilRenewal = differenceInDays(renewalDate, new Date());
-            const isPaymentDay = daysUntilRenewal <= 0; // Mostra botão no dia ou se atrasado
+            const isPaymentDay = daysUntilRenewal <= 0; // Show the button on the day or if overdue
             const isPaid = daysUntilRenewal > 0;
             const trialEnd = sub.trial_end_date ? toLocalDate(sub.trial_end_date) : null;
             const isOnTrial = trialEnd ? trialEnd > new Date() : false;
@@ -312,7 +312,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                       {sub.plan_to_cancel && (
                         <Badge className="text-xs flex items-center gap-1 bg-warning/15 text-warning border border-transparent hover:bg-warning/20">
                           <Ban className="w-3 h-3" />
-                          Cancelar até {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "dd/MM", { locale: enUS })}
+                          Cancel by {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "MMM d", { locale: enUS })}
                         </Badge>
                       )}
                       {sub.is_shared && (
@@ -324,7 +324,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                     </div>
                     <div className="flex flex-wrap gap-2 mt-1">
                       <p className="text-sm text-muted-foreground">
-                        {isOnTrial ? 'Fim do teste' : 'Próximo'}: {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "dd/MM/yyyy", { locale: enUS })}
+                        {isOnTrial ? 'Trial ends' : 'Next'}: {format(isOnTrial && trialEnd ? trialEnd : renewalDate, "MMM d, yyyy", { locale: enUS })}
                       </p>
                       <Badge variant="outline" className="text-xs">
                         {getPaymentMethodLabel(sub.payment_method)}
@@ -336,14 +336,14 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
                 <div className="flex items-center justify-between md:justify-end gap-4">
                   <div className="text-right">
                     <p className="text-2xl font-black bg-gradient-primary bg-clip-text text-transparent">
-                      {(Number(sub.value)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      {(Number(sub.value)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                     </p>
                     <Badge variant="secondary" className="text-xs mt-1">
                       {getFrequencyLabel(sub.frequency)}
                     </Badge>
                     {!sub.plan_to_cancel && sub.next_value && Number(sub.next_value) !== Number(sub.value) && (
                       <p className="mt-1 text-xs text-warning">
-                        Depois: {Number(sub.next_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                        Depois: {Number(sub.next_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                       </p>
                     )}
                   </div>

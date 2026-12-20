@@ -127,7 +127,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
           </div>
           {income > 0 && (
             <div className="text-sm text-muted-foreground">
-              Você já tem <span className="font-semibold text-foreground">{(fixedSpend).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span> em gastos fixos
+              Você já tem <span className="font-semibold text-foreground">{(fixedSpend).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</span> em gastos fixos
             </div>
           )}
         </div>
@@ -203,17 +203,17 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
                 Gastos fixos vs orçamento de essenciais
               </span>
               <span className={overNeeds ? "text-destructive font-semibold" : "text-primary font-semibold"}>
-                {(fixedSpend).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} / {(budget.needs).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                {(fixedSpend).toLocaleString("en-US", { style: "currency", currency: "BRL" })} / {(budget.needs).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
               </span>
             </div>
             <Progress value={needsUsedPct} className={overNeeds ? "[&>div]:bg-destructive" : ""} />
             {overNeeds ? (
               <p className="text-xs text-destructive flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Seus fixos ultrapassam o orçamento de essenciais em {((fixedSpend - budget.needs)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}. Reveja assinaturas e parcelas.
+                <AlertTriangle className="w-3 h-3" /> Seus fixos ultrapassam o orçamento de essenciais em {((fixedSpend - budget.needs)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}. Reveja assinaturas e parcelas.
               </p>
             ) : (
               <p className="text-xs text-primary flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Sobram {((budget.needs - fixedSpend)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} dentro dos essenciais.
+                <CheckCircle2 className="w-3 h-3" /> Sobram {((budget.needs - fixedSpend)).toLocaleString("en-US", { style: "currency", currency: "BRL" })} dentro dos essenciais.
               </p>
             )}
           </div>
@@ -257,9 +257,9 @@ function BudgetBlock({
         <span className="text-xs opacity-70">{percent}%</span>
       </div>
       <p className="text-xs text-muted-foreground mb-2">{subtitle}</p>
-      <p className="text-2xl font-bold">{(amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+      <p className="text-2xl font-bold">{(amount).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
       {typeof used === "number" && (
-        <p className="text-xs text-muted-foreground mt-1">Uso atual: {(used).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+        <p className="text-xs text-muted-foreground mt-1">Uso atual: {(used).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</p>
       )}
     </div>
   );

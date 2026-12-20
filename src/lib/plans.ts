@@ -16,4 +16,4 @@ export const premiumMonthlyValue = (r: Period) => (isAnnualPeriod(r) ? PREMIUM_A
 /** Valor cobrado por ciclo (mensal 29,90 ou anual 179,90). */
 export const premiumChargeValue = (r: Period) => (isAnnualPeriod(r) ? PREMIUM_ANNUAL : PREMIUM_MONTHLY);
 
-export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const brl = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "BRL" });

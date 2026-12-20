@@ -242,7 +242,7 @@ export const SettingsTab = () => {
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "Não informado";
-    return new Date(dateString).toLocaleDateString('pt-BR', {
+    return new Date(dateString).toLocaleDateString('en-US', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -252,7 +252,7 @@ export const SettingsTab = () => {
   };
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
+    return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'BRL'
     }).format(value);
@@ -318,7 +318,7 @@ export const SettingsTab = () => {
       ├─ Valor: ${formatCurrency(sub.value)}
       ├─ Frequência: ${translateFrequency(sub.frequency)}
       ├─ Método de pagamento: ${sub.payment_method}
-      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('pt-BR')}
+      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('en-US')}
       └─ Status: ${sub.is_active ? '✅ Ativa' : '❌ Inativa'}
 `;
         });
@@ -342,7 +342,7 @@ export const SettingsTab = () => {
       ├─ Valor total: ${formatCurrency(sub.total_value)}
       ├─ Frequência: ${translateFrequency(sub.frequency)}
       ├─ Método de pagamento: ${sub.payment_method}
-      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('pt-BR')}
+      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('en-US')}
       └─ Status: ${sub.is_active ? '✅ Ativa' : '❌ Inativa'}
 `;
         });

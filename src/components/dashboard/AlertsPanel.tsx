@@ -113,7 +113,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                         <p className="mt-0.5 text-xs font-medium text-warning">Você ia só testar: cancele antes da cobrança.</p>
                       ) : alert.next_value && Number(alert.next_value) !== Number(alert.value) ? (
                         <p className="mt-0.5 text-xs font-medium text-warning">
-                          Vai cobrar {Number(alert.next_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}, não mais {Number(alert.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.
+                          Vai cobrar {Number(alert.next_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}, não mais {Number(alert.value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}.
                         </p>
                       ) : null}
                     </div>
@@ -122,7 +122,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                     variant={alert.urgency === "critical" ? "destructive" : "secondary"}
                     className="font-bold"
                   >
-                    {Number(alert.next_value || alert.value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                    {Number(alert.next_value || alert.value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                   </Badge>
                 </div>
               );

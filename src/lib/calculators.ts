@@ -49,7 +49,7 @@ export const monthlyForGoal = (initial: number, i: number, goal: number, n: numb
 export const magicNumber = (price: number, incomePerShare: number) =>
   price > 0 && incomePerShare > 0 ? Math.ceil(price / incomePerShare) : null;
 
-export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 
 /** "3 anos e 4 meses". */
 export const duration = (months: number) => {

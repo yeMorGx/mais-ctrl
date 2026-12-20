@@ -112,8 +112,8 @@ const Empty = ({ text }: { text: string }) => (
 );
 
 const shortBrl = (n: number) =>
-  n >= 1e6 ? `R$ ${(n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi`
-    : n >= 1e3 ? `R$ ${(n / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} mil` : brl(n);
+  n >= 1e6 ? `R$ ${(n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })} mi`
+    : n >= 1e3 ? `R$ ${(n / 1e3).toLocaleString("en-US", { maximumFractionDigits: 0 })} mil` : brl(n);
 
 const GrowthChart = ({ initial, monthly, i, months }: { initial: number; monthly: number; i: number; months: number }) => {
   const data = useMemo(() => {
@@ -328,7 +328,7 @@ const Emergency = ({ committed }: { committed: number }) => {
       result={goal <= 0 ? <Empty text={base === "salary" ? "Informe o seu salário para ver a reserva recomendada." : "Informe quanto você gasta por mês."} /> : <>
         <Big label={base === "salary" ? `Reserva recomendada: ${M}× o salário` : `Reserva para ${M} meses de gastos`} value={brl(goal)} tone="mint" />
         <div className="mt-6">
-          <div className="flex justify-between text-sm"><span className="text-muted-foreground">Guardado</span><span className="font-medium">{pctDone.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%</span></div>
+          <div className="flex justify-between text-sm"><span className="text-muted-foreground">Guardado</span><span className="font-medium">{pctDone.toLocaleString("en-US", { maximumFractionDigits: 0 })}%</span></div>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-secondary">
             <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${pctDone}%`, background: MINT }} />
           </div>
@@ -369,7 +369,7 @@ const Rule = ({ committed }: { committed: number }) => {
         {committed > 0 && (
           <p className={cn("mt-4 rounded-2xl p-3 text-sm", over ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary")}>
             Seus compromissos do painel (assinaturas, parcelas, dívidas e financiamentos) somam {brl(committed)} por mês,
-            {" "}{((committed / income) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% da renda.
+            {" "}{((committed / income) * 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}% da renda.
             {over ? " Já passa da fatia de essenciais." : " Cabe na fatia de essenciais."}
           </p>
         )}
@@ -420,7 +420,7 @@ const Financing = () => {
         </div>
         {income > 0 && (
           <p className="mt-4 rounded-2xl bg-secondary/60 p-3 text-sm">
-            A {system === "price" ? "parcela" : "primeira parcela"} pesa {((plan.first / income) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% da sua renda de {brl(income)}.
+            A {system === "price" ? "parcela" : "primeira parcela"} pesa {((plan.first / income) * 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}% da sua renda de {brl(income)}.
           </p>
         )}
         <p className="mt-3 text-xs text-muted-foreground">Não inclui seguros, tarifas nem correção. O custo real (CET) costuma ser maior.</p>
@@ -447,12 +447,12 @@ const Magic = () => {
         <Field id="f-owned" label="Cotas que você já tem (opcional)" value={owned} onChange={setOwned} />
       </>}
       result={magic === null ? <Empty text="Informe o preço da cota e o último rendimento." /> : <>
-        <Big label="Magic Number" value={`${magic.toLocaleString("pt-BR")} cotas`} tone="mint"
+        <Big label="Magic Number" value={`${magic.toLocaleString("en-US")} cotas`} tone="mint"
           sub="Com essa quantidade, o rendimento de um mês compra uma cota nova." />
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Small label="Investimento necessário" value={brl(magic * p)} />
           <Small label="Rendimento por mês" value={brl(magic * d)} />
-          {o > 0 && <Small label="Faltam" value={o >= magic ? "Nenhuma, você já chegou" : `${(magic - o).toLocaleString("pt-BR")} cotas (${brl((magic - o) * p)})`} />}
+          {o > 0 && <Small label="Faltam" value={o >= magic ? "Nenhuma, você já chegou" : `${(magic - o).toLocaleString("en-US")} cotas (${brl((magic - o) * p)})`} />}
           {o > 0 && <Small label="Seu rendimento hoje" value={`${brl(o * d)} por mês`} />}
         </div>
         <p className="mt-4 text-xs text-muted-foreground">O rendimento muda de mês a mês; a conta usa o último valor informado.</p>

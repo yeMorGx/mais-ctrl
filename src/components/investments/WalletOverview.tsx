@@ -10,8 +10,8 @@ const RED = "hsl(var(--c-destructive))";
 const tick = { fill: "hsl(0 0% 62%)", fontSize: 11 };
 const tooltipStyle = { background: "hsl(0 0% 11%)", border: "none", borderRadius: 12, fontSize: 12 };
 const short = (n: number) =>
-  Math.abs(n) >= 1e6 ? `R$ ${(n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi`
-    : Math.abs(n) >= 1e3 ? `R$ ${(n / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : brl(n);
+  Math.abs(n) >= 1e6 ? `R$ ${(n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })} mi`
+    : Math.abs(n) >= 1e3 ? `R$ ${(n / 1e3).toLocaleString("en-US", { maximumFractionDigits: 1 })} mil` : brl(n);
 
 type Summary = { invested: number; current: number; result: number; resultPct: number; byType: { type: string; value: number }[] };
 
@@ -60,7 +60,7 @@ export const WalletOverview = ({ items, sum, live, demoHistory, onAdd, refresh }
           <div className="flex items-center gap-1.5">
             {refresh && (
               <button type="button" onClick={refresh.run} disabled={refresh.busy}
-                title={refresh.at ? `Cotações de ${new Date(refresh.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Toque para atualizar.` : "Atualizar cotações"}
+                title={refresh.at ? `Cotações de ${new Date(refresh.at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}. Toque para atualizar.` : "Atualizar cotações"}
                 className="grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground disabled:opacity-60"
                 aria-label="Atualizar cotações">
                 <RefreshCw className={cn("h-4 w-4", refresh.busy && "animate-spin")} />
@@ -92,10 +92,10 @@ export const WalletOverview = ({ items, sum, live, demoHistory, onAdd, refresh }
                     <stop offset="100%" stopColor={(period ?? 0) >= 0 ? MINT : RED} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="t" tickFormatter={(t: number) => new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })} tick={tick} axisLine={false} tickLine={false} minTickGap={40} />
+                <XAxis dataKey="t" tickFormatter={(t: number) => new Date(t).toLocaleDateString("en-US", { day: "2-digit", month: "short" })} tick={tick} axisLine={false} tickLine={false} minTickGap={40} />
                 <YAxis hide domain={["auto", "auto"]} />
                 <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: "hsl(0 0% 62%)" }}
-                  labelFormatter={(t: number) => new Date(t).toLocaleDateString("pt-BR")} formatter={(v: number) => [brl(v), "Patrimônio"]} />
+                  labelFormatter={(t: number) => new Date(t).toLocaleDateString("en-US")} formatter={(v: number) => [brl(v), "Patrimônio"]} />
                 <Area type="monotone" dataKey="v" stroke={(period ?? 0) >= 0 ? MINT : RED} strokeWidth={2} fill="url(#walletFill)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -136,7 +136,7 @@ export const WalletOverview = ({ items, sum, live, demoHistory, onAdd, refresh }
                 <li key={t.type} className="flex items-center gap-2 text-sm">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: typeInfo(t.type).color }} />
                   <span className="flex-1 truncate text-muted-foreground">{typeInfo(t.type).label}</span>
-                  <span className="font-medium tabular-nums">{((t.value / sum.current) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span>
+                  <span className="font-medium tabular-nums">{((t.value / sum.current) * 100).toLocaleString("en-US", { maximumFractionDigits: 1 })}%</span>
                 </li>
               ))}
             </ul>

@@ -133,8 +133,8 @@ export const summarize = (items: Valued[]) => {
 /** Tipos antigos do +2 (antes desta tela) → tipos novos. */
 export const LEGACY_TYPE: Record<string, string> = { reserva: "reserva", tesouro: "tesouro", cdb: "cdb", etf: "etf", fundos: "fundos", caixinha: "caixinha", cripto: "cripto", outro: "outro" };
 
-export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-export const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+export const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
+export const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 
 /** Criptos mais comuns: id da CoinGecko (usado como "ticker") e par em real na Binance (preço ao vivo). */
 export const CRYPTO_IDS: { name: string; id: string; symbol: string; binance: string }[] = [

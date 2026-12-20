@@ -42,7 +42,7 @@ export const TimelineSection = ({ coupleId }: Props) => {
                   <Avatar className="h-9 w-9"><AvatarImage src={p?.avatar_url || undefined} /><AvatarFallback>{name[0]}</AvatarFallback></Avatar>
                   <div className="flex-1">
                     <p className="text-sm"><strong>{name}</strong> {a.action}{meta?.name ? ` "${meta.name}"` : ""}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("pt-BR")}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("en-US")}</p>
                   </div>
                 </div>
               );

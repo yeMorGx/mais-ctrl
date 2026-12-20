@@ -225,7 +225,7 @@ export const LiveChatTab = () => {
                     </p>
                     <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
-                      {new Date(session.created_at).toLocaleString('pt-BR')}
+                      {new Date(session.created_at).toLocaleString('en-US')}
                     </div>
                   </button>
                 ))}
@@ -285,7 +285,7 @@ export const LiveChatTab = () => {
                         >
                           <p className="text-sm">{msg.message}</p>
                           <p className="text-xs opacity-70 mt-1">
-                            {new Date(msg.created_at).toLocaleTimeString('pt-BR')}
+                            {new Date(msg.created_at).toLocaleTimeString('en-US')}
                           </p>
                         </div>
                       </div>

@@ -164,7 +164,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
           <StatCard
             icon={CalendarClock}
             label="Próximo vencimento"
-            value={stats.upcoming ? new Date(stats.upcoming.expense_date).toLocaleDateString("pt-BR") : "—"}
+            value={stats.upcoming ? new Date(stats.upcoming.expense_date).toLocaleDateString("en-US") : "—"}
             hint={stats.upcoming ? brl(Number(stats.upcoming.amount)) : "nenhum"}
             accent="bg-warning/10 text-warning"
           />

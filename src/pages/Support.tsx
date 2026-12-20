@@ -223,7 +223,7 @@ const Support = () => {
                         )}
                         <p className="text-sm">{msg.message}</p>
                         <p className="text-xs opacity-70 mt-1">
-                          {new Date(msg.created_at).toLocaleTimeString('pt-BR')}
+                          {new Date(msg.created_at).toLocaleTimeString('en-US')}
                         </p>
                       </div>
                     </div>

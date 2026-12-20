@@ -12,13 +12,13 @@ import { cn } from "@/lib/utils";
 import { CATEGORIES, monthKey, parseStatement, recurring, summarizeMonth, type StatementRow } from "@/lib/statement";
 
 const MINT = "#1FD18A";
-const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 const fmtDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const monthLabel = (m: string) => cap(new Date(`${m}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
+const monthLabel = (m: string) => cap(new Date(`${m}-15T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" }));
 const monthChip = (m: string) => {
   const d = new Date(`${m}-15T12:00:00`);
-  return `${cap(d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""))}/${String(d.getFullYear()).slice(2)}`;
+  return `${cap(d.toLocaleDateString("en-US", { month: "short" }).replace(".", ""))}/${String(d.getFullYear()).slice(2)}`;
 };
 
 type Review = { file: string; source: string; rows: StatementRow[]; fresh: StatementRow[]; problem?: string };

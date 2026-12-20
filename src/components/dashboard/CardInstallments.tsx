@@ -148,7 +148,7 @@ export function CardInstallments() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["card_installments"] });
-      toast({ title: "Parcela excluída!" });
+      toast({ title: "Installment deleted!" });
     },
     onError: (error: any) => {
       toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
@@ -197,7 +197,7 @@ export function CardInstallments() {
 
   const handleSubmit = () => {
     if (!formData.name.trim() || !formData.total_value || !formData.total_installments || !formData.due_day || !formData.start_date) {
-      toast({ title: "Preencha todos os campos obrigatórios", variant: "destructive" });
+      toast({ title: "Fill in all required fields", variant: "destructive" });
       return;
     }
 
@@ -252,7 +252,7 @@ export function CardInstallments() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Parcelas de Cartão</h2>
+          <h2 className="text-2xl font-bold">Card installments</h2>
           <p className="text-muted-foreground">
             {activeInstallments.length} ativa{activeInstallments.length !== 1 && "s"} • {completedInstallments.length} quitada{completedInstallments.length !== 1 && "s"}
           </p>
@@ -279,7 +279,7 @@ export function CardInstallments() {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Descrição *</Label>
+                <Label htmlFor="name">Description *</Label>
                 <Input
                   id="name"
                   placeholder="Ex: iPhone 15, Geladeira, etc"
@@ -316,7 +316,7 @@ export function CardInstallments() {
                 <div className="p-3 bg-primary/10 rounded-lg text-center">
                   <span className="text-sm text-muted-foreground">Valor da parcela: </span>
                   <span className="font-bold text-primary">
-                    {((parseFloat(formData.total_value) / parseInt(formData.total_installments))).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                    {((parseFloat(formData.total_value) / parseInt(formData.total_installments))).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                   </span>
                 </div>
               )}
@@ -344,10 +344,10 @@ export function CardInstallments() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="card_name">Nome do Cartão</Label>
+                  <Label htmlFor="card_name">Card name</Label>
                   <Input
                     id="card_name"
-                    placeholder="Nubank, Itaú, etc"
+                    placeholder="Chase, Amex, etc"
                     value={formData.card_name}
                     onChange={(e) => setFormData({ ...formData, card_name: e.target.value })}
                   />
@@ -396,7 +396,7 @@ export function CardInstallments() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(totalMonthlyPayment).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
+            <div className="text-2xl font-bold">{(totalMonthlyPayment).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground">em parcelas ativas</p>
           </CardContent>
         </Card>
@@ -406,13 +406,13 @@ export function CardInstallments() {
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(totalRemaining).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
+            <div className="text-2xl font-bold">{(totalRemaining).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground">a pagar no total</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Próximas</CardTitle>
+            <CardTitle className="text-sm font-medium">Upcoming</CardTitle>
             <AlertTriangle className="h-4 w-4 text-warning" />
           </CardHeader>
           <CardContent>
@@ -439,7 +439,7 @@ export function CardInstallments() {
             <div className="text-center py-12">
               <CreditCard className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
               <h3 className="font-medium text-lg">Nenhuma parcela ativa</h3>
-              <p className="text-muted-foreground">Cadastre uma nova compra parcelada para começar!</p>
+              <p className="text-muted-foreground">Add a new installment purchase to get started!</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -485,7 +485,7 @@ export function CardInstallments() {
                         <div className="mt-3">
                           <div className="flex justify-between text-sm mb-1">
                             <span>Parcela {installment.current_installment} de {installment.total_installments}</span>
-                            <span className="font-medium">{(installment.installment_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+                            <span className="font-medium">{(installment.installment_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</span>
                           </div>
                           <Progress value={progress} className="h-2" />
                         </div>
@@ -513,7 +513,7 @@ export function CardInstallments() {
                             <AlertDialogHeader>
                               <AlertDialogTitle>Excluir parcela?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                Esta ação não pode ser desfeita. A parcela "{installment.name}" será removida permanentemente.
+                                Esta ação não pode ser desfeita. The installment "{installment.name}" will be permanently removed.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
@@ -552,11 +552,11 @@ export function CardInstallments() {
                     <div>
                       <span className="font-medium">{installment.name}</span>
                       <p className="text-sm text-muted-foreground">
-                        {installment.total_installments}x de {(installment.installment_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                        {installment.total_installments}x de {(installment.installment_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                       </p>
                     </div>
                   </div>
-                  <span className="font-semibold text-primary">{(installment.total_value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+                  <span className="font-semibold text-primary">{(installment.total_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</span>
                 </div>
               ))}
             </div>

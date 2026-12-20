@@ -30,7 +30,7 @@ type InviteInfo = {
   is_owner: boolean;
 };
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 const FREQ: Record<string, { label: string; per: string }> = {
   monthly: { label: "Mensal", per: "/mês" },
   yearly: { label: "Anual", per: "/ano" },

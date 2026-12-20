@@ -51,7 +51,7 @@ const loadPluggyConnect = () => new Promise<void>((resolve, reject) => {
 });
 
 const fmtBRL = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  v.toLocaleString("en-US", { style: "currency", currency: "BRL" });
 
 const normalize = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, "").trim();
@@ -452,7 +452,7 @@ export const CtrlAIChat = () => {
                         <p className="font-medium text-sm truncate">{it.institution_name}</p>
                         <p className="text-xs text-muted-foreground">
                           {needsAttention ? "Precisa reconectar" : "Conectado"}
-                          {it.last_synced_at && ` · atualizado em ${new Date(it.last_synced_at).toLocaleString("pt-BR")}`}
+                          {it.last_synced_at && ` · atualizado em ${new Date(it.last_synced_at).toLocaleString("en-US")}`}
                         </p>
                       </div>
                     </div>

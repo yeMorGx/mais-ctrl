@@ -86,7 +86,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                  {(monthlyTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                  {(monthlyTotal).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                 </p>
               </CardContent>
             </Card>
@@ -112,7 +112,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value: number) => `${(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`} />
+                    <Tooltip formatter={(value: number) => `${(value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`} />
                   </PieChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -131,7 +131,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
                     <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                     <XAxis dataKey="month" className="text-xs" />
                     <YAxis className="text-xs" />
-                    <Tooltip formatter={(value: number) => `${(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`} />
+                    <Tooltip formatter={(value: number) => `${(value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`} />
                     <Bar dataKey="value" fill="hsl(var(--c-primary))" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -148,10 +148,10 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                {(annualTotal).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                {(annualTotal).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
               </p>
               <p className="text-sm text-muted-foreground mt-2">
-                Média mensal: {((annualTotal / 12)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                Média mensal: {((annualTotal / 12)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
               </p>
             </CardContent>
           </Card>

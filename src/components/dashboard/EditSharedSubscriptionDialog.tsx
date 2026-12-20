@@ -60,7 +60,7 @@ export const EditSharedSubscriptionDialog = ({
   const totalCents = Math.round((parseFloat(String(totalValue)) || 0) * 100);
   const sumCents = partners.reduce((s, p) => s + Math.round((Number(p.value) || 0) * 100), 0);
   const diffCents = totalCents - sumCents;
-  const fmt = (c: number) => (Math.abs(c) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const fmt = (c: number) => (Math.abs(c) / 100).toLocaleString("en-US", { style: "currency", currency: "BRL" });
   const hasNegative = partners.some(p => (Number(p.value) || 0) < 0);
   const canSave = totalCents > 0 && diffCents === 0 && !hasNegative;
 

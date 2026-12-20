@@ -109,7 +109,7 @@ export const AdminPayments = () => {
     const csv = [
       ["Data", "Usuário", "Email", "Plano", "Status", "Valor"],
       ...filteredPayments.map(p => [
-        new Date(p.created_at).toLocaleDateString("pt-BR"),
+        new Date(p.created_at).toLocaleDateString("en-US"),
         p.profiles?.full_name || "Sem nome",
         p.profiles?.email || "",
         p.plan,
@@ -164,7 +164,7 @@ export const AdminPayments = () => {
             <DollarSign className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(totalRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
+            <div className="text-2xl font-bold">{(totalRevenue).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</div>
             <p className="text-xs text-muted-foreground mt-1">
               +12.5% em relação ao mês anterior
             </p>
@@ -179,7 +179,7 @@ export const AdminPayments = () => {
             <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(monthlyRecurring).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês</div>
+            <div className="text-2xl font-bold">{(monthlyRecurring).toLocaleString("en-US", { style: "currency", currency: "BRL" })}/mês</div>
             <p className="text-xs text-muted-foreground mt-1">
               {activeSubscriptions} assinaturas ativas
             </p>
@@ -355,7 +355,7 @@ export const AdminPayments = () => {
                   filteredPayments.map((payment) => (
                     <TableRow key={payment.id}>
                       <TableCell className="text-muted-foreground">
-                        {new Date(payment.created_at).toLocaleDateString("pt-BR")}
+                        {new Date(payment.created_at).toLocaleDateString("en-US")}
                       </TableCell>
                       <TableCell>
                         <div>
@@ -379,8 +379,8 @@ export const AdminPayments = () => {
                       <TableCell className="text-sm text-muted-foreground">
                         {payment.current_period_start && payment.current_period_end ? (
                           <>
-                            {new Date(payment.current_period_start).toLocaleDateString("pt-BR")} -{" "}
-                            {new Date(payment.current_period_end).toLocaleDateString("pt-BR")}
+                            {new Date(payment.current_period_start).toLocaleDateString("en-US")} -{" "}
+                            {new Date(payment.current_period_end).toLocaleDateString("en-US")}
                           </>
                         ) : (
                           "N/A"

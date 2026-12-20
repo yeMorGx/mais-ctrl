@@ -29,7 +29,7 @@ interface CardBill {
   notes: string | null;
 }
 
-const brl = (v: number) => `${(Number(v || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
+const brl = (v: number) => `${(Number(v || 0)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`;
 const monthKey = (d: Date) => format(startOfMonth(d), "yyyy-MM-dd");
 
 const emptyForm = { card_name: "", amount: "", due_date: "", notes: "", is_paid: false };
@@ -97,7 +97,7 @@ export function CardBills() {
 
   const save = async () => {
     if (!form.card_name.trim() || !form.amount) {
-      toast({ title: "Preencha o cartão e o valor da fatura", variant: "destructive" });
+      toast({ title: "Fill in the card and the statement amount", variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -118,8 +118,8 @@ export function CardBills() {
     setSaving(false);
     if (error) {
       toast({
-        title: "Não foi possível salvar",
-        description: error.code === "23505" ? "Já existe uma fatura desse cartão neste mês." : error.message,
+        title: "Couldn't save",
+        description: error.code === "23505" ? "A statement for this card already exists this month." : error.message,
         variant: "destructive",
       });
       return;
@@ -149,7 +149,7 @@ export function CardBills() {
     const prevKey = monthKey(addMonths(month, -1));
     const prev = bills.filter((b) => b.reference_month === prevKey);
     if (prev.length === 0) {
-      toast({ title: "Nenhuma fatura no mês anterior para copiar" });
+      toast({ title: "No statement last month to copy" });
       return;
     }
     const existing = new Set(monthBills.map((b) => b.card_name));
@@ -164,7 +164,7 @@ export function CardBills() {
         is_paid: false,
       }));
     if (rows.length === 0) {
-      toast({ title: "Todos os cartões já estão lançados neste mês" });
+      toast({ title: "All cards are already entered this month" });
       return;
     }
     const { error } = await (supabase as any).from("credit_card_bills").insert(rows);
@@ -172,7 +172,7 @@ export function CardBills() {
       toast({ title: "Erro ao copiar", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: `${rows.length} fatura(s) copiada(s) do mês anterior` });
+    toast({ title: `${rows.length} statement(s) copied from last month` });
     refresh();
   };
 
@@ -183,7 +183,7 @@ export function CardBills() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle className="text-lg font-medium flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-primary" />
-              Faturas de cartão
+              Card statements
               <Badge variant="secondary">{monthBills.length}</Badge>
             </CardTitle>
             <div className="flex items-center gap-2">
@@ -198,7 +198,7 @@ export function CardBills() {
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
-              <Button variant="outline" size="sm" onClick={copyPrevious}>Repetir mês anterior</Button>
+              <Button variant="outline" size="sm" onClick={copyPrevious}>Repeat last month</Button>
               <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm" onClick={openNew}>
@@ -213,9 +213,9 @@ export function CardBills() {
                   </DialogHeader>
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Cartão</Label>
+                      <Label>Card</Label>
                       <Input
-                        placeholder="Ex: Nubank, Itaú Black, Inter"
+                        placeholder="E.g. Chase Sapphire, Capital One, Amex"
                         value={form.card_name}
                         onChange={(e) => setForm({ ...form, card_name: e.target.value })}
                       />
@@ -240,7 +240,7 @@ export function CardBills() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label>Observações</Label>
+                      <Label>Notes</Label>
                       <Textarea
                         rows={2}
                         placeholder="Opcional"
@@ -267,7 +267,7 @@ export function CardBills() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-            <SummaryPill label="Total do mês" value={brl(totals.total)} icon={<CreditCard className="h-4 w-4" />} tone="primary" />
+            <SummaryPill label="Month total" value={brl(totals.total)} icon={<CreditCard className="h-4 w-4" />} tone="primary" />
             <SummaryPill label="Em aberto" value={brl(totals.open)} icon={<Clock className="h-4 w-4" />} tone="amber" />
             <SummaryPill label="Pago" value={brl(totals.paid)} icon={<CheckCircle2 className="h-4 w-4" />} tone="emerald" />
             <SummaryPill
@@ -277,7 +277,7 @@ export function CardBills() {
               tone="violet"
               hint={
                 totals.prevTotal
-                  ? `${totals.diff >= 0 ? "+" : ""}${totals.diff.toFixed(0)}% vs mês anterior`
+                  ? `${totals.diff >= 0 ? "+" : ""}${totals.diff.toFixed(0)}% vs last month`
                   : undefined
               }
             />
@@ -288,9 +288,9 @@ export function CardBills() {
           ) : monthBills.length === 0 ? (
             <div className="py-10 text-center">
               <CreditCard className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">Nenhuma fatura lançada em {format(month, "MMMM yyyy", { locale: enUS })}</p>
+              <p className="text-sm text-muted-foreground">No statement entered for {format(month, "MMMM yyyy", { locale: enUS })}</p>
               <Button variant="outline" size="sm" className="mt-3" onClick={openNew}>
-                <Plus className="mr-1 h-4 w-4" /> Lançar primeira fatura
+                <Plus className="mr-1 h-4 w-4" /> Add first statement
               </Button>
             </div>
           ) : (

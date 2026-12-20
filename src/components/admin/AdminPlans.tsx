@@ -155,7 +155,7 @@ export const AdminPlans = () => {
           <CardHeader className="pb-3">
             <CardDescription>Receita Potencial</CardDescription>
             <CardTitle className="text-3xl">
-              {(plans.reduce((sum, p) => sum + (userCounts?.[p.name.toLowerCase()] || 0) * Number(p.price), 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              {(plans.reduce((sum, p) => sum + (userCounts?.[p.name.toLowerCase()] || 0) * Number(p.price), 0)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -208,7 +208,7 @@ export const AdminPlans = () => {
                 <div className="mt-4">
                   <div className="flex items-baseline gap-1">
                     <span className="text-4xl font-bold">
-                      {(Number(plan.price)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      {(Number(plan.price)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
                     </span>
                     <span className="text-muted-foreground">
                       {getBillingLabel(plan.billing_interval)}

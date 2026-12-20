@@ -30,10 +30,10 @@ const I = {
 };
 
 export const FEATURE_CARDS = [
-  { icon: I.bell, title: "Aviso antes de cobrar", text: "O alerta chega antes do vencimento. Dá tempo de cancelar, negociar ou se preparar.", bg: PAPER, fg: INK },
-  { icon: I.share, title: "+Share", text: "Divide a assinatura com quem usa junto e mostra quanto cada um deve. Acabou o 'te passo o Pix depois'.", bg: "#E6EFE4", fg: INK },
-  { icon: I.couple, title: "+Couple", text: "As contas da casa pra dois, sem planilha e sem climão na hora de acertar.", bg: DEEP, fg: PAPER },
-  { icon: I.ai, title: "Ctrl AI", text: "Pergunte em português, tipo 'onde dá pra cortar R$ 100?', e receba a resposta com os seus números.", bg: INK, fg: PAPER },
+  { icon: I.bell, title: "Alerts before you're charged", text: "The alert arrives before the due date, with time to cancel, negotiate or plan for it.", bg: PAPER, fg: INK },
+  { icon: I.share, title: "+Share", text: "Split a subscription with the people who use it and see what each one owes. No more 'I'll Venmo you later'.", bg: "#E6EFE4", fg: INK },
+  { icon: I.couple, title: "+Couple", text: "Household bills for two, without a spreadsheet or an awkward talk when it's time to settle up.", bg: DEEP, fg: PAPER },
+  { icon: I.ai, title: "Ctrl AI", text: "Ask in plain English, like 'where can I cut $100?', and get an answer based on your numbers.", bg: INK, fg: PAPER },
 ];
 
 export const StackCards = () => {
@@ -58,7 +58,7 @@ export const StackCards = () => {
     <section ref={root} id="recursos" className="px-10 pb-40" style={{ background: PAPER, color: INK, ...sans }}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-14 flex items-center gap-3 pt-32 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}>
-          <span style={{ color: DEEP }}>04</span><span className="h-px w-10 bg-current opacity-40" /><span>No dia a dia</span>
+          <span style={{ color: DEEP }}>04</span><span className="h-px w-10 bg-current opacity-40" /><span>Day to day</span>
         </div>
         {FEATURE_CARDS.map((f, i) => (
           <div key={f.title} className="sc-card sticky mb-10 flex min-h-[420px] origin-top flex-col justify-between rounded-[2.5rem] border p-12 shadow-[0_40px_80px_-40px_rgba(11,16,14,.35)]"

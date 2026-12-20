@@ -2,11 +2,11 @@ import { useEffect, useRef } from "react";
 import {
   siNetflix, siSpotify, siYoutube, siIcloud, siApplemusic, siMax, siDeezer, siParamountplus,
   siCrunchyroll, siTwitch, siPlaystation, siDuolingo, siNotion, siGoogledrive, siDropbox,
-  siTidal, siAudible, siTinder, siStrava, siUber, siIfood,
+  siTidal, siAudible, siTinder, siStrava, siUber, siDoordash,
   type SimpleIcon,
 } from "simple-icons";
 
-const ROW_A: SimpleIcon[] = [siNetflix, siSpotify, siYoutube, siIcloud, siApplemusic, siMax, siDeezer, siParamountplus, siCrunchyroll, siTwitch, siIfood];
+const ROW_A: SimpleIcon[] = [siNetflix, siSpotify, siYoutube, siIcloud, siApplemusic, siMax, siDeezer, siParamountplus, siCrunchyroll, siTwitch, siDoordash];
 const ROW_B: SimpleIcon[] = [siPlaystation, siDuolingo, siNotion, siGoogledrive, siDropbox, siTidal, siAudible, siTinder, siStrava, siUber];
 
 const Logo = ({ icon, dark }: { icon: SimpleIcon; dark: boolean }) => (

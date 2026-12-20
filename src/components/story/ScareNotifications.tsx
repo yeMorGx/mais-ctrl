@@ -7,10 +7,10 @@ import { BrandBadge } from "./brands";
 gsap.registerPlugin(ScrollTrigger);
 
 const NOTES = [
-  { app: "Nubank", title: "Compra aprovada", body: "Curso Online · R$ 1.078,80 (renovação anual)", time: "agora" },
-  { app: "WhatsApp", title: "Lucas", body: "e o dinheiro do show, vai me pagar quando? 😅", time: "agora" },
-  { app: "Nubank", title: "Sua fatura fechou", body: "Valor total: R$ 2.184,37. Vence dia 22.", time: "2 min" },
-  { app: "Netflix", title: "Pagamento recusado", body: "Atualize seu cartão para continuar assistindo.", time: "1 h" },
+  { app: "Chase", title: "Purchase approved", body: "Online course · $359.88 (yearly renewal)", time: "now" },
+  { app: "WhatsApp", title: "Lucas", body: "hey, when are you paying me back for the concert tickets? 😅", time: "now" },
+  { app: "Chase", title: "Your statement is ready", body: "Statement balance: $2,184.37. Due on the 22nd.", time: "2m ago" },
+  { app: "Netflix", title: "Payment declined", body: "Update your card to keep watching.", time: "1h ago" },
 ];
 
 /** O susto: notificações empilhando na tela de bloqueio enquanto você rola. */
@@ -40,11 +40,11 @@ export const ScareNotifications = ({ pin = true }: { pin?: boolean }) => {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-14 md:grid-cols-2">
           <div>
             <div className="mb-6 flex items-center gap-3 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(244,241,234,.55)" }}>
-              <span style={{ color: CORAL }}>02</span><span className="h-px w-10 bg-current opacity-40" /><span>O susto</span>
+              <span style={{ color: CORAL }}>02</span><span className="h-px w-10 bg-current opacity-40" /><span>The surprise</span>
             </div>
             <h2 className="text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[1.02] tracking-[-0.02em]" style={serif}>
-              O plano anual que renovou sozinho. A fatura que fechou ontem.{" "}
-              <span style={{ color: "rgba(244,241,234,.45)" }}>Você descobre pela notificação.</span>
+              The yearly plan that renewed on its own. The statement that closed yesterday.{" "}
+              <span style={{ color: "rgba(244,241,234,.45)" }}>You find out from a notification.</span>
             </h2>
           </div>
           <div className="relative mx-auto h-[560px] w-[300px] overflow-hidden rounded-[2.75rem] border sm:w-[320px]"
@@ -52,7 +52,7 @@ export const ScareNotifications = ({ pin = true }: { pin?: boolean }) => {
             <div aria-hidden className="absolute -left-16 top-40 h-64 w-64 rounded-full blur-3xl" style={{ background: "rgba(31,209,138,.22)" }} />
             <div aria-hidden className="absolute -right-16 bottom-0 h-64 w-64 rounded-full blur-3xl" style={{ background: "rgba(255,91,58,.18)" }} />
             <div className="relative flex justify-between px-7 pt-4 text-[12px] font-medium"><span>09:41</span><span>5G ▮▮▮</span></div>
-            <p className="relative mt-6 text-center text-[13px]" style={{ color: "rgba(244,241,234,.7)" }}>segunda-feira, 22 de dezembro</p>
+            <p className="relative mt-6 text-center text-[13px]" style={{ color: "rgba(244,241,234,.7)" }}>Tuesday, December 22</p>
             <p className="relative text-center text-[64px] font-light leading-none tracking-tight">09:41</p>
             <div className="relative mx-3 mt-6">
               {NOTES.map((n, i) => (

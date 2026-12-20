@@ -57,21 +57,21 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
       <div className="relative mx-auto max-w-5xl text-center">
         <p className="hp-in mx-auto inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: "rgba(244,241,234,.16)", color: "rgba(244,241,234,.75)" }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: MINT }} />
-          <ShinyText text="Web e Android · grátis até 5 assinaturas" color="rgba(244,241,234,.7)" shineColor="#ffffff" speed={3} />
+          <ShinyText text="Web and Android · free for up to 5 subscriptions" color="rgba(244,241,234,.7)" shineColor="#ffffff" speed={3} />
         </p>
         <h1 className="hp-in mt-6 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.95] tracking-[-0.03em]" style={serif}>
-          Assinaturas, cartões e parcelas
-          <span className="block" style={{ color: MINT, fontStyle: "italic" }}>num painel só.</span>
+          Subscriptions, cards and installments
+          <span className="block" style={{ color: MINT, fontStyle: "italic" }}>in one dashboard.</span>
         </h1>
         <p className="hp-in mx-auto mt-6 max-w-xl text-base leading-relaxed md:text-lg" style={{ color: "rgba(244,241,234,.7)" }}>
-          Cadastre o que você paga todo mês. O +Ctrl soma tudo, avisa antes de cada cobrança e mostra onde dá pra cortar.
+          Add what you pay every month. +Ctrl adds it all up, alerts you before each charge and shows where you can cut back.
         </p>
         <div className="hp-in mt-9 flex flex-col justify-center gap-3 sm:flex-row">
           <Link to="/comecar" className="mag inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-semibold" style={{ background: MINT, color: INK }}>
-            Criar conta grátis <ArrowRight className="h-4 w-4" />
+            Create free account <ArrowRight className="h-4 w-4" />
           </Link>
           <Link to="/download" className="inline-flex items-center justify-center gap-2 rounded-full border px-7 py-3.5 text-[15px]" style={{ borderColor: "rgba(244,241,234,.2)" }}>
-            <Download className="h-4 w-4" /> Baixar para Android
+            <Download className="h-4 w-4" /> Download for Android
           </Link>
         </div>
       </div>
@@ -79,14 +79,14 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
       <div className="relative mx-auto mt-16 max-w-6xl md:mt-20" style={{ perspective: 1800 }}>
         <div className="hp-shot relative origin-top overflow-hidden rounded-2xl border md:rounded-[1.4rem]" style={{ borderColor: "rgba(244,241,234,.14)", boxShadow: `0 80px 140px -50px ${MINT}55, 0 40px 80px -40px rgba(0,0,0,.9)` }}>
           {mobile ? (
-            <img src="/landing/m-1.webp" alt="Painel do +Ctrl no celular" width={600} height={1298} className="block h-auto w-full" />
+            <img src="/landing/m-1.webp" alt="+Ctrl dashboard on a phone" width={600} height={1298} className="block h-auto w-full" />
           ) : (
             <>
               <div className="flex items-center gap-2 px-4 py-3" style={{ background: "#171a19" }}>
                 {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />)}
                 <span className="mx-auto rounded-md px-20 py-1 text-xs" style={{ background: "#0e100f", color: "rgba(244,241,234,.45)" }}>maisctrl.com/dashboard</span>
               </div>
-              <img src="/landing/d-overview.webp" alt="Painel do +Ctrl" width={1600} height={900} className="block h-auto w-full" />
+              <img src="/landing/d-overview.webp" alt="+Ctrl dashboard" width={1600} height={900} className="block h-auto w-full" />
             </>
           )}
         </div>
@@ -94,26 +94,26 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
         <Chip cls="hp-chip hp-chip-a -left-4 top-[18%] md:-left-14" >
           <BrandBadge name="Netflix" size={36} />
           <div className="text-left">
-            <p className="text-[13px] font-medium">Netflix vence amanhã</p>
-            <p className="text-xs" style={{ color: "rgba(244,241,234,.55)" }}>R$ 55,90 · cartão Nubank</p>
+            <p className="text-[13px] font-medium">Netflix renews tomorrow</p>
+            <p className="text-xs" style={{ color: "rgba(244,241,234,.55)" }}>$17.99 · Chase card</p>
           </div>
         </Chip>
         <Chip cls="hp-chip hp-chip-b -right-3 top-[44%] md:-right-12">
           <BrandBadge name="Spotify" size={36} />
           <div className="text-left">
-            <p className="text-[13px] font-medium">Spotify dividido em 4</p>
-            <p className="text-xs" style={{ color: MINT }}>Você paga R$ 5,48</p>
+            <p className="text-[13px] font-medium">Spotify Family split 4 ways</p>
+            <p className="text-xs" style={{ color: MINT }}>You pay $5.00</p>
           </div>
         </Chip>
         <Chip cls="hp-chip hp-chip-c bottom-[10%] left-[8%] hidden md:flex">
           <span className="grid h-9 w-9 place-items-center rounded-xl text-lg" style={{ background: `${CORAL}22`, color: CORAL }}>!</span>
           <div className="text-left">
-            <p className="text-[13px] font-medium">Fatura do cartão em 5 dias</p>
-            <p className="text-xs" style={{ color: "rgba(244,241,234,.55)" }}>R$ 2.184,37</p>
+            <p className="text-[13px] font-medium">Card statement due in 5 days</p>
+            <p className="text-xs" style={{ color: "rgba(244,241,234,.55)" }}>$2,184.37</p>
           </div>
         </Chip>
       </div>
-      <p className="relative mx-auto mt-6 mb-12 max-w-6xl text-center text-xs" style={{ color: "rgba(244,241,234,.35)" }}>Print real do app com dados de exemplo.</p>
+      <p className="relative mx-auto mt-6 mb-12 max-w-6xl text-center text-xs" style={{ color: "rgba(244,241,234,.35)" }}>Real screenshot of the app with sample data.</p>
     </section>
   );
 };

@@ -6,9 +6,10 @@ import { BrandBadge } from "./brands";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WEEK = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const OFFSET = 2; // dezembro de 2026 começa numa terça
 const DAYS = 31;
+const ordinal = (n: number) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 
 /** O mês como calendário: cada cobrança aparece no dia dela enquanto o total sobe. */
 export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
@@ -52,24 +53,24 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
         <div className={`mx-auto grid w-full max-w-7xl items-center ${compact ? "gap-5" : "grid-cols-[0.8fr_1.4fr] gap-16"}`}>
           <div>
             <div className="mb-5 flex items-center gap-3 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(244,241,234,.55)" }}>
-              <span style={{ color: CORAL }}>01</span><span className="h-px w-10 bg-current opacity-40" /><span>O mês</span>
+              <span style={{ color: CORAL }}>01</span><span className="h-px w-10 bg-current opacity-40" /><span>The month</span>
             </div>
             <h2 className={`${compact ? "text-[2.1rem]" : "text-[clamp(2.4rem,4.4vw,4.4rem)]"} leading-none tracking-[-0.02em]`} style={serif}>
-              Cada assinatura cai num dia diferente.
+              Every subscription hits on a different day.
             </h2>
-            <p className={`${compact ? "mt-4" : "mt-10"} text-xs uppercase tracking-[0.22em]`} style={{ color: "rgba(244,241,234,.5)" }}>Total de dezembro</p>
+            <p className={`${compact ? "mt-4" : "mt-10"} text-xs uppercase tracking-[0.22em]`} style={{ color: "rgba(244,241,234,.5)" }}>December total</p>
             <p className={`mc-total mt-1 ${compact ? "text-5xl" : "text-[clamp(3rem,6vw,6rem)]"} leading-none tabular-nums tracking-[-0.03em]`} style={serif}>
               <span ref={totalRef}>{brl(0)}</span>
             </p>
             <p className="mc-note invisible mt-2 translate-y-2 text-sm" style={{ color: "rgba(244,241,234,.7)" }}>
-              {SUBS.length} cobranças, {brl(SUBS_TOTAL * 12)} por ano.
+              {SUBS.length} charges, {brl(SUBS_TOTAL * 12)} a year.
             </p>
           </div>
 
           <div className={`rounded-[1.75rem] border ${compact ? "p-3" : "p-6"}`} style={{ borderColor: "rgba(244,241,234,.1)", background: "rgba(244,241,234,.03)" }}>
             <div className="mb-3 flex items-center justify-between px-1">
-              <span className={compact ? "text-lg" : "text-2xl"} style={serif}>Dezembro 2026</span>
-              <span className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>valores ilustrativos</span>
+              <span className={compact ? "text-lg" : "text-2xl"} style={serif}>December 2026</span>
+              <span className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>sample amounts</span>
             </div>
             <div className="grid grid-cols-7 gap-1.5 md:gap-2">
               {WEEK.map((w) => (
@@ -86,7 +87,7 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
                     {c && (
                       <div className="mc-charge flex flex-col items-start gap-1">
                         <BrandBadge name={c.name} size={compact ? 20 : 24} />
-                        {!compact && <span className="text-[10px] font-medium leading-none tabular-nums" style={{ color: PAPER }}>{c.value.toFixed(2).replace(".", ",")}</span>}
+                        {!compact && <span className="text-[10px] font-medium leading-none tabular-nums" style={{ color: PAPER }}>{c.value.toFixed(2)}</span>}
                       </div>
                     )}
                     {c && (
@@ -96,14 +97,14 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
                           <BrandBadge name={c.name} size={28} />
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium" style={{ color: PAPER }}>{c.name}</p>
-                            <p className="text-[11px]" style={{ color: "rgba(244,241,234,.5)" }}>Cobra todo dia {d}</p>
+                            <p className="text-[11px]" style={{ color: "rgba(244,241,234,.5)" }}>Charges on the {ordinal(d)} of every month</p>
                           </div>
                         </div>
                         <div className="mt-3 flex items-baseline justify-between">
                           <span className="text-lg tabular-nums" style={{ color: PAPER }}>{brl(c.value)}</span>
-                          <span className="text-[11px] tabular-nums" style={{ color: "rgba(244,241,234,.5)" }}>{brl(c.value * 12)}/ano</span>
+                          <span className="text-[11px] tabular-nums" style={{ color: "rgba(244,241,234,.5)" }}>{brl(c.value * 12)}/yr</span>
                         </div>
-                        <p className="mt-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>Aviso 3 dias antes, no dia {d - 3 > 0 ? d - 3 : d}</p>
+                        <p className="mt-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>Alert 3 days before, on the {ordinal(d - 3 > 0 ? d - 3 : d)}</p>
                       </div>
                     )}
                   </div>

@@ -3,9 +3,9 @@ import { LogoMark } from "@/components/Logo";
 import { INK, PAPER, sans, serif } from "./chapters";
 
 const COLS = [
-  { t: "Produto", l: [["Planos", "/pricing"], ["Baixar para Android", "/download"], ["Novidades", "/changelog"], ["Entrar", "/auth"]] },
-  { t: "Ajuda", l: [["Suporte", "/support"], ["Programa de afiliados", "/affiliates"]] },
-  { t: "Legal", l: [["Termos de uso", "/terms"], ["Privacidade", "/privacy"]] },
+  { t: "Product", l: [["Pricing", "/pricing"], ["Download for Android", "/download"], ["Changelog", "/changelog"], ["Log in", "/auth"]] },
+  { t: "Help", l: [["Support", "/support"], ["Affiliate program", "/affiliates"]] },
+  { t: "Legal", l: [["Terms of use", "/terms"], ["Privacy", "/privacy"]] },
 ];
 
 /** Rodapé com CTA, colunas de links e o nome gigante no fim (estilo footer.design). */
@@ -15,7 +15,7 @@ export const FooterBig = () => (
       <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <Link to="/" className="flex items-center gap-2"><LogoMark className="h-7 w-7" /><span className="text-lg font-semibold">MaisCtrl</span></Link>
-          <p className="mt-4 max-w-xs text-sm" style={{ color: "rgba(244,241,234,.5)" }}>Controle de assinaturas, cartões, parcelas e dívidas.</p>
+          <p className="mt-4 max-w-xs text-sm" style={{ color: "rgba(244,241,234,.5)" }}>Track subscriptions, cards, installments and debts.</p>
         </div>
         {COLS.map((c) => (
           <div key={c.t}>
@@ -31,7 +31,7 @@ export const FooterBig = () => (
 
       <div className="mt-16 flex flex-col justify-between gap-2 border-t pt-6 text-xs md:flex-row" style={{ borderColor: "rgba(244,241,234,.1)", color: "rgba(244,241,234,.4)" }}>
         <span>© {new Date().getFullYear()} MaisCtrl</span>
-        <span>Marcas citadas pertencem aos seus donos e não têm parceria com o +Ctrl.</span>
+        <span>Brands shown belong to their owners and are not affiliated with +Ctrl.</span>
       </div>
     </div>
     <p aria-hidden className="pointer-events-none mt-6 select-none whitespace-nowrap text-center leading-[0.78] tracking-tighter"

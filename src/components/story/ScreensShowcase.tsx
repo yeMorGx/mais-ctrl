@@ -6,10 +6,10 @@ import { DEEP, INK, PAPER, sans, serif } from "./chapters";
 gsap.registerPlugin(ScrollTrigger);
 
 export const SCREENS = [
-  { img: "/landing/d-overview.webp", mob: "/landing/m-0.webp", k: "Painel", t: "O mês inteiro numa tela.", d: "Total mensal, assinaturas, parcelas e faturas lado a lado. Filtre por tipo e período." },
-  { img: "/landing/d-chart.webp", mob: "/landing/m-2.webp", k: "Tendência", t: "Veja quando o gasto subiu.", d: "Evolução mês a mês e mapa de calor. O pico aparece antes de virar hábito." },
-  { img: "/landing/d-sources.webp", mob: "/landing/m-3.webp", k: "Para onde vai", t: "Cada real com nome.", d: "Distribuição por fonte e ranking dos maiores gastos, cartão por cartão." },
-  { img: "/landing/d-bills.webp", mob: "/landing/m-1.webp", k: "Contas do mês", t: "O que vence, quando e quanto.", d: "Fixos e avulsos numa lista só, com contagem regressiva até o vencimento." },
+  { img: "/landing/d-overview.webp", mob: "/landing/m-0.webp", k: "Dashboard", t: "The whole month on one screen.", d: "Monthly total, subscriptions, installments and card statements side by side. Filter by type and period." },
+  { img: "/landing/d-chart.webp", mob: "/landing/m-2.webp", k: "Trends", t: "See when spending went up.", d: "Month-over-month chart and a heat map, so a spike shows up before it becomes a habit." },
+  { img: "/landing/d-sources.webp", mob: "/landing/m-3.webp", k: "Where it goes", t: "Every dollar has a name.", d: "Breakdown by source and a ranking of your biggest expenses, card by card." },
+  { img: "/landing/d-bills.webp", mob: "/landing/m-1.webp", k: "Bills this month", t: "What is due, when and how much.", d: "Fixed and one-off bills in one list, with a countdown to each due date." },
 ];
 
 /** Desktop: lista de recursos à esquerda e o print grande à direita, trocando com uma cortina. */
@@ -43,7 +43,7 @@ export const ScreensShowcase = () => {
         <div className="mx-auto grid w-full max-w-7xl grid-cols-[0.8fr_1.6fr] items-center gap-14">
           <div>
             <div className="mb-8 flex items-center gap-3 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}>
-              <span style={{ color: DEEP }}>03</span><span className="h-px w-10 bg-current opacity-40" /><span>O app, de verdade</span>
+              <span style={{ color: DEEP }}>03</span><span className="h-px w-10 bg-current opacity-40" /><span>The real app</span>
             </div>
             <div className="space-y-7">
               {SCREENS.map((s) => (
@@ -64,7 +64,7 @@ export const ScreensShowcase = () => {
             <div className="relative aspect-16/10" style={{ background: "#0f1110" }}>
               {SCREENS.map((s, i) => (
                 <div key={s.img} className="ss-shot absolute inset-0 grid place-items-center overflow-hidden p-6" style={{ zIndex: i, background: "#0f1110" }}>
-                  <img src={s.img} alt={`Tela do app: ${s.k}`} className="max-h-full w-full rounded-lg object-contain" draggable={false} />
+                  <img src={s.img} alt={`App screen: ${s.k}`} className="max-h-full w-full rounded-lg object-contain" draggable={false} />
                 </div>
               ))}
             </div>
@@ -79,16 +79,16 @@ export const ScreensShowcase = () => {
 export const ScreensCarousel = () => (
   <section className="py-20" style={{ background: PAPER, color: INK, ...sans }}>
     <div className="px-5">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}><span style={{ color: DEEP }}>03</span> · O app, de verdade</p>
+      <p className="mb-4 text-xs uppercase tracking-[0.22em]" style={{ color: "rgba(11,16,14,.5)" }}><span style={{ color: DEEP }}>03</span> · The real app</p>
       <h2 className="text-[2.5rem] leading-none tracking-[-0.02em]" style={serif}>
-        Arrasta pro lado <span style={{ color: DEEP, fontStyle: "italic" }}>e veja as telas.</span>
+        Swipe <span style={{ color: DEEP, fontStyle: "italic" }}>to see the screens.</span>
       </h2>
     </div>
     <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 scrollbar-none">
       {SCREENS.map((s) => (
         <figure key={s.mob} className="w-[74vw] max-w-[300px] shrink-0 snap-center">
           <div className="overflow-hidden rounded-[1.75rem] border" style={{ borderColor: "rgba(11,16,14,.12)" }}>
-            <img src={s.mob} alt={`Tela do app: ${s.k}`} className="block aspect-9/17 w-full object-cover object-top" loading="lazy" draggable={false} />
+            <img src={s.mob} alt={`App screen: ${s.k}`} className="block aspect-9/17 w-full object-cover object-top" loading="lazy" draggable={false} />
           </div>
           <figcaption className="mt-4">
             <p className="text-sm font-medium" style={{ color: DEEP }}>{s.k}</p>
@@ -98,6 +98,6 @@ export const ScreensCarousel = () => (
         </figure>
       ))}
     </div>
-    <p className="px-5 text-xs" style={{ color: "rgba(11,16,14,.45)" }}>Prints reais do app, com dados de exemplo.</p>
+    <p className="px-5 text-xs" style={{ color: "rgba(11,16,14,.45)" }}>Real screenshots of the app with sample data.</p>
   </section>
 );

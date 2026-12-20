@@ -122,18 +122,17 @@
     },
     "monthly": {
       "name": "+Premium Monthly",
-      "price": "$5.90",
+      "price": "$9.99",
       "period": "/month",
       "subtitle": "Full flexibility, cancel anytime",
       "cta": "Subscribe monthly"
     },
     "premium": {
       "name": "+Premium Annual",
-      "price": "$2.99",
+      "price": "$5.00",
       "period": "/month",
-      "annual": "Billed annually: $35.90/year",
+      "annual": "Billed annually: $59.99/year",
       "trial": "3 days free",
-
       "feature1": "Unlimited subscriptions",
       "feature2": "Advanced dashboard with charts",
       "feature3": "Smart notifications",

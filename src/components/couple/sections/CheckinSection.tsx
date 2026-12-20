@@ -43,14 +43,14 @@ export const CheckinSection = ({ coupleId, weekIncome, weekExpense, paidCount, p
       }, { onConflict: "couple_id,week_start" });
       await logCoupleActivity(coupleId, user.id, "concluiu o check-in semanal", "checkin");
       qc.invalidateQueries({ queryKey: ["couple-checkin", coupleId, weekStart] });
-      toast({ title: "Check-in concluído ❤️" });
+      toast({ title: "Check-in complete ❤️" });
     } finally { setSaving(false); }
   };
 
   return (
     <Card className="animate-fade-in border-destructive/20">
       <CardHeader>
-        <CardTitle>Revisão financeira da semana</CardTitle>
+        <CardTitle>Weekly money review</CardTitle>
         <CardDescription>A moment to talk about money together.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -62,7 +62,7 @@ export const CheckinSection = ({ coupleId, weekIncome, weekExpense, paidCount, p
         </div>
         {checkin?.completed ? (
           <div className="flex items-center gap-2 rounded-lg bg-primary/10 p-3 text-sm text-primary dark:text-primary">
-            <CheckCircle2 className="h-5 w-5" /> Revisão desta semana concluída.
+            <CheckCircle2 className="h-5 w-5" /> This week's review is complete.
           </div>
         ) : (
           <Button onClick={complete} disabled={saving} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">

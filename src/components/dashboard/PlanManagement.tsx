@@ -250,12 +250,12 @@ export const PlanManagement = ({
         <CardContent>
           <ul className="space-y-2 text-sm">
             {[
-              "Assinaturas ilimitadas",
+              "Unlimited subscriptions",
               "Detailed reports",
               "Advanced financial analysis",
               "+Share - Divida assinaturas",
-              "Gráficos e insights",
-              "Suporte prioritário",
+              "Charts and insights",
+              "Priority support",
             ].map((benefit, i) => (
               <li key={i} className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary" />

@@ -88,7 +88,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
           <p className="mt-3 text-[15px] text-muted-foreground">
             {m.month.length === 0
               ? "Nothing else is due before the end of the month."
-              : <>still due by {format(monthEnd, "MMM d")} in <b className="font-medium text-foreground">{m.month.length} {m.month.length === 1 ? "charge" : "charges"}</b>. Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"} pro mês acabar.</>}
+              : <>still due by {format(monthEnd, "MMM d")} in <b className="font-medium text-foreground">{m.month.length} {m.month.length === 1 ? "charge" : "charges"}</b>. {daysLeft} {daysLeft === 1 ? "day" : "days"} left in the month.</>}
           </p>
 
           {m.byKind.length > 0 && (
@@ -124,7 +124,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
           {m.receivable > 0 && (
             <button type="button" onClick={() => onGo("debts", "debto")}
               className="mt-3 flex w-full items-center justify-between rounded-2xl bg-secondary px-4 py-3 text-left text-[14px] transition-colors hover:bg-secondary/70">
-              <span><span className="text-muted-foreground">Owed to you </span><b className="font-semibold tabular-nums">{brl(m.receivable)}</b><span className="text-muted-foreground"> (não entra na conta acima)</span></span>
+              <span><span className="text-muted-foreground">Owed to you </span><b className="font-semibold tabular-nums">{brl(m.receivable)}</b><span className="text-muted-foreground"> (not included above)</span></span>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
             </button>
           )}
@@ -208,7 +208,7 @@ const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date
     <div className="rounded-[20px] bg-card p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-[17px] font-semibold">Quando vence</h2>
-        <button type="button" onClick={onOpen} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Abrir calendário">
+        <button type="button" onClick={onOpen} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Open calendar">
           <CalendarClock className="h-4 w-4" />
         </button>
       </div>

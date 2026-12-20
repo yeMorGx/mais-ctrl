@@ -114,7 +114,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
             <>
               <p className="-mb-2 text-sm text-muted-foreground">{monthLabel(current)}</p>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Tile label="Entradas" value={brl(sum.income)} icon={<ArrowDownLeft className="h-4 w-4 text-primary" />} />
+                <Tile label="Money in" value={brl(sum.income)} icon={<ArrowDownLeft className="h-4 w-4 text-primary" />} />
                 <Tile label="Money out" value={brl(sum.spent)} icon={<ArrowUpRight className="h-4 w-4 text-destructive" />} />
                 <Tile label="Net for the month" value={`${sum.income - sum.spent >= 0 ? "+" : "−"}${brl(Math.abs(sum.income - sum.spent))}`} tone={sum.income - sum.spent >= 0 ? "up" : "down"} />
               </div>
@@ -190,7 +190,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                   <li key={s} className="flex items-center justify-between gap-3 rounded-xl bg-secondary/60 px-4 py-2.5 text-sm">
                     <span className="truncate">{s} <span className="text-muted-foreground">· {items.filter((t) => t.source === s).length} transactions</span></span>
                     <Button variant="ghost" size="sm" className="shrink-0 text-destructive"
-                      onClick={async () => { if (await confirm({ title: `Remove "${s}"?`, description: "Deletes the transactions from this statement in MaisCtrl. The file on your computer não muda.", confirmLabel: "Remove" })) st.removeSource(s); }}>
+                      onClick={async () => { if (await confirm({ title: `Remove "${s}"?`, description: "Deletes the transactions from this statement in MaisCtrl. The file on your computer is not changed.", confirmLabel: "Remove" })) st.removeSource(s); }}>
                       Remove
                     </Button>
                   </li>

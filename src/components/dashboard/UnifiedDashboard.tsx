@@ -231,9 +231,9 @@ export const UnifiedDashboard = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <QuickSummaryCard title="Subscriptions" icon={<CreditCard className="h-5 w-5" />} count={subscriptions.length}
             items={subscriptions.slice(0, 3).map(s => s.name)} onClick={() => onTabChange('subscriptions')} emphasis="primary" />
-          <QuickSummaryCard title="Tarefas Pendentes" icon={<CheckSquare className="h-5 w-5" />} count={tasks.filter((t: any) => !t.completed).length}
+          <QuickSummaryCard title="Pending tasks" icon={<CheckSquare className="h-5 w-5" />} count={tasks.filter((t: any) => !t.completed).length}
             items={tasks.filter((t: any) => !t.completed).slice(0, 3).map((t: any) => t.title)} onClick={() => onTabChange('tasks')} emphasis="secondary" />
-          <QuickSummaryCard title="Parcelas Ativas" icon={<Wallet className="h-5 w-5" />} count={installments.filter((i: any) => i.is_active).length}
+          <QuickSummaryCard title="Active installments" icon={<Wallet className="h-5 w-5" />} count={installments.filter((i: any) => i.is_active).length}
             items={installments.filter((i: any) => i.is_active).slice(0, 3).map((i: any) => i.name)} onClick={() => onTabChange('installments')} emphasis="primary" />
           <QuickSummaryCard title="Debts" icon={<DollarSign className="h-5 w-5" />} count={debts.filter((d: any) => !d.is_paid).length}
             items={debts.filter((d: any) => !d.is_paid).slice(0, 3).map((d: any) => d.debt_name)} onClick={() => onTabChange('debts')} emphasis="accent" />

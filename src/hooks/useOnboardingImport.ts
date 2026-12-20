@@ -62,7 +62,7 @@ export const useOnboardingImport = (userId: string | undefined, onDone?: () => v
             }));
             const { error } = await supabase.from("subscriptions").insert(rows);
             if (error) throw error;
-            toast.success(`${rows.length} assinatura${rows.length > 1 ? "s" : ""} do seu cadastro já estão no painel.`);
+            toast.success(`${rows.length} subscription${rows.length > 1 ? "s" : ""} from your sign-up ${rows.length > 1 ? "are" : "is"} on your dashboard.`);
             onDone?.();
           }
         }

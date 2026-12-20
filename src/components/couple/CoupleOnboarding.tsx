@@ -61,7 +61,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
   const sendInvite = async () => {
     if (!couple || !user) return;
     if (!inviteeEmail.includes("@")) {
-      toast({ title: "E-mail inválido", variant: "destructive" });
+      toast({ title: "Invalid email", variant: "destructive" });
       return;
     }
     setSending(true);
@@ -131,7 +131,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
       <>
         <TwoHearts me={{ name: myName, avatarUrl: me?.avatar_url }} closeness={closeness} />
         <div className="text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">Um espaço só de vocês dois</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">A space just for the two of you</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">Shared bills, goals, and dreams in one place, with each person's share.</p>
         </div>
         <InviteCard
@@ -146,7 +146,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
             if (name && !create.isPending) create.mutate(name);
           }}
         >
-          <label htmlFor="couple-name" className="text-sm font-medium">Como vocês querem se chamar?</label>
+          <label htmlFor="couple-name" className="text-sm font-medium">What do you want to call your space?</label>
           <Input
             id="couple-name"
             placeholder={`Ex.: ${firstName} & Maria`}

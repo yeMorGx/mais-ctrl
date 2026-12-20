@@ -77,7 +77,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                       <p className="text-lg font-semibold">{brl(s.totalExp)}</p>
                     </CardContent></Card>
                     <Card><CardContent className="space-y-1 p-3">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><Wallet className="h-3 w-3" /> Saldo</div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground"><Wallet className="h-3 w-3" /> Balance</div>
                       <p className={cn("text-lg font-semibold", s.balance >= 0 ? "text-primary" : "text-destructive")}>{brl(s.balance)}</p>
                     </CardContent></Card>
                   </div>
@@ -99,7 +99,7 @@ export const MembersBreakdown = ({ couple, open, onOpenChange }: Props) => {
                   </div>
 
                   <div>
-                    <p className="mb-2 text-sm font-semibold">Despesas do mês ({s.mExpenses.length})</p>
+                    <p className="mb-2 text-sm font-semibold">Expenses this month ({s.mExpenses.length})</p>
                     {s.mExpenses.length === 0 ? (
                       <p className="rounded-lg border bg-card/40 py-4 text-center text-xs text-muted-foreground">No expenses added by this person.</p>
                     ) : (

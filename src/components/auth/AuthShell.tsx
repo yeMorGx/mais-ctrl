@@ -16,7 +16,7 @@ export const AuthShell = ({ title, subtitle, children, footer }: { title: string
           <span className="text-lg font-semibold tracking-tight">MaisCtrl</span>
         </Link>
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm transition-colors hover:text-white" style={{ color: "rgba(244,241,234,.55)" }}>
-          <ArrowLeft className="h-4 w-4" /> Voltar ao site
+          <ArrowLeft className="h-4 w-4" /> Back to site
         </Link>
       </header>
 

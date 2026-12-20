@@ -158,7 +158,7 @@ export function CardInstallments() {
   const advanceInstallment = async (installment: Installment) => {
     if (installment.current_installment >= installment.total_installments) {
       await updateMutation.mutateAsync({ id: installment.id, is_active: false });
-      toast({ title: "🎉 Parcelas finalizadas!", description: `${installment.name} foi quitado!` });
+      toast({ title: "🎉 Installments completed!", description: `${installment.name} is paid off!` });
     } else {
       await updateMutation.mutateAsync({
         id: installment.id,
@@ -300,7 +300,7 @@ export function CardInstallments() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="total_installments">Nº de Parcelas *</Label>
+                  <Label htmlFor="total_installments">Number of installments *</Label>
                   <Input
                     id="total_installments"
                     type="number"
@@ -467,7 +467,7 @@ export function CardInstallments() {
                             <Badge variant="secondary">{installment.category}</Badge>
                           )}
                           {overdue && (
-                            <Badge variant="destructive">Atrasada</Badge>
+                            <Badge variant="destructive">Overdue</Badge>
                           )}
                           {dueSoon && !overdue && (
                             <Badge className="bg-warning">Due soon</Badge>
@@ -484,7 +484,7 @@ export function CardInstallments() {
                         </div>
                         <div className="mt-3">
                           <div className="flex justify-between text-sm mb-1">
-                            <span>Parcela {installment.current_installment} de {installment.total_installments}</span>
+                            <span>Installment {installment.current_installment} of {installment.total_installments}</span>
                             <span className="font-medium">{(installment.installment_value).toLocaleString("en-US", { style: "currency", currency: "BRL" })}</span>
                           </div>
                           <Progress value={progress} className="h-2" />

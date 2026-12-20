@@ -110,7 +110,7 @@ export const HelpTab = () => {
       {/* Formulário de Contato */}
       <Card>
         <CardHeader>
-          <CardTitle>Entre em Contato</CardTitle>
+          <CardTitle>Contact us</CardTitle>
           <CardDescription>Send your question or suggestion</CardDescription>
         </CardHeader>
         <CardContent>

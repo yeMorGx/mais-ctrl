@@ -429,7 +429,7 @@ export const AdminAffiliates = () => {
                 <Wallet className="h-6 w-6 text-foreground" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Saques Pendentes</p>
+                <p className="text-sm text-muted-foreground">Pending withdrawals</p>
                 <p className="text-2xl font-bold">{stats.pendingPayouts}</p>
                 <p className="text-xs text-muted-foreground">
                   {formatCurrency(stats.availableCommissions)} available

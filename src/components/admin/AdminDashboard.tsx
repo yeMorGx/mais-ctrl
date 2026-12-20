@@ -91,7 +91,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       title: "Premium users",
       value: premiumUsers,
       icon: CreditCard,
-      description: "Assinaturas ativas",
+      description: "Active subscriptions",
       trend: `+${newPremium30} em 30 dias`,
       trendUp: true,
     },
@@ -275,7 +275,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-warning" />
-                <span className="text-sm">Tickets Pendentes</span>
+                <span className="text-sm">Pending tickets</span>
               </div>
               <Badge variant="secondary">3</Badge>
             </div>

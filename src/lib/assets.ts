@@ -32,7 +32,7 @@ export type HistoryPoint = { t: number; c: number };
 export type Range = "1mo" | "6mo" | "ytd" | "1y" | "5y" | "max";
 export const RANGES: { id: Range; label: string }[] = [
   { id: "1mo", label: "1M" }, { id: "6mo", label: "6M" }, { id: "ytd", label: "This year" },
-  { id: "1y", label: "1A" }, { id: "5y", label: "5A" }, { id: "max", label: "Máx." },
+  { id: "1y", label: "1Y" }, { id: "5y", label: "5Y" }, { id: "max", label: "Max" },
 ];
 
 export type SearchResult = { symbol: string; name: string; logo: string | null; price: number | null; changePct: number | null; type: string | null; sector: string | null };

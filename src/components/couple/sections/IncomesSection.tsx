@@ -116,7 +116,7 @@ export const IncomesSection = ({ coupleId, ownerId, partnerId }: Props) => {
           <DialogHeader><DialogTitle>New income</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>De quem é?</Label>
+              <Label>Owner</Label>
               <Select value={form.member_id} onValueChange={(v) => setForm({ ...form, member_id: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>

@@ -188,7 +188,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-max_subscriptions">Limite de Assinaturas</Label>
+              <Label htmlFor="edit-max_subscriptions">Subscription limit</Label>
               <Input
                 id="edit-max_subscriptions"
                 type="number"

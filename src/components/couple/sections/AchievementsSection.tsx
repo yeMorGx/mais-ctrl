@@ -23,9 +23,9 @@ interface Props {
 
 const CATALOG = [
   { code: "no_overdue_month", icon: "🥇", title: "No late bills this month", desc: "Zero late bills this month" },
-  { code: "emergency_reserve", icon: "💰", title: "Reserva de emergência", desc: "Primeira reserva criada" },
-  { code: "first_dream", icon: "🎯", title: "Primeiro sonho", desc: "Conquistou o primeiro sonho" },
-  { code: "10k_invested", icon: "🏦", title: "R$10.000 investidos", desc: "Patrimônio investido acima de 10k" },
+  { code: "emergency_reserve", icon: "💰", title: "Emergency reserve", desc: "First reserve created" },
+  { code: "first_dream", icon: "🎯", title: "First dream", desc: "Reached the first dream" },
+  { code: "10k_invested", icon: "🏦", title: "R$10,000 invested", desc: "Invested assets above 10k" },
   { code: "3_months_saving", icon: "📈", title: "3 months saving", desc: "A quarter of saving" },
   { code: "one_year", icon: "❤️", title: "1 year of +2", desc: "One year together in the space" },
   { code: "all_paid_month", icon: "💳", title: "All caught up", desc: "Every bill paid this month" },
@@ -74,7 +74,7 @@ export const AchievementsSection = ({ coupleId, totalInvested, monthsSaving, dre
 
   return (
     <Card className="animate-fade-in">
-      <CardHeader><CardTitle>Nossas conquistas</CardTitle><CardDescription>Motivação pra crescer juntos</CardDescription></CardHeader>
+      <CardHeader><CardTitle>Our achievements</CardTitle><CardDescription>Milestones reached together</CardDescription></CardHeader>
       <CardContent>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {CATALOG.map((c) => {

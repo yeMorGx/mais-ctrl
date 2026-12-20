@@ -305,7 +305,7 @@ export const AdminSiteSettings = () => {
               <div className="p-4 rounded-lg bg-muted/50 flex items-center gap-3">
                 <Phone className="h-5 w-5 text-muted-foreground" />
                 <div>
-                  <p className="font-medium">Twilio Configurado</p>
+                  <p className="font-medium">Twilio configured</p>
                   <p className="text-sm text-muted-foreground">
                     Twilio credentials are set up for SMS and WhatsApp. 
                     Check the number in the Twilio dashboard to make sure it is enabled for the countries you message.
@@ -317,7 +317,7 @@ export const AdminSiteSettings = () => {
               <div className="p-4 rounded-lg bg-muted/50 flex items-center gap-3">
                 <Mail className="h-5 w-5 text-muted-foreground" />
                 <div>
-                  <p className="font-medium">Resend Configurado</p>
+                  <p className="font-medium">Resend configured</p>
                   <p className="text-sm text-muted-foreground">
                     Emails are sent via Resend to the user's registered address.
                   </p>

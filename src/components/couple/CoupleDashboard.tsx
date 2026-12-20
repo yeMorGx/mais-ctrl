@@ -119,7 +119,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
           <div>
             <div className="flex items-center gap-2">
               <Heart className="h-4 w-4 fill-destructive text-destructive" />
-              <span className="text-xs font-medium uppercase tracking-wide text-destructive">+2 · Espaço do casal</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-destructive">+2 · Couple space</span>
             </div>
             <h1 className="text-2xl font-bold">{couple.couple_name}</h1>
             <p className="text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ export const CoupleDashboard = ({ couple }: Props) => {
             hint={stats.upcoming ? brl(Number(stats.upcoming.amount)) : "nenhum"}
             accent="bg-warning/10 text-warning"
           />
-          <StatCard icon={HeartPulse} label="Saúde financeira" value={`${stats.health}/100`} accent="bg-destructive/10 text-destructive" />
+          <StatCard icon={HeartPulse} label="Financial health" value={`${stats.health}/100`} accent="bg-destructive/10 text-destructive" />
         </div>
       )}
 

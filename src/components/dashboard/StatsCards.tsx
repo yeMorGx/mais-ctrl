@@ -65,7 +65,7 @@ export const StatsCards = ({ subscriptions, onCardClick, isPremium }: StatsCards
       {isPremium && (
         <StatCard
           icon={<TrendingUp className="w-6 h-6" />}
-          title="Gasto anual"
+          title="Annual spending"
           value={`${((monthlyTotal * 12)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}`}
           subtitle="Projection based on the current month"
           gradient="from-foreground/5 to-foreground/5"

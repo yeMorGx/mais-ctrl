@@ -215,7 +215,7 @@ export function TodoList() {
     const date = parseISO(dateStr);
     if (isToday(date)) return "Today";
     if (isTomorrow(date)) return "Tomorrow";
-    if (isPast(date)) return "Atrasada";
+    if (isPast(date)) return "Overdue";
     return format(date, "dd/MM", { locale: enUS });
   };
 
@@ -264,7 +264,7 @@ export function TodoList() {
                 <Label htmlFor="title">Title *</Label>
                 <Input
                   id="title"
-                  placeholder="Ex: Pagar conta de luz"
+                  placeholder="e.g. Pay the electricity bill"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 />

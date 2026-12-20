@@ -24,7 +24,7 @@ const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
 
 const PLAN_NAME: Record<string, string> = {
   premium: "Premium",
-  lifetime: "Premium vitalício",
+  lifetime: "Lifetime Premium",
   basic: "Basic",
 };
 
@@ -167,7 +167,7 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
       </div>
       <div className="flex items-end justify-between gap-4 text-[11px] uppercase tracking-[0.18em]">
         <div>
-          <p style={{ color: "rgba(244,241,234,.5)" }}>Válido até</p>
+          <p style={{ color: "rgba(244,241,234,.5)" }}>Valid until</p>
           <p className="mt-1 text-sm normal-case tracking-normal">{validity}</p>
         </div>
         <div className="text-right">
@@ -211,7 +211,7 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
               Plano ativado
             </h2>
             <p className="mt-3 text-[15px]" style={{ color: "rgba(244,241,234,.7)" }}>
-              O {planName} já está liberado na sua conta.
+              {planName} is already unlocked on your account.
             </p>
           </>
         ) : (

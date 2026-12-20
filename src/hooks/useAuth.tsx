@@ -115,7 +115,7 @@ export const useAuth = () => {
 
       toast({
         title: "Logout realizado",
-        description: "Até a próxima!",
+        description: "See you soon!",
       });
 
       navigate("/");

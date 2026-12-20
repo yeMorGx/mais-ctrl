@@ -22,7 +22,7 @@ interface ChangelogEntry {
 
 const typeConfig: Record<string, { label: string; icon: any; color: string }> = {
   feature: { label: "Novidade", icon: Sparkles, color: "bg-secondary" },
-  fix: { label: "Correção", icon: Bug, color: "bg-destructive" },
+  fix: { label: "Fix", icon: Bug, color: "bg-destructive" },
   improvement: { label: "Melhoria", icon: TrendingUp, color: "bg-primary" },
 };
 

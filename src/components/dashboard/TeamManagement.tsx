@@ -259,7 +259,7 @@ export const TeamManagement = () => {
         <CardHeader>
           <CardTitle>Users</CardTitle>
           <CardDescription>
-            {filteredUsers.length} usuário{filteredUsers.length !== 1 ? 's' : ''} encontrado{filteredUsers.length !== 1 ? 's' : ''}
+            {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''} found
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -286,10 +286,10 @@ export const TeamManagement = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold truncate">
-                        {user.full_name || 'Sem nome'}
+                        {user.full_name || 'No name'}
                       </p>
                       <p className="text-sm text-muted-foreground truncate">
-                        {user.email || 'Sem email'}
+                        {user.email || 'No email'}
                       </p>
                       <div className="flex flex-wrap gap-2 mt-2">
                         {user.roles.length > 0 ? (

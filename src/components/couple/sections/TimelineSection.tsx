@@ -35,7 +35,7 @@ export const TimelineSection = ({ coupleId }: Props) => {
         : <div className="space-y-3">
             {items.slice(0, 50).map((a) => {
               const p = profileMap.get(a.actor_id);
-              const name = p?.full_name || "Alguém";
+              const name = p?.full_name || "Someone";
               const meta = a.metadata as { name?: string; amount?: number };
               return (
                 <div key={a.id} className="flex items-start gap-3 rounded-lg border bg-card/50 p-3">

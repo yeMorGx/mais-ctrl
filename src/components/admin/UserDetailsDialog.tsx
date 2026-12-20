@@ -148,7 +148,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Assinaturas Gerenciadas</CardTitle>
+                  <CardTitle className="text-base">Managed subscriptions</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
@@ -174,7 +174,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserD
             {/* Recent Subscriptions */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Assinaturas Recentes</CardTitle>
+                <CardTitle className="text-base">Recent subscriptions</CardTitle>
                 <CardDescription>Latest subscriptions added by the user</CardDescription>
               </CardHeader>
               <CardContent>

@@ -599,7 +599,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                   <span className="font-medium">Set the split</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Do valor (igualitária ou personalizada)
+                  Of the amount (equal or custom)
                 </p>
               </div>
             </li>

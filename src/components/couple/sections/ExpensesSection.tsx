@@ -82,7 +82,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
       qc.invalidateQueries({ queryKey: ["couple_expenses", coupleId] });
       setOpen(false);
       setForm({ name: "", category: "", amount: "", expense_date: new Date().toISOString().slice(0, 10), responsible: "both", status: "pending", recurrence: "monthly", notes: "" });
-      toast({ title: "Despesa adicionada" });
+      toast({ title: "Expense added" });
     } catch (e) { toast({ title: "Error", description: e instanceof Error ? e.message : "", variant: "destructive" }); }
     finally { setSaving(false); }
   };
@@ -112,7 +112,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
             <Zap className="mr-1 h-4 w-4" /> Avulso
           </Button>
           <Button size="sm" onClick={openFixed} className="bg-primary text-primary-foreground hover:bg-primary/90">
-            <Repeat className="mr-1 h-4 w-4" /> Fixa
+            <Repeat className="mr-1 h-4 w-4" /> Fixed
           </Button>
         </div>
       </CardHeader>
@@ -133,8 +133,8 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
           <Tabs value={kind} onValueChange={(v) => setKind(v as typeof kind)}>
             <TabsList>
               <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="fixed"><Repeat className="mr-1 h-3 w-3" /> Fixas</TabsTrigger>
-              <TabsTrigger value="one_time"><Zap className="mr-1 h-3 w-3" /> Avulsas</TabsTrigger>
+              <TabsTrigger value="fixed"><Repeat className="mr-1 h-3 w-3" /> Fixed</TabsTrigger>
+              <TabsTrigger value="one_time"><Zap className="mr-1 h-3 w-3" /> One-off</TabsTrigger>
             </TabsList>
           </Tabs>
           <Tabs value={status} onValueChange={(v) => setStatus(v as typeof status)}>
@@ -173,7 +173,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant="outline" className="text-[10px]">
-                      {fixed ? <><Repeat className="mr-1 h-3 w-3" /> Fixa</> : <><Zap className="mr-1 h-3 w-3" /> Avulsa</>}
+                      {fixed ? <><Repeat className="mr-1 h-3 w-3" /> Fixed</> : <><Zap className="mr-1 h-3 w-3" /> One-off</>}
                     </Badge>
                     <Badge variant="outline" className="text-xs">{S.label}</Badge>
                     <span className="font-semibold">{brl(Number(e.amount))}</span>
@@ -198,7 +198,7 @@ export const ExpensesSection = ({ coupleId, ownerId, partnerId }: Props) => {
             <div><Label>Tipo</Label>
               <Select value={isFixed(form.recurrence) ? "fixed" : "one_time"} onValueChange={(v) => setForm({ ...form, recurrence: v === "fixed" ? "monthly" : "one_time" })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="fixed">Fixa (recorrente)</SelectItem><SelectItem value="one_time">Avulsa (única)</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="fixed">Fixed (recurring)</SelectItem><SelectItem value="one_time">One-off (single)</SelectItem></SelectContent>
               </Select>
             </div>
             {isFixed(form.recurrence) && (

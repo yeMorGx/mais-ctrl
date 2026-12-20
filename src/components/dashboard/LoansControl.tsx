@@ -244,7 +244,7 @@ export function LoansControl() {
         <SummaryCard icon={Wallet} label="Installments per month" value={brl(totals.monthly)} hint={`${totals.activeCount} active`} />
         <SummaryCard icon={HandCoins} label="Total borrowed" value={brl(totals.borrowed)} />
         <SummaryCard icon={Banknote} label="Total to pay" value={brl(totals.totalToPay)} />
-        <SummaryCard icon={Percent} label="Saldo devedor" value={brl(totals.remaining)} />
+        <SummaryCard icon={Percent} label="Outstanding balance" value={brl(totals.remaining)} />
       </div>
 
       {isLoading ? (
@@ -258,7 +258,7 @@ export function LoansControl() {
             <p className="font-medium">No loans added</p>
             <p className="text-sm text-muted-foreground">Add your loans to track installments and interest.</p>
             <Button onClick={openNew} className="gap-2">
-              <Plus className="h-4 w-4" /> Adicionar agora
+              <Plus className="h-4 w-4" /> Add now
             </Button>
           </CardContent>
         </Card>
@@ -295,7 +295,7 @@ export function LoansControl() {
                     <Info label="Installment" value={brl(loan.installment_value)} />
                     <Info label="Due date" value={`dia ${loan.due_day}`} />
                     <Info label="Juros" value={`${Number(loan.interest_rate || 0).toFixed(2)}% a.m.`} />
-                    <Info label="Saldo devedor" value={brl(remaining)} />
+                    <Info label="Outstanding balance" value={brl(remaining)} />
                   </div>
 
                   <div className="space-y-1.5">
@@ -320,7 +320,7 @@ export function LoansControl() {
                       disabled={loan.paid_installments >= loan.total_installments || payMutation.isPending}
                       onClick={() => payMutation.mutate(loan)}
                     >
-                      <CheckCircle2 className="h-4 w-4" /> Pagar parcela
+                      <CheckCircle2 className="h-4 w-4" /> Pay installment
                     </Button>
                     <Button size="sm" variant="outline" className="gap-1" onClick={() => openEdit(loan)}>
                       <Pencil className="h-4 w-4" /> Edit
@@ -385,7 +385,7 @@ export function LoansControl() {
                 <Input id="loan-total-inst" type="number" min="1" value={form.total_installments} onChange={(e) => setForm({ ...form, total_installments: e.target.value })} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="loan-paid-inst">Parcelas pagas</Label>
+                <Label htmlFor="loan-paid-inst">Installments paid</Label>
                 <Input id="loan-paid-inst" type="number" min="0" value={form.paid_installments} onChange={(e) => setForm({ ...form, paid_installments: e.target.value })} />
               </div>
               <div className="grid gap-2">

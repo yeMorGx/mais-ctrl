@@ -89,7 +89,7 @@ export const ProfileTab = () => {
       
       if (!validTypes.includes(file.type)) {
         toast({
-          title: "Tipo de arquivo inválido",
+          title: "Invalid file type",
           description: isPremium 
             ? "Only JPG, PNG, GIF and WEBP files are allowed"
             : "Only JPG, PNG and WEBP files are allowed. GIFs are for Premium users only",
@@ -307,8 +307,8 @@ export const ProfileTab = () => {
               </Button>
               <p className="text-xs text-muted-foreground">
                 {isPremium 
-                  ? "JPG, PNG, GIF ou WEBP. Máx 5MB."
-                  : "JPG, PNG ou WEBP. Máx 5MB. GIFs exclusivos Premium."
+                  ? "JPG, PNG, GIF or WEBP. Max 5MB."
+                  : "JPG, PNG or WEBP. Max 5MB. GIFs are Premium only."
                 }
               </p>
             </div>

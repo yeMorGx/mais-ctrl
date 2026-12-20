@@ -234,7 +234,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
             {filtered.map((b) => {
               const km = KIND_META[b.kind];
               const days = differenceInDays(b.dueDate, new Date());
-              const dueLabel = days < 0 ? `Atrasada ${Math.abs(days)}d` : days === 0 ? "Today" : days <= 7 ? `Em ${days}d` : format(b.dueDate, "dd MMM", { locale: enUS });
+              const dueLabel = days < 0 ? `Overdue ${Math.abs(days)}d` : days === 0 ? "Today" : days <= 7 ? `In ${days}d` : format(b.dueDate, "dd MMM", { locale: enUS });
               const urgent = days >= 0 && days <= 3;
               return (
                 <div

@@ -157,7 +157,7 @@ export function PhoneInput({
       <div className="relative flex-1">
         <Input
           type="tel"
-          placeholder={countryCode === "+55" ? "(11) 99999-9999" : countryCode === "+1" ? "(555) 123-4567" : "Número"}
+          placeholder={countryCode === "+55" ? "(11) 99999-9999" : countryCode === "+1" ? "(555) 123-4567" : "Phone number"}
           value={phoneNumber}
           onChange={handlePhoneChange}
           disabled={disabled}

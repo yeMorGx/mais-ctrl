@@ -37,14 +37,14 @@ const upcomingFeatures = [
     icon: Calendar,
     title: "Agenda Financeira",
     description: "Unified calendar with all your financial obligations",
-    status: "Em Análise",
+    status: "In review",
     statusColor: "bg-primary"
   },
   {
     icon: Wallet,
     title: "Spending control",
-    description: "Acompanhe seus gastos diários e categorize despesas",
-    status: "Em Análise",
+    description: "Track your daily spending and categorize expenses",
+    status: "In review",
     statusColor: "bg-primary"
   },
   {
@@ -97,7 +97,7 @@ export function AdminPreviewSection() {
                   style={{ 
                     width: feature.status === "Em Desenvolvimento" ? "60%" : 
                            feature.status === "Planejado" ? "30%" : 
-                           feature.status === "Em Análise" ? "15%" : "5%" 
+                           feature.status === "In review" ? "15%" : "5%" 
                   }}
                 />
               </div>

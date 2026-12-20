@@ -217,7 +217,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                   <div className="space-y-2">
                     <Label htmlFor="value">Amount (R$)</Label>
                     <Input id="value" type="number" step="0.01" min="0.01" placeholder="29,90" value={value} onChange={(e) => setValue(e.target.value)} />
-                    <p className="text-xs text-muted-foreground">Quanto será cobrado a cada ciclo.</p>
+                    <p className="text-xs text-muted-foreground">How much is charged each cycle.</p>
                   </div>
                 </>
               )}

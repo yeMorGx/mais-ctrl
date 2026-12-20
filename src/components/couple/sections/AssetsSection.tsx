@@ -15,7 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 const db = supabase as any;
 type Asset = { id: string; category: string; name: string; value: number };
 
-const CATS = { dinheiro: "Dinheiro", investimento: "Investimentos", veiculo: "Veículos", imovel: "Imóveis", eletronico: "Electronics", outro: "Outros" };
+const CATS = { dinheiro: "Cash", investimento: "Investments", veiculo: "Vehicles", imovel: "Property", eletronico: "Electronics", outro: "Other" };
 
 interface Props { coupleId: string; }
 
@@ -29,7 +29,7 @@ export const AssetsSection = ({ coupleId }: Props) => {
   const save = async () => {
     if (!user) return;
     await db.from("couple_assets").insert({ couple_id: coupleId, created_by: user.id, category: form.category, name: form.name, value: Number(form.value) });
-    await logCoupleActivity(coupleId, user.id, "adicionou patrimônio", "asset", undefined, { name: form.name });
+    await logCoupleActivity(coupleId, user.id, "added an asset", "asset", undefined, { name: form.name });
     qc.invalidateQueries({ queryKey: ["couple_assets", coupleId] });
     setOpen(false); setForm({ category: "dinheiro", name: "", value: "" });
   };

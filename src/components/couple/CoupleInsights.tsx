@@ -18,11 +18,11 @@ export const CoupleInsights = ({ totalIncome, totalExpenses, fixedExpenses, savi
     const fixedPct = Math.round((fixedExpenses / totalIncome) * 100);
     insights.push(`As despesas fixas representam ${fixedPct}% da renda do casal.`);
     const savePct = Math.round((savings / totalIncome) * 100);
-    if (savings > 0) insights.push(`Vocês estão economizando ${savePct}% da renda este mês.`);
-    if (savings < 0) insights.push(`Atenção: as despesas ultrapassaram a renda em ${brl(Math.abs(savings))}.`);
+    if (savings > 0) insights.push(`You're saving ${savePct}% of your income this month.`);
+    if (savings < 0) insights.push(`Heads up: expenses went over income by ${brl(Math.abs(savings))}.`);
   }
 
-  if (savings > 200) insights.push(`Vocês têm capacidade para investir aproximadamente ${brl(savings * 0.5)} este mês.`);
+  if (savings > 200) insights.push(`You have room to invest about ${brl(savings * 0.5)} this month.`);
 
   const nextDream = dreams.find((d) => d.current_amount < d.target_amount);
   if (nextDream && savings > 0) {
@@ -31,7 +31,7 @@ export const CoupleInsights = ({ totalIncome, totalExpenses, fixedExpenses, savi
     insights.push(`At this pace, the dream "${nextDream.name}" will be reached in ~${months} ${months === 1 ? "month" : "months"}.`);
   }
 
-  if (investmentTotal > 10000) insights.push(`O patrimônio investido já passou de ${brl(investmentTotal)} — parabéns!`);
+  if (investmentTotal > 10000) insights.push(`Invested assets are already above ${brl(investmentTotal)}.`);
   if (!insights.length) insights.push("Start by adding income and expenses to see personalized insights.");
 
   return (

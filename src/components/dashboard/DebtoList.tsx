@@ -321,7 +321,7 @@ export const DebtoList = () => {
                 <AlertCircle className={`h-5 w-5 ${overdueCount > 0 ? 'text-warning' : 'text-muted-foreground'}`} />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Atrasadas</p>
+                <p className="text-sm text-muted-foreground">Overdue</p>
                 <p className={`text-2xl font-bold ${overdueCount > 0 ? 'text-warning' : 'text-muted-foreground'}`}>{overdueCount}</p>
               </div>
             </div>

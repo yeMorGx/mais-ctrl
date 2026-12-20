@@ -55,7 +55,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
     insights.push({
       icon: TrendingDown,
       title: "Oportunidade de economia",
-      description: `Você tem ${monthlySubscriptions} assinaturas mensais. Considere planos anuais para economizar até 20%`,
+      description: `You have ${monthlySubscriptions} monthly subscriptions. Consider annual plans to save up to 20%`,
       color: "text-muted-foreground",
     });
   }
@@ -64,7 +64,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
     insights.push({
       icon: Lightbulb,
       title: "Total subscriptions",
-      description: `Você gerencia ${subscriptions.length} assinatura${subscriptions.length !== 1 ? 's' : ''} (${monthlySubscriptions} mensais, ${annualSubscriptions} anuais)`,
+      description: `You manage ${subscriptions.length} subscription${subscriptions.length !== 1 ? 's' : ''} (${monthlySubscriptions} monthly, ${annualSubscriptions} annual)`,
       color: "text-primary",
     });
   }
@@ -151,7 +151,7 @@ export const FinancialAnalysis = ({ subscriptions }: FinancialAnalysisProps) => 
                 {(annualTotal).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
               </p>
               <p className="text-sm text-muted-foreground mt-2">
-                Média mensal: {((annualTotal / 12)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
+                Monthly average: {((annualTotal / 12)).toLocaleString("en-US", { style: "currency", currency: "BRL" })}
               </p>
             </CardContent>
           </Card>

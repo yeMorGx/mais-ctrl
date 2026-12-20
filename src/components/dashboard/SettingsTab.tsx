@@ -359,7 +359,7 @@ export const SettingsTab = () => {
           content += `
    ${index + 1}. Parceria
       ├─ Minha parte: ${formatCurrency(p.value)}
-      ├─ Status: ${p.status === 'accepted' ? '✅ Aceito' : p.status === 'pending' ? '⏳ Pendente' : p.status}
+      ├─ Status: ${p.status === 'accepted' ? '✅ Accepted' : p.status === 'pending' ? '⏳ Pending' : p.status}
       └─ Desde: ${formatDate(p.created_at)}
 `;
         });
@@ -665,7 +665,7 @@ If you have questions, contact our support team.
                     ) : (
                       <span className="flex items-center gap-1 text-destructive">
                         <AlertCircle className="h-4 w-4" />
-                        Falhou: {result.error || 'Erro desconhecido'}
+                        Failed: {result.error || 'Unknown error'}
                       </span>
                     )}
                   </div>
@@ -761,7 +761,7 @@ If you have questions, contact our support team.
                   <ul className="list-disc list-inside text-sm space-y-1">
                     <li>Profile and personal information</li>
                     <li>All subscriptions you added</li>
-                    <li>Assinaturas compartilhadas</li>
+                    <li>Shared subscriptions</li>
                     <li>Convites enviados</li>
                     <li>Two-factor authentication settings</li>
                   </ul>

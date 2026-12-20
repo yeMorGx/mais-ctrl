@@ -73,7 +73,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
           <Bell className="h-5 w-5 text-primary" />
           Renewal alerts
         </CardTitle>
-        <CardDescription>Pagamentos próximos e vencidos</CardDescription>
+        <CardDescription>Upcoming and overdue payments</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
@@ -104,7 +104,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
                       <p className="text-xs flex items-center gap-1">
                         <AlertIcon className="h-3 w-3" />
                         {alert.isOverdue
-                          ? `Vencido há ${Math.abs(alert.daysUntil)} dia(s)`
+                          ? `Overdue by ${Math.abs(alert.daysUntil)} day(s)`
                           : alert.daysUntil === 0
                           ? "Due today!"
                           : `Vence em ${alert.daysUntil} dia(s)`}

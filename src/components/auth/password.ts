@@ -1,4 +1,4 @@
-/** Mesma régua de antes: 5 critérios, 20 pontos cada. 80+ conta como forte. */
+/** 5 criteria, 20 points each. 80+ counts as strong. */
 export const passwordStrength = (password: string) => {
   const checks = {
     length: password.length >= 8,

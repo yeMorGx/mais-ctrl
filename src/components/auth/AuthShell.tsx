@@ -6,7 +6,7 @@ import Silk from "@/components/reactbits/Silk";
 import { BrandBadge } from "@/components/story/brands";
 import { DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
 
-/** Moldura das telas de conta: formulário à esquerda, painel real do app à direita (só no computador). */
+/** Frame for account screens: form on the left, a real app screenshot on the right (desktop only). */
 export const AuthShell = ({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) => (
   <div className="min-h-svh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" style={{ background: INK, color: PAPER, ...sans }}>
     <div className="flex min-h-svh flex-col px-6 py-6 sm:px-10">
@@ -28,9 +28,9 @@ export const AuthShell = ({ title, subtitle, children, footer }: { title: string
       </main>
 
       <p className="text-center text-xs lg:text-left" style={{ color: "rgba(244,241,234,.4)" }}>
-        Ao continuar, você concorda com os{" "}
-        <Link to="/terms" className="underline underline-offset-2 hover:text-white">Termos de Serviço</Link> e a{" "}
-        <Link to="/privacy" className="underline underline-offset-2 hover:text-white">Política de Privacidade</Link>.
+        By continuing, you agree to the{" "}
+        <Link to="/terms" className="underline underline-offset-2 hover:text-white">Terms of Service</Link> and{" "}
+        <Link to="/privacy" className="underline underline-offset-2 hover:text-white">Privacy Policy</Link>.
       </p>
     </div>
 
@@ -53,15 +53,15 @@ const ProductPanel = () => (
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
             <span className="ml-3 rounded-md px-3 py-0.5 text-[11px]" style={{ background: "rgba(244,241,234,.06)", color: "rgba(244,241,234,.45)" }}>maisctrl.com/dashboard</span>
           </div>
-          <img src="/landing/d-overview.webp" alt="Painel do MaisCtrl com assinaturas, cartões e totais do mês" className="block w-full" />
+          <img src="/landing/d-overview.webp" alt="+Ctrl dashboard with subscriptions, cards and the month's totals" className="block w-full" />
         </div>
 
-        <Chip className="-left-6 top-[38%]"><BrandBadge name="Netflix" size={32} /><span><b className="block text-[13px]">Netflix vence amanhã</b><span className="text-xs opacity-60">R$ 55,90 no cartão Nubank</span></span></Chip>
-        <Chip className="-right-4 -top-6"><BrandBadge name="Spotify" size={32} /><span><b className="block text-[13px]">Spotify dividido em 4</b><span className="text-xs opacity-60">R$ 5,47 por pessoa</span></span></Chip>
+        <Chip className="-left-6 top-[38%]"><BrandBadge name="Netflix" size={32} /><span><b className="block text-[13px]">Netflix renews tomorrow</b><span className="text-xs opacity-60">$17.99 on your Chase card</span></span></Chip>
+        <Chip className="-right-4 -top-6"><BrandBadge name="Spotify" size={32} /><span><b className="block text-[13px]">Spotify Family split 4 ways</b><span className="text-xs opacity-60">$4.75 per person</span></span></Chip>
       </div>
 
       <p className="max-w-md text-[1.9rem] leading-[1.1] tracking-[-0.01em]" style={serif}>
-        Assinaturas, cartões e parcelas <em style={{ color: MINT }}>no mesmo painel</em>, com aviso antes de cada cobrança.
+        Subscriptions, cards and installments <em style={{ color: MINT }}>in one dashboard</em>, with an alert before each charge.
       </p>
     </div>
   </aside>
@@ -123,7 +123,7 @@ export const TextButton = ({ children, className = "", ...p }: React.ButtonHTMLA
   </button>
 );
 
-/** Só aceita caminhos internos (/algo), nunca outro site. */
+/** Only accepts internal paths (/something), never another site. */
 export const safeRedirect = (raw: string | null, fallback = "/dashboard") => {
   if (!raw) return fallback;
   return raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\") ? raw : fallback;

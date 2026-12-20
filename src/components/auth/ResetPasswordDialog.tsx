@@ -11,12 +11,12 @@ import { passwordStrength } from "./password";
 type Step = "email" | "code" | "password";
 
 const COPY: Record<Step, string> = {
-  email: "Digite o e-mail da sua conta. Vamos mandar um código de 4 números.",
-  code: "Digite o código que chegou no seu e-mail. Ele vale por 10 minutos.",
+  email: "Enter your account email. We'll send you a 4-digit code.",
+  code: "Enter the code we emailed you. It is valid for 10 minutes.",
   password: "Escolha a nova senha.",
 };
 
-/** Recuperação de senha em 3 passos (e-mail, código, nova senha). Mesma lógica de antes, visual novo. */
+/** Password reset in 3 steps (email, code, new password). */
 export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: { open: boolean; onOpenChange: (v: boolean) => void; initialEmail?: string }) => {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState(initialEmail);
@@ -35,11 +35,11 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
     try {
       const { error } = await supabase.functions.invoke("send-reset-code", { body: { email } });
       if (error) throw error;
-      toast.success("Código enviado para o seu e-mail");
+      toast.success("Code sent to your email");
       setStep("code");
     } catch (e) {
       console.error("Error sending reset code:", e);
-      toast.error("Não deu pra enviar o código. Tente de novo.");
+      toast.error("Couldn't send the code. Try again.");
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
 
   const save = async () => {
     if (passwordStrength(pass).strength < 80) return toast.error("A senha ainda está fraca");
-    if (pass !== confirm) return toast.error("As senhas não são iguais");
+    if (pass !== confirm) return toast.error("Passwords don't match");
     setLoading(true);
     try {
       const { error } = await supabase.functions.invoke("verify-reset-code", { body: { email, code, newPassword: pass } });
@@ -57,7 +57,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
       onOpenChange(false);
     } catch (e) {
       console.error("Error resetting password:", e);
-      toast.error(e instanceof Error ? e.message : "Não deu pra trocar a senha");
+      toast.error(e instanceof Error ? e.message : "Couldn't change the password");
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
               <Field label="E-mail" htmlFor="reset-email">
                 <TextInput id="reset-email" type="email" autoComplete="email" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
-              <PrimaryButton onClick={sendCode} disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}Enviar código</PrimaryButton>
+              <PrimaryButton onClick={sendCode} disabled={loading}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}Send code</PrimaryButton>
             </>
           )}
 
@@ -102,7 +102,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
               <PrimaryButton onClick={() => setStep("password")} disabled={code.length !== 4}>Continuar</PrimaryButton>
               <div className="flex justify-between">
                 <TextButton onClick={() => setStep("email")}>Trocar e-mail</TextButton>
-                <TextButton onClick={sendCode} disabled={loading}>Reenviar código</TextButton>
+                <TextButton onClick={sendCode} disabled={loading}>Resend code</TextButton>
               </div>
             </>
           )}
@@ -110,10 +110,10 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
           {step === "password" && (
             <>
               <Field label="Nova senha" htmlFor="new-password" hint={pass && <StrengthHint value={pass} />}>
-                <PasswordInput id="new-password" autoComplete="new-password" placeholder="Mínimo 8 caracteres" value={pass} onChange={(e) => setPass(e.target.value)} />
+                <PasswordInput id="new-password" autoComplete="new-password" placeholder="At least 8 characters" value={pass} onChange={(e) => setPass(e.target.value)} />
               </Field>
               <Field label="Repita a nova senha" htmlFor="confirm-new-password"
-                hint={confirm && pass !== confirm && <p className="text-xs text-[#FF5B3A]">As senhas não são iguais</p>}>
+                hint={confirm && pass !== confirm && <p className="text-xs text-[#FF5B3A]">Passwords don't match</p>}>
                 <PasswordInput id="confirm-new-password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
               </Field>
               <PrimaryButton onClick={save} disabled={loading || pass.length < 8 || pass !== confirm}>{loading && <Loader2 className="h-4 w-4 animate-spin" />}Salvar nova senha</PrimaryButton>
@@ -129,7 +129,7 @@ export const StrengthHint = ({ value }: { value: string }) => {
   const { strength, checks } = passwordStrength(value);
   const color = strength >= 80 ? "#1FD18A" : strength >= 60 ? "#FFB547" : "#FF5B3A";
   const items: [boolean, string][] = [
-    [checks.length, "8 caracteres"], [checks.uppercase, "maiúscula"], [checks.lowercase, "minúscula"], [checks.number, "número"], [checks.special, "símbolo"],
+    [checks.length, "8 characters"], [checks.uppercase, "uppercase letter"], [checks.lowercase, "lowercase letter"], [checks.number, "number"], [checks.special, "symbol"],
   ];
   return (
     <div className="space-y-2 pt-1">

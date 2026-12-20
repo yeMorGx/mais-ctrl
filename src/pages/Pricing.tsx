@@ -15,34 +15,34 @@ const BASIC_ANNUAL_PRICE_ID = "price_1UnyyRRx6z0kwL9SH1kmueK5";
 /* dias de teste grátis no Premium anual */
 const TRIAL_DAYS = 14;
 
-/* mesma tipografia da landing: serifa nos títulos e preços, Geist no texto */
+/* same type as the landing: serif for titles and prices, Geist for text */
 const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
 const sans = { fontFamily: "'Geist', 'Figtree', ui-sans-serif, system-ui, sans-serif" } as const;
 
 type PlanId = "basic" | "premium";
 type Billing = "monthly" | "annual";
 
-/* Básico: PROPOSTA, ainda sem preço no Stripe. Sem priceId, o
-   botão dele fica desligado até o preço existir. */
+/* Basic: PROPOSAL, no Stripe price yet. Without a priceId its
+   button stays disabled until the price exists. */
 const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = {
   basic: { monthly: 12.9, annualTotal: 99.9 },
   premium: { monthly: 29.9, annualTotal: 179.9 },
 };
 
-/* o que entra em cada plano. true = incluso, false = não, texto = valor.
+/* what each plan includes. true = included, false = not, text = value.
    Limite de assinaturas: conta grátis 5, Básico 15, Premium ilimitadas. */
 const FREE_LIMIT = 5;
 const BASIC_LIMIT = 15;
 const FEATURES: { label: string; free: boolean | string; basic: boolean | string; premium: boolean | string }[] = [
-  { label: "Assinaturas", free: `Até ${FREE_LIMIT}`, basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
+  { label: "Subscriptions", free: `Up to ${FREE_LIMIT}`, basic: `Up to ${BASIC_LIMIT}`, premium: "Unlimited" },
   { label: "Calendário de vencimentos", free: true, basic: true, premium: true },
   { label: "Alertas antes de vencer", free: true, basic: true, premium: true },
-  { label: "Cartões e parcelas", free: false, basic: true, premium: true },
-  { label: "Dívidas e empréstimos", free: false, basic: true, premium: true },
+  { label: "Cards and installments", free: false, basic: true, premium: true },
+  { label: "Debts and loans", free: false, basic: true, premium: true },
   { label: "Ctrl AI", free: false, basic: false, premium: true },
   { label: "+Share e +Couple", free: false, basic: false, premium: true },
   { label: "Análise e gráficos", free: false, basic: false, premium: true },
-  { label: "Relatórios em PDF e Excel", free: false, basic: false, premium: true },
+  { label: "PDF and Excel reports", free: false, basic: false, premium: true },
   { label: "Backup automático", free: false, basic: false, premium: true },
   { label: "Suporte prioritário", free: false, basic: false, premium: true },
 ];
@@ -80,7 +80,7 @@ const Pricing = () => {
       console.error("Error creating checkout:", error);
       toast({
         title: "Erro ao iniciar pagamento",
-        description: "Não foi possível processar seu pagamento. Tente novamente.",
+        description: "We couldn't process your payment. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -88,7 +88,7 @@ const Pricing = () => {
     }
   };
 
-  /* preço por mês exibido, total do ano e desconto real do anual */
+  /* monthly price shown, yearly total and the real yearly discount */
   const priceOf = (id: PlanId) => {
     const p = PRICES[id];
     const perMonth = isAnnual ? p.annualTotal / 12 : p.monthly;
@@ -96,7 +96,7 @@ const Pricing = () => {
     return { perMonth, annualTotal: p.annualTotal, monthly: p.monthly, savings };
   };
 
-  /* o card só escolhe: nome, frase, preço e o principal; o resto está na tabela */
+  /* the card only picks: name, line, price and the main action; the rest is in the table */
   const face = (id: PlanId) => {
     const pr = priceOf(id);
     const premium = id === "premium";
@@ -114,15 +114,15 @@ const Pricing = () => {
         </div>
         <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
           {premium
-            ? "Assinaturas ilimitadas, Ctrl AI, +Share, +Couple e relatórios."
-            : `Até ${BASIC_LIMIT} assinaturas e o essencial para não perder vencimento.`}
+            ? "Unlimited subscriptions, Ctrl AI, +Share, +Couple and reports."
+            : `Up to ${BASIC_LIMIT} subscriptions and the essentials so you never miss a due date.`}
         </p>
         <div className="mt-auto">
           <p className="text-[3.4rem] leading-none tabular-nums tracking-tight" style={serif}>
             {brl(pr.perMonth)}
           </p>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            por mês{isAnnual ? ` · ${brl(pr.annualTotal)} por ano` : ""}
+            per month{isAnnual ? ` · ${brl(pr.annualTotal)} billed yearly` : ""}
           </p>
         </div>
         <p className={`mt-auto text-sm font-semibold ${premium && isAnnual ? "text-[hsl(var(--c-deep))]" : ""}`}>
@@ -138,7 +138,7 @@ const Pricing = () => {
 
   const planItems: CarouselItem[] = (["basic", "premium"] as PlanId[]).map((id) => ({
     id,
-    label: `${id === "premium" ? "Premium" : "Básico"}, ${brl(priceOf(id).perMonth)} por mês`,
+    label: `${id === "premium" ? "Premium" : "Basic"}, ${brl(priceOf(id).perMonth)} per month`,
     content: face(id),
   }));
 
@@ -148,7 +148,7 @@ const Pricing = () => {
     ) : v ? (
       <Check className="h-4 w-4 text-[hsl(var(--c-deep))]" aria-label="incluso" />
     ) : (
-      <Minus className="h-4 w-4 text-muted-foreground/50" aria-label="não incluso" />
+      <Minus className="h-4 w-4 text-muted-foreground/50" aria-label="not included" />
     );
 
   const sel = priceOf(plan);
@@ -175,11 +175,11 @@ const Pricing = () => {
       </div>
 
       <main className="relative z-10 mx-auto w-full max-w-6xl overflow-x-clip px-5 pb-24 pt-12 md:px-10 md:pt-16" style={sans}>
-        {/* Mensal | Anual: o destaque desliza até a opção escolhida */}
+        {/* Monthly | Yearly: the highlight slides to the chosen option */}
         <div className="flex justify-center">
           <div
             role="radiogroup"
-            aria-label="Cobrança"
+            aria-label="Billing"
             className="inline-flex items-center gap-1 rounded-full bg-card p-1"
           >
             {(["monthly", "annual"] as Billing[]).map((b) => {
@@ -206,7 +206,7 @@ const Pricing = () => {
                     {b === "monthly" ? "Mensal" : "Anual"}
                     {b === "annual" && (
                       <span className={`ml-2 text-xs ${on ? "opacity-80" : "text-[hsl(var(--c-deep))]"}`}>
-                        até {priceOf("premium").savings}% off
+                        up to {priceOf("premium").savings}% off
                       </span>
                     )}
                   </span>
@@ -217,7 +217,7 @@ const Pricing = () => {
         </div>
 
         <div className="mt-10 grid items-center gap-10 md:grid-cols-2 md:gap-8 lg:mt-14">
-          {/* direita: só os cards para escolher */}
+          {/* right: only the cards to choose from */}
           <div className="md:order-2">
             <Carousel
               items={planItems}
@@ -248,10 +248,10 @@ const Pricing = () => {
               </Button>
               <p className="text-center text-xs text-muted-foreground">
                 {isAnnual && isPremium
-                  ? `${brl(sel.annualTotal)} cobrados só depois dos ${TRIAL_DAYS} dias grátis. Cancele antes e não paga nada.`
+                  ? `${brl(sel.annualTotal)} charged only after the ${TRIAL_DAYS} free days. Cancel before then and pay nothing.`
                   : isAnnual
                     ? `${brl(sel.annualTotal)} por ano, sem fidelidade. Cancele quando quiser.`
-                    : `${brl(sel.monthly)} por mês, sem fidelidade. Cancele quando quiser.`}
+                    : `${brl(sel.monthly)} per month, no contract. Cancel anytime.`}
               </p>
             </div>
           </div>

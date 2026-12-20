@@ -7,7 +7,7 @@ import { AuthShell, Field, PasswordInput, PrimaryButton, TextButton, TextInput, 
 import { ResetPasswordDialog } from "@/components/auth/ResetPasswordDialog";
 import { MINT } from "@/components/story/chapters";
 
-/** Entrar. Só login por e-mail e senha; criar conta fica em /comecar. */
+/** Log in. Email and password only; account creation lives at /comecar. */
 const Auth = () => {
   const { signIn, user } = useAuth();
   const navigate = useNavigate();
@@ -41,9 +41,9 @@ const Auth = () => {
       subtitle="Acesse seu painel do MaisCtrl."
       footer={
         <>
-          Ainda não tem conta?{" "}
+          No account yet?{" "}
           <Link to={`/comecar${params.get("redirect") ? `?redirect=${encodeURIComponent(redirect)}` : ""}`} className="inline-flex items-center gap-1 font-medium hover:underline" style={{ color: MINT }}>
-            Começar grátis <ArrowRight className="h-3.5 w-3.5" />
+            Start free <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </>
       }
@@ -61,11 +61,11 @@ const Auth = () => {
         {error === "unconfirmed" && (
           <div role="alert" className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "rgba(31,209,138,.35)", background: "rgba(31,209,138,.08)", color: "#BFF3DC" }}>
             <p className="flex items-center gap-2 font-semibold"><MailCheck className="h-4 w-4" /> Confirme seu e-mail pra entrar</p>
-            <p className="mt-1">Mandamos um link pra <b>{email}</b> quando você criou a conta. Abra o e-mail (olhe também o spam) e toque em confirmar.</p>
+            <p className="mt-1">We sent a link to <b>{email}</b> when you created the account. Open the email (check your spam folder too) and tap confirm.</p>
             <button type="button" disabled={resent === "sending" || resent === "sent"}
               onClick={async () => { setResent("sending"); setResent((await resendConfirmation(email, redirect)) ? "fail" : "sent"); }}
               className="mt-2 font-medium underline underline-offset-2 disabled:no-underline disabled:opacity-70">
-              {resent === "sent" ? "Link enviado de novo" : resent === "sending" ? "Enviando..." : resent === "fail" ? "Não deu pra enviar agora. Tentar de novo" : "Reenviar o link"}
+              {resent === "sent" ? "Link sent again" : resent === "sending" ? "Sending..." : resent === "fail" ? "Couldn't send right now. Try again" : "Resend the link"}
             </button>
           </div>
         )}

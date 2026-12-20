@@ -11,7 +11,7 @@ import Silk from "@/components/reactbits/Silk";
 import { publicOrigin } from "@/lib/native";
 
 const APK_URL = "/downloads/maisctrl.apk";
-const APK_SIZE = "5,2 MB";
+const APK_SIZE = "5.2 MB";
 
 type Platform = "android" | "ios" | "desktop";
 const detect = (): Platform => {
@@ -28,7 +28,7 @@ const ApkButton = ({ full = false }: { full?: boolean }) => (
   <a href={APK_URL} download="maisctrl.apk"
     className={`inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-4 text-[15px] font-semibold transition-transform active:scale-[.98] ${full ? "w-full" : ""}`}
     style={{ background: MINT, color: INK }}>
-    <DownloadIcon className="h-[18px] w-[18px]" /> Baixar para Android
+    <DownloadIcon className="h-[18px] w-[18px]" /> Download for Android
     <span className="font-normal opacity-60">· {APK_SIZE}</span>
   </a>
 );
@@ -42,33 +42,33 @@ const Qr = () => {
   return (
     <div className="flex items-center gap-5 rounded-3xl border p-4 pr-6" style={{ borderColor: line, background: "rgba(244,241,234,.03)" }}>
       <div className="h-[116px] w-[116px] shrink-0 overflow-hidden rounded-2xl" style={{ background: PAPER }}>
-        {src && <img src={src} alt="QR code para abrir esta página no celular" className="h-full w-full" />}
+        {src && <img src={src} alt="QR code to open this page on your phone" className="h-full w-full" />}
       </div>
       <div>
-        <p className="font-semibold">Está no computador?</p>
-        <p className="mt-1 max-w-[220px] text-sm" style={{ color: muted }}>Aponte a câmera do celular pro código e baixe por lá.</p>
+        <p className="font-semibold">On a computer?</p>
+        <p className="mt-1 max-w-[220px] text-sm" style={{ color: muted }}>Point your phone camera at the code and download it there.</p>
       </div>
     </div>
   );
 };
 
 const STEPS = [
-  { t: "Baixe o arquivo", d: "Toque em Baixar. O Android pode avisar que o arquivo vem de fora da Play Store. Toque em Baixar mesmo assim." },
-  { t: "Permita a instalação", d: "Abra o arquivo. Se aparecer “Instalar apps desconhecidos”, permita para o navegador que você usou e volte." },
-  { t: "Instale e entre", d: "Toque em Instalar e abra o MaisCtrl. Ele aparece junto com os seus outros apps." },
+  { t: "Download the file", d: "Tap Download. Android may warn that the file comes from outside the Play Store. Tap Download anyway." },
+  { t: "Allow the install", d: "Open the file. If you see \"Install unknown apps\", allow it for the browser you used, then go back." },
+  { t: "Install and sign in", d: "Tap Install and open MaisCtrl. It shows up with your other apps." },
 ];
 
 const IOS_STEPS = [
-  { t: "Abra no Safari", d: "No iPhone, entre em mais-ctrl.vercel.app pelo Safari." },
-  { t: "Toque em Compartilhar", d: "É o quadrado com a seta pra cima. Em alguns iPhones ele fica dentro do menu “…”." },
-  { t: "Adicione à Tela de Início", d: "Toque em “Adicionar à Tela de Início” e depois em Adicionar. O MaisCtrl aparece junto com os seus outros apps." },
+  { t: "Open in Safari", d: "On your iPhone, go to mais-ctrl.vercel.app in Safari." },
+  { t: "Tap Share", d: "It's the square with an arrow pointing up. On some iPhones it is inside the \"…\" menu." },
+  { t: "Add to Home Screen", d: "Tap \"Add to Home Screen\", then Add. MaisCtrl shows up with your other apps." },
 ];
 
 const FAQ = [
-  { q: "Por que não está na Play Store?", a: "O app ainda está em teste e por enquanto é distribuído só por aqui. Quando entrar na Play Store, esta página vai levar pra lá." },
-  { q: "Tem pra iPhone?", a: "Tem, sem App Store: abra o site no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”." },
-  { q: "Como atualizo?", a: "No Android, baixe de novo por aqui e instale por cima. Se você instalou antes de 19/12/2026, desinstale o app antigo primeiro. No iPhone, ele já abre sempre na versão atual." },
-  { q: "Quanto custa?", a: "É grátis pra até 5 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano." },
+  { q: "Why isn't it on the Play Store?", a: "The app is still in testing and is only distributed from this page for now. When it is on the Play Store, this page will send you there." },
+  { q: "Is there an iPhone version?", a: "Yes, without the App Store: open the site in Safari, tap Share, then \"Add to Home Screen\"." },
+  { q: "How do I update?", a: "On Android, download it again from this page and install over the top. If you installed it before 12/19/2026, uninstall the old app first. On iPhone it always opens the latest version." },
+  { q: "How much does it cost?", a: "It's free for up to 5 subscriptions. Premium is $9.99 a month or $59.99 a year." },
 ];
 
 const Accordion = ({ q, a }: { q: string; a: string }) => {
@@ -101,8 +101,8 @@ const Download = () => {
   }, []);
   useSmoothScroll();
 
-  useEffect(() => { document.title = platform === "ios" ? "MaisCtrl no iPhone" : "Baixar o MaisCtrl para Android"; }, [platform]);
-  // no celular, a barra de baixar só aparece depois que o botão do topo sai da tela
+  useEffect(() => { document.title = platform === "ios" ? "MaisCtrl on iPhone" : "Download MaisCtrl for Android"; }, [platform]);
+  // on phones, the download bar only appears after the top button scrolls out of view
   const [bar, setBar] = useState(false);
   useEffect(() => {
     const on = () => setBar(window.scrollY > 520);
@@ -114,10 +114,10 @@ const Download = () => {
   return (
     <div className="min-h-screen overflow-x-hidden" style={{ background: INK, color: PAPER, ...sans }}>
       <Nav />
-      {/* celular: fundo atrás do menu pra o texto não passar por baixo dele */}
+      {/* phone: background behind the menu so text does not scroll under it */}
       <div aria-hidden className="fixed inset-x-0 top-0 z-40 h-[72px] md:hidden" style={{ background: "rgba(11,16,14,.88)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${line}` }} />
 
-      {/* topo: texto + apresentação no aparelho */}
+      {/* top: text + the app on a device */}
       <section className="relative overflow-hidden px-5 pb-16 pt-28 md:px-10 md:pb-28 md:pt-36">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 opacity-70"><Silk color="#0C3B2C" sheenColor={MINT} speed={0.5} scale={1.1} rotation={-0.35} /></div>
@@ -127,25 +127,25 @@ const Download = () => {
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_.9fr]">
           <div>
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: "rgba(244,241,234,.16)", color: "rgba(244,241,234,.75)" }}>
-              <Smartphone className="h-3.5 w-3.5" style={{ color: MINT }} /> {platform === "ios" ? "App para iPhone" : "App para Android"}
+              <Smartphone className="h-3.5 w-3.5" style={{ color: MINT }} /> {platform === "ios" ? "App for iPhone" : "App for Android"}
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
               className="mt-6 text-[clamp(2.7rem,6.4vw,5.6rem)] leading-[0.95] tracking-[-0.03em]" style={serif}>
-              Seu mês inteiro,
-              <span className="block" style={{ color: MINT, fontStyle: "italic" }}>no bolso.</span>
+              Your whole month,
+              <span className="block" style={{ color: MINT, fontStyle: "italic" }}>in your pocket.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }}
               className="mt-6 max-w-lg text-base leading-relaxed md:text-lg" style={{ color: "rgba(244,241,234,.7)" }}>
-              Assinaturas, cartões e parcelas no celular, com aviso antes de cada cobrança. É a mesma conta do site. Grátis pra até 5 assinaturas.
+              Subscriptions, cards and installments on your phone, with an alert before each charge. It's the same account as the website. Free for up to 5 subscriptions.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }} className="mt-9">
               {platform === "ios" ? (
                 <div className="max-w-md rounded-3xl border p-5" style={{ borderColor: line, background: "rgba(244,241,234,.03)" }}>
-                  <p className="flex items-center gap-2 font-semibold"><Apple className="h-5 w-5" /> Instale no iPhone sem App Store</p>
-                  <p className="mt-1.5 text-sm" style={{ color: muted }}>No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
+                  <p className="flex items-center gap-2 font-semibold"><Apple className="h-5 w-5" /> Install on iPhone without the App Store</p>
+                  <p className="mt-1.5 text-sm" style={{ color: muted }}>In Safari, tap Share, then \"Add to Home Screen\".</p>
                   <Link to="/comecar" className="mt-4 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold" style={{ background: MINT, color: INK }}>
-                    Usar no navegador <ArrowRight className="h-4 w-4" />
+                    Use in browser <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               ) : (
@@ -153,7 +153,7 @@ const Download = () => {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <ApkButton />
                     <Link to="/comecar" className="inline-flex items-center justify-center gap-2 rounded-full border px-6 py-4 text-[15px]" style={{ borderColor: "rgba(244,241,234,.2)" }}>
-                      <Globe className="h-4 w-4" /> Usar no navegador
+                      <Globe className="h-4 w-4" /> Use in browser
                     </Link>
                   </div>
                   {platform === "desktop" && <div className="mt-4 hidden md:block"><Qr /></div>}
@@ -170,11 +170,11 @@ const Download = () => {
 
       <DownloadStory desktop={desktop} />
 
-      {/* como instalar */}
+      {/* how to install */}
       <section className="px-5 py-16 md:px-10 md:py-24" style={{ background: PAPER, color: INK }}>
           <div className="mx-auto max-w-6xl">
-            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: CORAL }}>Instalação</p>
-            <h2 className="mt-3 text-[clamp(2.2rem,4.6vw,3.8rem)] leading-none tracking-[-0.02em]" style={serif}>Três passos, menos de um minuto.</h2>
+            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: CORAL }}>Install</p>
+            <h2 className="mt-3 text-[clamp(2.2rem,4.6vw,3.8rem)] leading-none tracking-[-0.02em]" style={serif}>Three steps, under a minute.</h2>
             <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
               {(platform === "ios" ? IOS_STEPS : STEPS).map((s, k) => (
                 <li key={s.t} className="border-t pt-6" style={{ borderColor: "rgba(11,16,14,.15)" }}>
@@ -187,23 +187,23 @@ const Download = () => {
           </div>
         </section>
 
-      {/* perguntas */}
+      {/* questions */}
       <section className="px-5 py-16 md:px-10 md:py-24">
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs uppercase tracking-[0.2em]" style={{ color: MINT }}>Dúvidas</p>
-          <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] leading-none" style={serif}>Antes de baixar</h2>
+          <p className="text-xs uppercase tracking-[0.2em]" style={{ color: MINT }}>Questions</p>
+          <h2 className="mt-3 text-[clamp(2rem,4vw,3.2rem)] leading-none" style={serif}>Before you download</h2>
           <div className="mt-6 border-t" style={{ borderColor: line }}>
             {FAQ.map((f) => <Accordion key={f.q} {...f} />)}
           </div>
         </div>
       </section>
 
-      {/* fechamento */}
+      {/* closing */}
       {platform !== "ios" && (
         <section className="px-5 pb-24 md:px-10">
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-4xl px-6 py-16 text-center md:py-24" style={{ background: DEEP }}>
             <h2 className="mx-auto max-w-3xl text-[clamp(2.2rem,5vw,4.4rem)] leading-none tracking-[-0.02em]" style={serif}>
-              A próxima cobrança <i style={{ color: MINT }}>não vai</i> te pegar de surpresa.
+              Your next charge <i style={{ color: MINT }}>won't</i> catch you by surprise.
             </h2>
             <div className="mt-10 flex justify-center"><ApkButton /></div>
           </div>
@@ -212,7 +212,7 @@ const Download = () => {
 
       <FooterBig />
 
-      {/* celular: botão sempre à mão */}
+      {/* phone: button always within reach */}
       {platform === "android" && <div className="h-24 md:hidden" style={{ background: INK }} />}
       <AnimatePresence>
         {platform === "android" && bar && (

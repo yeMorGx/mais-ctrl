@@ -25,7 +25,7 @@ type Step = (typeof STEPS)[number];
 const today = new Date().getDate();
 const STATE_KEY = "maisctrl_onboarding_state";
 
-/** "Começar grátis": perguntas uma por tela e, no fim, a conta já nasce com o painel montado. */
+/** "Start free": one question per screen; at the end the account is created with the dashboard already set up. */
 const Onboarding = () => {
   const { signUp, user } = useAuth();
   const navigate = useNavigate();
@@ -55,7 +55,7 @@ const Onboarding = () => {
     setI((v) => Math.max(0, Math.min(STEPS.length - 1, v + d)));
     window.scrollTo({ top: 0 });
   };
-  // pula o ajuste de valores quando a pessoa não marcou nenhuma assinatura
+  // skip the amount step when no subscriptions were picked
   const next = () => go(step === "subs" && a.subs.length === 0 ? 2 : 1);
   const back = () => go(step === "payment" && a.subs.length === 0 ? -2 : -1);
 
@@ -76,11 +76,11 @@ const Onboarding = () => {
     account: false,
   };
 
-  // Enter avança
+  // Enter goes forward
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.defaultPrevented || step === "account" || !canGo[step]) return;
-      // botão focado já dispara o próprio clique no Enter; campo de texto também não avança
+      // a focused button already fires its own click on Enter; text fields do not advance
       if ((e.target as HTMLElement)?.closest("button, a, input, textarea")) return;
       next();
     };
@@ -96,7 +96,7 @@ const Onboarding = () => {
       <header className="sticky top-0 z-20 px-4 pt-4 sm:px-8 sm:pt-6" style={{ background: INK }}>
         <div className="mx-auto flex max-w-6xl items-center gap-4">
           {i > 0 && !(fromInvite && step === "account") ? (
-            <button onClick={back} aria-label="Voltar" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10"><ArrowLeft className="h-5 w-5" /></button>
+            <button onClick={back} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10"><ArrowLeft className="h-5 w-5" /></button>
           ) : (
             <Link to="/" aria-label="MaisCtrl" className="grid h-10 w-10 place-items-center"><LogoMark className="h-7 w-7" /></Link>
           )}
@@ -136,12 +136,12 @@ const Onboarding = () => {
         </AnimatePresence>
       </main>
 
-      {/* rodapé fixo com o botão de continuar */}
+      {/* fixed footer with the continue button */}
       {step !== "account" && (
         <footer className="fixed inset-x-0 bottom-0 z-20 border-t px-5 py-4 sm:px-8 sm:py-5" style={{ background: "rgba(11,16,14,.92)", borderColor: "rgba(244,241,234,.08)", backdropFilter: "blur(12px)" }}>
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
             <p className="hidden text-sm sm:block" style={{ color: "rgba(244,241,234,.45)" }}>
-              {step === "subs" ? (a.subs.length ? `${a.subs.length} de ${FREE_LIMIT} no plano grátis` : "Pode pular se preferir cadastrar depois") : step === "intro" ? "Leva cerca de 1 minuto" : "Enter também avança"}
+              {step === "subs" ? (a.subs.length ? `${a.subs.length} de ${FREE_LIMIT} no plano grátis` : "You can skip this and add them later") : step === "intro" ? "Takes about 1 minute" : "Enter also continues"}
             </p>
             <button
               onClick={next}
@@ -149,7 +149,7 @@ const Onboarding = () => {
               className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-8 text-[15px] font-semibold transition hover:brightness-110 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-35 sm:w-auto sm:min-w-[200px]"
               style={{ background: MINT, color: INK }}
             >
-              {step === "intro" ? "Começar" : step === "subs" && a.subs.length === 0 ? "Pular" : step === "result" ? "Criar minha conta" : step.endsWith("R") ? "Entendi, continuar" : "Continuar"}
+              {step === "intro" ? "Start" : step === "subs" && a.subs.length === 0 ? "Skip" : step === "result" ? "Create my account" : step.endsWith("R") ? "Got it, continue" : "Continue"}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -197,12 +197,12 @@ const Option = ({ selected, onClick, icon, title, desc, compact }: { selected: b
 
 const Intro = () => (
   <div className="flex flex-1 flex-col justify-center">
-    <Q kicker="Começar grátis" title={<>Vamos montar o seu painel.</>} sub="Algumas perguntas rápidas sobre o que você paga todo mês. No fim, sua conta já nasce com as assinaturas cadastradas e os avisos configurados." />
+    <Q kicker="Start free" title={<>Let's set up your dashboard.</>} sub="A few quick questions about what you pay every month. At the end, your account is created with your subscriptions and alerts already set up." />
     <div className="grid gap-3 sm:grid-cols-3">
       {[
         [<Repeat key="r" className="h-5 w-5" />, "Marque suas assinaturas", "Netflix, Spotify, academia..."],
-        [<Banknote key="b" className="h-5 w-5" />, "Veja o total do mês", "e quanto isso dá no ano"],
-        [<Receipt key="c" className="h-5 w-5" />, "Escolha quando ser avisado", "antes de cada cobrança"],
+        [<Banknote key="b" className="h-5 w-5" />, "See your monthly total", "and what that adds up to in a year"],
+        [<Receipt key="c" className="h-5 w-5" />, "Choose when to be alerted", "before each charge"],
       ].map(([icon, t, d], k) => (
         <div key={k} className="rounded-2xl border p-5" style={{ borderColor: "rgba(244,241,234,.1)", background: "rgba(244,241,234,.03)" }}>
           <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>{icon}</span>
@@ -216,12 +216,12 @@ const Intro = () => (
 
 const FocusStep = ({ value, onPick }: { value: Focus | null; onPick: (v: Focus) => void }) => (
   <>
-    <Q kicker="1 de 8" title="O que mais pesa no seu mês hoje?" sub="Assim a gente sabe por onde começar com você." />
+    <Q kicker="1 of 8" title="What weighs most on your month right now?" sub="So we know where to start." />
     <div className="grid gap-3">
       <Option selected={value === "assinaturas"} onClick={() => onPick("assinaturas")} icon={<Repeat className="h-5 w-5" />} title="Assinaturas" desc="Streaming, apps, academia, nuvem" />
-      <Option selected={value === "fatura"} onClick={() => onPick("fatura")} icon={<CreditCard className="h-5 w-5" />} title="Fatura do cartão" desc="Saber quanto vai vir antes de fechar" />
+      <Option selected={value === "fatura"} onClick={() => onPick("fatura")} icon={<CreditCard className="h-5 w-5" />} title="Credit card bill" desc="Knowing what's coming before it closes" />
       <Option selected={value === "parcelas"} onClick={() => onPick("parcelas")} icon={<FileText className="h-5 w-5" />} title="Parcelas e financiamentos" desc="Quantas faltam e quando acabam" />
-      <Option selected={value === "dividas"} onClick={() => onPick("dividas")} icon={<HandCoins className="h-5 w-5" />} title="Dívidas e empréstimos" desc="O que devo e o que me devem" />
+      <Option selected={value === "dividas"} onClick={() => onPick("dividas")} icon={<HandCoins className="h-5 w-5" />} title="Debts and loans" desc="What I owe and what's owed to me" />
       <Option selected={value === "tudo"} onClick={() => onPick("tudo")} icon={<LayoutGrid className="h-5 w-5" />} title="Quero ver tudo junto" />
     </div>
   </>
@@ -239,14 +239,14 @@ const SubsStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: PickedS
       setTimeout(() => setShake(null), 400);
       return;
     }
-    // dias diferentes por padrão (5, 10, 15...), pra ninguém começar com tudo caindo no mesmo dia
+    // different days by default (5, 10, 15...), so nothing starts out hitting on the same day
     const used = new Set(subs.map((s) => s.day));
     const day = [5, 10, 15, 20, 25, 28].find((d) => !used.has(d)) ?? today;
     onChange([...subs, { name, value: price, day }]);
   };
   return (
     <Two side={<SubsReply subs={subs} limitHit={limitHit} />}>
-      <Q kicker="2 de 8" title="Quais destas você paga?" sub={`Marque até ${FREE_LIMIT}. Os valores são sugestões e você ajusta no próximo passo.`} />
+      <Q kicker="2 of 8" title="Which of these do you pay for?" sub={`Pick up to ${FREE_LIMIT}. The amounts are suggestions, and you can adjust them in the next step.`} />
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {CATALOG.map((c) => {
           const on = subs.some((s) => s.name === c.name);
@@ -271,7 +271,7 @@ const SubsStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: PickedS
           );
         })}
       </div>
-      {/* celular: resumo fixo acima do botão, pra ver a soma sem rolar */}
+      {/* phone: fixed summary above the button so you see the total without scrolling */}
       {subs.length > 0 && <SubsMiniBar subs={subs} limitHit={limitHit} />}
     </Two>
   );
@@ -282,7 +282,7 @@ const SubsMiniBar = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean 
   const diff = you - AVG_MONTH;
   return (
     <div className="fixed inset-x-3 bottom-[84px] z-20 rounded-2xl border px-4 py-3 text-sm shadow-2xl lg:hidden" style={{ background: "#151B18", borderColor: "rgba(244,241,234,.12)" }}>
-      {limitHit ? <span>O plano grátis guarda até {FREE_LIMIT}. Tire uma pra trocar.</span> : (
+      {limitHit ? <span>The free plan holds up to {FREE_LIMIT}. Remove one to swap it.</span> : (
         <div className="flex items-center justify-between gap-3">
           <span><b className="tabular-nums">{brl(subs.reduce((t, s) => t + s.value, 0))}</b>/mês</span>
           {you > 0 && <span className="text-xs" style={{ color: diff > 0 ? CORAL : MINT }}>{diff > 0 ? `${brl(diff)} acima da média` : `${brl(-diff)} abaixo da média`}</span>}
@@ -296,7 +296,7 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
   const set = (name: string, patch: Partial<PickedSub>) => onChange(subs.map((s) => (s.name === name ? { ...s, ...patch } : s)));
   return (
     <>
-      <Q kicker="3 de 8" title="Quanto e em que dia cada uma cobra?" sub="Se não lembrar agora, deixe como está. Dá pra mudar depois no painel." />
+      <Q kicker="3 of 8" title="How much is each one, and on which day?" sub="If you don't remember, leave it as is. You can change it later in the dashboard." />
       <div className="space-y-2.5">
         {subs.map((s) => (
           <div key={s.name} className="flex flex-wrap items-center gap-3 rounded-2xl border p-3.5 sm:flex-nowrap" style={{ borderColor: "rgba(244,241,234,.1)", background: "rgba(244,241,234,.03)" }}>
@@ -315,7 +315,7 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
             <div className="flex items-center rounded-xl border" style={{ borderColor: "rgba(244,241,234,.12)" }}>
               <button type="button" aria-label="Dia anterior" onClick={() => set(s.name, { day: s.day > 1 ? s.day - 1 : 31 })} className="grid h-11 w-9 place-items-center text-white/60 hover:text-white"><Minus className="h-4 w-4" /></button>
               <span className="w-16 text-center text-sm tabular-nums">dia {s.day}</span>
-              <button type="button" aria-label="Próximo dia" onClick={() => set(s.name, { day: s.day < 31 ? s.day + 1 : 1 })} className="grid h-11 w-9 place-items-center text-white/60 hover:text-white"><Plus className="h-4 w-4" /></button>
+              <button type="button" aria-label="Next day" onClick={() => set(s.name, { day: s.day < 31 ? s.day + 1 : 1 })} className="grid h-11 w-9 place-items-center text-white/60 hover:text-white"><Plus className="h-4 w-4" /></button>
             </div>
           </div>
         ))}
@@ -326,10 +326,10 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
 
 const PaymentStep = ({ value, onPick }: { value: Payment | null; onPick: (v: Payment) => void }) => (
   <>
-    <Q kicker="4 de 8" title="Como você paga a maioria delas?" sub="Usamos isso pra somar o que cai na fatura do cartão." />
+    <Q kicker="4 of 8" title="How do you pay for most of them?" sub="We use this to add up what hits your card statement." />
     <div className="grid gap-3 sm:grid-cols-2">
-      <Option selected={value === "credit"} onClick={() => onPick("credit")} icon={<CreditCard className="h-5 w-5" />} title="Cartão de crédito" />
-      <Option selected={value === "debit"} onClick={() => onPick("debit")} icon={<Landmark className="h-5 w-5" />} title="Débito na conta" />
+      <Option selected={value === "credit"} onClick={() => onPick("credit")} icon={<CreditCard className="h-5 w-5" />} title="Credit card" />
+      <Option selected={value === "debit"} onClick={() => onPick("debit")} icon={<Landmark className="h-5 w-5" />} title="Debit from my bank account" />
       <Option selected={value === "pix"} onClick={() => onPick("pix")} icon={<Banknote className="h-5 w-5" />} title="Pix" />
       <Option selected={value === "boleto"} onClick={() => onPick("boleto")} icon={<Receipt className="h-5 w-5" />} title="Boleto" />
     </div>
@@ -338,18 +338,18 @@ const PaymentStep = ({ value, onPick }: { value: Payment | null; onPick: (v: Pay
 
 const SharingStep = ({ value, onPick }: { value: Sharing | null; onPick: (v: Sharing) => void }) => (
   <>
-    <Q kicker="7 de 8" title="Você divide alguma conta com alguém?" />
+    <Q kicker="7 of 8" title="Do you split any bills with someone?" />
     <div className="grid gap-3">
-      <Option selected={value === "sozinho"} onClick={() => onPick("sozinho")} icon={<User className="h-5 w-5" />} title="Não, pago tudo sozinho" />
-      <Option selected={value === "casal"} onClick={() => onPick("casal")} icon={<Heart className="h-5 w-5" />} title="Sim, com meu parceiro ou parceira" desc="O +Couple junta as contas da casa num espaço só" />
-      <Option selected={value === "grupo"} onClick={() => onPick("grupo")} icon={<Users className="h-5 w-5" />} title="Sim, com amigos ou família" desc="O +Share divide a assinatura e mostra quem já pagou" />
+      <Option selected={value === "sozinho"} onClick={() => onPick("sozinho")} icon={<User className="h-5 w-5" />} title="No, I pay for everything myself" />
+      <Option selected={value === "casal"} onClick={() => onPick("casal")} icon={<Heart className="h-5 w-5" />} title="Yes, with my partner" desc="+Couple puts shared household bills in one place" />
+      <Option selected={value === "grupo"} onClick={() => onPick("grupo")} icon={<Users className="h-5 w-5" />} title="Yes, with friends or family" desc="+Share splits a subscription and shows who has paid" />
     </div>
   </>
 );
 
 const RemindStep = ({ value, onPick }: { value: number | null; onPick: (v: number) => void }) => (
   <>
-    <Q kicker="8 de 8" title="Quando quer ser avisado antes de uma cobrança?" sub="O aviso chega por e-mail. Você muda isso quando quiser." />
+    <Q kicker="8 of 8" title="When do you want to be alerted before a charge?" sub="Alerts arrive by email. You can change this anytime." />
     <div className="grid gap-3">
       {[[1, "1 dia antes", "Em cima da hora"], [3, "3 dias antes", "Dá tempo de cancelar"], [7, "7 dias antes", "Com folga"]].map(([d, t, s]) => (
         <Option key={d} selected={value === d} onClick={() => onPick(d as number)} icon={<span className="text-lg font-semibold tabular-nums">{d}</span>} title={t as string} desc={s as string} />
@@ -365,22 +365,22 @@ const Result = ({ a }: { a: OnboardingAnswers }) => {
     [a.subs],
   );
   const first = upcoming[0];
-  const fmt = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
+  const fmt = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { day: "2-digit", month: "short" });
 
   return (
     <>
-      <Q kicker="Seu painel" title={a.subs.length ? <>Isso é o que sai todo mês <em style={{ color: MINT }}>só de assinatura.</em></> : "Seu painel está pronto pra começar."} />
+      <Q kicker="Your dashboard" title={a.subs.length ? <>This is what leaves your account each month <em style={{ color: MINT }}>just for subscriptions.</em></> : "Your dashboard is ready to start."} />
       {a.subs.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-[1.1fr_1fr]">
           <div className="rounded-3xl p-6" style={{ background: DEEP }}>
-            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: "rgba(244,241,234,.6)" }}>Por mês</p>
+            <p className="text-xs uppercase tracking-[0.2em]" style={{ color: "rgba(244,241,234,.6)" }}>Per month</p>
             <p className="mt-1 text-6xl tabular-nums tracking-[-0.03em]" style={serif}>{brl(month)}</p>
             <p className="mt-3 text-sm" style={{ color: "rgba(244,241,234,.75)" }}>
-              São <b style={{ color: CORAL }}>{brl(month * 12)}</b> por ano em {a.subs.length} assinatura{a.subs.length > 1 ? "s" : ""}.
+              That's <b style={{ color: CORAL }}>{brl(month * 12)}</b> a year across {a.subs.length} subscription{a.subs.length > 1 ? "s" : ""}.
             </p>
             {first && a.remindDays && (
               <p className="mt-5 rounded-xl px-3 py-2 text-sm" style={{ background: "rgba(11,16,14,.35)" }}>
-                Próxima cobrança: <b>{first.name}</b> em {fmt(first.date)}. {a.remindDays === 1 ? "Você será avisado na véspera." : `Você será avisado ${a.remindDays} dias antes e de novo na véspera.`}
+                Next charge: <b>{first.name}</b> on {fmt(first.date)}. {a.remindDays === 1 ? "You'll be alerted the day before." : `You'll be alerted ${a.remindDays} days before and again the day before.`}
               </p>
             )}
           </div>
@@ -398,9 +398,9 @@ const Result = ({ a }: { a: OnboardingAnswers }) => {
       )}
       {a.subs.length > 0 && <div className="mt-6 max-w-2xl"><ResultReply a={a} /></div>}
       <ul className="mt-6 space-y-2 text-[15px]" style={{ color: "rgba(244,241,234,.8)" }}>
-        {a.sharing === "casal" && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: MINT }} />Depois de entrar, convide quem divide as contas com você pelo +Couple.</li>}
+        {a.sharing === "casal" && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: MINT }} />After you log in, invite the person you share bills with through +Couple.</li>}
         {a.sharing === "grupo" && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: MINT }} />Depois de entrar, divida as assinaturas pelo +Share.</li>}
-        <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: MINT }} />Grátis até {FREE_LIMIT} assinaturas, sem cartão de crédito.</li>
+        <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: MINT }} />Free for up to {FREE_LIMIT} subscriptions, no credit card needed.</li>
       </ul>
     </>
   );
@@ -420,7 +420,7 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!strong) return toast.error("A senha ainda está fraca");
-    if (pass !== confirm) return toast.error("As senhas não são iguais");
+    if (pass !== confirm) return toast.error("Passwords don't match");
     const data = new FormData(e.currentTarget);
     const email = (data.get("email") as string).trim();
     // guarda as respostas; o painel importa assim que a conta entrar (mesmo depois de confirmar o e-mail)
@@ -438,14 +438,14 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
     return (
       <div className="mx-auto w-full max-w-[420px]">
         <span className="grid h-14 w-14 place-items-center rounded-2xl" style={{ background: MINT, color: INK }}><MailCheck className="h-7 w-7" /></span>
-        <Q kicker="Falta um passo" title="Confirme seu e-mail" sub={`Mandamos um link pra ${sentTo}. Abra o e-mail e toque em confirmar. Depois é só entrar, e o seu painel já vai estar montado.`} />
-        <p className="text-sm" style={{ color: "rgba(244,241,234,.6)" }}>Não chegou? Olhe a caixa de spam ou promoções.</p>
+        <Q kicker="One more step" title="Confirm your email" sub={`We sent a link to ${sentTo}. Open the email and tap confirm. Then just log in, and your dashboard will already be set up.`} />
+        <p className="text-sm" style={{ color: "rgba(244,241,234,.6)" }}>Didn't get it? Check your spam or promotions folder.</p>
         <div className="mt-6 flex flex-col gap-3">
           <Link to={fromInvite ? `/auth?redirect=${encodeURIComponent(redirect)}` : "/auth"} className="inline-flex items-center justify-center rounded-full px-6 py-3.5 font-semibold" style={{ background: MINT, color: INK }}>Já confirmei, entrar</Link>
           <button type="button" disabled={resent === "sending" || resent === "sent"}
             onClick={async () => { setResent("sending"); setResent((await resendConfirmation(sentTo, redirect)) ? "fail" : "sent"); }}
             className="rounded-full border px-6 py-3.5 text-sm disabled:opacity-60" style={{ borderColor: "rgba(244,241,234,.2)" }}>
-            {resent === "sent" ? "Link enviado de novo" : resent === "sending" ? "Enviando..." : resent === "fail" ? "Não deu pra enviar. Tentar de novo" : "Reenviar o link"}
+            {resent === "sent" ? "Link sent again" : resent === "sending" ? "Sending..." : resent === "fail" ? "Couldn't send. Try again" : "Resend the link"}
           </button>
         </div>
       </div>
@@ -454,25 +454,25 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
 
   return (
     <div className="mx-auto w-full max-w-[420px]">
-      <Q kicker={fromInvite ? "Convite" : "Último passo"} title="Crie sua conta" sub={fromInvite ? "Crie a conta pra aceitar o convite." : "Pra salvar o seu painel. Grátis, sem cartão de crédito."} />
+      <Q kicker={fromInvite ? "Invite" : "Last step"} title="Create your account" sub={fromInvite ? "Create an account to accept the invite." : "To save your dashboard. Free, no credit card needed."} />
       <form onSubmit={onSubmit} className="space-y-5">
-        <Field label="Nome" htmlFor="name"><TextInput id="name" name="name" autoComplete="name" placeholder="Como você se chama" required autoFocus /></Field>
+        <Field label="Name" htmlFor="name"><TextInput id="name" name="name" autoComplete="name" placeholder="Your name" required autoFocus /></Field>
         <Field label="E-mail" htmlFor="email"><TextInput id="email" name="email" type="email" autoComplete="email" placeholder="voce@email.com" required /></Field>
         <Field label="Senha" htmlFor="password" hint={pass && <StrengthHint value={pass} />}>
-          <PasswordInput id="password" autoComplete="new-password" placeholder="Mínimo 8 caracteres" required minLength={8} value={pass} onChange={(e) => setPass(e.target.value)} />
+          <PasswordInput id="password" autoComplete="new-password" placeholder="At least 8 characters" required minLength={8} value={pass} onChange={(e) => setPass(e.target.value)} />
         </Field>
-        <Field label="Repita a senha" htmlFor="confirm" hint={confirm && pass !== confirm && <p className="text-xs text-[#FF5B3A]">As senhas não são iguais</p>}>
+        <Field label="Repeat password" htmlFor="confirm" hint={confirm && pass !== confirm && <p className="text-xs text-[#FF5B3A]">Passwords don't match</p>}>
           <PasswordInput id="confirm" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </Field>
         <PrimaryButton type="submit" disabled={loading || !strong || pass !== confirm} className="mt-7!">
-          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Criando conta</> : "Criar conta grátis"}
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating account</> : "Create free account"}
         </PrimaryButton>
       </form>
       <p className="mt-6 text-sm" style={{ color: "rgba(244,241,234,.6)" }}>
-        Já tem conta? <Link to={fromInvite ? `/auth?redirect=${encodeURIComponent(redirect)}` : "/auth"} className="font-medium hover:underline" style={{ color: MINT }}>Entrar</Link>
+        Already have an account? <Link to={fromInvite ? `/auth?redirect=${encodeURIComponent(redirect)}` : "/auth"} className="font-medium hover:underline" style={{ color: MINT }}>Log in</Link>
       </p>
       <p className="mt-8 text-xs" style={{ color: "rgba(244,241,234,.4)" }}>
-        Ao criar a conta, você concorda com os <Link to="/terms" className="underline underline-offset-2">Termos de Serviço</Link> e a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>.
+        By creating an account, you agree to the <Link to="/terms" className="underline underline-offset-2">Terms of Service</Link> and <Link to="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
       </p>
     </div>
   );
@@ -491,7 +491,7 @@ const digitalTotal = (subs: PickedSub[]) => subs.filter((s) => !NON_DIGITAL.has(
 const year = (v: number) => brl(v * 12);
 
 const FocusReply = ({ a }: { a: OnboardingAnswers }) => {
-  if (!a.focus) return <Coach id="focus-0" text="Escolha uma opção. Eu te conto o que costuma acontecer com quem está no mesmo lugar." />;
+  if (!a.focus) return <Coach id="focus-0" text="Pick an option. I'll tell you what usually happens to people in the same spot." />;
   const map: Record<Focus, { text: ReactNode; viz?: ReactNode; source?: string }> = {
     assinaturas: {
       text: <>Boa, é onde mais dinheiro escapa sem ninguém perceber. <b>{UNUSED_PCT}% dos brasileiros</b> pagam por pelo menos uma assinatura que nem usam.</>,
@@ -515,9 +515,9 @@ const SubsReply = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean })
   const you = digitalTotal(subs);
   const hasGym = subs.some((s) => NON_DIGITAL.has(s.name));
   if (limitHit) {
-    return <Coach autoScroll={false} id="limit" text={<>O plano grátis guarda até <b>{FREE_LIMIT} assinaturas</b>. Tire uma pra trocar, ou cadastre as outras depois no Premium.</>} />;
+    return <Coach autoScroll={false} id="limit" text={<>The free plan holds up to <b>{FREE_LIMIT} subscriptions</b>. Remove one to swap it, or add the rest later with Premium.</>} />;
   }
-  if (!subs.length) return <Coach id="subs-0" text="Vai marcando o que você paga. Eu vou somando aqui e comparando com a média do brasileiro." />;
+  if (!subs.length) return <Coach id="subs-0" text="Keep picking what you pay for. I'll add it up here as you go." />;
   const diff = you - AVG_MONTH;
   const text = you === 0
     ? <>Academia não entra na comparação, porque a média que eu uso é só de assinaturas digitais. Marque também as de streaming, música, nuvem...</>
@@ -564,7 +564,7 @@ const PaymentReply = ({ a }: { a: OnboardingAnswers }) => {
 };
 
 const RemindReply = ({ a }: { a: OnboardingAnswers }) => {
-  if (!a.remindDays) return <Coach id="rem-0" text="Pensa assim: quanto tempo você precisa pra decidir se cancela antes de renovar?" />;
+  if (!a.remindDays) return <Coach id="rem-0" text="Think about it this way: how much time do you need to decide whether to cancel before it renews?" />;
   const t: Record<number, ReactNode> = {
     1: <>Em cima da hora. Dá pra se preparar pro débito, mas às vezes não dá tempo de cancelar uma renovação. Você muda isso quando quiser.</>,
     3: <>Três dias é tempo de cancelar antes de renovar, se quiser. E na véspera chega mais um lembrete.</>,
@@ -591,7 +591,7 @@ const ResultReply = ({ a }: { a: OnboardingAnswers }) => {
 
 const IncomeStep = ({ value, onPick }: { value: Income | null; onPick: (v: Income) => void }) => (
   <>
-    <Q kicker="5 de 8" title="Quanto entra por mês, mais ou menos?" sub="Renda líquida, já com descontos. Serve só pra montar o seu painel. Se preferir, pode não dizer." />
+    <Q kicker="5 of 8" title="About how much comes in each month?" sub="Take-home pay, after deductions. It only helps set up your dashboard. You can skip this if you prefer." />
     <div className="grid grid-cols-2 gap-2 sm:gap-3">
       {INCOME.map((x) => (
         <Option key={x.id} selected={value === x.id} onClick={() => onPick(x.id)} icon={<Banknote className="h-5 w-5" />} title={x.label} compact />
@@ -602,12 +602,12 @@ const IncomeStep = ({ value, onPick }: { value: Income | null; onPick: (v: Incom
 
 const InvestStep = ({ value, onPick }: { value: Invest | null; onPick: (v: Invest) => void }) => (
   <>
-    <Q kicker="6 de 8" title="Você costuma guardar ou investir dinheiro?" />
+    <Q kicker="6 of 8" title="Do you usually save or invest money?" />
     <div className="grid gap-3">
-      <Option selected={value === "regular"} onClick={() => onPick("regular")} icon={<Landmark className="h-5 w-5" />} title="Sim, todo mês" />
+      <Option selected={value === "regular"} onClick={() => onPick("regular")} icon={<Landmark className="h-5 w-5" />} title="Yes, every month" />
       <Option selected={value === "asvezes"} onClick={() => onPick("asvezes")} icon={<Repeat className="h-5 w-5" />} title="Às vezes, quando sobra" />
-      <Option selected={value === "quero"} onClick={() => onPick("quero")} icon={<ArrowRight className="h-5 w-5" />} title="Ainda não, mas quero começar" />
-      <Option selected={value === "nao"} onClick={() => onPick("nao")} icon={<Minus className="h-5 w-5" />} title="Não, hoje não dá" />
+      <Option selected={value === "quero"} onClick={() => onPick("quero")} icon={<ArrowRight className="h-5 w-5" />} title="Not yet, but I want to start" />
+      <Option selected={value === "nao"} onClick={() => onPick("nao")} icon={<Minus className="h-5 w-5" />} title="No, not right now" />
     </div>
   </>
 );
@@ -616,22 +616,22 @@ const IncomeMoment = ({ a }: { a: OnboardingAnswers }) => {
   const mid = incomeMid(a.income);
   const subs = a.subs.reduce((t, s) => t + s.value, 0);
   if (!mid) {
-    return <Moment kicker="Tudo bem" title="A renda é opcional.">
-      <p>Sem ela, o painel mostra quanto sai. Quando quiser comparar com quanto entra, é só preencher no Planejador.</p>
+    return <Moment kicker="That's fine" title="Income is optional.">
+      <p>Without it, the dashboard shows what goes out. When you want to compare it with what comes in, just fill it in on the Planner.</p>
     </Moment>;
   }
   const pct = subs ? Math.round((subs / mid) * 100) : 0;
   const ofWants = subs ? Math.round((subs / (mid * 0.5)) * 100) : 0;
   return (
-    <Moment kicker="Seu orçamento" title={subs
-      ? <>Suas assinaturas levam <span style={{ color: pct >= 10 ? CORAL : MINT }}>{pct}%</span> do que entra por mês.</>
-      : <>Com essa renda, seu mês fica assim.</>}>
+    <Moment kicker="Your budget" title={subs
+      ? <>Your subscriptions take <span style={{ color: pct >= 10 ? CORAL : MINT }}>{pct}%</span> of what comes in each month.</>
+      : <>With that income, your month looks like this.</>}>
       <p>
         Pela regra 50/30/20, que o painel usa como ponto de partida, metade vai pro essencial, 30% pros desejos e 20% pra guardar.
         {subs > 0 && <> No painel, as assinaturas contam como gasto fixo, junto com o essencial, e já ocupam <b style={{ color: PAPER }}>{ofWants}%</b> dessa parte.</>}
       </p>
       <BudgetBars income={mid} subs={subs} />
-      <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Conta feita com o meio da faixa que você escolheu. No painel você coloca o valor exato.</p>
+      <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Calculated from the middle of the range you picked. In the dashboard you can enter the exact amount.</p>
     </Moment>
   );
 };
@@ -640,31 +640,31 @@ const InvestMoment = ({ a }: { a: OnboardingAnswers }) => {
   const mid = incomeMid(a.income);
   const cheapest = [...a.subs].sort((x, y) => x.value - y.value)[0];
   if (a.invest === "regular") {
-    return <Moment kicker="Guardar" title="Você já guarda todo mês.">
-      <p>O Planejador do painel já começa com a divisão 50/30/20 e mostra quanto dos seus gastos fixos cabe na parte do essencial.</p>
-      {mid && <p>Na regra 50/30/20, a parte de guardar com a sua renda seria por volta de <b style={{ color: MINT }}>{brl(mid * 0.2)}</b> por mês.</p>}
+    return <Moment kicker="Saving" title="You already save every month.">
+      <p>The dashboard Planner starts with a 50/30/20 split and shows how much of your fixed costs fits in the needs bucket.</p>
+      {mid && <p>With the 50/30/20 rule, the saving share of your income would be about <b style={{ color: MINT }}>{brl(mid * 0.2)}</b> a month.</p>}
     </Moment>;
   }
   if (a.invest === "asvezes") {
-    return <Moment kicker="Guardar" title="Seu Planejador já começa com a parte de guardar separada.">
+    return <Moment kicker="Saving" title="Your Planner already sets aside a saving share.">
       {mid ? <>
-        <p>Com a sua renda, os 20% de guardar seriam uns <b style={{ color: MINT }}>{brl(mid * 0.2)}</b> por mês. Mantendo isso, em um ano:</p>
+        <p>With your income, the 20% for saving would be about <b style={{ color: MINT }}>{brl(mid * 0.2)}</b> a month. Keeping that up, in a year:</p>
         <SavingsGrow monthly={mid * 0.2} />
         <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Só o valor guardado, sem contar rendimento. Não é recomendação de investimento.</p>
-      </> : <p>Quando quiser, coloque a sua renda no Planejador e ele separa 20% pra guardar.</p>}
+      </> : <p>Whenever you want, enter your income in the Planner and it will set aside 20% for saving.</p>}
     </Moment>;
   }
   if (a.invest === "nao") {
     return <Moment kicker="Sem pressa" title="Primeiro, saber pra onde vai o dinheiro.">
-      <p>Organizar as contas vem antes. O painel mostra tudo o que sai no mês, e o Planejador mostra quanto disso é gasto fixo.</p>
+      <p>Getting your bills in order comes first. The dashboard shows everything that goes out each month, and the Planner shows how much of it is fixed.</p>
     </Moment>;
   }
   // quero começar
   const base = cheapest?.value ?? 30;
   return (
-    <Moment kicker="Dá pra começar pequeno" title={cheapest
-      ? <>Se você guardar o valor da <span style={{ color: MINT }}>{cheapest.name}</span> todo mês, em um ano são {brl(base * 12)}.</>
-      : <>Guardando {brl(base)} por mês, em um ano são {brl(base * 12)}.</>}>
+    <Moment kicker="You can start small" title={cheapest
+      ? <>If you save what <span style={{ color: MINT }}>{cheapest.name}</span> costs every month, that's {brl(base * 12)} in a year.</>
+      : <>Saving {brl(base)} a month, that's {brl(base * 12)} in a year.</>}>
       <SavingsGrow monthly={base} />
       <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Só o valor guardado, sem contar rendimento. Não é recomendação de investimento.</p>
     </Moment>
@@ -682,21 +682,21 @@ const SharingMoment = ({ a }: { a: OnboardingAnswers }) => {
   );
   const people = a.sharing === "grupo" ? 4 : 2;
   const title = a.sharing === "sozinho"
-    ? <>Hoje você paga tudo sozinho. <span style={{ color: MINT }}>Mas não precisa ser assim.</span></>
+    ? <>Right now you pay for everything yourself. <span style={{ color: MINT }}>It doesn't have to stay that way.</span></>
     : a.sharing === "casal"
       ? <>Pra quem divide a casa, tem o <span style={{ color: MINT }}>+Couple</span>.</>
-      : <>Pra dividir com amigos e família, tem o <span style={{ color: MINT }}>+Share</span>.</>;
+      : <>To split with friends and family, there's <span style={{ color: MINT }}>+Share</span>.</>;
   return (
     <Moment kicker="Dividir" title={title}>
       <div className="flex flex-col gap-3 sm:flex-row">
-        {card(a.sharing === "casal", <Heart className="h-4 w-4" />, "+Couple", "Um espaço só com as contas da casa. Cada um vê o que pagou e o que falta.")}
+        {card(a.sharing === "casal", <Heart className="h-4 w-4" />, "+Couple", "One shared space for household bills. Each person sees what they paid and what is still owed.")}
         {card(a.sharing === "grupo", <Users className="h-4 w-4" />, "+Share", "Divide uma assinatura e mostra quem já mandou o Pix da parte dele.")}
       </div>
       {top && (
         <>
-          <p>Exemplo com a sua <b style={{ color: PAPER }}>{top.name}</b>: dividindo o que você paga hoje em {people}, sua parte cai pra <b style={{ color: MINT }}>{brl(top.value / people)}</b>.</p>
+          <p>Example with your <b style={{ color: PAPER }}>{top.name}</b>: split between {people}, your share drops to <b style={{ color: MINT }}>{brl(top.value / people)}</b>.</p>
           <SplitBars price={top.value} people={people} />
-          <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>O plano família costuma custar mais que o individual e cada serviço tem as próprias regras de quem pode dividir.</p>
+          <p className="text-xs" style={{ color: "rgba(244,241,234,.45)" }}>Family plans usually cost more than individual ones, and each service has its own rules about who can share.</p>
         </>
       )}
     </Moment>

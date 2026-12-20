@@ -19,7 +19,9 @@ i18n
       ar: { translation: ar },
       ja: { translation: ja },
     },
-    fallbackLng: 'pt-BR',
+    fallbackLng: 'en',
+    supportedLngs: ['en', 'pt-BR', 'es', 'ar', 'ja'],
+    nonExplicitSupportedLngs: true,
     interpolation: {
       escapeValue: false,
     },

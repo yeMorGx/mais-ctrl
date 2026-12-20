@@ -146,7 +146,7 @@ export const DebtoList = () => {
       queryClient.invalidateQueries({ queryKey: ["debts"] });
       setShowAddDialog(false);
       setFormData(initialFormData);
-      toast({ title: "Dívida adicionada!", description: "A dívida foi registrada com sucesso." });
+      toast({ title: "Debt added!", description: "The debt was saved successfully." });
     },
     onError: () => {
       toast({ title: "Erro ao adicionar", description: "Tente novamente.", variant: "destructive" });
@@ -163,7 +163,7 @@ export const DebtoList = () => {
       queryClient.invalidateQueries({ queryKey: ["debts"] });
       setShowEditDialog(false);
       setSelectedDebt(null);
-      toast({ title: "Dívida atualizada!", description: "As alterações foram salvas." });
+      toast({ title: "Debt updated!", description: "Your changes were saved." });
     },
     onError: () => {
       toast({ title: "Erro ao atualizar", description: "Tente novamente.", variant: "destructive" });
@@ -180,7 +180,7 @@ export const DebtoList = () => {
       queryClient.invalidateQueries({ queryKey: ["debts"] });
       setShowDeleteDialog(false);
       setSelectedDebt(null);
-      toast({ title: "Dívida removida!", description: "A dívida foi excluída." });
+      toast({ title: "Debt removed!", description: "The debt was deleted." });
     },
     onError: () => {
       toast({ title: "Erro ao remover", description: "Tente novamente.", variant: "destructive" });
@@ -218,12 +218,12 @@ export const DebtoList = () => {
       queryClient.invalidateQueries({ queryKey: ["debts"] });
       if (debt.is_installment && debt.current_installment && debt.total_installments) {
         if (debt.current_installment < debt.total_installments) {
-          toast({ title: "Parcela paga!", description: `Avançou para ${debt.current_installment + 1}/${debt.total_installments}` });
+          toast({ title: "Installment paid!", description: `Moved to ${debt.current_installment + 1}/${debt.total_installments}` });
         } else {
-          toast({ title: "Dívida quitada!", description: "Todas as parcelas foram pagas." });
+          toast({ title: "Debt paid off!", description: "All installments are paid." });
         }
       } else {
-        toast({ title: "Dívida quitada!", description: "A dívida foi marcada como paga." });
+        toast({ title: "Debt paid off!", description: "The debt was marked as paid." });
       }
     },
   });
@@ -231,7 +231,7 @@ export const DebtoList = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.person_name || !formData.debt_name || !formData.total_value || !formData.payment_date) {
-      toast({ title: "Preencha todos os campos obrigatórios", variant: "destructive" });
+      toast({ title: "Fill in all required fields", variant: "destructive" });
       return;
     }
     addDebtMutation.mutate(formData);
@@ -332,12 +332,12 @@ export const DebtoList = () => {
       {/* Header with Add Button */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold">Suas Dívidas</h2>
-          <p className="text-sm text-muted-foreground">Gerencie o que você deve e o que te devem</p>
+          <h2 className="text-xl font-semibold">Your debts</h2>
+          <p className="text-sm text-muted-foreground">Manage what you owe and what is owed to you</p>
         </div>
         <Button onClick={() => setShowAddDialog(true)} className="bg-gradient-primary">
           <Plus className="h-4 w-4 mr-2" />
-          Nova Dívida
+          New debt
         </Button>
       </div>
 
@@ -355,17 +355,17 @@ export const DebtoList = () => {
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <DollarSign className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium mb-2">Nenhuma dívida encontrada</h3>
+                <h3 className="text-lg font-medium mb-2">No debts found</h3>
                 <p className="text-muted-foreground mb-4">
-                  {activeTab === "i_owe" ? "Você não deve nada no momento!" :
-                   activeTab === "they_owe" ? "Ninguém te deve no momento!" :
-                   activeTab === "paid" ? "Nenhuma dívida paga ainda." :
-                   "Comece adicionando uma dívida."}
+                  {activeTab === "i_owe" ? "You don't owe anything right now!" :
+                   activeTab === "they_owe" ? "Nobody owes you right now!" :
+                   activeTab === "paid" ? "No debts paid yet." :
+                   "Start by adding a debt."}
                 </p>
                 {activeTab !== "paid" && (
                   <Button onClick={() => setShowAddDialog(true)} variant="outline">
                     <Plus className="h-4 w-4 mr-2" />
-                    Adicionar Dívida
+                    Add debt
                   </Button>
                 )}
               </CardContent>
@@ -489,10 +489,10 @@ export const DebtoList = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <DollarSign className="h-5 w-5" />
-              Nova Dívida
+              New debt
             </DialogTitle>
             <DialogDescription>
-              Registre uma nova dívida para acompanhar
+              Record a new debt to track
             </DialogDescription>
           </DialogHeader>
 
@@ -522,7 +522,7 @@ export const DebtoList = () => {
             {/* Person Name */}
             <div className="space-y-2">
               <Label htmlFor="person_name">
-                {formData.type === "i_owe" ? "Para quem você deve?" : "Quem te deve?"}
+                {formData.type === "i_owe" ? "Who do you owe?" : "Who owes you?"}
               </Label>
               <Input
                 id="person_name"
@@ -534,10 +534,10 @@ export const DebtoList = () => {
 
             {/* Debt Name */}
             <div className="space-y-2">
-              <Label htmlFor="debt_name">Nome da dívida</Label>
+              <Label htmlFor="debt_name">Debt name</Label>
               <Input
                 id="debt_name"
-                placeholder="Ex: Empréstimo, Almoço, etc."
+                placeholder="E.g. Loan, Lunch, etc."
                 value={formData.debt_name}
                 onChange={(e) => setFormData({ ...formData, debt_name: e.target.value })}
               />
@@ -559,7 +559,7 @@ export const DebtoList = () => {
             {/* Installment Toggle */}
             <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/60">
               <div>
-                <p className="font-medium">Dívida parcelada?</p>
+                <p className="font-medium">Paid in installments?</p>
                 <p className="text-sm text-muted-foreground">Dividida em parcelas mensais</p>
               </div>
               <Switch
@@ -571,7 +571,7 @@ export const DebtoList = () => {
             {/* Total Installments */}
             {formData.is_installment && (
               <div className="space-y-2">
-                <Label htmlFor="total_installments">Número de parcelas</Label>
+                <Label htmlFor="total_installments">Number of installments</Label>
                 <Input
                   id="total_installments"
                   type="number"
@@ -591,7 +591,7 @@ export const DebtoList = () => {
             {/* Dates */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="debt_date">Data da dívida</Label>
+                <Label htmlFor="debt_date">Debt date</Label>
                 <DateInput
                   id="debt_date"
                   value={formData.debt_date}
@@ -610,10 +610,10 @@ export const DebtoList = () => {
 
             {/* Description */}
             <div className="space-y-2">
-              <Label htmlFor="description">Descrição (opcional)</Label>
+              <Label htmlFor="description">Description (optional)</Label>
               <Textarea
                 id="description"
-                placeholder="Detalhes sobre a dívida..."
+                placeholder="Details about the debt..."
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
@@ -649,7 +649,7 @@ export const DebtoList = () => {
                     Salvando...
                   </>
                 ) : (
-                  "Adicionar Dívida"
+                  "Add debt"
                 )}
               </Button>
             </DialogFooter>
@@ -663,7 +663,7 @@ export const DebtoList = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Pencil className="h-5 w-5" />
-              Editar Dívida
+              Edit debt
             </DialogTitle>
           </DialogHeader>
 
@@ -696,7 +696,7 @@ export const DebtoList = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Nome da dívida</Label>
+                <Label>Debt name</Label>
                 <Input
                   value={selectedDebt.debt_name}
                   onChange={(e) => setSelectedDebt({ ...selectedDebt, debt_name: e.target.value })}
@@ -715,7 +715,7 @@ export const DebtoList = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Data da dívida</Label>
+                  <Label>Debt date</Label>
                   <DateInput
                     value={selectedDebt.debt_date}
                     onChange={(e) => setSelectedDebt({ ...selectedDebt, debt_date: e.target.value })}
@@ -731,7 +731,7 @@ export const DebtoList = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Descrição</Label>
+                <Label>Description</Label>
                 <Textarea
                   value={selectedDebt.description || ""}
                   onChange={(e) => setSelectedDebt({ ...selectedDebt, description: e.target.value })}
@@ -781,7 +781,7 @@ export const DebtoList = () => {
                   Salvando...
                 </>
               ) : (
-                "Salvar Alterações"
+                "Save changes"
               )}
             </Button>
           </DialogFooter>
@@ -792,9 +792,9 @@ export const DebtoList = () => {
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir dívida?</AlertDialogTitle>
+            <AlertDialogTitle>Delete debt?</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir "{selectedDebt?.debt_name}"? Esta ação não pode ser desfeita.
+              Are you sure you want to delete "{selectedDebt?.debt_name}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

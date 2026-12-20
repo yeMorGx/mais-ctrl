@@ -61,7 +61,7 @@ interface Loan {
 }
 
 const TYPE_META: Record<LoanType, { label: string; icon: React.ElementType }> = {
-  personal: { label: "Empréstimo pessoal", icon: Wallet },
+  personal: { label: "Personal loan", icon: Wallet },
   bank: { label: "Banco / financeira", icon: Landmark },
   consigned: { label: "Consignado", icon: Banknote },
   friend: { label: "Amigo / familiar", icon: Users },
@@ -157,8 +157,8 @@ export function LoansControl() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      if (!user?.id) throw new Error("Sessão expirada");
-      if (!form.name.trim()) throw new Error("Informe o nome do empréstimo");
+      if (!user?.id) throw new Error("Session expired");
+      if (!form.name.trim()) throw new Error("Enter the loan name");
       const totalInstallments = Math.max(1, Number(form.total_installments) || 1);
       const installment = Number(form.installment_value) || 0;
       const payload = {
@@ -188,7 +188,7 @@ export function LoansControl() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["loans", user?.id] });
       setDialogOpen(false);
-      toast({ title: editing ? "Empréstimo atualizado" : "Empréstimo adicionado" });
+      toast({ title: editing ? "Loan updated" : "Loan added" });
     },
     onError: (e: any) => toast({ title: "Erro", description: e.message, variant: "destructive" }),
   });
@@ -223,7 +223,7 @@ export function LoansControl() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["loans", user?.id] });
       setDeleteId(null);
-      toast({ title: "Empréstimo removido" });
+      toast({ title: "Loan removed" });
     },
     onError: (e: any) => toast({ title: "Erro", description: e.message, variant: "destructive" }),
   });
@@ -232,16 +232,16 @@ export function LoansControl() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Empréstimos</h1>
-          <p className="text-sm text-muted-foreground">Controle valores, juros e parcelas de cada empréstimo.</p>
+          <h1 className="text-3xl font-bold">Loans</h1>
+          <p className="text-sm text-muted-foreground">Track amounts, interest and installments for each loan.</p>
         </div>
         <Button onClick={openNew} className="gap-2">
-          <Plus className="h-4 w-4" /> Novo empréstimo
+          <Plus className="h-4 w-4" /> New loan
         </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryCard icon={Wallet} label="Parcelas por mês" value={brl(totals.monthly)} hint={`${totals.activeCount} ativo(s)`} />
+        <SummaryCard icon={Wallet} label="Installments per month" value={brl(totals.monthly)} hint={`${totals.activeCount} active`} />
         <SummaryCard icon={HandCoins} label="Total emprestado" value={brl(totals.borrowed)} />
         <SummaryCard icon={Banknote} label="Total a pagar" value={brl(totals.totalToPay)} />
         <SummaryCard icon={Percent} label="Saldo devedor" value={brl(totals.remaining)} />
@@ -255,8 +255,8 @@ export function LoansControl() {
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <HandCoins className="h-10 w-10 text-muted-foreground" />
-            <p className="font-medium">Nenhum empréstimo cadastrado</p>
-            <p className="text-sm text-muted-foreground">Adicione seus empréstimos para acompanhar parcelas e juros.</p>
+            <p className="font-medium">No loans added</p>
+            <p className="text-sm text-muted-foreground">Add your loans to track installments and interest.</p>
             <Button onClick={openNew} className="gap-2">
               <Plus className="h-4 w-4" /> Adicionar agora
             </Button>
@@ -309,7 +309,7 @@ export function LoansControl() {
                   </div>
 
                   <p className="text-xs text-muted-foreground">
-                    Início em {format(parseISO(loan.start_date), "MMM d, yyyy", { locale: enUS })}
+                    Start {format(parseISO(loan.start_date), "MMM d, yyyy", { locale: enUS })}
                   </p>
                   {loan.notes && <p className="text-sm text-muted-foreground">{loan.notes}</p>}
 
@@ -339,14 +339,14 @@ export function LoansControl() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editing ? "Editar empréstimo" : "Novo empréstimo"}</DialogTitle>
+            <DialogTitle>{editing ? "Edit loan" : "New loan"}</DialogTitle>
             <DialogDescription>Preencha os dados para acompanhar as parcelas e o saldo devedor.</DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
               <Label htmlFor="loan-name">Nome</Label>
-              <Input id="loan-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex.: Empréstimo reforma" />
+              <Input id="loan-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="E.g. Renovation loan" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
@@ -393,11 +393,11 @@ export function LoansControl() {
                 <Input id="loan-due-day" type="number" min="1" max="28" value={form.due_day} onChange={(e) => setForm({ ...form, due_day: e.target.value })} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="loan-start">Início</Label>
+                <Label htmlFor="loan-start">Start</Label>
                 <DateInput id="loan-start" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
               </div>
               <div className="grid gap-2 sm:col-span-2">
-                <Label>Situação</Label>
+                <Label>Status</Label>
                 <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v as LoanStatus })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -409,7 +409,7 @@ export function LoansControl() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="loan-notes">Observações</Label>
+              <Label htmlFor="loan-notes">Notes</Label>
               <Textarea id="loan-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} />
             </div>
           </div>
@@ -427,8 +427,8 @@ export function LoansControl() {
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir empréstimo?</AlertDialogTitle>
-            <AlertDialogDescription>Essa ação também remove os pagamentos registrados e não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogTitle>Delete loan?</AlertDialogTitle>
+            <AlertDialogDescription>This also deletes the recorded payments and cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

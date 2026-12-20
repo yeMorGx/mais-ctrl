@@ -131,14 +131,14 @@ export const SettingsTab = () => {
       }
 
       toast({
-        title: "Preferências salvas",
-        description: "Suas preferências de notificação foram atualizadas.",
+        title: "Preferences saved",
+        description: "Your notification preferences were updated.",
       });
     } catch (error) {
       console.error("Error saving preferences:", error);
       toast({
         title: "Erro ao salvar",
-        description: "Não foi possível salvar suas preferências.",
+        description: "Couldn't save your preferences.",
         variant: "destructive",
       });
     } finally {
@@ -152,8 +152,8 @@ export const SettingsTab = () => {
     // Validate phone number if SMS or WhatsApp is enabled
     if ((notifPrefs.sms_enabled || notifPrefs.whatsapp_enabled) && !notifPrefs.phone_number) {
       toast({
-        title: "Número necessário",
-        description: "Informe seu número de telefone para testar SMS/WhatsApp.",
+        title: "Phone number needed",
+        description: "Enter your phone number to test SMS/WhatsApp.",
         variant: "destructive",
       });
       return;
@@ -193,19 +193,19 @@ export const SettingsTab = () => {
       if (successCount === totalCount && totalCount > 0) {
         toast({
           title: "Teste enviado!",
-          description: `Todas as ${totalCount} notificações foram enviadas com sucesso.`,
+          description: `All ${totalCount} notifications were sent successfully.`,
         });
         setNotifPrefs(prev => ({ ...prev, phone_verified: true }));
       } else if (successCount > 0) {
         toast({
           title: "Teste parcial",
-          description: `${successCount} de ${totalCount} notificações enviadas.`,
+          description: `${successCount} of ${totalCount} notifications sent.`,
           variant: "destructive",
         });
       } else {
         toast({
           title: "Falha no teste",
-          description: "Nenhuma notificação foi enviada. Verifique as configurações.",
+          description: "No notifications were sent. Check your settings.",
           variant: "destructive",
         });
       }
@@ -213,7 +213,7 @@ export const SettingsTab = () => {
       console.error("Error sending test notification:", error);
       toast({
         title: "Erro no teste",
-        description: error.message || "Não foi possível enviar as notificações de teste.",
+        description: error.message || "Couldn't send the test notifications.",
         variant: "destructive",
       });
     } finally {
@@ -241,7 +241,7 @@ export const SettingsTab = () => {
   };
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return "Não informado";
+    if (!dateString) return "Not provided";
     return new Date(dateString).toLocaleDateString('en-US', {
       day: '2-digit',
       month: '2-digit',
@@ -273,7 +273,7 @@ export const SettingsTab = () => {
     setIsExporting(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Usuário não autenticado");
+      if (!user) throw new Error("User not signed in");
 
       // Fetch all user data
       const [profileRes, subscriptionsRes, sharedSubsRes, partnersRes] = await Promise.all([
@@ -293,16 +293,16 @@ export const SettingsTab = () => {
 ║                    MEUS DADOS - EXPORTAÇÃO                   ║
 ╚════════════════════════════════════════════════════════════╝
 
-📅 Data da Exportação: ${formatDate(new Date().toISOString())}
+📅 Export date: ${formatDate(new Date().toISOString())}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 👤 PERFIL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Nome: ${profile?.full_name || "Não informado"}
-   E-mail: ${profile?.email || "Não informado"}
+   Name: ${profile?.full_name || "Not provided"}
+   Email: ${profile?.email || "Not provided"}
    Conta criada em: ${formatDate(profile?.created_at)}
-   Última atualização: ${formatDate(profile?.updated_at)}
+   Last updated: ${formatDate(profile?.updated_at)}
 
 `;
 
@@ -316,9 +316,9 @@ export const SettingsTab = () => {
           content += `
    ${index + 1}. ${sub.name}
       ├─ Valor: ${formatCurrency(sub.value)}
-      ├─ Frequência: ${translateFrequency(sub.frequency)}
-      ├─ Método de pagamento: ${sub.payment_method}
-      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('en-US')}
+      ├─ Frequency: ${translateFrequency(sub.frequency)}
+      ├─ Payment method: ${sub.payment_method}
+      ├─ Renewal date: ${toLocalDate(sub.renewal_date).toLocaleDateString('en-US')}
       └─ Status: ${sub.is_active ? '✅ Ativa' : '❌ Inativa'}
 `;
         });
@@ -340,9 +340,9 @@ export const SettingsTab = () => {
           content += `
    ${index + 1}. ${sub.name}
       ├─ Valor total: ${formatCurrency(sub.total_value)}
-      ├─ Frequência: ${translateFrequency(sub.frequency)}
-      ├─ Método de pagamento: ${sub.payment_method}
-      ├─ Data de renovação: ${toLocalDate(sub.renewal_date).toLocaleDateString('en-US')}
+      ├─ Frequency: ${translateFrequency(sub.frequency)}
+      ├─ Payment method: ${sub.payment_method}
+      ├─ Renewal date: ${toLocalDate(sub.renewal_date).toLocaleDateString('en-US')}
       └─ Status: ${sub.is_active ? '✅ Ativa' : '❌ Inativa'}
 `;
         });
@@ -369,7 +369,7 @@ export const SettingsTab = () => {
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Este arquivo foi gerado automaticamente.
-Em caso de dúvidas, entre em contato com nosso suporte.
+If you have questions, contact our support team.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
@@ -393,7 +393,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
       console.error("Error exporting data:", error);
       toast({
         title: "Erro ao exportar",
-        description: "Não foi possível exportar seus dados.",
+        description: "Couldn't export your data.",
         variant: "destructive",
       });
     } finally {
@@ -407,7 +407,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
     setIsDeleting(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Usuário não autenticado");
+      if (!user) throw new Error("User not signed in");
 
       // Get profile for notification
       const { data: profile } = await supabase
@@ -459,8 +459,8 @@ Em caso de dúvidas, entre em contato com nosso suporte.
       await supabase.auth.signOut();
       
       toast({
-        title: "Conta excluída",
-        description: "Sua conta foi excluída permanentemente.",
+        title: "Account deleted",
+        description: "Your account was permanently deleted.",
       });
       
       navigate('/');
@@ -468,7 +468,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
       console.error("Error deleting account:", error);
       toast({
         title: "Erro ao excluir conta",
-        description: "Não foi possível excluir sua conta. Tente novamente.",
+        description: "Couldn't delete your account. Try again.",
         variant: "destructive",
       });
     } finally {
@@ -500,8 +500,8 @@ Em caso de dúvidas, entre em contato com nosso suporte.
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Aparência</CardTitle>
-          <CardDescription>Personalize a aparência do app</CardDescription>
+          <CardTitle>Appearance</CardTitle>
+          <CardDescription>Customize how the app looks</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
@@ -528,15 +528,15 @@ Em caso de dúvidas, entre em contato com nosso suporte.
           <div className="flex items-center gap-2">
             <Bell className="h-5 w-5" />
             <div>
-              <CardTitle>Notificações de Pagamento</CardTitle>
+              <CardTitle>Payment notifications</CardTitle>
               <CardDescription>Configure os alertas de vencimento</CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Canais de notificação */}
+          {/* notification channels */}
           <div className="space-y-4">
-            <Label className="text-base font-medium">Canais de Notificação</Label>
+            <Label className="text-base font-medium">Notification channels</Label>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -582,23 +582,23 @@ Em caso de dúvidas, entre em contato com nosso suporte.
 
               {(notifPrefs.sms_enabled || notifPrefs.whatsapp_enabled) && (
                 <div className="pt-2 space-y-3">
-                  <Label className="text-sm font-medium">Número de telefone</Label>
+                  <Label className="text-sm font-medium">Phone number</Label>
                   <PhoneInput
                     value={notifPrefs.phone_number}
                     onChange={(value) => setNotifPrefs(prev => ({ ...prev, phone_number: value, phone_verified: false }))}
                     isVerified={notifPrefs.phone_verified}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Selecione o código do país e digite seu número
+                    Select the country code and enter your number
                   </p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Dias de antecedência */}
+          {/* days of notice */}
           <div className="space-y-3">
-            <Label className="text-base font-medium">Avisar com antecedência de:</Label>
+            <Label className="text-base font-medium">Remind me in advance:</Label>
             <div className="grid grid-cols-2 gap-3">
               {[7, 3, 2, 1].map((day) => (
                 <div key={day} className="flex items-center space-x-2">
@@ -629,7 +629,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
                 <SelectItem value="morning">
                   <div className="flex items-center gap-2">
                     <Sun className="h-4 w-4" />
-                    Manhã (8:00)
+                    Morning (8:00)
                   </div>
                 </SelectItem>
                 <SelectItem value="afternoon">
@@ -685,7 +685,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              {isSavingPrefs ? "Salvando..." : "Salvar Preferências"}
+              {isSavingPrefs ? "Saving..." : "Save preferences"}
             </Button>
             
             <Button 
@@ -707,8 +707,8 @@ Em caso de dúvidas, entre em contato com nosso suporte.
 
       <Card>
         <CardHeader>
-          <CardTitle>Preferências</CardTitle>
-          <CardDescription>Ajuste suas preferências</CardDescription>
+          <CardTitle>Preferences</CardTitle>
+          <CardDescription>Adjust your preferences</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
@@ -716,7 +716,7 @@ Em caso de dúvidas, entre em contato com nosso suporte.
               <Globe className="h-4 w-4 text-muted-foreground" />
               <div>
                 <Label>Idioma</Label>
-                <p className="text-sm text-muted-foreground">Português (Brasil)</p>
+                <p className="text-sm text-muted-foreground">English (US)</p>
               </div>
             </div>
             <Button variant="outline" size="sm">Alterar</Button>
@@ -756,14 +756,14 @@ Em caso de dúvidas, entre em contato com nosso suporte.
                 <AlertDialogTitle>Excluir conta permanentemente?</AlertDialogTitle>
                 <AlertDialogDescription className="space-y-3">
                   <p>
-                    Esta ação é <strong>irreversível</strong>. Todos os seus dados serão excluídos permanentemente, incluindo:
+                    This action is <strong>irreversible</strong>. All your data will be permanently deleted, including:
                   </p>
                   <ul className="list-disc list-inside text-sm space-y-1">
-                    <li>Perfil e informações pessoais</li>
+                    <li>Profile and personal information</li>
                     <li>Todas as assinaturas cadastradas</li>
                     <li>Assinaturas compartilhadas</li>
                     <li>Convites enviados</li>
-                    <li>Configurações de 2FA</li>
+                    <li>Two-factor authentication settings</li>
                   </ul>
                   <p className="pt-2">
                     Para confirmar, digite <strong>EXCLUIR</strong> abaixo:

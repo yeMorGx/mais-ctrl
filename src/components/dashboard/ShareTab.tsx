@@ -20,7 +20,7 @@ import { InvitesListDialog } from "./InvitesListDialog";
 import { DateInput } from "@/components/hero/DateInput";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 
-/** canCreate: pode criar divisões. isPremium: falso mostra o aviso de assinar (convidado sem plano). */
+/** canCreate: can create splits. isPremium: false shows the subscribe prompt (guest without a plan). */
 export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCreate?: boolean; isPremium?: boolean; demo?: any[] }) => {
   const { toast } = useToast();
   const { user } = useAuth();
@@ -44,7 +44,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
   const generateInviteLink = async (subscriptionId: string) => {
     if (!user) return "";
 
-    // Gerar token único
+    // Generate a unique token
     const token = crypto.randomUUID();
     
     // Criar registro de convite
@@ -78,7 +78,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
     navigator.clipboard.writeText(link);
     toast({
       title: "Link de convite copiado! 🫶",
-      description: "Agora é só mandar pro amigo"
+      description: "Now just send it to your friend"
     });
   };
 
@@ -88,9 +88,9 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
     
     const total = Number(subscription.total_value || 0);
     const people = (subscription.shared_subscription_partners?.length || 1) + 1;
-    const per = subscription.frequency === 'yearly' || subscription.frequency === 'annual' ? 'por ano' : 'por mês';
+    const per = subscription.frequency === 'yearly' || subscription.frequency === 'annual' ? 'per year' : 'per month';
     const part = subscription.split_mode === 'custom'
-      ? `O total é ${brl(total)} ${per} e eu defino a parte de cada um.`
+      ? `The total is ${brl(total)} ${per}, and I set each person's share.`
       : `Sua parte fica ${brl(Math.floor((total * 100) / people) / 100)} ${per}.`;
     const message = encodeURIComponent(
       `Bora dividir o *${subscription.name}* comigo no +Ctrl? ${part}\n\nAceita por aqui: ${link}`
@@ -99,7 +99,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
   };
 
 
-  // Dono ou participante: o RLS devolve as duas. Fotos vêm de uma função que só mostra quem divide com você.
+  // Owner or participant: RLS returns both. Photos come from a function that only shows people you split with.
   const loadShared = useCallback(async () => {
     if (!user) return;
     const { data: subs, error } = await supabase
@@ -152,7 +152,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
 
     if (!newSubscription.name || !newSubscription.totalValue || !newSubscription.renewalDate) {
       toast({
-        title: "Campos obrigatórios",
+        title: "Required fields",
         description: "Preencha todos os campos",
         variant: "destructive"
       });
@@ -184,7 +184,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
       return;
     }
 
-    // Buscar informações do perfil do usuário
+    // Fetch the user's profile
     const { data: profile } = await supabase
       .from('profiles')
       .select('full_name, email')
@@ -197,7 +197,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
       .insert({
         shared_subscription_id: subscription.id,
         user_id: user.id,
-        name: profile?.full_name || 'Você',
+        name: profile?.full_name || 'You',
         email: profile?.email || user.email || '',
         value: parseFloat(newSubscription.totalValue), // Inicialmente paga tudo
         status: 'active'
@@ -205,7 +205,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
 
     if (partnerError) {
       toast({
-        title: "Erro ao adicionar você como parceiro",
+        title: "Couldn't add you as a partner",
         description: partnerError.message,
         variant: "destructive"
       });
@@ -241,9 +241,9 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
               <Crown className="h-5 w-5" />
             </span>
             <div className="flex-1">
-              <p className="font-semibold">Você está no +Share como convidado</p>
+              <p className="font-semibold">You are on +Share as a guest</p>
               <p className="text-sm text-muted-foreground">
-                Dá para ver e acompanhar o que dividem com você. Para criar as suas próprias divisões, assine o +Premium.
+                You can see and follow what people split with you. To create your own splits, subscribe to +Premium.
               </p>
             </div>
             <Button onClick={() => navigate('/pricing')}>Assinar o +Premium</Button>
@@ -312,7 +312,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="renewal-date">Data de Renovação</Label>
+                        <Label htmlFor="renewal-date">Renewal date</Label>
                         <DateInput
                           id="renewal-date"
                           value={newSubscription.renewalDate}
@@ -323,15 +323,15 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="payment-method">Método de Pagamento</Label>
+                        <Label htmlFor="payment-method">Payment method</Label>
                         <HeroSelect
                           id="payment-method"
-                          aria-label="Método de pagamento"
+                          aria-label="Payment method"
                           value={newSubscription.paymentMethod}
                           onChange={(v) => setNewSubscription({ ...newSubscription, paymentMethod: v })}
                           options={[
-                            { value: "credit", label: "Crédito" },
-                            { value: "debit", label: "Débito" },
+                            { value: "credit", label: "Credit" },
+                            { value: "debit", label: "Debit" },
                             { value: "pix", label: "PIX" },
                             { value: "boleto", label: "Boleto" },
                           ]}
@@ -339,10 +339,10 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="frequency">Frequência</Label>
+                        <Label htmlFor="frequency">Frequency</Label>
                         <HeroSelect
                           id="frequency"
-                          aria-label="Frequência"
+                          aria-label="Frequency"
                           value={newSubscription.frequency}
                           onChange={(v) => setNewSubscription({ ...newSubscription, frequency: v })}
                           options={[
@@ -360,9 +360,9 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                       <div className="space-y-1">
                         <p className="text-sm font-medium">Como funciona?</p>
                         <p className="text-xs text-muted-foreground">
-                          1. Você será adicionado automaticamente ao criar<br/>
+                          1. You are added automatically when you create it<br/>
                           2. Compartilhe o link com quem quiser dividir<br/>
-                          3. O valor é dividido automaticamente entre todos
+                          3. The amount is split automatically between everyone
                         </p>
                       </div>
                     </div>
@@ -414,10 +414,10 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
               Nenhuma assinatura compartilhada
             </h3>
             <p className="text-sm text-muted-foreground mb-2 max-w-md mx-auto">
-              Economize junto. Crie sua primeira conta compartilhada e divida custos com segurança.
+              Save together. Create your first shared subscription and split costs safely.
             </p>
             <p className="text-xs text-muted-foreground/70 mb-8 max-w-sm mx-auto">
-              Compartilhe Netflix, Spotify, Prime e mais com amigos e família
+              Share Netflix, Spotify, Prime and more with friends and family
             </p>
             
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
@@ -453,7 +453,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{subscription.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {isMine ? "Você é o dono" : `Dividida com ${owner?.name?.split(" ")[0] || "o dono"}`}
+                  {isMine ? "You are the owner" : `Split with ${owner?.name?.split(" ")[0] || "the owner"}`}
                   {" · "}{partners.length} {partners.length === 1 ? "pessoa" : "pessoas"}
                 </p>
               </div>
@@ -463,7 +463,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
               </div>
             </div>
 
-            {/* participantes empilhados + modo de divisão */}
+            {/* stacked participants + split mode */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <AvatarGroup size="sm" max={5} color="accent" variant="soft" role="group" aria-label="Participantes">
                 {partners.map((p: any) => (
@@ -478,7 +478,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                   size="sm"
                   selectionMode="single"
                   disallowEmptySelection
-                  aria-label="Modo de divisão"
+                  aria-label="Split mode"
                   selectedKeys={new Set([mode])}
                   onSelectionChange={(keys) => {
                     const k = [...keys][0];
@@ -490,7 +490,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                   <ToggleButton id="custom"><ToggleButtonGroup.Separator /><SlidersHorizontal className="h-3.5 w-3.5" />Personalizar</ToggleButton>
                 </ToggleButtonGroup>
               ) : (
-                <span className="text-xs text-muted-foreground">{mode === 'equal' ? 'Divisão igual' : 'Divisão personalizada'}</span>
+                <span className="text-xs text-muted-foreground">{mode === 'equal' ? 'Equal split' : 'Custom split'}</span>
               )}
             </div>
 
@@ -507,7 +507,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                     </Avatar>
                     <div className="min-w-0 flex-1 leading-tight">
                       <p className="truncate text-sm font-medium">
-                        {partner.name}{isMe && <span className="ml-1 text-xs font-normal text-muted-foreground">(você)</span>}
+                        {partner.name}{isMe && <span className="ml-1 text-xs font-normal text-muted-foreground">(you)</span>}
                       </p>
                       <p className="text-[11px] text-muted-foreground">{isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}</p>
                     </div>
@@ -519,7 +519,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
 
             {isMine && off !== 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning/10 px-3 py-2 text-xs">
-                <span>A soma ({brl(sumCents / 100)}) não fecha com o total ({brl(totalValue)}).</span>
+                <span>The sum ({brl(sumCents / 100)}) does not match the total ({brl(totalValue)}).</span>
                 <HButton size="sm" variant="secondary" onPress={openEdit}>Ajustar</HButton>
               </div>
             )}
@@ -569,7 +569,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                   <span className="font-medium">Crie uma conta compartilhada</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Para uma assinatura específica (Netflix, Spotify, etc)
+                  For a specific subscription (Netflix, Spotify, etc)
                 </p>
               </div>
             </li>
@@ -584,7 +584,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                   <span className="font-medium">Adicione parceiros</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Através de convite por e-mail ou link compartilhável
+                  Through an email invite or a shareable link
                 </p>
               </div>
             </li>
@@ -596,7 +596,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <Users className="h-4 w-4 text-primary" />
-                  <span className="font-medium">Defina a divisão</span>
+                  <span className="font-medium">Set the split</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
                   Do valor (igualitária ou personalizada)
@@ -658,13 +658,13 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
           <span className="mb-2 grid h-12 w-12 place-items-center rounded-2xl bg-warning/15 text-warning">
             <Crown className="h-6 w-6" />
           </span>
-          <DialogTitle>Quer fazer as suas divisões também?</DialogTitle>
+          <DialogTitle>Want to make your own splits too?</DialogTitle>
           <DialogDescription>
-            Você entrou no +Share por convite. Para criar as suas próprias assinaturas divididas e convidar outras pessoas, é preciso ter o +Premium.
+            You joined +Share by invite. To create your own split subscriptions and invite other people, you need +Premium.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-          <Button variant="outline" className="flex-1" onClick={() => setNagOpen(false)}>Agora não</Button>
+          <Button variant="outline" className="flex-1" onClick={() => setNagOpen(false)}>Not now</Button>
           <Button className="flex-1" onClick={() => navigate('/pricing')}>Ver planos</Button>
         </div>
       </DialogContent>

@@ -74,20 +74,20 @@ interface FinancingPayment {
 const financingSchema = z.object({
   asset_type: z.enum(["home", "vehicle", "land", "business", "education", "other"]),
   name: z.string().trim().min(2, "Informe um nome").max(120, "Nome muito longo"),
-  institution: z.string().trim().max(120, "Instituição muito longa").optional(),
+  institution: z.string().trim().max(120, "Institution name is too long").optional(),
   financed_amount: z.coerce.number().positive("Valor financiado deve ser maior que zero"),
-  down_payment: z.coerce.number().min(0, "Entrada não pode ser negativa"),
-  interest_rate: z.coerce.number().min(0, "Taxa não pode ser negativa").max(100, "Taxa inválida"),
+  down_payment: z.coerce.number().min(0, "Down payment cannot be negative"),
+  interest_rate: z.coerce.number().min(0, "Rate cannot be negative").max(100, "Invalid rate"),
   term_months: z.coerce.number().int().min(1, "Prazo inválido").max(600, "Prazo máximo de 600 meses"),
   current_installment: z.coerce.number().int().min(1, "Parcela atual inválida"),
   installment_value: z.coerce.number().positive("Valor da parcela deve ser maior que zero"),
-  start_date: z.string().min(1, "Informe a data de início"),
+  start_date: z.string().min(1, "Enter the start date"),
   due_day: z.coerce.number().int().min(1, "Dia inválido").max(31, "Dia inválido"),
   status: z.enum(["active", "paused", "paid_off"]),
   alert_enabled: z.boolean(),
-  notes: z.string().trim().max(800, "Observações muito longas").optional(),
+  notes: z.string().trim().max(800, "Notes are too long").optional(),
 }).refine((data) => data.current_installment <= data.term_months, {
-  message: "Parcela atual não pode ser maior que o prazo",
+  message: "Current installment cannot be greater than the term",
   path: ["current_installment"],
 });
 
@@ -110,10 +110,10 @@ const initialForm = {
 
 const assetOptions = [
   { value: "home", label: "Casa / Apartamento", icon: Home },
-  { value: "vehicle", label: "Veículo", icon: Car },
+  { value: "vehicle", label: "Vehicle", icon: Car },
   { value: "land", label: "Terreno", icon: Building2 },
-  { value: "business", label: "Negócio", icon: Receipt },
-  { value: "education", label: "Educação", icon: Calendar },
+  { value: "business", label: "Business", icon: Receipt },
+  { value: "education", label: "Education", icon: Calendar },
   { value: "other", label: "Outros", icon: CircleDollarSign },
 ] as const;
 
@@ -211,7 +211,7 @@ export function FinancingControl() {
       toast({ title: editing ? "Financiamento atualizado" : "Financiamento cadastrado" });
     },
     onError: (error: Error) => {
-      toast({ title: "Não foi possível salvar", description: error.message, variant: "destructive" });
+      toast({ title: "Couldn't save", description: error.message, variant: "destructive" });
     },
   });
 
@@ -315,7 +315,7 @@ export function FinancingControl() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold">Financiamentos</h2>
-          <p className="text-muted-foreground">Casa, veículos, terreno, estudos e outros bens financiados.</p>
+          <p className="text-muted-foreground">Home, vehicles, land, education and other financed assets.</p>
         </div>
         <Button className="bg-gradient-primary" onClick={() => setIsDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
@@ -335,7 +335,7 @@ export function FinancingControl() {
           <CardContent className="py-12 text-center">
             <Home className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
             <h3 className="text-lg font-semibold">Nenhum financiamento cadastrado</h3>
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Cadastre imóveis, veículos ou qualquer contrato parcelado de longo prazo para acompanhar saldo, vencimentos e quitação.</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Add homes, vehicles or any long-term installment contract to track balance, due dates and payoff.</p>
           </CardContent>
         </Card>
       ) : (
@@ -357,7 +357,7 @@ export function FinancingControl() {
                         </div>
                         <div>
                           <CardTitle className="text-lg">{financing.name}</CardTitle>
-                          <CardDescription>{financing.institution || "Instituição não informada"}</CardDescription>
+                          <CardDescription>{financing.institution || "Institution not provided"}</CardDescription>
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -375,7 +375,7 @@ export function FinancingControl() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Progresso de quitação</span>
+                        <span className="text-muted-foreground">Payoff progress</span>
                         <span className="font-medium">{progress.toFixed(1)}%</span>
                       </div>
                       <Progress value={progress} />
@@ -383,10 +383,10 @@ export function FinancingControl() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         {daysUntilDue < 0 ? <AlertCircle className="h-4 w-4 text-destructive" /> : <Calendar className="h-4 w-4" />}
-                        Próximo vencimento: {format(nextDue, "dd/MM/yyyy", { locale: enUS })}
+                        Next due date: {format(nextDue, "MMM d, yyyy", { locale: enUS })}
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setSelectedId(financing.id)}>Histórico</Button>
+                        <Button variant="outline" size="sm" onClick={() => setSelectedId(financing.id)}>History</Button>
                         <Button variant="outline" size="sm" onClick={() => openEdit(financing)}><Pencil className="mr-2 h-4 w-4" />Editar</Button>
                         {financing.status !== "paid_off" && (
                           <Button size="sm" onClick={() => payMutation.mutate(financing)} disabled={payMutation.isPending}>
@@ -404,7 +404,7 @@ export function FinancingControl() {
 
           <Card className="h-fit">
             <CardHeader>
-              <CardTitle className="text-lg">Histórico de pagamentos</CardTitle>
+              <CardTitle className="text-lg">Payment history</CardTitle>
               <CardDescription>{selectedFinancing?.name || "Selecione um financiamento"}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -446,7 +446,7 @@ export function FinancingControl() {
               <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Casa, carro, terreno..." maxLength={120} />
             </div>
             <div className="space-y-2">
-              <Label>Banco / instituição</Label>
+              <Label>Bank / institution</Label>
               <Input value={formData.institution} onChange={(e) => setFormData({ ...formData, institution: e.target.value })} maxLength={120} />
             </div>
             <div className="space-y-2">
@@ -474,7 +474,7 @@ export function FinancingControl() {
               <Input type="number" min="0" step="0.01" value={formData.installment_value} onChange={(e) => setFormData({ ...formData, installment_value: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label>Data de início</Label>
+              <Label>Start date</Label>
               <DateInput value={formData.start_date} onChange={(e) => setFormData({ ...formData, start_date: e.target.value })} />
             </div>
             <div className="space-y-2">
@@ -500,7 +500,7 @@ export function FinancingControl() {
               <Switch checked={formData.alert_enabled} onCheckedChange={(checked) => setFormData({ ...formData, alert_enabled: checked })} />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label>Observações</Label>
+              <Label>Notes</Label>
               <Textarea value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} maxLength={800} />
             </div>
           </div>
@@ -515,7 +515,7 @@ export function FinancingControl() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir financiamento?</AlertDialogTitle>
-            <AlertDialogDescription>Esta ação remove também o histórico de pagamentos deste financiamento.</AlertDialogDescription>
+            <AlertDialogDescription>This also deletes the payment history for this financing.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

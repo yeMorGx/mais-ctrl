@@ -1,7 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { box, button, FROM, greeting, list, p, shell, SITE } from "../_shared/emailKit.ts";
+import { isFreeYearClaim, parseCutoff } from "../_shared/freeYear.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -100,6 +102,34 @@ serve(async (req) => {
     if (!resendKey) throw new Error("RESEND_API_KEY is not set");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+
+    // Marca quem pagou o Premium antes do corte: ganha 1 ano grátis no lançamento (cupom, aplicado depois).
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const recordFreeYearClaim = async (invoice: Stripe.Invoice) => {
+      const subId = typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id;
+      if (!subId || !invoice.customer) return;
+      const { data: cut, error: cutErr } = await supabase.from("site_settings").select("value").eq("key", "free_year_cutoff").maybeSingle();
+      if (cutErr) throw cutErr;
+      const { data: existing, error: exErr } = await supabase.from("free_year_claims").select("stripe_subscription_id").eq("stripe_subscription_id", subId).maybeSingle();
+      if (exErr) throw exErr;
+      const paidAt = (invoice.status_transitions?.paid_at ?? invoice.created) * 1000;
+      if (!isFreeYearClaim({ amountPaid: invoice.amount_paid, alreadyClaimed: !!existing, paidAt, cutoff: parseCutoff(cut?.value) })) return;
+
+      // Quem pagou: o e-mail da conta do MaisCtrl é o que liga a cobrança à pessoa.
+      const customer = await stripe.customers.retrieve(invoice.customer as string) as Stripe.Customer;
+      const { data: profile, error: pErr } = customer.email
+        ? await supabase.from("profiles").select("id").eq("email", customer.email).maybeSingle()
+        : { data: null, error: null };
+      if (pErr) throw pErr;
+      if (!profile) { logStep("Free-year: pagamento sem conta MaisCtrl", { customer: customer.id }); return; }
+
+      const { error } = await supabase.from("free_year_claims").upsert({
+        stripe_subscription_id: subId, user_id: profile.id, stripe_customer_id: customer.id,
+        stripe_invoice_id: invoice.id, amount_paid: invoice.amount_paid, paid_at: new Date(paidAt).toISOString(),
+      }, { onConflict: "stripe_subscription_id", ignoreDuplicates: true });
+      if (error) throw error; // o Stripe tenta de novo
+      logStep("Free-year: pagamento marcado", { user: profile.id });
+    };
     const resend = new Resend(resendKey);
 
     const body = await req.text();
@@ -157,6 +187,7 @@ serve(async (req) => {
       
       case 'invoice.paid': {
         const invoice = event.data.object as Stripe.Invoice;
+        await recordFreeYearClaim(invoice);
         // Only send renewal email for subscription invoices (not the first one)
         if (invoice.billing_reason === 'subscription_cycle' && invoice.customer) {
           const customer = await stripe.customers.retrieve(invoice.customer as string) as Stripe.Customer;

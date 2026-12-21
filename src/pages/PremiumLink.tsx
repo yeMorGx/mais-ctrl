@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { LogoMark } from "@/components/Logo";
 import { INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
-import { getPremiumLink, redeemPremiumLink } from "@/lib/premiumLinkApi";
+import { getPremiumLink, redeemPremiumLink, type PremiumLinkInfo } from "@/lib/premiumLinkApi";
 import FlexCarousel, { type FlexCarouselItem } from "@/components/reactbits/FlexCarousel";
 import { isEn } from "@/i18n/lang";
 import { MESSAGES, cleanCode, clearPendingCode, daysLabel, saveGranted, savePendingCode, type LinkStatus } from "@/lib/premiumLink";
@@ -30,7 +30,7 @@ export default function PremiumLink() {
   const { code: raw } = useParams();
   const code = cleanCode(raw);
   const { user, loading: authLoading } = useAuth();
-  const [info, setInfo] = useState<{ status: LinkStatus; days?: number } | null>(null);
+  const [info, setInfo] = useState<PremiumLinkInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -113,9 +113,24 @@ export default function PremiumLink() {
           <div className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-between py-8">
             <div className="mx-auto w-full max-w-md px-5 text-center">
               <LogoMark className="mx-auto h-9 w-9" />
-              <span className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "rgba(31,209,138,.14)", color: MINT }}>
-                <Gift className="h-4 w-4" /> Presente
-              </span>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-2">
+                <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "rgba(31,209,138,.14)", color: MINT }}>
+                  <Gift className="h-4 w-4" /> Presente
+                </span>
+                {info!.sender_name && (
+                  <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: muted }}>
+                    Enviado por
+                    {info!.sender_avatar ? (
+                      <img src={info!.sender_avatar} alt="" className="h-6 w-6 rounded-full object-cover" referrerPolicy="no-referrer" />
+                    ) : (
+                      <span className="grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold" style={{ background: "rgba(244,241,234,.12)", color: PAPER }}>
+                        {info!.sender_name.trim().charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="font-semibold" style={{ color: PAPER }}>{info!.sender_name}</span>
+                  </span>
+                )}
+              </div>
               <h1 className="mt-3 text-[2.15rem] leading-tight tracking-[-0.02em] sm:text-4xl" style={serif}>
                 Você ganhou <span style={{ color: MINT, fontStyle: "italic" }}>{daysLabel(info!.days ?? 0)}</span> de +Premium
               </h1>

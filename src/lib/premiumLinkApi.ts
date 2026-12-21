@@ -5,10 +5,12 @@ import type { LinkStatus, RedeemStatus } from "./premiumLink";
 type Rpc = (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 const rpc: Rpc = (name, args) => (supabase as unknown as { rpc: Rpc }).rpc(name, args);
 
-export const getPremiumLink = async (code: string): Promise<{ status: LinkStatus; days?: number }> => {
+export type PremiumLinkInfo = { status: LinkStatus; days?: number; sender_name?: string | null; sender_avatar?: string | null };
+
+export const getPremiumLink = async (code: string): Promise<PremiumLinkInfo> => {
   const { data, error } = await rpc("get_premium_link", { p_code: code });
   if (error || !data) return { status: "invalid" };
-  return data as { status: LinkStatus; days?: number };
+  return data as PremiumLinkInfo;
 };
 
 export const redeemPremiumLink = async (code: string): Promise<{ status: RedeemStatus; days?: number; ends_at?: string }> => {

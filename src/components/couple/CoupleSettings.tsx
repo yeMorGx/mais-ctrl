@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
 import { DateInput } from "@/components/hero/DateInput";
+import { clearCovers } from "@/hooks/useCoupleCover";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -48,6 +49,7 @@ export const CoupleSettings = ({ couple }: Props) => {
       // Owner: delete entire couple (cascades to related tables)
       // Partner: just leave the couple
       if (isOwner) {
+        await clearCovers(couple.id);
         const { error } = await db.from("couples").delete().eq("id", couple.id);
         if (error) throw error;
         toast({ title: "Espaço +2 desfeito" });
@@ -82,7 +84,7 @@ export const CoupleSettings = ({ couple }: Props) => {
             {!isOwner && <p className="mt-1 text-xs text-muted-foreground">Apenas o criador do espaço pode alterar o nome.</p>}
           </div>
           <div>
-            <Label>Data de início</Label>
+            <Label>Juntos desde</Label>
             <DateInput value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />
           </div>
 

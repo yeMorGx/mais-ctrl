@@ -279,7 +279,7 @@ export default function UiPreview() {
           </div>
         </div>
         <div id="mais2">
-          <CoupleDashboard couple={{ id: "c", owner_id: "ana", partner_id: "bruno", couple_name: "Casa da Ana e do Bruno", status: "active", started_at: ds(-300), created_at: ds(-300), updated_at: ds(-1) }}
+          <CoupleDashboard couple={{ id: "c", owner_id: "ana", partner_id: "bruno", couple_name: "Casa da Ana e do Bruno", status: "active", started_at: "2023-10-21", created_at: ds(-300), updated_at: ds(-1) }}
             demo={{ data: couple, people: [{ id: "ana", name: "Ana", avatar: null, me: true }, { id: "bruno", name: "Bruno", avatar: null, me: false }],
               activities: [{ id: "x1", actor_id: "bruno", action: "marcou como paga", metadata: { name: "Netflix" }, created_at: new Date(Date.now() - 36e5).toISOString() }, { id: "x2", actor_id: "ana", action: "adicionou", metadata: { name: "Internet" }, created_at: new Date(Date.now() - 2e8).toISOString() }],
               change: (c) => setCouple((d) => applyCouple(d, c)), setSplit: (split) => setCouple((d) => ({ ...d, split })) }} />

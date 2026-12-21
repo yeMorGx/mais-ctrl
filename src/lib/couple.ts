@@ -91,3 +91,13 @@ export const dreamProgress = (d: Dream, list: Contribution[], pair: Pair, today:
   const months = d.deadline ? index(d.deadline) - index(today) + 1 : null;
   return { saved, missing, owner: by(pair.owner), partner: by(pair.partner), done: missing === 0 && saved > 0, late: months != null && months < 1 && missing > 0, perMonth: months != null && months >= 1 && missing > 0 ? cents(missing / months) : null };
 };
+
+/** "3 anos e 2 meses". Só quando o casal informou uma data anterior à criação do espaço; a data padrão não diz nada. */
+export const togetherFor = (started: string | null, created: string, now: Date): string | null => {
+  if (!started || started.slice(0, 10) >= created.slice(0, 10)) return null;
+  const [y, m, d] = started.slice(0, 10).split("-").map(Number);
+  const months = (now.getFullYear() - y) * 12 + now.getMonth() + 1 - m - (now.getDate() < d ? 1 : 0);
+  if (months < 1) return null;
+  const [years, rest] = [Math.floor(months / 12), months % 12];
+  return [years ? `${years} ${years === 1 ? "ano" : "anos"}` : "", rest ? `${rest} ${rest === 1 ? "mês" : "meses"}` : ""].filter(Boolean).join(" e ");
+};

@@ -15,6 +15,9 @@ export type Couple = {
   started_at: string;
   created_at: string;
   updated_at: string;
+  /** Foto de capa, no espaço privado couple-covers, e a altura do recorte (0 a 100). */
+  cover_path?: string | null;
+  cover_y?: number;
 };
 
 export const useCouple = () => {

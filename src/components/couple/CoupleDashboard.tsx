@@ -9,11 +9,12 @@ import { monthOf } from "@/lib/cardMonth";
 import { coupleMonth, type CoupleItem } from "@/lib/couple";
 import { cn } from "@/lib/utils";
 import { BillsTab } from "./BillsTab";
+import { CoupleBanner } from "./CoupleBanner";
 import type { Save } from "./CoupleDialogs";
 import { CoupleSettings } from "./CoupleSettings";
 import { DreamsTab } from "./DreamsTab";
 import { MonthTab } from "./MonthTab";
-import { Face, MonthNav } from "./parts";
+import { MonthNav } from "./parts";
 import { WealthTab } from "./WealthTab";
 
 const TABS = [["mes", "Nosso mês"], ["contas", "Contas"], ["sonhos", "Sonhos"], ["patrimonio", "Patrimônio"]] as const;
@@ -48,16 +49,9 @@ export const CoupleDashboard = ({ couple, demo }: { couple: Couple; demo?: Coupl
   if (store.loading) return <div className="space-y-3"><Skeleton className="h-24 rounded-[20px]" /><div className="grid gap-3 lg:grid-cols-2"><Skeleton className="h-72 rounded-[20px]" /><Skeleton className="h-72 rounded-[20px]" /></div></div>;
   if (store.failed) return <p className="rounded-[20px] bg-card p-6 text-sm text-muted-foreground">Não deu para carregar o espaço de vocês agora. Atualize a página para tentar de novo.</p>;
 
-  const names = store.people.map((p) => p.name).join(" e ");
   return (
     <div className="space-y-5">
-      <header className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <span className="flex -space-x-3">{store.people.map((p) => <span key={p.id} className="rounded-full bg-background p-[3px]"><Face person={p} size={48} /></span>)}</span>
-          <div className="min-w-0"><h1 className="truncate text-[1.6rem] font-semibold leading-tight tracking-tight">{couple.couple_name || names}</h1>{couple.couple_name && <p className="truncate text-[14px] text-muted-foreground">{names}</p>}</div>
-        </div>
-        {!demo && <CoupleSettings couple={couple} />}
-      </header>
+      <CoupleBanner couple={couple} people={store.people} settings={demo ? undefined : <CoupleSettings couple={couple} />} demo={!!demo} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Seções do +2" className="flex w-full overflow-x-auto rounded-2xl bg-card p-1 [scrollbar-width:none] sm:w-auto">

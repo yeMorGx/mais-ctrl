@@ -17,6 +17,7 @@ import { AdminFeedbacks } from "@/components/admin/AdminFeedbacks";
 import { AdminChangelog } from "@/components/admin/AdminChangelog";
 import { AdminSiteSettings } from "@/components/admin/AdminSiteSettings";
 import { AdminAffiliates } from "@/components/admin/AdminAffiliates";
+import { AdminLinks } from "@/components/admin/AdminLinks";
 import { Logo } from "@/components/Logo";
 
 const AdminPanel = () => {
@@ -76,6 +77,8 @@ const AdminPanel = () => {
         return <AdminPayments />;
       case "affiliates":
         return <AdminAffiliates />;
+      case "links":
+        return <AdminLinks />;
       case "feedbacks":
         return <AdminFeedbacks />;
       case "changelog":

@@ -8,7 +8,8 @@ import {
   BarChart3,
   FileText,
   MessageSquare,
-  UserPlus
+  UserPlus,
+  Gift
 } from "lucide-react";
 import {
   Sidebar,
@@ -62,6 +63,11 @@ export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminS
       title: "Afiliados",
       icon: UserPlus,
       id: "affiliates",
+    },
+    {
+      title: "Links +Premium",
+      icon: Gift,
+      id: "links",
     },
     {
       title: "Feedbacks",

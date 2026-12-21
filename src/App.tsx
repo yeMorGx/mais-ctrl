@@ -24,6 +24,8 @@ import Affiliates from "./pages/Affiliates";
 import Affiliate from "./pages/Affiliate";
 import NotFound from "./pages/NotFound";
 import Download from "./pages/Download";
+import PremiumLink from "./pages/PremiumLink";
+import { PremiumLinkLayer } from "@/components/PremiumLinkLayer";
 import { lazy, Suspense } from "react";
 // Prévia dos componentes só em desenvolvimento (não entra no build de produção)
 const UiPreview = import.meta.env.DEV ? lazy(() => import("./pages/UiPreview")) : null;
@@ -49,6 +51,7 @@ const App = () => (
           <PointerEventsGuard />
           <DevelopmentBanner />
           <DemoGuard />
+          <PremiumLinkLayer />
           <Toaster />
           <Sonner />
           <FeedbackWidget />
@@ -72,6 +75,7 @@ const App = () => (
             <Route path="/affiliates" element={<Affiliates />} />
             <Route path="/affiliate" element={<Affiliate />} />
             <Route path="/download" element={<Download />} />
+            <Route path="/premium/:code" element={<PremiumLink />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

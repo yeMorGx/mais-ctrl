@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/convite/:token", "destination": "/api/convite?token=:token" },
+    { "source": "/premium/:code", "destination": "/api/premium?code=:code" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

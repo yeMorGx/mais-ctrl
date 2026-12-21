@@ -36,6 +36,13 @@ export function stripUrl(raw: string): string | null {
 
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, max);
 
+/** AAAA-MM-DD de um dia que existe (31 de fevereiro não passa). */
+const validDay = (s: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+};
+
 const domainAllowed = (host: string) => {
   const h = host.toLowerCase();
   return ALLOWED_DOMAINS.some((d) => h === d || h.endsWith("." + d));
@@ -50,7 +57,7 @@ export function validatePurchase(raw: unknown): { ok: true; value: PurchaseInput
   const store_domain = typeof r.store_domain === "string" ? r.store_domain.trim().toLowerCase() : "";
   if (!domainAllowed(store_domain)) return { ok: false, error: "loja não permitida" };
   const purchased_on = typeof r.purchased_on === "string" ? r.purchased_on : "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(purchased_on) || Number.isNaN(Date.parse(purchased_on))) return { ok: false, error: "data inválida" };
+  if (!validDay(purchased_on)) return { ok: false, error: "data inválida" };
   if (r.kind !== "purchase" && r.kind !== "subscription") return { ok: false, error: "tipo inválido" };
   const cycle = r.billing_cycle ?? null;
   if (cycle !== null && cycle !== "monthly" && cycle !== "yearly") return { ok: false, error: "ciclo inválido" };
@@ -68,7 +75,7 @@ export function validatePurchase(raw: unknown): { ok: true; value: PurchaseInput
       purchased_on,
       kind: r.kind,
       billing_cycle: cycle as PurchaseInput["billing_cycle"],
-      category: clean(r.category, 40) || "Other",
+      category: clean(r.category, 40) || "Outros",
       url: typeof r.url === "string" ? stripUrl(r.url) : null,
       order_id: r.order_id == null ? null : clean(r.order_id, 80) || null,
     },

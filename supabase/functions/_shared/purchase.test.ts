@@ -29,6 +29,7 @@ describe("validatePurchase", () => {
     ["domain outside the list", { store_domain: "evil.com" }],
     ["domain that only starts with a listed one", { store_domain: "mercadolivre.com.br.evil.com" }],
     ["date in brazilian format", { purchased_on: "20/12/2026" }],
+    ["a day that does not exist", { purchased_on: "2026-02-31" }],
     ["unknown kind", { kind: "x" }],
     ["unknown billing cycle", { billing_cycle: "weekly" }],
   ])("rejects %s", (_name, patch) => {

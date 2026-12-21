@@ -13,6 +13,10 @@ export type Purchase = {
   source: "extension" | "manual";
 };
 
+/** Dia local em AAAA-MM-DD (toISOString usaria UTC e viraria o dia às 21h no Brasil). */
+export const isoDay = (d: Date = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 const round = (n: number) => Math.round(n * 100) / 100;
 
 const ranked = <K extends string>(map: Map<string, number>, key: K) =>

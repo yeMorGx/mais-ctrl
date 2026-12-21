@@ -19,12 +19,12 @@ describe("showOverlay", () => {
     const amount = root().querySelector('[data-field="amount"]') as HTMLInputElement;
     expect(amount.value).toBe("44,90");
     amount.value = "1.299,90";
-    (root().querySelector('[data-field="category"]') as HTMLSelectElement).value = "Entertainment";
+    (root().querySelector('[data-field="category"]') as HTMLSelectElement).value = "Lazer";
     click("register");
     const r = await p;
     expect(r.action).toBe("register");
     expect(r.edited.amount).toBe(1299.9);
-    expect(r.edited.category).toBe("Entertainment");
+    expect(r.edited.category).toBe("Lazer");
     expect(document.getElementById("maisctrl-extension-overlay")).toBeNull();
   });
 

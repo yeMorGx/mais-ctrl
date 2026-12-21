@@ -10,7 +10,8 @@ import { usePurchases } from "@/hooks/usePurchases";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDialog";
 import { CATEGORIES, categorize } from "@/lib/statement";
-import { monthSummary, type Purchase } from "@/lib/purchases";
+import { parseBRL } from "@/lib/money";
+import { isoDay, monthSummary, type Purchase } from "@/lib/purchases";
 import { insightsReady, monthInsights } from "@/lib/purchaseInsights";
 import { cn } from "@/lib/utils";
 
@@ -20,22 +21,21 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const monthLabel = (m: string) => cap(new Date(`${m}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
 const monthChip = (m: string) => `${cap(new Date(`${m}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""))}/${m.slice(2, 4)}`;
 const fmtDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const today = () => new Date().toISOString().slice(0, 10);
 
 type Draft = { store: string; item: string; amount: string; date: string; category: string; subscription: boolean };
-const emptyDraft = (): Draft => ({ store: "", item: "", amount: "", date: today(), category: "", subscription: false });
+const emptyDraft = (): Draft => ({ store: "", item: "", amount: "", date: isoDay(), category: "", subscription: false });
 
 type SubInitial = { name: string; value: number; frequency: "monthly" | "annual" };
 
-export const PurchasesTab = () => {
+export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
   const { toast } = useToast();
   const confirm = useConfirm();
   const qc = useQueryClient();
-  const pu = usePurchases();
+  const real = usePurchases(!demo);
+  const pu = demo ? { ...real, purchases: demo } : real;
   const [month, setMonth] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
-  const [shownToken, setShownToken] = useState<string | null>(null);
   const [subInitial, setSubInitial] = useState<SubInitial | null>(null);
 
   const months = useMemo(() => [...new Set(pu.purchases.map((p) => p.purchased_on.slice(0, 7)))].sort().reverse(), [pu.purchases]);
@@ -46,9 +46,9 @@ export const PurchasesTab = () => {
 
   const save = async () => {
     if (!draft) return;
-    const amount = Number(draft.amount.replace(",", "."));
-    if (!draft.store.trim() || !draft.item.trim() || !(amount > 0)) {
-      toast({ title: "Preencha loja, item e um valor maior que zero", variant: "destructive" });
+    const amount = parseBRL(draft.amount);
+    if (!draft.store.trim() || !draft.item.trim() || !amount || !draft.date) {
+      toast({ title: "Preencha loja, item, data e um valor maior que zero", variant: "destructive" });
       return;
     }
     setBusy(true);
@@ -67,9 +67,17 @@ export const PurchasesTab = () => {
 
   const connect = async () => {
     setBusy(true);
-    try { setShownToken(await pu.connect()); }
+    try {
+      if (await pu.connect()) toast({ title: "Extensão conectada" });
+      else toast({ title: "Extensão não encontrada", description: "Instale a +Ctrl Extension neste navegador, recarregue esta página e tente de novo.", variant: "destructive" });
+    }
     catch (e) { toast({ title: "Não foi possível conectar", description: e instanceof Error ? e.message : "", variant: "destructive" }); }
     finally { setBusy(false); }
+  };
+
+  const attempt = async (fn: () => Promise<void>) => {
+    try { await fn(); }
+    catch (e) { toast({ title: "Não deu certo", description: e instanceof Error ? e.message : "Tente de novo.", variant: "destructive" }); }
   };
 
   const toSubscription = (p: Purchase) =>
@@ -145,7 +153,7 @@ export const PurchasesTab = () => {
                         </Button>
                       )}
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label="Apagar compra"
-                        onClick={async () => { if (await confirm({ title: "Apagar esta compra?", description: `${p.store} · ${brl(p.amount)}`, confirmLabel: "Apagar" })) pu.remove(p.id); }}>
+                        onClick={async () => { if (await confirm({ title: "Apagar esta compra?", description: `${p.store} · ${brl(p.amount)}`, confirmLabel: "Apagar" })) attempt(() => pu.remove(p.id)); }}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </span>
@@ -167,12 +175,6 @@ export const PurchasesTab = () => {
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Conectar extensão
           </Button>
         </div>
-        {shownToken && (
-          <p className="mt-4 break-all rounded-xl bg-secondary/60 p-3 text-xs">
-            Se a extensão estiver instalada neste navegador, ela já recebeu a chave. Se não, guarde esta chave agora; ela não aparece de novo:
-            <span className="mt-1 block select-all font-mono">{shownToken}</span>
-          </p>
-        )}
         {pu.keys.length > 0 && (
           <ul className="mt-4 space-y-2">
             {pu.keys.map((k) => (
@@ -182,7 +184,7 @@ export const PurchasesTab = () => {
                   {k.last_used_at ? ` · último uso ${new Date(k.last_used_at).toLocaleDateString("pt-BR")}` : ""}</span>
                 </span>
                 <Button variant="ghost" size="sm" className="shrink-0 text-destructive"
-                  onClick={async () => { if (await confirm({ title: "Revogar esta chave?", description: "A extensão deixa de registrar compras até você conectar de novo.", confirmLabel: "Revogar" })) pu.revoke(k.id); }}>
+                  onClick={async () => { if (await confirm({ title: "Revogar esta chave?", description: "A extensão deixa de registrar compras até você conectar de novo.", confirmLabel: "Revogar" })) attempt(() => pu.revoke(k.id)); }}>
                   Revogar
                 </Button>
               </li>
@@ -226,7 +228,7 @@ export const PurchasesTab = () => {
         </DialogContent>
       </Dialog>
 
-      <AddSubscriptionDialog open={!!subInitial} onOpenChange={(o) => !o && setSubInitial(null)} onSuccess={() => qc.invalidateQueries({ queryKey: ["subscription-count"] })} initial={subInitial ?? undefined} />
+      <AddSubscriptionDialog open={!!subInitial} onOpenChange={(o) => !o && setSubInitial(null)} onSuccess={() => { qc.invalidateQueries({ queryKey: ["subscription-count"] }); qc.invalidateQueries({ queryKey: ["all-subscriptions"] }); }} initial={subInitial ?? undefined} />
     </div>
   );
 };

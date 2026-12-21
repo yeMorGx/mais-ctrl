@@ -1,4 +1,4 @@
-import { parseBRL } from "../money";
+import { parseBRL } from "../../../src/lib/money";
 
 export type OrderLd = { orderId: string | null; total: number | null; items: string[] };
 

@@ -1,7 +1,7 @@
 import { purchaseKey, stripUrl, type PurchaseInput } from "../../supabase/functions/_shared/purchase";
 import { categorize } from "../../src/lib/statement";
 import { registerPurchase } from "./api";
-import { getToken, isMuted, markAsked, mute, wasAsked } from "./storage";
+import { getToken, isMuted, markAsked, mute, unmarkAsked, wasAsked } from "./storage";
 import type { Detected, Edited } from "./types";
 
 export type Ui = {
@@ -21,7 +21,7 @@ export async function handleDetected(d: Detected, ui: Ui): Promise<FlowResult> {
   if (connected) await markAsked(key);
 
   const { action, edited } = await ui.ask(d, connected);
-  if (action === "later") return "later";
+  if (action === "later") { await markAsked(key); return "later"; }
   if (action === "never") { await mute(d.store_domain); return "never"; }
   if (!connected) return "needs-connect";
 
@@ -33,6 +33,8 @@ export async function handleDetected(d: Detected, ui: Ui): Promise<FlowResult> {
   const res = await registerPurchase(input);
   if (res === "ok") return "registered";
   if (res === "duplicate") return "duplicate";
+  // Não foi salva: pergunta de novo quando a pessoa voltar à página.
+  await unmarkAsked(key);
   if (res === "revoked" || res === "no-token") return "needs-connect";
   return "error";
 }

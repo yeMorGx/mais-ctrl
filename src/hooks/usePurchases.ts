@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
+import { deliverToken } from "@/lib/extensionLink";
 import type { Purchase } from "@/lib/purchases";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -54,21 +55,24 @@ export const usePurchases = (enabled = true) => {
   };
 
   const remove = async (id: string) => {
-    await db.from("web_purchases").delete().eq("id", id);
+    const { error } = await db.from("web_purchases").delete().eq("id", id);
+    if (error) throw error;
     qc.invalidateQueries({ queryKey: purchasesKey });
   };
 
-  /** Cria a chave da extensão, entrega para a extensão instalada nesta aba e devolve a chave (aparece uma única vez). */
-  const connect = async (): Promise<string> => {
+  /** Cria a chave e entrega à extensão. false = extensão não encontrada aqui (a chave criada é revogada). */
+  const connect = async (): Promise<boolean> => {
     const { data, error } = await supabase.functions.invoke("extension-connect", { body: { label: "Chrome" } });
     if (error || !data?.token) throw error ?? new Error("Não foi possível criar a chave");
-    window.postMessage({ type: "maisctrl-extension-token", token: data.token }, window.location.origin);
+    const ok = await deliverToken(data.token);
+    if (!ok) await revoke(data.id);
     qc.invalidateQueries({ queryKey: keysKey });
-    return data.token as string;
+    return ok;
   };
 
   const revoke = async (id: string) => {
-    await db.from("extension_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await db.from("extension_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    if (error) throw error;
     qc.invalidateQueries({ queryKey: keysKey });
   };
 

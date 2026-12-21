@@ -18,6 +18,8 @@ import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { InvestCalculators } from "@/components/investments/InvestCalculators";
 import { StatementTab } from "@/components/statement/StatementTab";
+import { PurchasesTab } from "@/components/purchases/PurchasesTab";
+import type { Purchase } from "@/lib/purchases";
 import { AssetPage } from "@/components/investments/AssetPage";
 import { WatchlistTab } from "@/components/investments/WatchlistTab";
 import type { AssetDetail, HistoryPoint } from "@/lib/assets";
@@ -124,6 +126,14 @@ const MARKET: MarketData = {
 const DEMO_HISTORY = Array.from({ length: 22 }, (_, k) => ({ t: Date.now() - (21 - k) * 86_400_000 * 1.4, v: 19800 + k * 45 + Math.sin(k / 2) * 260 }));
 
 const mk = (id: number, d: string, description: string, amount: number, category: string) => ({ id: String(id), source: "Nubank conta 12345-6", posted_on: d, description, amount, category });
+const buy = (id: string, purchased_on: string, store: string, item: string, amount: number, category = "Compras", sub = false): Purchase =>
+  ({ id, purchased_on, store, item, amount, category, kind: sub ? "subscription" : "purchase", billing_cycle: sub ? "monthly" : null, url: null, source: "extension" });
+const DEMO_PURCHASES: Purchase[] = [
+  buy("a", "2026-11-28", "Mercado Livre", "Fone Bluetooth JBL Tune 520BT sem fio com microfone", 249.9),
+  buy("b", "2026-11-20", "Amazon", "2 itens", 132.4), buy("c", "2026-11-08", "Spotify", "Spotify", 23.9, "Assinaturas", true),
+  buy("d", "2026-10-12", "Shopee", "Capa de celular", 270),
+];
+
 const DEMO_STATEMENT = [
   mk(1, "2026-12-05", "SALARIO EMPRESA XYZ", 5000, "Renda"), mk(2, "2026-12-03", "IFOOD *RESTAURANTE", -58.9, "Alimentação"),
   mk(3, "2026-12-04", "Pix enviado Aluguel", -1500, "Moradia"), mk(4, "2026-12-06", "Spotify", -21.9, "Assinaturas"),
@@ -176,6 +186,7 @@ export default function UiPreview() {
               { symbol: "HGLG11", name: "Patria Log", logo: null, price: 144.2, changePct: 1.58, type: "fund", sector: null }],
           }} />
         </div>
+        <div id="compras"><PurchasesTab demo={DEMO_PURCHASES} /></div>
         <div id="extrato"><StatementTab demo={DEMO_STATEMENT} /></div>
         <div id="calculadoras"><InvestCalculators committedMonthly={1850} /></div>
         <div id="afiliado-join"><AffiliateJoin onJoin={() => {}} busy={false} /></div>

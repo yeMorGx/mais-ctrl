@@ -1,4 +1,5 @@
-import { parseBRL } from "../money";
+import { parseBRL } from "../../../src/lib/money";
+import { isoDay } from "../../../src/lib/purchases";
 import type { Adapter, Detected } from "../types";
 import { readOrderJsonLd } from "./jsonld";
 
@@ -35,11 +36,6 @@ const readPlan = (t: string): { amount: number; cycle: "monthly" | "yearly" } | 
   return m && amount ? { amount, cycle: /^ano$/i.test(m[2]) ? "yearly" : "monthly" } : null;
 };
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
 /** Monta o adaptador de uma loja. Só responde em página de confirmação e quando o valor foi lido com certeza. */
 export function orderAdapter(c: Config): Adapter {
   return {
@@ -63,7 +59,7 @@ export function orderAdapter(c: Config): Adapter {
       const items = ld?.items ?? [];
       const heading = doc.querySelector("h2")?.textContent?.trim();
       const item = items.length > 1 ? `${items.length} itens` : items[0] ?? (c.kind === "subscription" ? c.store : heading) ?? c.store;
-      return { store: c.store, store_domain: c.domain, item, amount, purchased_on: today(), kind: c.kind, billing_cycle: cycle, order_id: orderId, url: url.href };
+      return { store: c.store, store_domain: c.domain, item, amount, purchased_on: isoDay(), kind: c.kind, billing_cycle: cycle, order_id: orderId, url: url.href };
     },
   };
 }

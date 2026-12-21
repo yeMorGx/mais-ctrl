@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Detected, Edited } from "./types";
 
 vi.mock("./storage", () => ({
-  getToken: vi.fn(), isMuted: vi.fn(), mute: vi.fn(), wasAsked: vi.fn(), markAsked: vi.fn(),
+  getToken: vi.fn(), isMuted: vi.fn(), mute: vi.fn(), wasAsked: vi.fn(), markAsked: vi.fn(), unmarkAsked: vi.fn(),
 }));
 vi.mock("./api", () => ({ registerPurchase: vi.fn() }));
 
@@ -22,6 +22,7 @@ beforeEach(() => {
   vi.mocked(storage.wasAsked).mockResolvedValue(false);
   vi.mocked(storage.mute).mockClear();
   vi.mocked(storage.markAsked).mockClear();
+  vi.mocked(storage.unmarkAsked).mockClear();
   vi.mocked(api.registerPurchase).mockReset().mockResolvedValue("ok");
 });
 
@@ -72,7 +73,21 @@ describe("handleDetected", () => {
 
   it("picks a category itself when the person does not choose one", async () => {
     await handleDetected({ ...detected, store: "Netflix", item: "Netflix" }, ask("register", { ...detected, store: "Netflix", item: "Netflix" }));
-    expect(vi.mocked(api.registerPurchase).mock.calls[0][0].category).toBe("Subscriptions");
+    expect(vi.mocked(api.registerPurchase).mock.calls[0][0].category).toBe("Assinaturas");
+  });
+
+  it("asks again later when registering failed, so the purchase is not lost", async () => {
+    vi.mocked(api.registerPurchase).mockResolvedValueOnce("error");
+    await handleDetected(detected, ask("register"));
+    vi.mocked(api.registerPurchase).mockResolvedValueOnce("revoked");
+    await handleDetected(detected, ask("register"));
+    expect(vi.mocked(storage.unmarkAsked).mock.calls).toEqual([["mercadolivre.com.br|order|123"], ["mercadolivre.com.br|order|123"]]);
+  });
+
+  it("does not nag about the same order after 'later' without a connection", async () => {
+    vi.mocked(storage.getToken).mockResolvedValue(null);
+    expect(await handleDetected(detected, ask("later"))).toBe("later");
+    expect(storage.markAsked).toHaveBeenCalledWith("mercadolivre.com.br|order|123");
   });
 
   it("maps the server answers", async () => {

@@ -25,3 +25,7 @@ export const markAsked = async (key: string) => {
   const list = await read<string[]>(ASKED, []);
   if (!list.includes(key)) await chrome.storage.local.set({ [ASKED]: [...list, key].slice(-MAX_ASKED) });
 };
+export const unmarkAsked = async (key: string) => {
+  const list = await read<string[]>(ASKED, []);
+  await chrome.storage.local.set({ [ASKED]: list.filter((k) => k !== key) });
+};

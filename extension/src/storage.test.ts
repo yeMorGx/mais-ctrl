@@ -15,7 +15,7 @@ beforeEach(() => {
   };
 });
 
-import { clearToken, getToken, isMuted, markAsked, mute, setToken, wasAsked } from "./storage";
+import { clearToken, getToken, isMuted, markAsked, mute, setToken, unmarkAsked, wasAsked } from "./storage";
 
 describe("storage", () => {
   it("keeps and clears the token", async () => {
@@ -38,5 +38,7 @@ describe("storage", () => {
     await markAsked("netflix.com|order|1");
     expect(await wasAsked("netflix.com|order|1")).toBe(true);
     expect(await wasAsked("netflix.com|order|2")).toBe(false);
+    await unmarkAsked("netflix.com|order|1");
+    expect(await wasAsked("netflix.com|order|1")).toBe(false);
   });
 });

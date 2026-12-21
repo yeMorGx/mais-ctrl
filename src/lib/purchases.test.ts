@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthSummary, type Purchase } from "./purchases";
+import { isoDay, monthSummary, type Purchase } from "./purchases";
 
 const p = (over: Partial<Purchase>): Purchase => ({
   id: Math.random().toString(36), store: "Mercado Livre", item: "x", amount: 10, purchased_on: "2026-12-10",
@@ -26,4 +26,8 @@ describe("monthSummary", () => {
   it("returns zeros and empty lists for a month without purchases", () => {
     expect(monthSummary(rows, "2026-10")).toEqual({ total: 0, count: 0, byStore: [], byCategory: [] });
   });
+});
+
+describe("isoDay", () => {
+  it("uses the local day, also late at night", () => expect(isoDay(new Date(2026, 11, 21, 23, 30))).toBe("2026-12-21"));
 });

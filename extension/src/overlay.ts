@@ -1,5 +1,5 @@
 import { CATEGORIES, categorize } from "../../src/lib/statement";
-import { parseBRL } from "./money";
+import { parseBRL } from "../../src/lib/money";
 import type { Detected, Edited } from "./types";
 
 const HOST_ID = "maisctrl-extension-overlay";
@@ -24,6 +24,16 @@ button{cursor:pointer;border:0;border-radius:999px;padding:10px 14px;font:inheri
 .link{display:block;margin-top:10px;background:none;border:0;padding:0;color:rgba(244,241,234,.55);font-weight:400;font-size:12px;text-decoration:underline}
 a{color:#1FD18A}
 `;
+
+/** Aviso curto do resultado; some sozinho. */
+export function showNotice(message: string) {
+  document.getElementById(HOST_ID)?.remove();
+  const host = document.createElement("div");
+  host.id = HOST_ID;
+  host.attachShadow({ mode: "open" }).innerHTML = `<style>${CSS}</style><div class="card" role="status"><div class="brand">+Ctrl</div>${esc(message)}</div>`;
+  document.documentElement.appendChild(host);
+  window.setTimeout(() => host.remove(), 6000);
+}
 
 /** Cartão no canto da página. Só resolve quando a pessoa escolhe; fechar ou ignorar não envia nada. */
 export function showOverlay(d: Detected, connected: boolean): Promise<{ action: "register" | "later" | "never"; edited: Edited }> {

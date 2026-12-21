@@ -2,8 +2,12 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { box, button, FROM, greeting, list, p, shell, SITE } from "../_shared/emailKit.ts";
-import { BASIC_PRICE_IDS, isFreeYearClaim, parseCutoff, readInvoice } from "../_shared/freeYear.ts";
+import { FROM } from "../_shared/emailKit.ts";
+import {
+  cancelRevertedEmail, cancelScheduledEmail, changedEmail, classifyUpdate, createdEmail, endedEmail,
+  periodEnd, planOf, renewedEmail, type Email,
+} from "../_shared/planEmails.ts";
+import { isFreeYearClaim, parseCutoff, readInvoice } from "../_shared/freeYear.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,72 +19,18 @@ const logStep = (step: string, details?: any) => {
   console.log(`[STRIPE-WEBHOOK] ${step}${detailsStr}`);
 };
 
-const sendSubscriptionEmail = async (
-  resend: Resend,
-  email: string,
-  type: 'cancelled' | 'renewed' | 'created',
-  customerName?: string,
-  plan: 'basic' | 'premium' = 'premium'
-) => {
-  const name = customerName || 'Cliente';
-  
-  const subjects = {
-    cancelled: 'Sua assinatura foi cancelada',
-    renewed: 'Sua assinatura foi renovada',
-    created: plan === 'basic' ? 'Bem-vindo ao MaisCtrl Básico' : 'Bem-vindo ao MaisCtrl Premium',
-  };
-
-  const dash = button('Abrir meu painel', `${SITE}/dashboard`);
-  const messages = {
-    cancelled: shell({
-      title: subjects.cancelled, preheader: 'Você ainda tem acesso até o fim do período atual.',
-      content: `${greeting(name)}
-        ${p('Sua assinatura do plano +Premium foi cancelada.')}
-        ${box('info', 'O acesso continua', 'Você ainda usa os recursos premium até o fim do período atual.')}
-        ${p('Se mudar de ideia, dá para assinar de novo a qualquer momento pelo painel.')}
-        ${dash}`,
-    }),
-    renewed: shell({
-      title: subjects.renewed, preheader: 'Sua assinatura Premium foi renovada.',
-      content: `${greeting(name)}
-        ${box('success', 'Assinatura renovada', 'Seu plano +Premium foi renovado com sucesso.')}
-        ${p('Obrigado por continuar com o MaisCtrl.')}
-        ${dash}`,
-    }),
-    created: plan === 'basic' ? shell({
-      title: subjects.created, preheader: 'Seu plano +Básico está ativo.',
-      content: `${greeting(name)}
-        ${box('success', 'Plano +Básico ativo', 'Sua assinatura foi ativada com sucesso.')}
-        ${p('Agora você tem acesso a:')}
-        ${list(['Até 15 assinaturas', 'Calendário de vencimentos e alertas', 'Cartões e parcelas', 'Dívidas e empréstimos'])}
-        ${dash}`,
-    }) : shell({
-      title: subjects.created, preheader: 'Seu plano +Premium está ativo.',
-      content: `${greeting(name)}
-        ${box('success', 'Plano +Premium ativo', 'Sua assinatura foi ativada com sucesso.')}
-        ${p('Agora você tem acesso a:')}
-        ${list(['Assinaturas ilimitadas', 'Relatórios detalhados', 'Análise financeira avançada', '+Share: divida assinaturas', '+Invest: carteira e cotações', 'Suporte prioritário'])}
-        ${dash}`,
-    }),
-  };
-
+// Manda um dos e-mails do plano. Falha no envio fica no log e não derruba o webhook.
+const sendEmail = async (resend: Resend, to: string, kind: string, mail: Email) => {
   try {
-    const { error } = await resend.emails.send({
-      from: FROM,
-      to: [email],
-      subject: subjects[type],
-      html: messages[type],
-    });
-
+    const { error } = await resend.emails.send({ from: FROM, to: [to], subject: mail.subject, html: mail.html });
     if (error) {
-      logStep('Email send error', { error });
+      logStep("Email send error", { kind, error });
       return false;
     }
-    
-    logStep('Email sent successfully', { type, email });
+    logStep("Email sent", { kind });
     return true;
   } catch (err) {
-    logStep('Email send exception', { error: err });
+    logStep("Email send exception", { kind, error: String(err) });
     return false;
   }
 };
@@ -164,39 +114,63 @@ serve(async (req) => {
     switch (event.type) {
       case 'customer.subscription.created': {
         const subscription = event.data.object as Stripe.Subscription;
+        const plan = planOf(subscription);
         const customer = await stripe.customers.retrieve(subscription.customer as string) as Stripe.Customer;
-        
-        if (customer.email) {
-          await sendSubscriptionEmail(resend, customer.email, 'created', customer.name || undefined,
-            (subscription.items?.data ?? []).some((i) => BASIC_PRICE_IDS.has(i.price?.id)) ? 'basic' : 'premium');
+        if (customer.email && plan) {
+          await sendEmail(resend, customer.email, "created", createdEmail(customer.name || "Cliente", plan, periodEnd(subscription)));
         }
         break;
       }
-      
+
+      // troca de plano, cancelamento agendado e cancelamento desfeito
+      case 'customer.subscription.updated': {
+        const subscription = event.data.object as Stripe.Subscription;
+        // deno-lint-ignore no-explicit-any
+        const prev = (event.data as any).previous_attributes;
+        const kind = classifyUpdate(subscription, prev);
+        const plan = planOf(subscription);
+        if (!kind || !plan) break;
+        const customer = await stripe.customers.retrieve(subscription.customer as string) as Stripe.Customer;
+        if (!customer.email) break;
+        const name = customer.name || "Cliente";
+        if (kind === "cancel_scheduled") {
+          await sendEmail(resend, customer.email, kind, cancelScheduledEmail(name, plan, periodEnd(subscription)));
+        } else if (kind === "cancel_reverted") {
+          await sendEmail(resend, customer.email, kind, cancelRevertedEmail(name, plan, periodEnd(subscription)));
+        } else {
+          // o plano antigo vem em previous_attributes.items
+          const from = planOf({ items: prev?.items });
+          if (from) await sendEmail(resend, customer.email, kind, changedEmail(name, from, plan, periodEnd(subscription)));
+        }
+        break;
+      }
+
+      // fim do plano: o período cancelado acabou ou a assinatura foi encerrada na hora
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription;
         const customer = await stripe.customers.retrieve(subscription.customer as string) as Stripe.Customer;
-        
         if (customer.email) {
-          await sendSubscriptionEmail(resend, customer.email, 'cancelled', customer.name || undefined);
+          await sendEmail(resend, customer.email, "ended", endedEmail(customer.name || "Cliente", planOf(subscription)));
         }
         break;
       }
-      
+
       case 'invoice.paid': {
         const invoice = event.data.object as Stripe.Invoice;
         await recordFreeYearClaim(invoice);
-        // Only send renewal email for subscription invoices (not the first one)
+        // renovação: só nas cobranças de ciclo (a primeira já tem o e-mail de assinatura)
         if (invoice.billing_reason === 'subscription_cycle' && invoice.customer) {
           const customer = await stripe.customers.retrieve(invoice.customer as string) as Stripe.Customer;
-          
+          const subId = readInvoice(invoice).subscriptionId;
+          const subscription = subId ? await stripe.subscriptions.retrieve(subId) : null;
           if (customer.email) {
-            await sendSubscriptionEmail(resend, customer.email, 'renewed', customer.name || undefined);
+            await sendEmail(resend, customer.email, "renewed",
+              renewedEmail(customer.name || "Cliente", subscription ? planOf(subscription) : null, subscription ? periodEnd(subscription) : null));
           }
         }
         break;
       }
-      
+
       default:
         logStep("Unhandled event type", { type: event.type });
     }

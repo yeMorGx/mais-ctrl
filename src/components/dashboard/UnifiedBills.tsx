@@ -25,8 +25,6 @@ export interface UnifiedBill {
   receivable?: boolean;
   /** Site da assinatura, para achar a logo. */
   website?: string | null;
-  /** Cobrado em um cartão que já tem a fatura desse mês lançada. */
-  insideCardBill?: boolean;
 }
 
 export const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
@@ -107,8 +105,6 @@ export function useUnifiedBills(subscriptions: any[]) {
   const bills = useMemo<UnifiedBill[]>(() => {
     const list: UnifiedBill[] = [];
     const now = new Date();
-    const inCardBill = (cardId: string | null | undefined, due: Date) =>
-      !!cardId && cardBills.some((c: any) => c.card_id === cardId && c.reference_month.slice(0, 7) === format(due, "yyyy-MM"));
 
     subscriptions.forEach((s: any) => {
       const due = s.renewal_date ? nextRenewal(s.renewal_date) : now;
@@ -117,7 +113,6 @@ export function useUnifiedBills(subscriptions: any[]) {
         name: s.name,
         value: monthlyValue(Number(s.value), s.frequency),
         dueDate: due,
-        insideCardBill: inCardBill(s.card_id, due),
         kind: "subscription",
         nature: "fixed",
         website: s.website,
@@ -134,7 +129,6 @@ export function useUnifiedBills(subscriptions: any[]) {
         name: i.name,
         value: Number(i.installment_value) || 0,
         dueDate: due,
-        insideCardBill: inCardBill(i.card_id, due),
         kind: "installment",
         nature: "fixed",
         meta: `${i.current_installment}/${i.total_installments}`,

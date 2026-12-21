@@ -398,6 +398,7 @@ const Dashboard = () => {
         return (
           <OverviewHome
             bills={bills}
+            subscriptions={subscriptions}
             subscriptionCount={subscriptions.length}
             onGo={(t, sb, cardId) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub, cardId); }}
             onAddSubscription={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}

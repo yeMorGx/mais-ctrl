@@ -31,6 +31,7 @@ import { OverviewHome } from "@/components/dashboard/OverviewHome";
 import type { UnifiedBill } from "@/components/dashboard/UnifiedBills";
 import { applyChanges } from "@/hooks/useCardActivity";
 import { cardSummary, monthOf, shiftMonth, type CardActivity } from "@/lib/cardMonth";
+import { monthCharges } from "@/lib/monthTotal";
 import { EMPTY_CARD, type UserCard } from "@/lib/userCards";
 
 const ds = (d: number) => {
@@ -168,8 +169,9 @@ export default function UiPreview() {
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
         <div id="visao-geral">
-          <OverviewHome bills={DEMO_BILLS} subscriptionCount={1} onGo={() => {}} onAddSubscription={() => {}}
+          <OverviewHome bills={DEMO_BILLS} subscriptions={[]} subscriptionCount={1} onGo={() => {}} onAddSubscription={() => {}}
             demoPurchases={DEMO_PURCHASES}
+            demoCharges={monthCharges({ ...activity, purchases: DEMO_PURCHASES, financings: [], loans: [], debts: [] }, NOW)}
             demoCards={{ cards: myCards, summaryOf: (id) => cardSummary(id, activity, new Date()) }} />
         </div>
         <div id="meus-cartoes"><MyCards demo={{ cards: myCards, onChange: setMyCards, activity, onActivity: async (c) => setActivity((d) => applyChanges(d, c)) }} /></div>

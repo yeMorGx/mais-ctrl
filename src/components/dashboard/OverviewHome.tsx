@@ -10,11 +10,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { serif } from "@/components/story/chapters";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CardStackPanel } from "@/components/cards/CardStackPanel";
 import { useUserCards } from "@/hooks/useUserCards";
 import { PurchasesPanel } from "@/components/purchases/PurchasesPanel";
 import { usePurchases } from "@/hooks/usePurchases";
 import type { Purchase } from "@/lib/purchases";
+import { useMonthCharges } from "@/hooks/useMonthCharges";
+import { monthTotal, type ChargeKind, type MonthCharge, type MonthSubscription } from "@/lib/monthTotal";
 import { useCardActivity } from "@/hooks/useCardActivity";
 import { cardSummary, type CardSummary } from "@/lib/cardMonth";
 import type { UserCard } from "@/lib/userCards";
@@ -24,34 +27,40 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /** Cores do mês: verde de destaque em tons, aviso só para dívida. */
-const KIND_COLOR: Record<BillKind, string> = {
+const KIND_COLOR: Record<ChargeKind, string> = {
   subscription: "hsl(var(--c-primary))",
   card: "hsl(var(--c-primary) / .62)",
   installment: "hsl(var(--c-primary) / .38)",
-  financing: "hsl(var(--c-foreground) / .28)",
+  purchase: "hsl(var(--c-foreground) / .85)",
+  financing: "hsl(var(--c-foreground) / .45)",
+  loan: "hsl(var(--c-foreground) / .25)",
   debt: "hsl(var(--c-warning))",
 };
-const KIND_ORDER: BillKind[] = ["subscription", "card", "installment", "financing", "debt"];
-const KIND_PLURAL: Record<BillKind, string> = {
-  subscription: "Assinaturas", card: "Faturas", installment: "Parcelas", financing: "Financiamentos", debt: "Dívidas",
+const KIND_ORDER: ChargeKind[] = ["subscription", "card", "installment", "purchase", "financing", "loan", "debt"];
+const KIND_PLURAL: Record<ChargeKind, string> = {
+  subscription: "Assinaturas", card: "Faturas", installment: "Parcelas", purchase: "Compras online", financing: "Financiamentos", loan: "Empréstimos", debt: "Dívidas",
 };
 
 type Props = {
   bills: UnifiedBill[];
+  subscriptions: MonthSubscription[];
   subscriptionCount: number;
   onGo: (tab: string, sub?: string, cardId?: string) => void;
   onAddSubscription: () => void;
   /** Só da prévia local (/__ui). */
   demoCards?: { cards: UserCard[]; summaryOf: (id: string) => CardSummary };
   demoPurchases?: Purchase[];
+  demoCharges?: MonthCharge[];
 };
 
-export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases }: Props) => {
+export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases, demoCharges }: Props) => {
   const { user } = useAuth();
   const mine = useUserCards();
   const bought = usePurchases(!demoPurchases);
   const purchasesPanel = <PurchasesPanel purchases={demoPurchases ?? bought.purchases} onOpen={() => onGo("purchases")} />;
   const activity = useCardActivity(!demoCards);
+  const real = useMonthCharges(subscriptions, activity, bought, !demoCharges);
+  const month = demoCharges ? { charges: demoCharges, loading: false, failed: false } : real;
   const cardsPanel = demoCards ? <CardStackPanel {...demoCards} onGo={onGo} />
     : mine.loading || mine.failed || activity.loading || activity.failed ? null
     : <CardStackPanel cards={mine.cards} summaryOf={(id) => cardSummary(id, activity.data, new Date())} onGo={onGo} />;
@@ -71,17 +80,12 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
 
   const m = useMemo(() => {
     const spend = bills.filter((b) => !b.receivable);
-    // O que está dentro de uma fatura lançada já está no valor dela: não soma de novo.
-    const month = spend.filter((b) => !b.insideCardBill && b.dueDate >= today && b.dueDate <= monthEnd);
-    const byKind = KIND_ORDER.map((k) => ({ kind: k, total: month.filter((b) => b.kind === k).reduce((s, b) => s + b.value, 0) }))
-      .filter((x) => x.total > 0);
-    const total = month.reduce((s, b) => s + b.value, 0);
     const next30 = spend.filter((b) => b.dueDate >= today && b.dueDate <= addDays(today, 30));
     const overdue = spend.filter((b) => b.dueDate < today);
     const receivable = bills.filter((b) => b.receivable).reduce((s, b) => s + b.value, 0);
     const perKindMonthly = (k: BillKind) => spend.filter((b) => b.kind === k).reduce((s, b) => s + b.value, 0);
     return {
-      month, byKind, total, next30, receivable, overdue,
+      next30, receivable, overdue,
       subsMonthly: perKindMonthly("subscription"),
       installmentsMonthly: perKindMonthly("installment"),
       installmentsCount: spend.filter((b) => b.kind === "installment").length,
@@ -90,35 +94,39 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bills]);
 
+  const sum = monthTotal(month.charges, today);
+  const byKind = KIND_ORDER.map((kind) => ({ kind, total: month.charges.filter((c) => c.kind === kind).reduce((s, c) => s + c.value, 0) })).filter((x) => x.total > 0);
+
   const pendingTasks = tasks.filter((t) => !t.completed);
   const monthName = cap(format(today, "MMMM 'de' yyyy", { locale: ptBR }));
-  const daysLeft = Math.round((monthEnd.getTime() - today.getTime()) / 86_400_000) + 1;
   const empty = bills.length === 0;
 
   return (
     <div className="space-y-3">
       {/* ---------- o mês ---------- */}
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="rounded-[20px] bg-card p-6 sm:p-8">
-          <p className="text-[13px] font-medium text-muted-foreground">{monthName}</p>
+        <div className="flex flex-col rounded-[20px] bg-card p-6 sm:p-8">
+          <p className="text-[13px] font-medium text-muted-foreground">Total de {monthName.toLowerCase()}</p>
           <h1 className="mt-4 text-[3.2rem] leading-[0.95] tracking-[-0.02em] tabular-nums sm:text-[4.2rem]" style={serif}>
-            {brl(m.total)}
+            {month.failed ? "—" : month.loading ? <Skeleton className="h-[1em] w-[5ch]" /> : brl(sum.total)}
           </h1>
           <p className="mt-3 text-[15px] text-muted-foreground">
-            {m.month.length === 0
-              ? "Nada mais vence até o fim do mês."
-              : <>ainda vence até {format(monthEnd, "d/MM")} em <b className="font-medium text-foreground">{m.month.length} {m.month.length === 1 ? "cobrança" : "cobranças"}</b>. Faltam {daysLeft} {daysLeft === 1 ? "dia" : "dias"} pro mês acabar.</>}
+            {month.failed ? "Não deu para somar o mês agora. Atualize a página para tentar de novo."
+              : month.loading ? "Somando o mês..."
+              : sum.total === 0 ? "Nenhum gasto registrado neste mês."
+              : sum.left === 0 ? <>Nada mais vence até {format(monthEnd, "d/MM")}.</>
+              : <><b className="font-medium text-foreground">{brl(sum.gone)}</b> já passou e <b className="font-medium text-foreground">{brl(sum.left)}</b> ainda {sum.upcoming === 1 ? "vence" : "vencem"} até {format(monthEnd, "d/MM")}, em {sum.upcoming} {sum.upcoming === 1 ? "cobrança" : "cobranças"}.</>}
           </p>
 
-          {m.byKind.length > 0 && (
-            <>
-              <div className="mt-8 flex h-3 gap-[3px] overflow-hidden rounded-full" role="img" aria-label="Divisão do que vence no mês por tipo">
-                {m.byKind.map((x) => (
-                  <div key={x.kind} style={{ width: `${(x.total / m.total) * 100}%`, background: KIND_COLOR[x.kind] }} />
+          {!month.loading && !month.failed && byKind.length > 0 && (
+            <div className="mt-auto">
+              <div className="mt-8 flex h-3 gap-[3px] overflow-hidden rounded-full" role="img" aria-label="Divisão do total do mês por tipo">
+                {byKind.map((x) => (
+                  <div key={x.kind} style={{ width: `${(x.total / sum.total) * 100}%`, background: KIND_COLOR[x.kind] }} />
                 ))}
               </div>
               <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-                {m.byKind.map((x) => (
+                {byKind.map((x) => (
                   <li key={x.kind} className="flex items-start gap-2.5">
                     <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: KIND_COLOR[x.kind] }} />
                     <span>
@@ -128,7 +136,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
                   </li>
                 ))}
               </ul>
-            </>
+            </div>
           )}
 
           {m.overdue.length > 0 && (
@@ -149,7 +157,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
           )}
         </div>
 
-        <MonthDots bills={m.month} today={today} onOpen={() => onGo("bills", "calendar")} />
+        <MonthDots bills={month.charges} today={today} onOpen={() => onGo("bills", "calendar")} />
       </section>
 
       {empty ? (
@@ -231,14 +239,14 @@ const UpcomingList = ({ bills }: { bills: UnifiedBill[] }) => {
   );
 };
 
-const MonthDots = ({ bills, today, onOpen }: { bills: UnifiedBill[]; today: Date; onOpen: () => void }) => {
+const MonthDots = ({ bills, today, onOpen }: { bills: MonthCharge[]; today: Date; onOpen: () => void }) => {
   const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(today)), end: endOfWeek(endOfMonth(today)) });
   const byDay = (d: Date) => bills.filter((b) => isSameDay(b.dueDate, d));
   const busiest = Math.max(1, ...days.map((d) => byDay(d).reduce((s, b) => s + b.value, 0)));
   return (
     <div className="rounded-[20px] bg-card p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-[17px] font-semibold">Quando vence</h2>
+        <h2 className="text-[17px] font-semibold">Gastos por dia</h2>
         <button type="button" onClick={onOpen} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Abrir calendário">
           <CalendarClock className="h-4 w-4" />
         </button>

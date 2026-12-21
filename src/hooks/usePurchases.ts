@@ -76,5 +76,5 @@ export const usePurchases = (enabled = true) => {
     qc.invalidateQueries({ queryKey: keysKey });
   };
 
-  return { purchases: list.data ?? [], isLoading: list.isLoading, keys: keys.data ?? [], add, remove, connect, revoke };
+  return { purchases: list.data ?? [], isLoading: list.isLoading, failed: list.isError, keys: keys.data ?? [], add, remove, connect, revoke };
 };

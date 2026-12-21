@@ -18,9 +18,12 @@ import { format, addMonths, startOfMonth, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { getBrandLogoUrl } from "@/lib/subscriptionLogos";
 import { DateInput } from "@/components/hero/DateInput";
+import { CardPicker } from "@/components/cards/CardPicker";
+import { dueInMonth } from "@/lib/userCards";
 
 interface CardBill {
   id: string;
+  card_id?: string | null;
   card_name: string;
   reference_month: string;
   amount: number;
@@ -32,7 +35,7 @@ interface CardBill {
 const brl = (v: number) => `${(Number(v || 0)).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
 const monthKey = (d: Date) => format(startOfMonth(d), "yyyy-MM-dd");
 
-const emptyForm = { card_name: "", amount: "", due_date: "", notes: "", is_paid: false };
+const emptyForm = { card_id: null as string | null, card_name: "", amount: "", due_date: "", notes: "", is_paid: false };
 
 export function CardBills() {
   const { user } = useAuth();
@@ -86,6 +89,7 @@ export function CardBills() {
   const openEdit = (bill: CardBill) => {
     setEditing(bill);
     setForm({
+      card_id: bill.card_id ?? null,
       card_name: bill.card_name,
       amount: String(bill.amount),
       due_date: bill.due_date || "",
@@ -104,6 +108,7 @@ export function CardBills() {
     const payload = {
       user_id: user?.id,
       card_name: form.card_name.trim(),
+      ...(form.card_id || editing?.card_id ? { card_id: form.card_id } : {}),
       reference_month: currentKey,
       amount: Number(form.amount),
       due_date: form.due_date || null,
@@ -158,6 +163,7 @@ export function CardBills() {
       .map((b) => ({
         user_id: user?.id,
         card_name: b.card_name,
+        ...(b.card_id ? { card_id: b.card_id } : {}),
         reference_month: currentKey,
         amount: b.amount,
         due_date: b.due_date ? format(addMonths(parseISO(b.due_date), 1), "yyyy-MM-dd") : null,
@@ -214,10 +220,14 @@ export function CardBills() {
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label>Cartão</Label>
-                      <Input
+                      <CardPicker
                         placeholder="Ex: Nubank, Itaú Black, Inter"
-                        value={form.card_name}
-                        onChange={(e) => setForm({ ...form, card_name: e.target.value })}
+                        cardId={form.card_id}
+                        name={form.card_name}
+                        onChange={(v, card) => setForm({
+                          ...form, ...v,
+                          due_date: form.due_date || (card?.due_day ? dueInMonth(month, card.due_day) : ""),
+                        })}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">

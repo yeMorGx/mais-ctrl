@@ -10,6 +10,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { serif } from "@/components/story/chapters";
 import { cn } from "@/lib/utils";
+import { CardStackPanel } from "@/components/cards/CardStackPanel";
+import { useUserCards } from "@/hooks/useUserCards";
+import { summarize, type CardSummary, type UserCard } from "@/lib/userCards";
 import { KIND_META, type BillKind, type UnifiedBill } from "./UnifiedBills";
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -33,10 +36,35 @@ type Props = {
   subscriptionCount: number;
   onGo: (tab: string, sub?: string) => void;
   onAddSubscription: () => void;
+  /** Só da prévia local (/__ui). */
+  demoCards?: { cards: UserCard[]; summaryOf: (id: string) => CardSummary };
 };
 
-export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription }: Props) => {
+export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription, demoCards }: Props) => {
   const { user } = useAuth();
+  const mine = useUserCards();
+  // Mesmas chaves de useUnifiedBills: os dados já vêm de lá, aqui só lemos com o cartão de cada lançamento.
+  const { data: cardBills = [] } = useQuery({
+    queryKey: ["credit_card_bills", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("credit_card_bills").select("*").eq("user_id", user!.id);
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+  const { data: installments = [] } = useQuery({
+    queryKey: ["card_installments", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("card_installments").select("*").eq("user_id", user!.id).eq("is_active", true);
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+  const cardsPanel = demoCards ? <CardStackPanel {...demoCards} onGo={onGo} />
+    : mine.loading || mine.failed ? null
+    : <CardStackPanel cards={mine.cards} summaryOf={(id) => summarize(id, cardBills, installments)} onGo={onGo} />;
   const { data: tasks = [] } = useQuery({
     queryKey: ["tasks", user?.id],
     queryFn: async () => {
@@ -79,7 +107,7 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
   return (
     <div className="space-y-3">
       {/* ---------- o mês ---------- */}
-      <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="rounded-[20px] bg-card p-6 sm:p-8">
           <p className="text-[13px] font-medium text-muted-foreground">{monthName}</p>
           <h1 className="mt-4 text-[3.2rem] leading-[0.95] tracking-[-0.02em] tabular-nums sm:text-[4.2rem]" style={serif}>
@@ -134,9 +162,12 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
       </section>
 
       {empty ? (
-        <EmptyStart onAddSubscription={onAddSubscription} onGo={onGo} />
+        <section className={cn("grid grid-cols-1 items-start gap-3", cardsPanel && "lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]")}>
+          <EmptyStart onAddSubscription={onAddSubscription} onGo={onGo} />
+          {cardsPanel}
+        </section>
       ) : (
-        <section className="grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <section className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           {/* ---------- próximas cobranças ---------- */}
           <div className="rounded-[20px] bg-card">
             <div className="flex items-center justify-between px-6 pb-2 pt-5">
@@ -152,12 +183,15 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
             )}
           </div>
 
-          {/* ---------- atalhos ---------- */}
-          <div className="grid grid-cols-2 gap-3 self-start">
+          {/* ---------- cartões e atalhos ---------- */}
+          <div className="min-w-0 space-y-3 self-start">
+          {cardsPanel}
+          <div className="grid grid-cols-2 gap-3">
             <Tile wide icon={Repeat} label="Assinaturas" value={brl(m.subsMonthly)} note={`${subscriptionCount} ${subscriptionCount === 1 ? "ativa" : "ativas"} · por mês`} onClick={() => onGo("subscriptions")} />
             <Tile icon={CreditCard} label="Parcelas" value={brl(m.installmentsMonthly)} note={`${m.installmentsCount} ${m.installmentsCount === 1 ? "compra" : "compras"} · por mês`} onClick={() => onGo("cards", "installments")} />
             <Tile icon={Landmark} label="Dívidas" value={brl(m.owe)} note="você paga por mês" onClick={() => onGo("debts")} />
             <Tile icon={ListChecks} label="Tarefas" value={String(pendingTasks.length)} note={pendingTasks[0]?.title ?? "nenhuma pendente"} onClick={() => onGo("tasks")} />
+          </div>
           </div>
         </section>
       )}

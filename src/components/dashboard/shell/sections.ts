@@ -18,7 +18,7 @@ export const SECTIONS = {
   subscriptions: { key: "subscriptions", label: "Assinaturas", icon: Repeat, hint: "Serviços que cobram todo mês ou todo ano." },
   cards: {
     key: "cards", label: "Cartões", icon: CreditCard, hint: "Faturas de cada cartão e compras parceladas.",
-    subs: [{ key: "bills", label: "Faturas" }, { key: "installments", label: "Parcelas" }],
+    subs: [{ key: "bills", label: "Faturas" }, { key: "installments", label: "Parcelas" }, { key: "mine", label: "Meus cartões" }],
   },
   bills: {
     key: "bills", label: "Vencimentos", icon: CalendarClock, hint: "Tudo que vence, por data.",

@@ -25,6 +25,7 @@ import { LoansControl } from "@/components/dashboard/LoansControl";
 import { CtrlAIChat } from "@/components/dashboard/CtrlAIChat";
 import { CardBills } from "@/components/dashboard/CardBills";
 import { CardInstallments } from "@/components/dashboard/CardInstallments";
+import { MyCards } from "@/components/cards/MyCards";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
@@ -408,7 +409,7 @@ const Dashboard = () => {
           </>
         );
       case "cards":
-        return <>{header()}{sub === "installments" ? <CardInstallments /> : <CardBills />}</>;
+        return <>{header()}{sub === "installments" ? <CardInstallments /> : sub === "mine" ? <MyCards /> : <CardBills />}</>;
       case "bills":
         return <>{header()}{sub === "alerts" ? <AlertsPanel subscriptions={subscriptions} /> : <UpcomingPayments subscriptions={subscriptions} />}</>;
       case "debts":

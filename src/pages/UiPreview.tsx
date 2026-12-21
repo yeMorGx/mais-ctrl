@@ -24,6 +24,10 @@ import type { AssetDetail, HistoryPoint } from "@/lib/assets";
 import ASSETS from "./uiPreviewAssets.json";
 import { AffiliateJoin, AffiliatePanel } from "@/pages/Affiliate";
 import type { Investment, MarketData } from "@/lib/investments";
+import { MyCards } from "@/components/cards/MyCards";
+import { OverviewHome } from "@/components/dashboard/OverviewHome";
+import type { UnifiedBill } from "@/components/dashboard/UnifiedBills";
+import { EMPTY_CARD, summarize, type UserCard } from "@/lib/userCards";
 
 const ds = (d: number) => {
   const x = new Date(); x.setDate(x.getDate() + d);
@@ -46,6 +50,25 @@ const DEMO = [
       { id: "q2", user_id: "demo-owner", name: "Ana Souza", value: 14.9, status: "active", avatar_url: null },
     ],
   },
+];
+
+const card = (p: Partial<UserCard> & Pick<UserCard, "id" | "name" | "last4">): UserCard => ({ ...EMPTY_CARD, ...p });
+const DEMO_CARDS: UserCard[] = [
+  card({ id: "k1", name: "Nubank", bank: "Nubank", last4: "4821", network: "mastercard", kind: "both", color: "roxo", closing_day: 3, due_day: 10, credit_limit: 4500 }),
+  card({ id: "k2", name: "Itaú Black", bank: "Itaú", last4: "0917", network: "visa", color: "preto", closing_day: 20, due_day: 28 }),
+  card({ id: "k3", name: "Inter compras online", bank: "Inter", last4: "3350", network: "mastercard", format: "virtual", color: "laranja", due_day: 15 }),
+  card({ id: "k4", name: "Caixa", bank: "Caixa", last4: "7702", network: "elo", kind: "debit", color: "azul" }),
+  card({ id: "k5", name: "Amex", last4: "1009", network: "amex", color: "prata", due_day: 5 }),
+];
+const DEMO_CARD_BILLS = [
+  { card_id: "k1", amount: 1284.37, due_date: ds(6), reference_month: ds(0), is_paid: false },
+  { card_id: "k1", amount: 310, due_date: ds(36), reference_month: ds(30), is_paid: false },
+  { card_id: "k2", amount: 642.9, due_date: ds(-2), reference_month: ds(0), is_paid: false },
+];
+const DEMO_BILLS: UnifiedBill[] = [
+  { id: "b1", name: "Netflix", value: 44.9, dueDate: new Date(Date.now() + 2 * 864e5), kind: "subscription", nature: "fixed", meta: "mensal" },
+  { id: "b2", name: "Nubank · dez/26", value: 1284.37, dueDate: new Date(Date.now() + 6 * 864e5), kind: "card", nature: "variable", meta: "fatura do mês" },
+  { id: "b3", name: "Geladeira", value: 219.9, dueDate: new Date(Date.now() + 9 * 864e5), kind: "installment", nature: "fixed", meta: "3/12" },
 ];
 
 const SUBS = [
@@ -97,6 +120,7 @@ const DEMO_STATEMENT = [
 
 export default function UiPreview() {
   const confirm = useConfirm();
+  const [myCards, setMyCards] = useState(DEMO_CARDS);
   const [date, setDate] = useState(ds(5));
   const [freq, setFreq] = useState("monthly");
   const [answer, setAnswer] = useState("");
@@ -118,6 +142,11 @@ export default function UiPreview() {
       <div className="p-6">
       <div className="mx-auto max-w-4xl space-y-8">
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
+        <div id="visao-geral">
+          <OverviewHome bills={DEMO_BILLS} subscriptionCount={1} onGo={() => {}} onAddSubscription={() => {}}
+            demoCards={{ cards: myCards, summaryOf: (id) => summarize(id, DEMO_CARD_BILLS, [{ card_id: "k3", installment_value: 219.9, is_active: true }]) }} />
+        </div>
+        <div id="meus-cartoes"><MyCards demo={{ cards: myCards, onChange: setMyCards }} /></div>
         <div id="ativo">
           <AssetPage key={asset} symbol={asset} onBack={() => setAsset(asset === "BBAS3" ? "HGLG11" : "BBAS3")}
             demo={{ detail: (ASSETS as unknown as Record<string, AssetDetail & { history: HistoryPoint[] }>)[asset], history: (ASSETS as unknown as Record<string, { history: HistoryPoint[] }>)[asset].history }} />

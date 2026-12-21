@@ -29,6 +29,7 @@ import {
 import { format, addMonths, parseISO, isBefore, isAfter, startOfMonth, endOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DateInput } from "@/components/hero/DateInput";
+import { CardPicker } from "@/components/cards/CardPicker";
 
 interface Installment {
   id: string;
@@ -40,6 +41,7 @@ interface Installment {
   current_installment: number;
   due_day: number;
   start_date: string;
+  card_id?: string | null;
   card_name: string | null;
   category: string | null;
   is_active: boolean;
@@ -72,6 +74,7 @@ export function CardInstallments() {
     total_installments: "",
     due_day: "",
     start_date: "",
+    card_id: null as string | null,
     card_name: "",
     category: "",
     alert_enabled: true,
@@ -108,6 +111,7 @@ export function CardInstallments() {
         due_day: parseInt(data.due_day),
         start_date: data.start_date,
         card_name: data.card_name || null,
+        ...(data.card_id ? { card_id: data.card_id } : {}),
         category: data.category || null,
         alert_enabled: data.alert_enabled,
       });
@@ -174,6 +178,7 @@ export function CardInstallments() {
       total_installments: "",
       due_day: "",
       start_date: "",
+      card_id: null,
       card_name: "",
       category: "",
       alert_enabled: true,
@@ -188,6 +193,7 @@ export function CardInstallments() {
       total_installments: installment.total_installments.toString(),
       due_day: installment.due_day.toString(),
       start_date: installment.start_date,
+      card_id: installment.card_id ?? null,
       card_name: installment.card_name || "",
       category: installment.category || "",
       alert_enabled: installment.alert_enabled,
@@ -213,6 +219,7 @@ export function CardInstallments() {
         due_day: parseInt(formData.due_day),
         start_date: formData.start_date,
         card_name: formData.card_name || null,
+        ...(formData.card_id || editingInstallment.card_id ? { card_id: formData.card_id } : {}),
         category: formData.category || null,
         alert_enabled: formData.alert_enabled,
       });
@@ -344,12 +351,13 @@ export function CardInstallments() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="card_name">Nome do Cartão</Label>
-                  <Input
+                  <Label htmlFor="card_name">Cartão</Label>
+                  <CardPicker
                     id="card_name"
                     placeholder="Nubank, Itaú, etc"
-                    value={formData.card_name}
-                    onChange={(e) => setFormData({ ...formData, card_name: e.target.value })}
+                    cardId={formData.card_id}
+                    name={formData.card_name}
+                    onChange={(v, card) => setFormData({ ...formData, ...v, due_day: formData.due_day || (card?.due_day ? String(card.due_day) : "") })}
                   />
                 </div>
                 <div className="space-y-2">

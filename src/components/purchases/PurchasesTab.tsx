@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Loader2, Plug, Plus, Repeat, Trash2 } from "lucide-react";
+import { Loader2, Plug, Plus, Repeat, Sparkles, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDialog";
 import { CATEGORIES, categorize } from "@/lib/statement";
 import { monthSummary, type Purchase } from "@/lib/purchases";
+import { insightsReady, monthInsights } from "@/lib/purchaseInsights";
 import { cn } from "@/lib/utils";
 
 const MINT = "#1FD18A";
@@ -40,6 +41,7 @@ export const PurchasesTab = () => {
   const months = useMemo(() => [...new Set(pu.purchases.map((p) => p.purchased_on.slice(0, 7)))].sort().reverse(), [pu.purchases]);
   const current = month && months.includes(month) ? month : months[0] ?? null;
   const sum = useMemo(() => (current ? monthSummary(pu.purchases, current) : null), [pu.purchases, current]);
+  const insights = useMemo(() => (current && insightsReady(current) ? monthInsights(pu.purchases, current) : []), [pu.purchases, current]);
   const rows = useMemo(() => pu.purchases.filter((p) => current && p.purchased_on.slice(0, 7) === current), [pu.purchases, current]);
 
   const save = async () => {
@@ -99,6 +101,14 @@ export const PurchasesTab = () => {
       ) : (
         <>
           <p className="-mb-2 text-sm text-muted-foreground">{monthLabel(current)}</p>
+          {insights.length > 0 && (
+            <div className="rounded-[20px] bg-card p-6">
+              <p className="flex items-center gap-2 text-sm text-muted-foreground"><Sparkles className="h-4 w-4" />Resumo de {monthLabel(current)}</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {insights.map((i) => <li key={i.id}>{i.text}</li>)}
+              </ul>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-[20px] bg-card p-5">
               <p className="text-sm text-muted-foreground">Gasto no mês</p>

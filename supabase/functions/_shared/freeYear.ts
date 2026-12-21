@@ -26,3 +26,20 @@ export const parseCutoff = (raw: unknown): number | null => {
   const t = Date.parse(raw);
   return Number.isFinite(t) ? t : null;
 };
+
+/** Preços do +Básico. Qualquer outro preço pago é Premium (mesma regra da check-subscription). */
+export const BASIC_PRICE_IDS = new Set(["price_1UnyyQRx6z0kwL9SZJnC7Y6p", "price_1UnyyRRx6z0kwL9SH1kmueK5"]);
+
+const idOf = (x: unknown): string | null => (typeof x === "string" ? x : (x as { id?: string } | null | undefined)?.id ?? null);
+
+/**
+ * Assinatura e plano de uma fatura do Stripe. O formato mudou nas versões "basil" (2025): a assinatura foi
+ * para `parent` e o preço para `pricing`. O aviso chega na versão configurada no Stripe, então lê os dois.
+ */
+// deno-lint-ignore no-explicit-any
+export const readInvoice = (invoice: any): { subscriptionId: string | null; premium: boolean } => {
+  const subscriptionId = idOf(invoice?.parent?.subscription_details?.subscription) ?? idOf(invoice?.subscription);
+  // deno-lint-ignore no-explicit-any
+  const prices = (invoice?.lines?.data ?? []).filter((l: any) => l?.amount > 0).map((l: any) => idOf(l?.pricing?.price_details?.price) ?? idOf(l?.price)).filter(Boolean) as string[];
+  return { subscriptionId, premium: prices.some((p) => !BASIC_PRICE_IDS.has(p)) };
+};

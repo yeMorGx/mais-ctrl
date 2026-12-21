@@ -3,14 +3,12 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { box, button, FROM, greeting, list, p, shell, SITE } from "../_shared/emailKit.ts";
-import { isFreeYearClaim, parseCutoff } from "../_shared/freeYear.ts";
+import { BASIC_PRICE_IDS, isFreeYearClaim, parseCutoff, readInvoice } from "../_shared/freeYear.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
 };
-
-const BASIC_PRICE_IDS = new Set(["price_1UnyyQRx6z0kwL9SZJnC7Y6p", "price_1UnyyRRx6z0kwL9SH1kmueK5"]);
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -106,8 +104,8 @@ serve(async (req) => {
     // Marca quem pagou o Premium antes do corte: ganha 1 ano grátis no lançamento (cupom, aplicado depois).
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
     const recordFreeYearClaim = async (invoice: Stripe.Invoice) => {
-      const subId = typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id;
-      if (!subId || !invoice.customer) return;
+      const { subscriptionId: subId, premium } = readInvoice(invoice);
+      if (!subId || !premium || !invoice.customer) return;
       const { data: cut, error: cutErr } = await supabase.from("site_settings").select("value").eq("key", "free_year_cutoff").maybeSingle();
       if (cutErr) throw cutErr;
       const { data: existing, error: exErr } = await supabase.from("free_year_claims").select("stripe_subscription_id").eq("stripe_subscription_id", subId).maybeSingle();
@@ -118,7 +116,7 @@ serve(async (req) => {
       // Quem pagou: o e-mail da conta do MaisCtrl é o que liga a cobrança à pessoa.
       const customer = await stripe.customers.retrieve(invoice.customer as string) as Stripe.Customer;
       const { data: profile, error: pErr } = customer.email
-        ? await supabase.from("profiles").select("id").eq("email", customer.email).maybeSingle()
+        ? await supabase.from("profiles").select("id").eq("email", customer.email.trim().toLowerCase()).maybeSingle()
         : { data: null, error: null };
       if (pErr) throw pErr;
       if (!profile) { logStep("Free-year: pagamento sem conta MaisCtrl", { customer: customer.id }); return; }

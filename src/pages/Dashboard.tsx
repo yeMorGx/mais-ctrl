@@ -29,7 +29,8 @@ import { MyCards } from "@/components/cards/MyCards";
 import { FixedTab } from "@/components/fixed/FixedTab";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
-import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
+import { WalletPage } from "@/components/investments/wallet/WalletPage";
+import { saveHolding } from "@/hooks/useWallet";
 import { InvestCalculators } from "@/components/investments/InvestCalculators";
 import { AssetPage } from "@/components/investments/AssetPage";
 import { StatementTab } from "@/components/statement/StatementTab";
@@ -435,7 +436,7 @@ const Dashboard = () => {
                 onAddToWallet={(a) => setWalletPreset({ type: isFii(a) ? "fii" : /3[2-9]$/.test(a.symbol) ? "bdr" : "acao", ticker: a.symbol, name: a.symbol })} />
             ) : sub === "calculators" ? <InvestCalculators committedMonthly={bills.filter((b) => !b.receivable && b.kind !== "card").reduce((t, b) => t + b.value, 0)} />
             : isPremium && user ? (sub === "watchlist" ? <WatchlistTab onOpen={openAsset} />
-              : <InvestmentsBoard scope={{ table: "investments", userId: user.id }} live onOpenAsset={openAsset} />) : (
+              : <WalletPage userId={user.id} onOpenAsset={openAsset} />) : (
               <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
                 <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> O +Invest faz parte do Premium</p>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -448,13 +449,12 @@ const Dashboard = () => {
               </div>
             )}
             {user && (
-              <InvestmentDialog open={!!walletPreset} onOpenChange={(o) => { if (!o) setWalletPreset(null); }} initial={null} preset={walletPreset ?? undefined}
-                onSave={async (draft) => {
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  const { error } = await (supabase as any).from("investments").insert({ ...draft, user_id: user.id });
-                  if (error) { toast({ title: "Erro ao salvar", description: error.message, variant: "destructive" }); return; }
+              <InvestmentDialog open={!!walletPreset} onOpenChange={(o) => { if (!o) setWalletPreset(null); }} initial={null} preset={walletPreset ?? undefined} withTrade
+                onSave={async (draft, trade) => {
+                  try { await saveHolding(user.id, draft, trade); }
+                  catch { toast({ title: "Não deu para salvar", description: "Confira a internet e tente de novo.", variant: "destructive" }); return; }
                   toast({ title: "Adicionado à carteira", description: draft.name });
-                  queryClient.invalidateQueries({ queryKey: ["investments", user.id] });
+                  for (const k of ["investments", "investment_trades"]) queryClient.invalidateQueries({ queryKey: [k, user.id] });
                   setWalletPreset(null);
                 }} />
             )}

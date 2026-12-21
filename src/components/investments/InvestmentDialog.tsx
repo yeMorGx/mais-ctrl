@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DateInput } from "@/components/hero/DateInput";
+import { today as isoToday } from "@/hooks/useWallet";
+import type { TradeDraft } from "@/lib/wallet";
 import { binancePair, brl, CRYPTO_IDS, INVESTMENT_TYPES, RATE_MODES, typeInfo, type Investment, type RateMode } from "@/lib/investments";
 
 export type InvestmentDraft = Omit<Investment, "id" | "notes">;
@@ -13,11 +15,13 @@ export type InvestmentDraft = Omit<Investment, "id" | "notes">;
 type Form = {
   type: string; name: string; institution: string; ticker: string; quantity: string; avg_price: string;
   invested: string; current: string; rate_mode: RateMode; rate_value: string; start_date: string; maturity_date: string;
+  /** Só na carteira pessoal, que guarda cada compra. */
+  traded_on: string; fees: string;
 };
 
 const blank: Form = {
   type: "acao", name: "", institution: "", ticker: "", quantity: "", avg_price: "",
-  invested: "", current: "", rate_mode: "cdi", rate_value: "", start_date: "", maturity_date: "",
+  invested: "", current: "", rate_mode: "cdi", rate_value: "", start_date: "", maturity_date: "", traded_on: "", fees: "",
 };
 
 /** Cotação de hoje: Binance para cripto conhecida, senão a função market-quotes (ações/FIIs/ETFs/BDRs e outras criptos). */
@@ -45,13 +49,15 @@ const num = (s: string) => {
   return Number.isFinite(n) ? n : null;
 };
 
-export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }: {
+export const InvestmentDialog = ({ open, onOpenChange, initial, preset, withTrade, onSave }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial: Investment | null;
   /** Cadastro novo já preenchido (ex.: a partir da página do ativo). */
   preset?: { type: string; ticker: string; name?: string };
-  onSave: (draft: InvestmentDraft) => void | Promise<void>;
+  /** Carteira por lançamentos: pede a data da compra e, ao editar, deixa quantidade e preço para os lançamentos. */
+  withTrade?: boolean;
+  onSave: (draft: InvestmentDraft, trade?: TradeDraft) => void | Promise<void>;
 }) => {
   const [f, setF] = useState<Form>(blank);
   const [saving, setSaving] = useState(false);
@@ -68,13 +74,16 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
       quantity: initial.quantity != null ? String(initial.quantity) : "", avg_price: initial.avg_price != null ? String(initial.avg_price) : "",
       invested: initial.invested_amount ? String(initial.invested_amount) : "", current: initial.current_amount ? String(initial.current_amount) : "",
       rate_mode: initial.rate_mode ?? "cdi", rate_value: initial.rate_value != null ? String(initial.rate_value) : "",
-      start_date: initial.start_date ?? "", maturity_date: initial.maturity_date ?? "",
-    } : preset ? { ...blank, type: preset.type, ticker: preset.ticker, name: preset.name ?? "" } : blank);
+      start_date: initial.start_date ?? "", maturity_date: initial.maturity_date ?? "", traded_on: "", fees: "",
+    } : preset ? { ...blank, traded_on: isoToday(), type: preset.type, ticker: preset.ticker, name: preset.name ?? "" } : { ...blank, traded_on: isoToday() });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
 
   const pricing = typeInfo(f.type).pricing;
   const isMarket = pricing === "market" || pricing === "crypto";
+  /** Editando um ativo com lançamentos: só nome e corretora mudam aqui. */
+  const nameOnly = !!withTrade && !!initial && isMarket;
+  const asTrade = !!withTrade && !initial && isMarket;
   const q = num(f.quantity), pm = num(f.avg_price);
   const marketInvested = q != null && pm != null ? q * pm : null;
   const cryptoKnown = CRYPTO_IDS.some((c) => c.id === f.ticker);
@@ -105,6 +114,8 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
   }, [open, initial, f.ticker, f.type]);
 
   const valid = (() => {
+    if (nameOnly) return true;
+    if (asTrade && (!f.traded_on || f.traded_on > isoToday() || (num(f.fees) ?? 0) < 0)) return false;
     if (isMarket) return !!f.ticker.trim() && q != null && q > 0 && pm != null && pm >= 0;
     if (pricing === "fixed") return (num(f.invested) ?? 0) > 0 && (!f.rate_value || num(f.rate_value) != null) && (!f.rate_value || !!f.start_date);
     return (num(f.invested) ?? 0) > 0 || (num(f.current) ?? 0) > 0;
@@ -127,7 +138,7 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
       rate_mode: fixedRate != null ? f.rate_mode : null, rate_value: fixedRate,
       start_date: fixedRate != null ? f.start_date || null : null,
       maturity_date: pricing === "fixed" ? f.maturity_date || null : null,
-    });
+    }, asTrade ? { side: "buy", traded_on: f.traded_on, quantity: q!, price: pm!, fees: num(f.fees) ?? 0 } : undefined);
     setSaving(false);
   };
 
@@ -135,14 +146,14 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{initial ? "Editar investimento" : "Novo investimento"}</DialogTitle>
+          <DialogTitle>{initial ? "Editar investimento" : withTrade ? "Adicionar lançamento" : "Novo investimento"}</DialogTitle>
           <DialogDescription>
-            {isMarket ? "O valor de hoje vem da cotação." : pricing === "fixed" ? "Com a taxa e a data de início, o valor de hoje é estimado." : "Você informa o valor de hoje."}
+            {nameOnly ? "Quantidade e preço médio vêm das compras e vendas, em Lançamentos." : isMarket ? "O valor de hoje vem da cotação." : pricing === "fixed" ? "Com a taxa e a data de início, o valor de hoje é estimado." : "Você informa o valor de hoje."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="space-y-2">
+          {!nameOnly && <div className="space-y-2">
             <Label>Tipo</Label>
             <Select value={f.type} onValueChange={(v) => set({ type: v, ticker: "", rate_mode: v === "caixinha" ? "cdi" : f.rate_mode, rate_value: v === "caixinha" && !f.rate_value ? "100" : f.rate_value })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
@@ -150,9 +161,9 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
                 {INVESTMENT_TYPES.map((t) => <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>)}
               </SelectContent>
             </Select>
-          </div>
+          </div>}
 
-          {pricing === "market" && (
+          {!nameOnly && pricing === "market" && (
             <div className="space-y-2">
               <Label htmlFor="inv-ticker">Código</Label>
               <Input id="inv-ticker" placeholder={f.type === "fii" ? "ex.: HGLG11" : f.type === "etf" ? "ex.: IVVB11" : f.type === "bdr" ? "ex.: AAPL34" : "ex.: PETR4"}
@@ -160,7 +171,7 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
             </div>
           )}
 
-          {pricing === "crypto" && (
+          {!nameOnly && pricing === "crypto" && (
             <div className="space-y-2">
               <Label>Moeda</Label>
               <Select value={cryptoKnown ? f.ticker : f.ticker ? "__other" : ""} onValueChange={(v) => set({ ticker: v === "__other" ? " " : v })}>
@@ -181,16 +192,28 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, onSave }
             <Input id="inv-name" placeholder={isMarket ? "Usa o código se ficar vazio" : "ex.: CDB Banco Inter"} value={f.name} onChange={(e) => set({ name: e.target.value })} />
           </div>
 
-          {isMarket ? (
+          {nameOnly ? null : isMarket ? (
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="inv-qty">Quantidade</Label>
                 <Input id="inv-qty" type="number" step="any" min="0" placeholder={pricing === "crypto" ? "ex.: 0,015" : "ex.: 100"} value={f.quantity} onChange={(e) => set({ quantity: e.target.value })} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="inv-pm">Preço médio (R$)</Label>
+                <Label htmlFor="inv-pm">{asTrade ? "Preço pago (R$)" : "Preço médio (R$)"}</Label>
                 <Input id="inv-pm" type="number" step="any" min="0" placeholder="por unidade" value={f.avg_price} onChange={(e) => set({ avg_price: e.target.value })} />
               </div>
+              {asTrade && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="inv-date">Data da compra</Label>
+                    <DateInput id="inv-date" aria-label="Data da compra" value={f.traded_on} max={isoToday()} onChange={(e) => set({ traded_on: e.target.value })} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="inv-fees">Taxas (R$) <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+                    <Input id="inv-fees" type="number" step="0.01" min="0" value={f.fees} onChange={(e) => set({ fees: e.target.value })} />
+                  </div>
+                </>
+              )}
               <p className="col-span-2 text-xs text-muted-foreground">
                 {today?.loading ? "Buscando a cotação de hoje…"
                   : today && today.price != null ? <>Cotação de hoje: {brl(today.price)}{f.avg_price === autoPm.current ? " (já preenchida; troque se você pagou outro valor)" : <> · <button type="button" className="font-medium text-primary" onClick={() => { const v = String(today.price); autoPm.current = v; set({ avg_price: v }); }}>usar</button></>}</>

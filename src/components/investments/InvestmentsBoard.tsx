@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useMarketData } from "@/hooks/useMarketData";
 import { useLiveCrypto } from "@/hooks/useLiveCrypto";
+import { AssetLogo } from "./AssetLogo";
 import { WalletOverview } from "./WalletOverview";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -181,21 +182,6 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
   );
 };
 
-const Logo = ({ item }: { item: Valued }) => {
-  const [broken, setBroken] = useState(false);
-  const logo = item.quote?.logo;
-  if (logo && !broken) {
-    return <img src={logo} alt="" className="h-10 w-10 shrink-0 rounded-xl bg-secondary object-contain p-1" onError={() => setBroken(true)} />;
-  }
-  const t = typeInfo(item.type);
-  const letters = (item.ticker || item.name).replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
-  return (
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-xs font-bold" style={{ color: t.color }}>
-      {letters || "•"}
-    </span>
-  );
-};
-
 const Row = ({ item, onEdit, onDelete, onOpen }: { item: Valued; onEdit: () => void; onDelete: () => void; onOpen?: () => void }) => {
   const invested = investedOf(item);
   const result = item.value - invested;
@@ -219,7 +205,7 @@ const Row = ({ item, onEdit, onDelete, onOpen }: { item: Valued; onEdit: () => v
   return (
     <li className="grid grid-cols-[1fr_auto_2rem] items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-secondary/60">
       <div className={cn("flex min-w-0 items-center gap-3", onOpen && "cursor-pointer")} onClick={onOpen} role={onOpen ? "link" : undefined}>
-      <Logo item={item} />
+      <AssetLogo item={item} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{item.name}</p>
         <p className="truncate text-xs text-muted-foreground">

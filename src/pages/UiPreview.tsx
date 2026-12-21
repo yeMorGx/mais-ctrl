@@ -15,6 +15,8 @@ import { SubscriptionList } from "@/components/dashboard/SubscriptionList";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 import { EditSubscriptionDialog } from "@/components/dashboard/EditSubscriptionDialog";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
+import { WalletPage } from "@/components/investments/wallet/WalletPage";
+import type { WalletDemo } from "@/hooks/useWallet";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { InvestCalculators } from "@/components/investments/InvestCalculators";
 import { StatementTab } from "@/components/statement/StatementTab";
@@ -130,6 +132,26 @@ const MARKET: MarketData = {
   marketOpen: true,
 };
 
+// Carteira por lançamentos, com histórico e proventos reais de BBAS3 e HGLG11 e o resto fictício.
+const tr = (id: string, investment_id: string, side: "buy" | "sell", traded_on: string, quantity: number, price: number, estimated = false) => ({ id, investment_id, side, traded_on, quantity, price, fees: 0, estimated });
+const REAL = ASSETS as unknown as Record<string, AssetDetail & { history: HistoryPoint[] }>;
+const DEMO_WALLET: WalletDemo = {
+  items: [
+    inv({ id: "w1", name: "BBAS3", type: "acao", ticker: "BBAS3", quantity: 80 }),
+    inv({ id: "w2", name: "HGLG11", type: "fii", ticker: "HGLG11", quantity: 20 }),
+    inv({ id: "w3", name: "PETR4", type: "acao", ticker: "PETR4", quantity: 0 }),
+    ...INV.filter((i) => ["i4", "i5"].includes(i.id)),
+  ],
+  trades: [
+    tr("t1", "w1", "buy", "2026-02-10", 100, 21.4), tr("t2", "w1", "sell", "2026-08-10", 20, 19), tr("t3", "w2", "buy", "2026-03-05", 12, 155), tr("t4", "w2", "buy", "2026-09-04", 8, 148, true),
+    tr("t5", "w3", "buy", "2026-04-02", 50, 31), tr("t6", "w3", "sell", "2026-07-15", 50, 36),
+  ],
+  targets: [{ type: "acao", pct: 30 }, { type: "fii", pct: 30 }, { type: "tesouro", pct: 30 }, { type: "cripto", pct: 10 }],
+  market: { ...MARKET, quotes: { ...MARKET.quotes, "stock:BBAS3": { price: 15.03, changePct: -0.92, name: "Banco do Brasil", logo: "https://icons.brapi.dev/icons/BBAS3.svg", updatedAt: new Date().toISOString() } } },
+  histories: { BBAS3: REAL.BBAS3.history, HGLG11: REAL.HGLG11.history },
+  dividends: { BBAS3: REAL.BBAS3.dividends, HGLG11: REAL.HGLG11.dividends },
+};
+
 // 30 dias fictícios de patrimônio, só para a prévia.
 const DEMO_HISTORY = Array.from({ length: 22 }, (_, k) => ({ t: Date.now() - (21 - k) * 86_400_000 * 1.4, v: 19800 + k * 45 + Math.sin(k / 2) * 260 }));
 
@@ -215,6 +237,7 @@ export default function UiPreview() {
             onPayout={async () => true}
           />
         </div>
+        <div id="carteira"><WalletPage userId="demo" demo={DEMO_WALLET} /></div>
         <div id="investimentos"><InvestmentsBoard scope={null} live demo={{ items: INV, market: MARKET, history: DEMO_HISTORY }} /></div>
         <div id="subs" className="space-y-4">
           <Button onPress={() => setAddOpen(true)}>Nova assinatura (teste)</Button>

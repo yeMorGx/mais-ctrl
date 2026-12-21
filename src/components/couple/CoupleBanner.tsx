@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils";
 import { CORAL, FloatingHearts } from "./CoupleLove";
 import { Face, FormError } from "./parts";
 
+/** Mesma proporção da janela de ajuste (aspect-[2.64]): o que foi enquadrado lá é o que aparece aqui. */
+const SHAPE = "sm:aspect-[2.64]";
+
 /** Topo do +2: foto do casal, nomes e há quanto tempo estão juntos. Sem foto, fica o fundo coral. */
 export const CoupleBanner = ({ couple, people, settings, demo }: { couple: Couple; people: Person[]; settings?: ReactNode; demo?: boolean }) => {
   const cover = useCoupleCover(couple, !demo);
@@ -26,7 +29,7 @@ export const CoupleBanner = ({ couple, people, settings, demo }: { couple: Coupl
   const line = [couple.couple_name ? names : null, since ? `juntos há ${since}` : null].filter(Boolean).join(", ");
 
   return (
-    <header className={cn("relative isolate flex items-end overflow-hidden rounded-[20px]", url ? "h-72" : "h-56 sm:h-48")}
+    <header className={cn("relative isolate flex items-end overflow-hidden rounded-[20px]", url ? `h-72 sm:h-auto ${SHAPE}` : "h-56 sm:h-48")}
       style={{ background: `radial-gradient(120% 140% at 12% 0%, ${CORAL}40, transparent 60%), radial-gradient(90% 120% at 95% 110%, ${CORAL}2e, transparent 60%), hsl(var(--c-card))` }}>
       {url ? (
         <>
@@ -106,7 +109,7 @@ const CoverDialog = ({ open, onClose, url, y, onSave, onRemove }: {
         <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ""; }} />
         {shown ? (
           <div role="slider" tabIndex={0} aria-label="Posição da foto" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pos}
-            className="group relative h-52 cursor-grab touch-none select-none overflow-hidden rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+            className="group relative aspect-[2.64] cursor-grab touch-none select-none overflow-hidden rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
             onKeyDown={(e) => { const d = { ArrowUp: -4, ArrowDown: 4 }[e.key]; if (d) { e.preventDefault(); setPos((p) => clamp(p + d)); } }}
             onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { from: e.clientY, y: pos }; }}
             onPointerMove={(e) => { const s = spare(); if (drag.current && s > 0) setPos(clamp(drag.current.y - ((e.clientY - drag.current.from) / s) * 100)); }}

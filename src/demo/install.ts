@@ -23,6 +23,17 @@ if (isDemo) {
   };
 
   // Cotações ao vivo (Binance) não conectam no demo: o cliente fica quieto, sem preço real.
+  // Links do painel levam para /dashboard (a área real). No demo, tudo fica dentro de /demo.
+  const DEMO_PREFIX = "/demo";
+  const keepInDemo = (url: unknown) => {
+    if (typeof url !== "string") return url;
+    if (url === "/dashboard" || url.startsWith("/dashboard?") || url.startsWith("/dashboard/") || url.startsWith("/dashboard#")) return DEMO_PREFIX + url.slice("/dashboard".length);
+    return url;
+  };
+  const push = history.pushState.bind(history), replace = history.replaceState.bind(history);
+  history.pushState = (state, title, url) => push(state, title, keepInDemo(url) as string | URL | null | undefined);
+  history.replaceState = (state, title, url) => replace(state, title, keepInDemo(url) as string | URL | null | undefined);
+
   const RealWS = window.WebSocket;
   window.WebSocket = class extends EventTarget {
     readyState = 0; binaryType = "blob"; bufferedAmount = 0; extensions = ""; protocol = ""; url: string;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Loader2, Plug, Plus, Repeat, Sparkles, Trash2 } from "lucide-react";
+import { Download, Loader2, Plug, Plus, Repeat, Sparkles, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,15 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const monthLabel = (m: string) => cap(new Date(`${m}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
 const monthChip = (m: string) => `${cap(new Date(`${m}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""))}/${m.slice(2, 4)}`;
 const fmtDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+const EXTENSION_ZIP = "/downloads/ctrl-extension.zip";
+const EXTENSIONS_PAGE = /Edg\//.test(navigator.userAgent) ? "edge://extensions" : "chrome://extensions";
+const INSTALL_STEPS = [
+  "Baixe o arquivo e extraia o .zip. Guarde a pasta num lugar fixo: se ela for apagada, a extensão para.",
+  `Copie ${EXTENSIONS_PAGE}, cole na barra de endereço e ligue o Modo do desenvolvedor.`,
+  "Clique em Carregar sem compactação e escolha a pasta ctrl-extension.",
+  "Volte aqui, recarregue a página e clique em Conectar extensão.",
+];
 
 type Draft = { store: string; item: string; amount: string; date: string; category: string; subscription: boolean };
 const emptyDraft = (): Draft => ({ store: "", item: "", amount: "", date: isoDay(), category: "", subscription: false });
@@ -170,7 +179,21 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
         <p className="mt-2 text-sm">
           A extensão avisa quando você termina uma compra e pergunta se quer registrar aqui. Nada é enviado sem o seu clique, e a chave dela só registra compras.
         </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="mt-3 text-sm text-muted-foreground md:hidden">A extensão funciona no Chrome e no Edge do computador. Abra esta tela por lá para instalar.</p>
+        <ol className="mt-4 hidden gap-3 md:grid md:grid-cols-2">
+          {INSTALL_STEPS.map((s, i) => (
+            <li key={s} className="flex gap-3 rounded-xl bg-secondary/60 p-4 text-sm">
+              <span className="font-semibold text-primary">{i + 1}</span><span className="select-text">{s}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 hidden flex-wrap items-center gap-3 md:flex">
+          <Button asChild className="rounded-full font-semibold" style={{ background: MINT, color: "#0B100E" }}>
+            <a href={EXTENSION_ZIP} download="ctrl-extension.zip"><Download className="mr-2 h-4 w-4" />Baixar extensão</a>
+          </Button>
+          <Button variant="outline" className="rounded-full" onClick={() => navigator.clipboard.writeText(EXTENSIONS_PAGE).then(() => toast({ title: "Endereço copiado", description: "Cole na barra de endereço do navegador." }))}>
+            Copiar {EXTENSIONS_PAGE}
+          </Button>
           <Button variant="outline" className="rounded-full" disabled={busy} onClick={connect}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Conectar extensão
           </Button>

@@ -35,7 +35,8 @@ export const HeroSelect = ({
       <Select.Indicator />
     </Select.Trigger>
     <Select.Popover>
-      <ListBox>
+      {/* Dentro de um diálogo do Radix, a trava de rolagem dele também seguraria a rolagem da lista. */}
+      <ListBox onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}>
         {options.map((o) => (
           <ListBox.Item key={o.value} id={o.value} textValue={o.label}>
             {o.label}

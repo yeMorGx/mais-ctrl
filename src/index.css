@@ -799,3 +799,10 @@ html.app-theme .recharts-tooltip-item,
 html.app-theme .recharts-tooltip-item-name,
 html.app-theme .recharts-tooltip-item-separator,
 html.app-theme .recharts-tooltip-item-value { color: hsl(0 0% 94%) !important; }
+
+/* Um diálogo do Radix aberto põe pointer-events: none no <body>. As listas, calendários e confirmações do
+   HeroUI abrem direto no <body>, fora do diálogo, e herdavam o bloqueio: apareciam, mas não aceitavam clique. */
+[data-slot$="popover"],
+[data-slot="alert-dialog-backdrop"] {
+  pointer-events: auto;
+}

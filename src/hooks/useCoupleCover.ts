@@ -31,6 +31,7 @@ export const useCoupleCover = (couple: Couple, enabled = true) => {
   const url = useQuery({
     queryKey: ["couple-cover", path], enabled: enabled && !!path, staleTime: 50 * 60_000, refetchInterval: 50 * 60_000,
     queryFn: async () => {
+      if (path!.startsWith("/demo/")) return path!; // foto da demonstração, que vem com o site
       const { data, error } = await files().createSignedUrl(path!, HOUR);
       if (error) throw error;
       return data.signedUrl;

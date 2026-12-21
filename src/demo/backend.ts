@@ -15,6 +15,10 @@ const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 const addDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
 const monthStart = (k = 0) => { const d = new Date(); return ymd(new Date(d.getFullYear(), d.getMonth() + k, 1)); };
 const day = (n: number, k = 0) => { const d = new Date(); return ymd(new Date(d.getFullYear(), d.getMonth() + k, n)); };
+/** O dia `n` que vem: neste mês ou, se já passou, no próximo. */
+const next = (n: number) => (n >= new Date().getDate() ? day(n) : day(n, 1));
+/** Já passou o dia `n` deste mês? As contas de antes de hoje aparecem pagas. */
+const past = (n: number) => n < new Date().getDate();
 const now = () => new Date().toISOString();
 
 const base = (id: number) => ({ id: uuid(id), user_id: DEMO_USER_ID, created_at: `${monthStart(-7)}T12:00:00Z`, updated_at: now() });
@@ -22,24 +26,24 @@ const base = (id: number) => ({ id: uuid(id), user_id: DEMO_USER_ID, created_at:
 /* ---- dados fictícios ---- */
 const SEED: Record<string, Row[]> = {
   profiles: [
-    { id: DEMO_USER_ID, full_name: "Marina Souza", email: "marina@exemplo.com", avatar_url: null, created_at: `${monthStart(-7)}T12:00:00Z` },
-    { id: PARTNER_ID, full_name: "Rafael Lima", email: "rafael@exemplo.com", avatar_url: null, created_at: `${monthStart(-7)}T12:00:00Z` },
-    { id: BIANCA_ID, full_name: "Bianca Rocha", email: "bianca@exemplo.com", avatar_url: null, created_at: `${monthStart(-7)}T12:00:00Z` },
+    { id: DEMO_USER_ID, full_name: "Marina Souza", email: "marina@exemplo.com", avatar_url: "/demo/marina.jpg", created_at: `${monthStart(-7)}T12:00:00Z` },
+    { id: PARTNER_ID, full_name: "Rafael Lima", email: "rafael@exemplo.com", avatar_url: "/demo/rafael.jpg", created_at: `${monthStart(-7)}T12:00:00Z` },
+    { id: BIANCA_ID, full_name: "Bianca Rocha", email: "bianca@exemplo.com", avatar_url: "/demo/bianca.jpg", created_at: `${monthStart(-7)}T12:00:00Z` },
   ],
   user_subscriptions: [{ ...base(1), user_id: DEMO_USER_ID, plan: "premium", status: "active", current_period_end: addDays(240) + "T00:00:00Z" }],
   // Sem papel de admin: o demo é público e não mostra o painel administrativo.
   user_roles: [],
   site_settings: [{ key: "development_banner", value: { enabled: false } }, { key: "free_year_cutoff", value: null }],
-  plan_ticket_seen: [{ user_id: DEMO_USER_ID, signature: "premium:sem-stripe" }],
+  plan_ticket_seen: [], // vazio: o ticket aparece a cada entrada, como em quem acabou de assinar
   user_dashboard_prefs: [{ user_id: DEMO_USER_ID, answers: { salary: { work: "clt", varies: false, months: {}, pays: [{ amount: 7200, when: { on: "fifth" } }] } }, layout: {} }],
   user_notification_preferences: [],
   subscriptions: [
-    { ...base(10), name: "Netflix", value: 55.9, frequency: "monthly", renewal_date: day(3), is_active: true, payment_method: "credit", card_id: uuid(30), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
-    { ...base(11), name: "Spotify", value: 21.9, frequency: "monthly", renewal_date: day(5), is_active: true, payment_method: "credit", card_id: uuid(30), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
-    { ...base(12), name: "YouTube Premium", value: 26.9, frequency: "monthly", renewal_date: day(17), is_active: true, payment_method: "credit", card_id: uuid(32), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
-    { ...base(13), name: "iCloud+", value: 14.9, frequency: "monthly", renewal_date: day(10), is_active: true, payment_method: "credit", card_id: uuid(30), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
-    { ...base(14), name: "Duolingo Super", value: 359.9, frequency: "yearly", renewal_date: day(26), is_active: true, payment_method: "credit", card_id: null, website: null, next_value: null, plan_to_cancel: true, trial_end_date: null, category: "Assinaturas" },
-    { ...base(15), name: "ChatGPT Plus", value: 99.9, frequency: "monthly", renewal_date: day(27), is_active: true, payment_method: "credit", card_id: uuid(31), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(10), name: "Netflix", value: 55.9, frequency: "monthly", renewal_date: next(3), is_active: true, payment_method: "credit", card_id: uuid(30), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(11), name: "Spotify", value: 21.9, frequency: "monthly", renewal_date: next(5), is_active: true, payment_method: "credit", card_id: uuid(30), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(12), name: "YouTube Premium", value: 26.9, frequency: "monthly", renewal_date: next(17), is_active: true, payment_method: "credit", card_id: uuid(32), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(13), name: "iCloud+", value: 14.9, frequency: "monthly", renewal_date: next(10), is_active: true, payment_method: "credit", card_id: uuid(30), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(14), name: "Duolingo Super", value: 359.9, frequency: "yearly", renewal_date: next(26), is_active: true, payment_method: "credit", card_id: null, website: null, next_value: null, plan_to_cancel: true, trial_end_date: null, category: "Assinaturas" },
+    { ...base(15), name: "ChatGPT Plus", value: 99.9, frequency: "monthly", renewal_date: next(27), is_active: true, payment_method: "credit", card_id: uuid(31), website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
   ],
   user_cards: [
     { ...base(30), name: "Nubank", bank: "Nubank", last4: "4821", network: "mastercard", format: "physical", kind: "credit", color: "roxo", pattern: "luz", closing_day: 3, due_day: 10, credit_limit: 6000, card_name: null },
@@ -47,8 +51,8 @@ const SEED: Record<string, Row[]> = {
     { ...base(32), name: "Mercado Pago", bank: "Mercado Pago", last4: "3350", network: "mastercard", format: "virtual", kind: "credit", color: "azul", pattern: "liso", closing_day: 3, due_day: 15, credit_limit: 2500 },
   ],
   credit_card_bills: [
-    { ...base(40), card_id: uuid(30), card_name: "Nubank", amount: 1284.37, due_date: day(10), reference_month: monthStart(), is_paid: false, paid_at: null },
-    { ...base(41), card_id: uuid(31), card_name: "Itaú Black", amount: 1642.9, due_date: day(28), reference_month: monthStart(), is_paid: false, paid_at: null },
+    { ...base(40), card_id: uuid(30), card_name: "Nubank", amount: 1284.37, due_date: day(10), reference_month: monthStart(), is_paid: past(10), paid_at: past(10) ? day(10) : null },
+    { ...base(41), card_id: uuid(31), card_name: "Itaú Black", amount: 1642.9, due_date: day(28), reference_month: monthStart(), is_paid: past(28), paid_at: past(28) ? day(28) : null },
     ...[-1, -2, -3, -4, -5].flatMap((k, i) => [
       { ...base(50 + i), card_id: uuid(30), card_name: "Nubank", amount: [1510.2, 1192.4, 1731.9, 1388.1, 1240.6][i], due_date: day(10, k), reference_month: monthStart(k), is_paid: true, paid_at: day(10, k) },
       { ...base(60 + i), card_id: uuid(31), card_name: "Itaú Black", amount: [1180.5, 1420.8, 990.3, 1301.7, 1088.2][i], due_date: day(28, k), reference_month: monthStart(k), is_paid: true, paid_at: day(28, k) },
@@ -66,40 +70,35 @@ const SEED: Record<string, Row[]> = {
     { ...base(83), name: "Smart Fit", category: "Saúde", amount: 119.9, due_day: 8, varies: false, card_id: null, start_month: monthStart(-6), end_month: null },
     { ...base(84), name: "Unimed", category: "Saúde", amount: 420, due_day: 26, varies: false, card_id: null, start_month: monthStart(-6), end_month: null },
   ],
-  fixed_expense_months: [
-    { ...base(90), expense_id: uuid(80), month: monthStart(), amount: null, paid_at: `${day(5)}T12:00:00Z` },
-    { ...base(91), expense_id: uuid(81), month: monthStart(), amount: 186.4, paid_at: `${day(14)}T12:00:00Z` },
-    { ...base(92), expense_id: uuid(83), month: monthStart(), amount: null, paid_at: `${day(8)}T12:00:00Z` },
-  ],
-  financings: [],
+  fixed_expense_months: [[80, 5], [81, 14], [82, 20], [83, 8], [84, 26]].filter(([, d]) => past(d)).map(([id, d], i) => ({ ...base(90 + i), expense_id: uuid(id), month: monthStart(), amount: null, paid_at: `${day(d)}T12:00:00Z` })),  financings: [],
   loans: [{ ...base(100), name: "Empréstimo pessoal", installment_value: 412.5, total_installments: 24, paid_installments: 9, due_day: 12, status: "active", institution: "Itaú", start_date: monthStart(-9) }],
   debts: [
-    { ...base(110), type: "i_owe", person_name: "Carlos", debt_name: "Empréstimo de um amigo", total_value: 600, is_installment: false, installment_value: null, payment_date: day(18), is_paid: false, paid_at: null, alert_enabled: true },
-    { ...base(111), type: "they_owe", person_name: "Júlia", debt_name: "Jantar", total_value: 180, is_installment: false, installment_value: null, payment_date: day(-3), is_paid: false, paid_at: null, alert_enabled: true },
+    { ...base(110), type: "i_owe", person_name: "Carlos", debt_name: "Empréstimo de um amigo", total_value: 600, is_installment: false, installment_value: null, payment_date: addDays(9), is_paid: false, paid_at: null, alert_enabled: true },
+    { ...base(111), type: "they_owe", person_name: "Júlia", debt_name: "Jantar", total_value: 180, is_installment: false, installment_value: null, payment_date: addDays(-3), is_paid: false, paid_at: null, alert_enabled: true },
   ],
   tasks: [
-    { ...base(120), title: "Cancelar o teste do VideoClub", completed: false, due_date: day(9), priority: "medium", category: "Pessoal" },
-    { ...base(121), title: "Comparar planos de internet", completed: false, due_date: day(20), priority: "low", category: "Casa" },
-    { ...base(122), title: "Revisar gastos do cartão", completed: true, due_date: day(-2), priority: "high", category: "Financeiro" },
+    { ...base(120), title: "Cancelar o teste do Disney+", completed: false, due_date: addDays(3), priority: "medium", category: "Pessoal" },
+    { ...base(121), title: "Comparar planos de internet", completed: false, due_date: addDays(8), priority: "low", category: "Casa" },
+    { ...base(122), title: "Revisar gastos do cartão", completed: true, due_date: addDays(-2), priority: "high", category: "Financeiro" },
   ],
   web_purchases: [
-    { ...base(130), store: "Mercado Livre", item: "Fone JBL Tune 520BT", amount: 129.9, purchased_on: day(-2), kind: "purchase", billing_cycle: null, category: "Compras", url: null, source: "manual" },
-    { ...base(131), store: "Amazon", item: "Livro de receitas", amount: 54.9, purchased_on: day(-6), kind: "purchase", billing_cycle: null, category: "Educação", url: null, source: "extension" },
+    { ...base(130), store: "Mercado Livre", item: "Fone JBL Tune 520BT", amount: 229.9, purchased_on: addDays(-2), kind: "purchase", billing_cycle: null, category: "Compras", url: null, source: "manual" },
+    { ...base(131), store: "Amazon", item: "Livro de receitas", amount: 54.9, purchased_on: addDays(-6), kind: "purchase", billing_cycle: null, category: "Educação", url: null, source: "extension" },
     { ...base(132), store: "Shopee", item: "Capa para celular", amount: 49.9, purchased_on: monthStart(-1), kind: "purchase", billing_cycle: null, category: "Compras", url: null, source: "extension" },
   ],
   investments: [
     { ...base(140), name: "PETR4", type: "acao", ticker: "PETR4", institution: "XP", quantity: 100, avg_price: 31.2, invested_amount: null, current_amount: null, rate_mode: null, rate_value: null, start_date: null, maturity_date: null },
     { ...base(141), name: "HGLG11", type: "fii", ticker: "HGLG11", institution: "XP", quantity: 20, avg_price: 158, invested_amount: null, current_amount: null, rate_mode: null, rate_value: null, start_date: null, maturity_date: null },
-    { ...base(142), name: "CDB Banco Inter", type: "cdb", ticker: null, institution: "Inter", quantity: null, avg_price: null, invested_amount: 5000, current_amount: null, rate_mode: "cdi", rate_value: 110, start_date: day(-400), maturity_date: day(700) },
+    { ...base(142), name: "CDB Banco Inter", type: "cdb", ticker: null, institution: "Inter", quantity: null, avg_price: null, invested_amount: 5000, current_amount: null, rate_mode: "cdi", rate_value: 110, start_date: addDays(-400), maturity_date: addDays(700) },
     { ...base(143), name: "Caixinha Nubank", type: "reserva", ticker: null, institution: "Nubank", quantity: null, avg_price: null, invested_amount: 2000, current_amount: 2000, rate_mode: null, rate_value: null, start_date: null, maturity_date: null },
   ],
   investment_trades: [
     { ...base(150), investment_id: uuid(140), side: "buy", traded_on: "2026-02-10", quantity: 100, price: 31.2, fees: 0, estimated: false },
     { ...base(151), investment_id: uuid(141), side: "buy", traded_on: "2026-03-05", quantity: 20, price: 158, fees: 0, estimated: false },
-    { ...base(152), investment_id: uuid(142), side: "buy", traded_on: day(-400), quantity: 1, price: 5000, fees: 0, estimated: true },
-    { ...base(153), investment_id: uuid(143), side: "buy", traded_on: day(-200), quantity: 1, price: 2000, fees: 0, estimated: true },
+    { ...base(152), investment_id: uuid(142), side: "buy", traded_on: addDays(-400), quantity: 1, price: 5000, fees: 0, estimated: true },
+    { ...base(153), investment_id: uuid(143), side: "buy", traded_on: addDays(-200), quantity: 1, price: 2000, fees: 0, estimated: true },
   ],
-  couples: [{ id: COUPLE_ID, owner_id: DEMO_USER_ID, partner_id: PARTNER_ID, couple_name: "Marina e Rafael", status: "active", started_at: monthStart(-14), created_at: `${monthStart(-14)}T12:00:00Z`, updated_at: now() }],
+  couples: [{ id: COUPLE_ID, owner_id: DEMO_USER_ID, partner_id: PARTNER_ID, couple_name: "Marina e Rafael", status: "active", cover_path: "/demo/casal.jpg", cover_y: 50, started_at: monthStart(-14), created_at: `${monthStart(-14)}T12:00:00Z`, updated_at: now() }],
   couple_split: [{ couple_id: COUPLE_ID, mode: "proportional", owner_pct: 60, updated_at: now() }],
   couple_bills: [
     { ...base(200), couple_id: COUPLE_ID, name: "Aluguel", category: "Moradia", amount: 1850, due_day: 5, varies: false, start_month: monthStart(-6), end_month: null, every_months: 1, payer: DEMO_USER_ID, split: null, owner_pct: null, source_id: null, website: null, created_by: DEMO_USER_ID },
@@ -117,22 +116,22 @@ const SEED: Record<string, Row[]> = {
     { ...base(231), couple_id: COUPLE_ID, name: "Reserva de emergência", target_amount: 12000, current_amount: 0, deadline: null, image_url: null, created_by: PARTNER_ID },
   ],
   couple_dream_contributions: [
-    { ...base(240), couple_id: COUPLE_ID, dream_id: uuid(230), member_id: DEMO_USER_ID, amount: 3000, contributed_on: day(-40) },
-    { ...base(241), couple_id: COUPLE_ID, dream_id: uuid(230), member_id: PARTNER_ID, amount: 2200, contributed_on: day(-10) },
+    { ...base(240), couple_id: COUPLE_ID, dream_id: uuid(230), member_id: DEMO_USER_ID, amount: 3000, contributed_on: addDays(-40) },
+    { ...base(241), couple_id: COUPLE_ID, dream_id: uuid(230), member_id: PARTNER_ID, amount: 2200, contributed_on: addDays(-10) },
   ],
   couple_assets: [{ ...base(250), couple_id: COUPLE_ID, category: "veiculo", name: "Carro", value: 42000, created_by: DEMO_USER_ID }],
   couple_activities: [{ ...base(260), couple_id: COUPLE_ID, actor_id: PARTNER_ID, action: "pagou", entity: "bill", entity_id: uuid(202), metadata: { name: "Internet", amount: 109.9 }, created_at: now() }],
   couple_invites: [],
   invites: [],
   shared_subscriptions: [
-    { ...base(300), name: "Assistente de Fotos", total_value: 34.9, frequency: "monthly", split_mode: "equal", renewal_date: day(24), is_active: true, website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
-    { ...base(301), user_id: PARTNER_ID, name: "Amazon Prime", total_value: 19.9, frequency: "monthly", split_mode: "custom", renewal_date: day(9), is_active: true, website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(300), name: "Google One", total_value: 34.9, frequency: "monthly", split_mode: "equal", renewal_date: next(24), is_active: true, website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(301), user_id: PARTNER_ID, name: "Amazon Prime", total_value: 19.9, frequency: "monthly", split_mode: "custom", renewal_date: next(9), is_active: true, website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
   ],
   shared_subscription_partners: [
-    { ...base(310), shared_subscription_id: uuid(300), user_id: PARTNER_ID, name: "Rafael Lima", value: 17.45, status: "active", avatar_url: null },
-    { ...base(311), shared_subscription_id: uuid(300), user_id: BIANCA_ID, name: "Bianca Rocha", value: 17.45, status: "active", avatar_url: null },
-    { ...base(312), shared_subscription_id: uuid(301), user_id: DEMO_USER_ID, name: "Marina Souza", value: 9.95, status: "active", avatar_url: null },
-    { ...base(313), shared_subscription_id: uuid(301), user_id: BIANCA_ID, name: "Bianca Rocha", value: 9.95, status: "active", avatar_url: null },
+    { ...base(310), shared_subscription_id: uuid(300), user_id: PARTNER_ID, name: "Rafael Lima", value: 17.45, status: "active", avatar_url: "/demo/rafael.jpg" },
+    { ...base(311), shared_subscription_id: uuid(300), user_id: BIANCA_ID, name: "Bianca Rocha", value: 17.45, status: "active", avatar_url: "/demo/bianca.jpg" },
+    { ...base(312), shared_subscription_id: uuid(301), user_id: DEMO_USER_ID, name: "Marina Souza", value: 9.95, status: "active", avatar_url: "/demo/marina.jpg" },
+    { ...base(313), shared_subscription_id: uuid(301), user_id: BIANCA_ID, name: "Bianca Rocha", value: 9.95, status: "active", avatar_url: "/demo/bianca.jpg" },
   ],
   affiliates: [], commissions: [], payout_requests: [], referrals: [], changelog: [], changelog_reads: [], support_messages: [], support_contacts: [],
   chat_sessions: [], user_feedback: [], subscription_plans: [], bank_transactions: [], pluggy_items: [], pluggy_accounts: [], pluggy_transactions: [],
@@ -157,7 +156,7 @@ const FUNCTIONS: Record<string, (body: any) => unknown> = {
     };
   },
   "asset-detail": () => ({ error: "Dados de mercado indisponíveis no demo." }),
-  "ctrl-ai-chat": () => ({ reply: "Este é o demo: as respostas da Ctrl AI são fictícias." }),
+  "ctrl-ai-chat": () => ({ content: "## Resumo do seu mês\n\n- A maior saída é o **aluguel**, com **R$ 1.850,00**.\n- As duas faturas de cartão somam **R$ 2.927,27**.\n- O **Duolingo Super** está marcado para cancelar antes da renovação de **R$ 359,90**.\n\nQuer ver o que vence nos próximos dias?\n\n*Resposta de exemplo da demonstração.*" }),
 };
 
 /* ---- tabelas em memória ---- */
@@ -222,6 +221,8 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
   if (fn) return json((FUNCTIONS[fn[1]] ?? (() => ({ success: true, demo: true })))(body));
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     if (url.pathname.endsWith("/couple_members")) return json(store.profiles.filter((p) => [DEMO_USER_ID, PARTNER_ID].includes(p.id)).map((p) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url })));
+    // +Share: foto de cada participante.
+    if (url.pathname.endsWith("/get_share_partner_profiles")) return json(store.profiles.map((p) => ({ user_id: p.id, full_name: p.full_name, avatar_url: p.avatar_url })));
     return json(null);
   }
   const rest = /^\/rest\/v1\/([a-z_]+)$/.exec(url.pathname);

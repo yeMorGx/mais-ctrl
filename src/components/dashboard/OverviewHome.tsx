@@ -1,16 +1,15 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  addDays, eachDayOfInterval, endOfMonth, format, isSameDay, isToday, isTomorrow, startOfDay, startOfMonth, startOfWeek, endOfWeek, isSameMonth,
-} from "date-fns";
+import { addDays, endOfMonth, format, isSameDay, isToday, isTomorrow, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowRight, CalendarClock, CreditCard, Landmark, ListChecks, Plus, Repeat } from "lucide-react";
+import { ArrowRight, CreditCard, Landmark, ListChecks, Plus, Repeat } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { serif } from "@/components/story/chapters";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MonthDots } from "@/components/dashboard/MonthDots";
 import { CardStackPanel } from "@/components/cards/CardStackPanel";
 import { useUserCards } from "@/hooks/useUserCards";
 import { PurchasesPanel } from "@/components/purchases/PurchasesPanel";
@@ -75,7 +74,6 @@ export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, on
   });
 
   const today = startOfDay(new Date());
-  const monthStart = startOfMonth(today);
   const monthEnd = endOfMonth(today);
 
   const m = useMemo(() => {
@@ -235,46 +233,6 @@ const UpcomingList = ({ bills }: { bills: UnifiedBill[] }) => {
           </ul>
         </div>
       ))}
-    </div>
-  );
-};
-
-const MonthDots = ({ bills, today, onOpen }: { bills: MonthCharge[]; today: Date; onOpen: () => void }) => {
-  const days = eachDayOfInterval({ start: startOfWeek(startOfMonth(today)), end: endOfWeek(endOfMonth(today)) });
-  const byDay = (d: Date) => bills.filter((b) => isSameDay(b.dueDate, d));
-  const busiest = Math.max(1, ...days.map((d) => byDay(d).reduce((s, b) => s + b.value, 0)));
-  return (
-    <div className="rounded-[20px] bg-card p-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[17px] font-semibold">Gastos por dia</h2>
-        <button type="button" onClick={onOpen} className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Abrir calendário">
-          <CalendarClock className="h-4 w-4" />
-        </button>
-      </div>
-      <div className="mt-5 grid grid-cols-7 gap-1.5 text-center">
-        {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
-          <span key={i} className="pb-1 text-[11px] font-medium text-muted-foreground/70">{d}</span>
-        ))}
-        {days.map((d) => {
-          const list = byDay(d);
-          const sum = list.reduce((s, b) => s + b.value, 0);
-          const inMonth = isSameMonth(d, today);
-          const past = d < today;
-          return (
-            <div key={d.toISOString()} title={list.length ? `${format(d, "d/MM")}: ${list.map((b) => b.name).join(", ")} · ${brl(sum)}` : undefined}
-              className={cn(
-                "relative grid aspect-square place-items-center rounded-lg text-[13px] tabular-nums",
-                !inMonth && "opacity-0",
-                past && "text-muted-foreground/40",
-                isToday(d) && "ring-1 ring-foreground/40",
-              )}
-              style={list.length ? { background: `hsl(var(--c-primary) / ${0.12 + 0.5 * (sum / busiest)})`, color: "hsl(var(--c-foreground))", fontWeight: 600 } : undefined}>
-              {format(d, "d")}
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-4 text-[13px] text-muted-foreground">Quanto mais forte o verde, mais sai naquele dia.</p>
     </div>
   );
 };

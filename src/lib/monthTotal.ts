@@ -3,11 +3,11 @@ import { numberIn, paidCount, subscriptionIn, type BillRow, type InstallmentRow,
 import type { Purchase } from "./purchases";
 
 export type ChargeKind = "subscription" | "card" | "installment" | "purchase" | "financing" | "loan" | "debt";
-export type MonthCharge = { id: string; name: string; kind: ChargeKind; value: number; dueDate: Date; paid: boolean };
+export type MonthCharge = { id: string; name: string; kind: ChargeKind; value: number; dueDate: Date; paid: boolean; website?: string | null };
 
 /** Linha de useAllSubscriptions (assinaturas próprias e a parte da pessoa nas divididas). */
 export type MonthSubscription = Pick<SubscriptionRow, "id" | "name" | "value" | "frequency" | "renewal_date">
-  & Partial<Pick<SubscriptionRow, "card_id" | "next_value">> & { trial_end_date?: string | null };
+  & Partial<Pick<SubscriptionRow, "card_id" | "next_value" | "website">> & { trial_end_date?: string | null };
 type Term = { id: string; name: string; installment_value: number; due_day: number; start_date: string };
 export type MonthSources = {
   subscriptions: MonthSubscription[]; payments: PaymentRow[]; bills: BillRow[]; installments: InstallmentRow[]; purchases: Purchase[];
@@ -45,7 +45,7 @@ export const monthCharges = (src: MonthSources, month: string): MonthCharge[] =>
     const dueDate = at(dayOf(s.renewal_date));
     // Em teste grátis nada é cobrado até o teste acabar.
     if (s.trial_end_date && new Date(s.trial_end_date) > dueDate) continue;
-    list.push({ id: `s-${s.id}`, name: s.name, kind: "subscription", value, dueDate, paid: src.payments.some((p) => p.subscription_id === s.id && p.month.slice(0, 7) === ym) });
+    list.push({ id: `s-${s.id}`, name: s.name, website: s.website, kind: "subscription", value, dueDate, paid: src.payments.some((p) => p.subscription_id === s.id && p.month.slice(0, 7) === ym) });
   }
   for (const i of src.installments) {
     const n = numberIn(i, month);

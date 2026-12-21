@@ -23,9 +23,9 @@ const monthChip = (m: string) => `${cap(new Date(`${m}-15T12:00:00`).toLocaleDat
 const fmtDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 const EXTENSION_ZIP = "/downloads/ctrl-extension.zip";
-const EXTENSIONS_PAGE = /Edg\//.test(navigator.userAgent) ? "edge://extensions" : "chrome://extensions";
+const EXTENSIONS_PAGE = /Edg\//.test(navigator.userAgent) ? "edge://extensions" : /OPR\//.test(navigator.userAgent) ? "opera://extensions" : "chrome://extensions";
 const INSTALL_STEPS = [
-  "Baixe o arquivo e extraia o .zip. Guarde a pasta num lugar fixo: se ela for apagada, a extensão para.",
+  "Baixe o arquivo, clique nele com o botão direito e em Extrair tudo. Guarde a pasta num lugar fixo: se ela for apagada, a extensão para.",
   `Copie ${EXTENSIONS_PAGE}, cole na barra de endereço e ligue o Modo do desenvolvedor.`,
   "Clique em Carregar sem compactação e escolha a pasta ctrl-extension.",
   "Volte aqui, recarregue a página e clique em Conectar extensão.",
@@ -179,7 +179,7 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
         <p className="mt-2 text-sm">
           A extensão avisa quando você termina uma compra e pergunta se quer registrar aqui. Nada é enviado sem o seu clique, e a chave dela só registra compras.
         </p>
-        <p className="mt-3 text-sm text-muted-foreground md:hidden">A extensão funciona no Chrome e no Edge do computador. Abra esta tela por lá para instalar.</p>
+        <p className="mt-3 text-sm text-muted-foreground md:hidden">A extensão funciona no Chrome, Edge e Opera do computador. Abra esta tela por lá para instalar.</p>
         <ol className="mt-4 hidden gap-3 md:grid md:grid-cols-2">
           {INSTALL_STEPS.map((s, i) => (
             <li key={s} className="flex gap-3 rounded-xl bg-secondary/60 p-4 text-sm">

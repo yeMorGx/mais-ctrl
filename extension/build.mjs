@@ -17,8 +17,9 @@ await build({ entryPoints: entries, outdir: dist, bundle: true, format: "iife", 
 cpSync(join(root, "manifest.json"), join(dist, "manifest.json"));
 for (const f of ["icon-192.png", "icon-512.png"]) cpSync(join(root, "..", "public", "icons", f), join(dist, "icons", f));
 
+// Arquivos na raiz do zip: o Windows já cria a pasta ao extrair, e uma pasta dentro da outra esconde o manifest.
 // Data fixa: o zip só muda quando a extensão muda.
 const files = ["manifest.json", "connect.content.js", "stores.content.js", "icons/icon-192.png", "icons/icon-512.png"];
-const zip = zipSync(Object.fromEntries(files.map((f) => [`ctrl-extension/${f}`, readFileSync(join(dist, f))])), { mtime: new Date(2026, 0, 1) });
+const zip = zipSync(Object.fromEntries(files.map((f) => [f, readFileSync(join(dist, f))])), { mtime: new Date(2026, 0, 1) });
 writeFileSync(join(root, "..", "public", "downloads", "ctrl-extension.zip"), zip);
 console.log(`+Ctrl Extension pronta em ${dist}`);

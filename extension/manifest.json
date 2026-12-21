@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "+Ctrl Extension",
+  "version": "0.1.0",
+  "description": "Registre suas compras online no +Ctrl com um clique, só quando você quiser.",
+  "permissions": ["storage"],
+  "icons": { "192": "icons/icon-192.png", "512": "icons/icon-512.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://mais-ctrl.vercel.app/*"],
+      "js": ["connect.content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "android:sync": "vite build && node -e \"require('fs').rmSync('dist/downloads',{recursive:true,force:true})\" && cap sync android",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ext:build": "node extension/build.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
@@ -89,10 +90,12 @@
     "@capacitor/cli": "^8.7.1",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
+    "@types/chrome": "^0.3.10",
     "@types/node": "^22.16.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react-swc": "^3.11.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",

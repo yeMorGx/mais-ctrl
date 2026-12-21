@@ -67,7 +67,7 @@ export function validatePurchase(raw: unknown): { ok: true; value: PurchaseInput
       amount: Math.round(amount * 100) / 100,
       purchased_on,
       kind: r.kind,
-      billing_cycle: cycle,
+      billing_cycle: cycle as PurchaseInput["billing_cycle"],
       category: clean(r.category, 40) || "Other",
       url: typeof r.url === "string" ? stripUrl(r.url) : null,
       order_id: r.order_id == null ? null : clean(r.order_id, 80) || null,

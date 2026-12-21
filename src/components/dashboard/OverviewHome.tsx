@@ -12,6 +12,9 @@ import { serif } from "@/components/story/chapters";
 import { cn } from "@/lib/utils";
 import { CardStackPanel } from "@/components/cards/CardStackPanel";
 import { useUserCards } from "@/hooks/useUserCards";
+import { PurchasesPanel } from "@/components/purchases/PurchasesPanel";
+import { usePurchases } from "@/hooks/usePurchases";
+import type { Purchase } from "@/lib/purchases";
 import { useCardActivity } from "@/hooks/useCardActivity";
 import { cardSummary, type CardSummary } from "@/lib/cardMonth";
 import type { UserCard } from "@/lib/userCards";
@@ -40,11 +43,14 @@ type Props = {
   onAddSubscription: () => void;
   /** Só da prévia local (/__ui). */
   demoCards?: { cards: UserCard[]; summaryOf: (id: string) => CardSummary };
+  demoPurchases?: Purchase[];
 };
 
-export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription, demoCards }: Props) => {
+export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases }: Props) => {
   const { user } = useAuth();
   const mine = useUserCards();
+  const bought = usePurchases(!demoPurchases);
+  const purchasesPanel = <PurchasesPanel purchases={demoPurchases ?? bought.purchases} onOpen={() => onGo("purchases")} />;
   const activity = useCardActivity(!demoCards);
   const cardsPanel = demoCards ? <CardStackPanel {...demoCards} onGo={onGo} />
     : mine.loading || mine.failed || activity.loading || activity.failed ? null
@@ -148,12 +154,16 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
 
       {empty ? (
         <section className={cn("grid grid-cols-1 items-start gap-3", cardsPanel && "lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]")}>
-          <EmptyStart onAddSubscription={onAddSubscription} onGo={onGo} />
+          <div className="min-w-0 space-y-3">
+            <EmptyStart onAddSubscription={onAddSubscription} onGo={onGo} />
+            {purchasesPanel}
+          </div>
           {cardsPanel}
         </section>
       ) : (
         <section className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-          {/* ---------- próximas cobranças ---------- */}
+          {/* ---------- próximas cobranças e compras ---------- */}
+          <div className="min-w-0 space-y-3">
           <div className="rounded-[20px] bg-card">
             <div className="flex items-center justify-between px-6 pb-2 pt-5">
               <h2 className="text-[17px] font-semibold">Próximos 30 dias</h2>
@@ -166,6 +176,8 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
             ) : (
               <UpcomingList bills={m.next30.slice(0, 8)} />
             )}
+          </div>
+          {purchasesPanel}
           </div>
 
           {/* ---------- cartões e atalhos ---------- */}

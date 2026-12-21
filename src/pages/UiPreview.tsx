@@ -129,6 +129,7 @@ const mk = (id: number, d: string, description: string, amount: number, category
 const buy = (id: string, purchased_on: string, store: string, item: string, amount: number, category = "Compras", sub = false): Purchase =>
   ({ id, purchased_on, store, item, amount, category, kind: sub ? "subscription" : "purchase", billing_cycle: sub ? "monthly" : null, url: null, source: "extension" });
 const DEMO_PURCHASES: Purchase[] = [
+  buy("e", ds(0), "Mercado Livre", "Fone", 129.9), buy("f", ds(0), "Amazon", "Livro", 54.9, "Educação"),
   buy("a", "2026-11-28", "Mercado Livre", "Fone Bluetooth JBL Tune 520BT sem fio com microfone", 249.9),
   buy("b", "2026-11-20", "Amazon", "2 itens", 132.4), buy("c", "2026-11-08", "Spotify", "Spotify", 23.9, "Assinaturas", true),
   buy("d", "2026-10-12", "Shopee", "Capa de celular", 270),
@@ -168,6 +169,7 @@ export default function UiPreview() {
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
         <div id="visao-geral">
           <OverviewHome bills={DEMO_BILLS} subscriptionCount={1} onGo={() => {}} onAddSubscription={() => {}}
+            demoPurchases={DEMO_PURCHASES}
             demoCards={{ cards: myCards, summaryOf: (id) => cardSummary(id, activity, new Date()) }} />
         </div>
         <div id="meus-cartoes"><MyCards demo={{ cards: myCards, onChange: setMyCards, activity, onActivity: async (c) => setActivity((d) => applyChanges(d, c)) }} /></div>

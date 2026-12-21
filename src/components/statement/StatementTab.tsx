@@ -112,7 +112,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
 
           {current && (
             <>
-              <p className="-mb-2 text-sm text-muted-foreground">{monthLabel(current)}</p>
+              <p className="text-sm text-muted-foreground">{monthLabel(current)}</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Tile label="Entradas" value={brl(sum.income)} icon={<ArrowDownLeft className="h-4 w-4 text-primary" />} />
                 <Tile label="Saídas" value={brl(sum.spent)} icon={<ArrowUpRight className="h-4 w-4 text-destructive" />} />

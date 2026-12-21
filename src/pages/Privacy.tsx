@@ -102,6 +102,21 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "extensao",
+    title: "A +Ctrl Extension",
+    body: (
+      <>
+        <p>A extensão do navegador é opcional. Quando você termina uma compra em uma loja compatível, ela pergunta se você quer registrar no MaisCtrl. Nada sai do seu navegador antes de você clicar em Registrar.</p>
+        <UL>
+          <li>recebemos a loja, o item, o valor, a data, o tipo (compra ou assinatura), a categoria, o número do pedido e o endereço da página sem os parâmetros;</li>
+          <li>não recebemos número de cartão, CPF, endereço, senha nem o conteúdo da página;</li>
+          <li>a extensão só funciona nas lojas compatíveis e no site do MaisCtrl;</li>
+          <li>a chave dela só registra compras, e você pode revogar quando quiser em Compras online.</li>
+        </UL>
+      </>
+    ),
+  },
+  {
     id: "direitos",
     title: "Seus direitos",
     body: (
@@ -135,7 +150,7 @@ const Privacy = () => (
   <LegalPage
     kicker="Política de Privacidade"
     title="O que fazemos com os seus dados"
-    updated="16 de dezembro de 2026"
+    updated="21 de dezembro de 2026"
     summary={[
       "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
       "Não vendemos seus dados e não usamos cookies de publicidade.",

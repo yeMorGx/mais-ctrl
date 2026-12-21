@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,8 @@ interface AddSubscriptionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
+  /** Valores iniciais (ex.: vindos de uma compra online registrada). */
+  initial?: { name: string; value: number; frequency: "monthly" | "annual"; website?: string };
 }
 
 const getRenewalLabel = (frequency: string, date: string): string => {
@@ -49,7 +51,7 @@ const STEPS = [
   { id: 4, title: "Revisão", icon: Check, desc: "Confirmar" },
 ];
 
-export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubscriptionDialogProps) => {
+export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess, initial }: AddSubscriptionDialogProps) => {
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const { user } = useAuth();
@@ -68,6 +70,11 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
   const [cancelAfterTrial, setCancelAfterTrial] = useState(false);
   const [sameValue, setSameValue] = useState<boolean | null>(null);
   const [nextValue, setNextValue] = useState("");
+
+  useEffect(() => {
+    if (!open || !initial) return;
+    setName(initial.name); setValue(String(initial.value)); setFrequency(initial.frequency); setWebsite(initial.website ?? "");
+  }, [open, initial]);
   const hasTrial = usage === "trial";
   const planToCancel = usage === "paid_test" || (usage === "trial" && cancelAfterTrial);
 

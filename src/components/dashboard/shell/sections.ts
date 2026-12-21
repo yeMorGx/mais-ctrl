@@ -1,6 +1,6 @@
 import {
   CalendarClock, CreditCard, Globe, Headphones, Home, Landmark, LineChart, ListChecks,
-  MessageSquare, Receipt, Repeat, Share2, Sparkles, TrendingUp, UserRound, Users, type LucideIcon,
+  MessageSquare, Receipt, Repeat, Share2, ShoppingBag, Sparkles, TrendingUp, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 
 /** Uma tela do painel. `subs` são as divisões internas (ex.: Cartões → Faturas | Parcelas). */
@@ -25,6 +25,7 @@ export const SECTIONS = {
     subs: [{ key: "calendar", label: "Calendário" }, { key: "alerts", label: "Renovações" }],
   },
   statement: { key: "statement", label: "Extrato", icon: Receipt, hint: "Importe o extrato do banco e veja para onde foi o dinheiro." },
+  purchases: { key: "purchases", label: "Compras online", icon: ShoppingBag, hint: "O que você comprou na internet, por mês." },
   debts: {
     key: "debts", label: "Dívidas", icon: Landmark, hint: "Quem te deve, o que você deve e financiamentos.",
     subs: [{ key: "debto", label: "Debto" }, { key: "loans", label: "Empréstimos" }, { key: "financings", label: "Financiamentos" }],

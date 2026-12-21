@@ -32,6 +32,7 @@ import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
 import { InvestCalculators } from "@/components/investments/InvestCalculators";
 import { AssetPage } from "@/components/investments/AssetPage";
 import { StatementTab } from "@/components/statement/StatementTab";
+import { PurchasesTab } from "@/components/purchases/PurchasesTab";
 import { WatchlistTab } from "@/components/investments/WatchlistTab";
 import { InvestmentDialog } from "@/components/investments/InvestmentDialog";
 import { isFii } from "@/lib/assets";
@@ -457,6 +458,8 @@ const Dashboard = () => {
         );
       case "statement":
         return <>{header()}<StatementTab /></>;
+      case "purchases":
+        return <>{header()}<PurchasesTab /></>;
       case "tasks":
         return <>{header()}<TodoList /></>;
       case "ctrl-ai":

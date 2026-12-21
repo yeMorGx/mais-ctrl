@@ -1,0 +1,76 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "./useAuth";
+import type { Purchase } from "@/lib/purchases";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as any;
+
+export type ExtensionKey = { id: string; label: string; created_at: string; last_used_at: string | null };
+export type NewPurchase = Omit<Purchase, "id" | "source" | "url">;
+
+export const usePurchases = (enabled = true) => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const purchasesKey = ["web-purchases", user?.id];
+  const keysKey = ["extension-keys", user?.id];
+
+  const list = useQuery<Purchase[]>({
+    queryKey: purchasesKey,
+    enabled: enabled && !!user,
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("web_purchases")
+        .select("id, store, item, amount, purchased_on, kind, billing_cycle, category, url, source")
+        .order("purchased_on", { ascending: false })
+        .limit(5000);
+      if (error) throw error;
+      return (data ?? []).map((r: Purchase) => ({ ...r, amount: Number(r.amount) }));
+    },
+  });
+
+  const keys = useQuery<ExtensionKey[]>({
+    queryKey: keysKey,
+    enabled: enabled && !!user,
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("extension_tokens")
+        .select("id, label, created_at, last_used_at")
+        .is("revoked_at", null)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const add = async (p: NewPurchase) => {
+    if (!user) return;
+    const { error } = await db.from("web_purchases").insert({
+      user_id: user.id, store: p.store, item: p.item, amount: p.amount, purchased_on: p.purchased_on, kind: p.kind,
+      billing_cycle: p.billing_cycle, category: p.category, source: "manual", hash: crypto.randomUUID(),
+    });
+    if (error) throw error;
+    qc.invalidateQueries({ queryKey: purchasesKey });
+  };
+
+  const remove = async (id: string) => {
+    await db.from("web_purchases").delete().eq("id", id);
+    qc.invalidateQueries({ queryKey: purchasesKey });
+  };
+
+  /** Cria a chave da extensão, entrega para a extensão instalada nesta aba e devolve a chave (aparece uma única vez). */
+  const connect = async (): Promise<string> => {
+    const { data, error } = await supabase.functions.invoke("extension-connect", { body: { label: "Chrome" } });
+    if (error || !data?.token) throw error ?? new Error("Não foi possível criar a chave");
+    window.postMessage({ type: "maisctrl-extension-token", token: data.token }, window.location.origin);
+    qc.invalidateQueries({ queryKey: keysKey });
+    return data.token as string;
+  };
+
+  const revoke = async (id: string) => {
+    await db.from("extension_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    qc.invalidateQueries({ queryKey: keysKey });
+  };
+
+  return { purchases: list.data ?? [], isLoading: list.isLoading, keys: keys.data ?? [], add, remove, connect, revoke };
+};

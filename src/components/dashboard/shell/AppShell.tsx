@@ -76,7 +76,7 @@ const groupsFor = (access: ShellAccess): { title?: string; items: SectionKey[] }
     ...(access.isAdmin ? (["support-admin"] as SectionKey[]) : []),
   ];
   return [
-    { title: "Dinheiro", items: ["overview", "subscriptions", "cards", "bills", "statement", "debts", "tasks"] },
+    { title: "Dinheiro", items: ["overview", "subscriptions", "cards", "bills", "statement", "purchases", "debts", "tasks"] },
     { title: "Ferramentas", items: ["ctrl-ai", "investments", "analysis", ...(access.canShare ? (["share"] as SectionKey[]) : [])] },
     ...(admin.length ? [{ title: "Equipe +Ctrl", items: admin }] : []),
   ];

@@ -70,9 +70,9 @@ Resumo do mês: total, maior compra, lojas que mais pesaram, assinaturas novas, 
 2. Extensão com as 5 lojas, aviso de confirmação, ligação com a conta.
 3. Insights de fim de mês.
 
-## Decisões minhas (para você conferir)
+## Decisões (para você conferir)
 
-- Nome da extensão: "MaisCtrl Compras".
+- Nome da extensão: "+Ctrl Extension" (escolhido por você; escrito assim, igual à marca +Ctrl).
 - Compra em outra moeda: a primeira versão só registra se a moeda for real (R$).
 - Assinatura detectada: o aviso oferece também criar a assinatura em `subscriptions`, já com valor e ciclo.
 - Sem serviço worker ou rastreio na extensão: ela só atua na hora da página de confirmação.

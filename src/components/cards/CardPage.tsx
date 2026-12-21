@@ -30,7 +30,7 @@ const Stepper = ({ row, onSet }: { row: InstallmentRow; onSet: (paid: number) =>
   const n = paidCount(row);
   const button = "grid h-8 w-8 place-items-center rounded-full bg-secondary text-foreground transition-colors hover:bg-foreground/15 disabled:opacity-35";
   return (
-    <span className="flex basis-full items-center gap-1 pl-[104px] text-[13px] text-muted-foreground">
+    <span className="flex basis-full items-center gap-1 pl-11 sm:pl-[104px] text-[13px] text-muted-foreground">
       <button type="button" aria-label={`Menos uma parcela paga de ${row.name}`} disabled={n === 0} onClick={() => onSet(n - 1)} className={button}><Minus className="h-3.5 w-3.5" /></button>
       <span className="min-w-[104px] text-center tabular-nums"><b className="font-semibold text-foreground">{n}</b> de {row.total_installments} pagas</span>
       <button type="button" aria-label={`Mais uma parcela paga de ${row.name}`} disabled={n >= row.total_installments} onClick={() => onSet(n + 1)} className={button}><Plus className="h-3.5 w-3.5" /></button>
@@ -129,7 +129,7 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
               <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Próximo mês" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight className="h-4 w-4" /></Button>
             </div>
             <Button size="sm" disabled={loading || failed} onClick={() => setAdding(credit ? (m.bill ? "installment" : "bill") : "existing")}>
-              <Plus className="mr-1 h-4 w-4" /> Adicionar
+              <Plus className="h-4 w-4 sm:mr-1" /><span className="sr-only sm:not-sr-only">Adicionar</span>
             </Button>
           </div>
 
@@ -139,7 +139,7 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
                 {m.bill && (
                   <div className={cn("flex items-center gap-2 rounded-2xl p-2", overdue ? "bg-warning/10" : "bg-secondary/60")}>
                     <PayCheck paid={m.bill.is_paid} label={`Fatura de ${label}: ${m.bill.is_paid ? "paga" : "em aberto"}`} onClick={toggleBill} />
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><Receipt className="h-4 w-4" /></span>
+                    <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary sm:grid text-primary"><Receipt className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1 pl-1">
                       <span className="block truncate text-[15px] font-medium">Fatura do mês</span>
                       <span className={cn("block text-[13px]", overdue ? "text-warning" : "text-muted-foreground")}>
@@ -155,16 +155,16 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
                   <AnimatePresence initial={false}>
                     {m.items.map((item) => (
                       <motion.li key={item.key} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="flex flex-wrap items-center gap-x-2 rounded-2xl p-2 transition-colors hover:bg-secondary/40">
+                        className="flex flex-wrap items-center gap-x-1 rounded-2xl p-2 sm:gap-x-2 transition-colors hover:bg-secondary/40">
                         <PayCheck paid={item.paid} label={`${item.name}: ${item.paid ? "pago" : "em aberto"}`} onClick={() => toggleItem(item)} />
                         {item.kind === "subscription" ? <SubscriptionLogo name={item.name} website={item.website} size={40} />
-                          : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground"><CreditCard className="h-4 w-4" /></span>}
+                          : <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary sm:grid text-muted-foreground"><CreditCard className="h-4 w-4" /></span>}
                         <span className={cn("min-w-0 flex-1 pl-1 transition-opacity", item.paid && "opacity-60")}>
                           <span className={cn("block truncate text-[15px] font-medium", item.paid && "line-through decoration-foreground/40")}>{item.name}</span>
                           <span className="block text-[13px] text-muted-foreground">{item.kind === "subscription" ? "Assinatura" : `Parcela ${item.number} de ${item.row.total_installments}`}</span>
                         </span>
                         <span className={cn("text-[15px] font-semibold tabular-nums", item.paid && "text-muted-foreground")}>{brl(item.amount)}</span>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground" aria-label={`Tirar ${item.name} do cartão`} title="Tirar do cartão" onClick={() => unlink(item)}>
+                        <Button variant="ghost" size="icon" className="h-9 w-8 shrink-0 text-muted-foreground sm:w-9" aria-label={`Tirar ${item.name} do cartão`} title="Tirar do cartão" onClick={() => unlink(item)}>
                           <Link2Off className="h-4 w-4" />
                         </Button>
                         {item.kind === "installment" && <Stepper row={item.row} onSet={(n) => setPaid(item.row, n)} />}

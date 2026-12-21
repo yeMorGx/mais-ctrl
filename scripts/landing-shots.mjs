@@ -74,7 +74,8 @@ const mock = (en) => {
   const session = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: uid, exp, role: "authenticated" })}.x`, refresh_token: "x", token_type: "bearer", expires_in: 36000, expires_at: exp, user };
   const get = Storage.prototype.getItem;
   Storage.prototype.getItem = function (k) { return /^sb-.*-auth-token$/.test(k) ? JSON.stringify(session) : k === "mc:lang" ? (en ? "en" : "pt-BR") : get.call(this, k); };
-  for (const k of ["mc:free-year-dismissed:", "mc:free-year-test-dismissed:"]) localStorage.setItem(k + uid, "1");
+  localStorage.setItem("mc:salary-visible", "1"); // dados fictícios: a foto mostra tudo
+  for (const k of ["mc:privacy-news-seen:", "mc:privacy-news-test-seen:", "mc:free-year-dismissed:", "mc:free-year-test-dismissed:"]) localStorage.setItem(k + uid, "1");
   document.addEventListener("DOMContentLoaded", () => {
     const s = document.createElement("style");
     s.textContent = "#pl,[role=marquee],[aria-label='Dar feedback'],[aria-label='Give feedback']{display:none!important} ::-webkit-scrollbar{display:none} *{caret-color:transparent!important}";

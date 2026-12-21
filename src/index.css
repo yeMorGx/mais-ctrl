@@ -806,3 +806,15 @@ html.app-theme .recharts-tooltip-item-value { color: hsl(0 0% 94%) !important; }
 [data-slot="alert-dialog-backdrop"] {
   pointer-events: auto;
 }
+
+/* Modo privacidade (src/lib/privacy.ts): valores borrados até passar o mouse ou tocar. */
+[data-money], [data-salary] { transition: filter 0.18s ease; }
+html.hide-money [data-money]:not(:hover):not([data-peek]):not(:has([data-salary])) { filter: blur(0.42em); user-select: none; }
+html.hide-money input[data-income]:not(:focus):not(:hover),
+html.hide-salary input[data-income]:not(:focus) { filter: blur(6px); }
+/* O salário só aparece com clique. */
+html.hide-salary [data-salary] { display: inline-block; filter: blur(0.42em); user-select: none; }
+/* Dentro de gráfico (SVG) o borrão não funciona em todo navegador: some e volta ao passar o mouse no gráfico. */
+html.hide-money .recharts-wrapper:not(:hover) .recharts-yAxis .recharts-cartesian-axis-tick-value,
+html.hide-money .recharts-wrapper:not(:hover) svg [data-money] { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { [data-money], [data-salary] { transition: none; } }

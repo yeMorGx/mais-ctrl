@@ -1,3 +1,4 @@
+import { Salary } from "@/components/privacy/Salary";
 import { useState } from "react";
 import { Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export const IncomeSettings = () => {
             <Wallet className="h-4 w-4 text-muted-foreground" />
             <p className="text-sm">
               {failed ? "Não deu para carregar agora." : loading ? "Carregando..." : !setup ? "Nenhuma renda cadastrada" : (
-                <><b className="font-medium tabular-nums">{usualTotal(setup).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b> <span className="text-muted-foreground">· {WORK_LABEL[setup.work]}</span></>
+                <><Salary className="font-medium tabular-nums">{usualTotal(setup).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</Salary> <span className="text-muted-foreground">· {WORK_LABEL[setup.work]}</span></>
               )}
             </p>
           </div>

@@ -81,7 +81,7 @@ export const PlanManagement = ({
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-public="">
       {/* Alerta de Cancelamento */}
       {isCancelled && isPremium && !isExpired && (
         <Alert variant="destructive" className="border-warning bg-warning/10">

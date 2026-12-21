@@ -1,3 +1,4 @@
+import { PrivacyNews, PRIVACY_NEWS_ROLLOUT } from "@/components/privacy/PrivacyNews";
 import { FreeYearModal, FREE_YEAR_ROLLOUT } from "@/components/dashboard/FreeYearModal";
 import { useState, useEffect, useCallback } from "react";
 import { useOnboardingImport } from "@/hooks/useOnboardingImport";
@@ -61,6 +62,7 @@ const BASIC_LIMIT = 15;
 
 const Dashboard = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [freeYearOpen, setFreeYearOpen] = useState(false);
   const [space, setSpace] = useState<"solo" | "couple">(() => {
     if (typeof window === "undefined") return "solo";
     const url = new URL(window.location.href);
@@ -561,7 +563,8 @@ const Dashboard = () => {
       >
         {space === "couple" ? <CoupleSpace /> : renderSection()}
       </AppShell>
-      <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} />
+      <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} onOpen={setFreeYearOpen} />
+      <PrivacyNews userId={user?.id} hidden={authLoading || subLoading || freeYearOpen || (PRIVACY_NEWS_ROLLOUT === "admins" && !isAdmin)} />
       <AddSubscriptionDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={refetch} />
     </>
   );

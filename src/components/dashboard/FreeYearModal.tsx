@@ -40,7 +40,7 @@ function Phone({ className }: { className?: string }) {
   );
 }
 
-export function FreeYearModal({ userId, hidden }: { userId?: string; hidden: boolean }) {
+export function FreeYearModal({ userId, hidden, onOpen }: { userId?: string; hidden: boolean; onOpen?: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -52,6 +52,9 @@ export function FreeYearModal({ userId, hidden }: { userId?: string; hidden: boo
     if (new URLSearchParams(window.location.search).get("novidades") === "1") dismissed = false;
     setOpen(!dismissed);
   }, [userId, hidden]);
+
+  // Avisa o painel, para outro aviso não abrir por cima.
+  useEffect(() => { onOpen?.(open); }, [open, onOpen]);
 
   const dismissForever = () => {
     if (userId) { try { localStorage.setItem(key(userId), "1"); } catch { /* ignora */ } }

@@ -1,3 +1,5 @@
+import { Eye, EyeOff } from "lucide-react";
+import { usePrivacy, usePrivacyMode } from "@/hooks/usePrivacy";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -112,6 +114,8 @@ export const AppShell = (p: Props) => {
   }, []);
 
   const tickerHidden = useTickerHidden();
+  usePrivacyMode();
+  const { hidden, setHidden } = usePrivacy();
   const go = (key: SectionKey, sub?: string) => {
     if (space === "couple") onSpaceChange("solo");
     onNavigate(key, sub);
@@ -197,6 +201,7 @@ export const AppShell = (p: Props) => {
 
               <div className="ml-auto flex items-center gap-1.5">
                 <IconButton label="Buscar" className="lg:hidden" onClick={() => setSearchOpen(true)}><Search className="h-[18px] w-[18px]" /></IconButton>
+                <IconButton label={hidden ? "Mostrar valores" : "Esconder valores"} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff className="h-[18px] w-[18px] text-primary" /> : <Eye className="h-[18px] w-[18px]" />}</IconButton>
                 <DueBell items={p.dueSoon} onSeeAll={() => go("bills", "calendar")} />
                 <NewMenu onNew={(w) => { if (space === "couple") onSpaceChange("solo"); p.onNew(w); }} />
               </div>

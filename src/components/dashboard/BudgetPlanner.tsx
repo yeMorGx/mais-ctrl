@@ -125,6 +125,7 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
             <Label htmlFor="income">Sua renda mensal (R$)</Label>
             <Input
               id="income"
+              data-income=""
               type="number"
               inputMode="decimal"
               placeholder="Ex: 5000"

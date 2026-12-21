@@ -61,14 +61,16 @@ export const InvestCalculators = ({ committedMonthly = 0 }: {
 
 /* ---------- peças ---------- */
 
-const Field = ({ id, label, value, onChange, prefix, suffix, placeholder }: {
+const Field = ({ id, label, value, onChange, prefix, suffix, placeholder, income }: {
   id: string; label: string; value: string; onChange: (v: string) => void; prefix?: string; suffix?: React.ReactNode; placeholder?: string;
+  /** É a renda da pessoa: fica borrada no modo privacidade. */
+  income?: boolean;
 }) => (
   <div className="space-y-2">
     <Label htmlFor={id}>{label}</Label>
     <div className="relative flex items-center">
       {prefix && <span className="pointer-events-none absolute left-3 text-sm text-muted-foreground">{prefix}</span>}
-      <Input id={id} inputMode="decimal" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)}
+      <Input id={id} data-income={income ? "" : undefined} inputMode="decimal" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)}
         className={cn(prefix && "pl-9", suffix && "pr-28")} />
       {suffix && <div className="absolute right-1.5">{suffix}</div>}
     </div>
@@ -251,7 +253,7 @@ const IncomeField = ({ id = "income", label = "Seu salário (renda mensal)" }: {
   const shown = parseNum(text) === income ? text : income ? String(income) : text;
   return (
     <div className="space-y-2">
-      <Field id={id} label={label} prefix="R$" value={shown} placeholder="ex.: 5000"
+      <Field income id={id} label={label} prefix="R$" value={shown} placeholder="ex.: 5000"
         onChange={(v) => { setText(v); setIncome(parseNum(v)); }} />
       <p className="text-xs text-muted-foreground">Fica salvo e vale também no Planejador do painel.</p>
     </div>

@@ -1,3 +1,5 @@
+import { EyeOff } from "lucide-react";
+import { usePrivacy } from "@/hooks/usePrivacy";
 import { IncomeSettings } from "@/components/income/IncomeSettings";
 import { LANGS, lang, setLang } from "@/i18n/lang";
 import { useState, useEffect } from "react";
@@ -38,6 +40,7 @@ interface NotificationPreferences {
 }
 
 export const SettingsTab = () => {
+  const { hidden: valuesHidden, setHidden: setValuesHidden } = usePrivacy();
   const { user } = useAuth();
   const [premiumTheme, setPremiumTheme] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -731,6 +734,16 @@ Em caso de dúvidas, entre em contato com nosso suporte.
                 </button>
               ))}
             </div>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <EyeOff className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <div>
+                <Label htmlFor="hide-values">Esconder valores</Label>
+                <p className="text-sm text-muted-foreground">Borra o dinheiro no painel. Passe o mouse ou toque para ver.</p>
+              </div>
+            </div>
+            <Switch id="hide-values" checked={valuesHidden} onCheckedChange={setValuesHidden} />
           </div>
         </CardContent>
       </Card>

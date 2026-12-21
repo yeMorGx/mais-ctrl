@@ -1,3 +1,4 @@
+import { DemoBanner } from "@/demo/DemoBanner";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -47,6 +48,7 @@ const App = () => (
           <AppContextMenu />
           <PointerEventsGuard />
           <DevelopmentBanner />
+          <DemoBanner />
           <Toaster />
           <Sonner />
           <FeedbackWidget />
@@ -56,6 +58,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/comecar" element={<Onboarding />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/demo" element={<Dashboard />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/support" element={<Support />} />
             <Route path="/admin" element={<AdminPanel />} />

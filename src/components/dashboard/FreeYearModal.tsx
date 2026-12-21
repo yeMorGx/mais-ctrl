@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * clicar em "Não exibir novamente" (guardado por usuário neste aparelho).
  */
 /** "admins": só admin/dono vê (fase de teste). "everyone": todos os não-Premium. */
-export const FREE_YEAR_ROLLOUT: "admins" | "everyone" = "admins";
+export const FREE_YEAR_ROLLOUT = "everyone" as "admins" | "everyone";
 
 // Na fase de teste usa outra chave, para o teste não gastar o "não exibir" de verdade.
 const key = (userId: string) =>

@@ -19,6 +19,7 @@ const SKIP = /\/src\/(i18n\/|integrations\/|lib\/statement\.ts|components\/Langu
 export const STORED = new Set([
   "Moradia", "Contas da casa", "Internet e celular", "Transporte", "Saúde", "Educação", "Outros", "Mercado", "Restaurante",
   "Assinaturas", "Lazer", "Filhos e pets", "Alimentação", "Compras", "Renda", "Entradas", "Transferências", "Impostos e taxas",
+  "Trabalho", "Pessoal", "Estudos", "Casa", "Financeiro", "Viagem", "Eletrônicos", "Eletrodomésticos", "Móveis", "Roupas",
 ]);
 
 const unescape = (t) => t.replace(/&nbsp;/g, "\u00a0").replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -63,6 +64,8 @@ export const isTechnical = (n) => {
   return ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isExternalModuleReference(p) || ts.isLiteralTypeNode(p) || ts.isEnumMember(p)
     || ((ts.isPropertyAssignment(p) || ts.isPropertySignature(p) || ts.isMethodDeclaration(p)) && p.name === n)
     || (ts.isCallExpression(p) && p.expression.kind === ts.SyntaxKind.ImportKeyword)
+    // valor de opção (<SelectItem value="...">) é gravado, não mostrado
+    || (ts.isJsxAttribute(p) && p.name.getText() === "value" && /^(SelectItem|TabsTrigger|TabsContent|RadioGroupItem|ToggleGroupItem|option)$/.test(p.parent.parent.tagName.getText()))
     || (ts.isJsxAttribute(p) && /^(className|id|key|d|src|href)$/.test(p.name.getText()));
 };
 
@@ -72,8 +75,9 @@ export const lookup = (dict, file, text, loose) => {
   const own = dict.files[file]?.[text];
   if (own !== undefined) return own;
   const all = dict.all[text];
-  // Palavra solta em minúsculas pode ser um código interno: só vale se for texto de tela.
-  return all !== undefined && (loose || /[A-ZÀ-Ý\s]/.test(text)) ? all : undefined;
+  // Palavra solta em minúsculas pode ser um código interno: só vale se for texto de tela
+  // ou se estiver em "soltas", no dicionário.
+  return all !== undefined && (loose || dict.soltas.includes(text) || /[A-ZÀ-Ý\s]/.test(text)) ? all : undefined;
 };
 
 export const translate = (code, file, dict) => {

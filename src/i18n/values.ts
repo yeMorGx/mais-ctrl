@@ -10,7 +10,11 @@ const EN: Record<string, string> = {
   Assinaturas: "Subscriptions", Lazer: "Entertainment", "Filhos e pets": "Kids and pets", "Alimentação": "Food", Compras: "Shopping",
   Renda: "Income", Entradas: "Money in", "Transferências": "Transfers", "Impostos e taxas": "Taxes and fees",
   "Sem descrição": "No description", Pessoal: "Personal", Trabalho: "Work", Financeiro: "Finance", Casa: "Home", "Eletrônicos": "Electronics",
-  Roupas: "Clothes", Viagem: "Travel", Eletrodomésticos: "Appliances", "Móveis": "Furniture", Geral: "General",
+  Roupas: "Clothes", Viagem: "Travel", "Eletrodomésticos": "Appliances", "Móveis": "Furniture", Geral: "General",
+  Estudos: "Studies",
+  "editou a renda": "edited the income", "adicionou a renda": "added the income", "excluiu a renda": "deleted the income",
+  "editou o sonho": "edited the dream", "criou o sonho": "created the dream", "excluiu o sonho": "deleted the dream",
+  "editou o bem": "edited the asset", "adicionou o bem": "added the asset", "excluiu o bem": "deleted the asset",
   adicionou: "added", editou: "edited", excluiu: "deleted", removeu: "removed", pagou: "paid",
   "marcou como paga": "marked as paid", "marcou como pendente": "marked as pending", "guardou para": "saved for",
 };

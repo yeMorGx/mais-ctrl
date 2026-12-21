@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { format, parseISO } from "date-fns";
@@ -80,7 +81,7 @@ export const FixedTab = ({ demo }: { demo?: Demo }) => {
                 {byCategory.map(([name, value]) => (
                   <li key={name} className="flex items-center gap-3">
                     <FixedIcon category={name} />
-                    <span className="min-w-0 flex-1 truncate text-[14px]">{name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px]">{tv(name)}</span>
                     <span className="text-[14px] font-semibold tabular-nums">{brl(value)}</span>
                   </li>
                 ))}

@@ -1,3 +1,4 @@
+import { shot } from "@/i18n/shots";
 import { forwardRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
@@ -53,7 +54,7 @@ const ProductPanel = () => (
             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
             <span className="ml-3 rounded-md px-3 py-0.5 text-[11px]" style={{ background: "rgba(244,241,234,.06)", color: "rgba(244,241,234,.45)" }}>maisctrl.com/dashboard</span>
           </div>
-          <img src="/landing/d-overview.webp" alt="Painel do MaisCtrl com assinaturas, cartões e totais do mês" className="block w-full" />
+          <img src={shot("d-overview")} alt="Painel do MaisCtrl com assinaturas, cartões e totais do mês" className="block w-full" />
         </div>
 
         <Chip className="-left-6 top-[38%]"><BrandBadge name="Netflix" size={32} /><span><b className="block text-[13px]">Netflix vence amanhã</b><span className="text-xs opacity-60">R$ 55,90 no cartão Nubank</span></span></Chip>

@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { useMemo, useState } from "react";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -270,7 +271,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
                       <p className="font-medium truncate">{b.name}</p>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{km.label}</span>
-                        {b.meta && <span>• {b.meta}</span>}
+                        {b.meta && <span>• {tv(b.meta)}</span>}
                         <span>• {b.nature === "fixed" ? "Fixo" : "Avulso"}</span>
                       </div>
                     </div>

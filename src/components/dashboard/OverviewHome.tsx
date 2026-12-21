@@ -1,3 +1,5 @@
+import { tv } from "@/i18n/values";
+import { isEn } from "@/i18n/lang";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { addDays, endOfMonth, format, isSameDay, isToday, isTomorrow, startOfDay } from "date-fns";
@@ -105,7 +107,7 @@ export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, on
       {/* ---------- o mês ---------- */}
       <section className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex flex-col rounded-[20px] bg-card p-6 sm:p-8">
-          <p className="text-[13px] font-medium text-muted-foreground">Total de {monthName.toLowerCase()}</p>
+          <p className="text-[13px] font-medium text-muted-foreground">Total de {isEn ? monthName : monthName.toLowerCase()}</p>
           <h1 className="mt-4 text-[3.2rem] leading-[0.95] tracking-[-0.02em] tabular-nums sm:text-[4.2rem]" style={serif}>
             {month.failed ? "—" : month.loading ? <Skeleton className="h-[1em] w-[5ch]" /> : brl(sum.total)}
           </h1>
@@ -226,7 +228,7 @@ const UpcomingList = ({ bills }: { bills: UnifiedBill[] }) => {
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-medium">{b.name}</p>
-                  <p className="truncate text-[13px] text-muted-foreground">{KIND_META[b.kind].label}{b.meta ? ` · ${b.meta}` : ""}</p>
+                  <p className="truncate text-[13px] text-muted-foreground">{KIND_META[b.kind].label}{b.meta ? ` · ${tv(b.meta)}` : ""}</p>
                 </div>
                 <p className="text-[15px] font-semibold tabular-nums">{brl(b.value)}</p>
               </li>

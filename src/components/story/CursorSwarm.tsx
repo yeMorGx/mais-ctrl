@@ -1,3 +1,4 @@
+import { shot } from "@/i18n/shots";
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -7,13 +8,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* Peças do painel (prints reais do app, dados de exemplo) e onde cada uma encaixa, em % do quadro 2.4:1 */
 const PIECES = [
-  { id: "ov", img: "/landing/d-overview.webp", x: 2, y: 4, w: 60, from: [-70, -40], who: "Marina", note: "montou o painel", color: "#1FD18A" },
-  { id: "ch", img: "/landing/d-chart.webp", x: 64, y: 4, w: 34, from: [140, -50], who: "Léo", note: "achou o mês mais caro", color: "#FF5B3A" },
-  { id: "so", img: "/landing/d-sources.webp", x: 64, y: 31, w: 34, from: [150, 60], who: "Ana", note: "viu pra onde vai a fatura", color: "#7C9CFF" },
-  { id: "bi", img: "/landing/d-bills.webp", x: 64, y: 54, w: 34, from: [-60, 130], who: "Caio", note: "cortou R$ 87 por mês", color: "#F5B83D" },
+  { id: "ov", img: shot("d-overview"), x: 2, y: 4, w: 60, from: [-70, -40], who: "Marina", note: "montou o painel", color: "#1FD18A" },
+  { id: "ch", img: shot("c-analysis"), x: 64, y: 4, w: 34, from: [140, -50], who: "Léo", note: "achou o mês mais caro", color: "#FF5B3A" },
+  { id: "so", img: shot("c-cards"), x: 64, y: 35, w: 34, from: [150, 60], who: "Ana", note: "viu pra onde vai a fatura", color: "#7C9CFF" },
+  { id: "bi", img: shot("c-fixed"), x: 64, y: 65, w: 34, from: [-60, 130], who: "Caio", note: "cortou R$ 87 por mês", color: "#F5B83D" },
 ];
 const EXTRA = [
-  { who: "Bia", note: "dividiu o Spotify", color: "#E879F9", path: [[20, 110], [40, 70], [28, 92]] },
+  { who: "Bia", note: "dividiu o Spotify", color: "#FFB3A1", path: [[20, 110], [40, 70], [28, 92]] },
   { who: "Rafa", note: "pagou a parcela 4/12", color: "#5EEAD4", path: [[110, 100], [80, 88], [92, 95]] },
 ];
 

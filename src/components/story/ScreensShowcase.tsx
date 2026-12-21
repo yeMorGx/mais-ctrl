@@ -1,3 +1,4 @@
+import { shot } from "@/i18n/shots";
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -6,10 +7,10 @@ import { DEEP, INK, PAPER, sans, serif } from "./chapters";
 gsap.registerPlugin(ScrollTrigger);
 
 export const SCREENS = [
-  { img: "/landing/d-overview.webp", mob: "/landing/m-0.webp", k: "Painel", t: "O mês inteiro numa tela.", d: "Total mensal, assinaturas, parcelas e faturas lado a lado. Filtre por tipo e período." },
-  { img: "/landing/d-chart.webp", mob: "/landing/m-2.webp", k: "Tendência", t: "Veja quando o gasto subiu.", d: "Evolução mês a mês e mapa de calor. O pico aparece antes de virar hábito." },
-  { img: "/landing/d-sources.webp", mob: "/landing/m-3.webp", k: "Para onde vai", t: "Cada real com nome.", d: "Distribuição por fonte e ranking dos maiores gastos, cartão por cartão." },
-  { img: "/landing/d-bills.webp", mob: "/landing/m-1.webp", k: "Contas do mês", t: "O que vence, quando e quanto.", d: "Fixos e avulsos numa lista só, com contagem regressiva até o vencimento." },
+  { img: shot("d-overview"), mob: shot("m-overview"), k: "Visão geral", t: "O mês inteiro numa tela.", d: "O que já saiu, o que ainda vence e quanto cai em cada dia do mês." },
+  { img: shot("d-fixed"), mob: shot("m-fixed"), k: "Gastos fixos", t: "O que já foi pago e o que falta.", d: "Aluguel, luz, internet. Marque o que pagou e veja quanto ainda sai no mês." },
+  { img: shot("d-cards"), mob: shot("m-cards"), k: "Cartões", t: "Cada cartão com a sua fatura.", d: "Cadastre só o apelido e os 4 últimos números. Faturas, parcelas e assinaturas ficam no cartão certo." },
+  { img: shot("d-analysis"), mob: shot("m-analysis"), k: "Análise", t: "Veja quando o gasto subiu.", d: "Total por mês, média do período e o mês mais caro, com filtro por tipo de gasto." },
 ];
 
 /** Desktop: lista de recursos à esquerda e o print grande à direita, trocando com uma cortina. */

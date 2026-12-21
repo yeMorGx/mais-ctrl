@@ -1,3 +1,4 @@
+import { isEn } from "@/i18n/lang";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, startOfMonth, startOfWeek } from "date-fns";
@@ -63,7 +64,7 @@ export const MonthDots = ({ bills, today, onOpen }: { bills: MonthCharge[]; toda
       <div ref={box} className="relative mt-5" onPointerLeave={(e) => { if (e.pointerType === "mouse") setActive(null); }}
         onKeyDown={(e) => { if (e.key === "Escape") setActive(null); }}>
         <div className="grid grid-cols-7 gap-1.5 text-center">
-          {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
+          {(isEn ? ["S", "M", "T", "W", "T", "F", "S"] : ["D", "S", "T", "Q", "Q", "S", "S"]).map((d, i) => (
             <span key={i} className="pb-1 text-[11px] font-medium text-muted-foreground/70">{d}</span>
           ))}
           {days.map((d) => {

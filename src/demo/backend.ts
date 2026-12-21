@@ -4,6 +4,9 @@
  * Só é instalado quando o endereço começa com /demo (ver install.ts).
  */
 export const DEMO_USER_ID = "d3m0-0000-4000-8000-000000000001";
+const PARTNER_ID = "d3m0-0000-4000-8000-000000000002";
+const BIANCA_ID = "d3m0-0000-4000-8000-000000000003";
+const COUPLE_ID = "d3m0-0000-4000-8000-0000000000c0";
 
 type Row = Record<string, any>;
 const uuid = (n: number) => `d3m0-${String(n).padStart(4, "0")}-4000-8000-000000000000`;
@@ -18,9 +21,14 @@ const base = (id: number) => ({ id: uuid(id), user_id: DEMO_USER_ID, created_at:
 
 /* ---- dados fictícios ---- */
 const SEED: Record<string, Row[]> = {
-  profiles: [{ id: DEMO_USER_ID, full_name: "Marina Souza", email: "marina@exemplo.com", avatar_url: null, created_at: `${monthStart(-7)}T12:00:00Z` }],
+  profiles: [
+    { id: DEMO_USER_ID, full_name: "Marina Souza", email: "marina@exemplo.com", avatar_url: null, created_at: `${monthStart(-7)}T12:00:00Z` },
+    { id: PARTNER_ID, full_name: "Rafael Lima", email: "rafael@exemplo.com", avatar_url: null, created_at: `${monthStart(-7)}T12:00:00Z` },
+    { id: BIANCA_ID, full_name: "Bianca Rocha", email: "bianca@exemplo.com", avatar_url: null, created_at: `${monthStart(-7)}T12:00:00Z` },
+  ],
   user_subscriptions: [{ ...base(1), user_id: DEMO_USER_ID, plan: "premium", status: "active", current_period_end: addDays(240) + "T00:00:00Z" }],
-  user_roles: [],
+  // Admin só para liberar +Share no demo (a regra de liberação é a mesma do painel).
+  user_roles: [{ id: "d3m0-0000-4000-8000-0000000000a0", user_id: DEMO_USER_ID, role: "admin" }],
   site_settings: [{ key: "development_banner", value: { enabled: false } }, { key: "free_year_cutoff", value: null }],
   plan_ticket_seen: [{ user_id: DEMO_USER_ID, signature: "premium:sem-stripe" }],
   user_dashboard_prefs: [{ user_id: DEMO_USER_ID, answers: { salary: { work: "clt", varies: false, months: {}, pays: [{ amount: 7200, when: { on: "fifth" } }] } }, layout: {} }],
@@ -91,7 +99,41 @@ const SEED: Record<string, Row[]> = {
     { ...base(152), investment_id: uuid(142), side: "buy", traded_on: day(-400), quantity: 1, price: 5000, fees: 0, estimated: true },
     { ...base(153), investment_id: uuid(143), side: "buy", traded_on: day(-200), quantity: 1, price: 2000, fees: 0, estimated: true },
   ],
-  invites: [], couples: [], couple_split: [], couple_invites: [], couple_activities: [], shared_subscriptions: [], shared_subscription_partners: [],
+  couples: [{ id: COUPLE_ID, owner_id: DEMO_USER_ID, partner_id: PARTNER_ID, couple_name: "Marina e Rafael", status: "active", started_at: monthStart(-14), created_at: `${monthStart(-14)}T12:00:00Z`, updated_at: now() }],
+  couple_split: [{ couple_id: COUPLE_ID, mode: "proportional", owner_pct: 60, updated_at: now() }],
+  couple_bills: [
+    { ...base(200), couple_id: COUPLE_ID, name: "Aluguel", category: "Moradia", amount: 1850, due_day: 5, varies: false, start_month: monthStart(-6), end_month: null, every_months: 1, payer: DEMO_USER_ID, split: null, owner_pct: null, source_id: null, website: null, created_by: DEMO_USER_ID },
+    { ...base(201), couple_id: COUPLE_ID, name: "Luz", category: "Contas da casa", amount: 210, due_day: 14, varies: true, start_month: monthStart(-6), end_month: null, every_months: 1, payer: null, split: null, owner_pct: null, source_id: null, website: null, created_by: PARTNER_ID },
+    { ...base(202), couple_id: COUPLE_ID, name: "Internet", category: "Internet e celular", amount: 109.9, due_day: 20, varies: false, start_month: monthStart(-6), end_month: null, every_months: 1, payer: PARTNER_ID, split: null, owner_pct: null, source_id: null, website: null, created_by: PARTNER_ID },
+    { ...base(203), couple_id: COUPLE_ID, name: "Mercado", category: "Mercado", amount: 620.4, due_day: 12, varies: false, start_month: monthStart(), end_month: monthStart(), every_months: 1, payer: DEMO_USER_ID, split: null, owner_pct: null, source_id: null, website: null, created_by: DEMO_USER_ID },
+  ],
+  couple_bill_months: [{ ...base(210), couple_id: COUPLE_ID, bill_id: uuid(200), month: monthStart(), amount: null, paid_at: `${day(5)}T12:00:00Z`, paid_by: DEMO_USER_ID }, { ...base(211), couple_id: COUPLE_ID, bill_id: uuid(202), month: monthStart(), amount: null, paid_at: `${day(20)}T12:00:00Z`, paid_by: PARTNER_ID }],
+  couple_incomes: [
+    { ...base(220), couple_id: COUPLE_ID, member_id: DEMO_USER_ID, name: "Salário", amount: 7200, recurrence: "monthly", received_on: null },
+    { ...base(221), couple_id: COUPLE_ID, member_id: PARTNER_ID, name: "Salário", amount: 5400, recurrence: "monthly", received_on: null },
+  ],
+  couple_settlements: [], couple_dreams: [
+    { ...base(230), couple_id: COUPLE_ID, name: "Viagem para o Japão", target_amount: 18000, current_amount: 0, deadline: "2027-10-01", image_url: null, created_by: DEMO_USER_ID },
+    { ...base(231), couple_id: COUPLE_ID, name: "Reserva de emergência", target_amount: 12000, current_amount: 0, deadline: null, image_url: null, created_by: PARTNER_ID },
+  ],
+  couple_dream_contributions: [
+    { ...base(240), couple_id: COUPLE_ID, dream_id: uuid(230), member_id: DEMO_USER_ID, amount: 3000, contributed_on: day(-40) },
+    { ...base(241), couple_id: COUPLE_ID, dream_id: uuid(230), member_id: PARTNER_ID, amount: 2200, contributed_on: day(-10) },
+  ],
+  couple_assets: [{ ...base(250), couple_id: COUPLE_ID, category: "veiculo", name: "Carro", value: 42000, created_by: DEMO_USER_ID }],
+  couple_activities: [{ ...base(260), couple_id: COUPLE_ID, actor_id: PARTNER_ID, action: "pagou", entity: "bill", entity_id: uuid(202), metadata: { name: "Internet", amount: 109.9 }, created_at: now() }],
+  couple_invites: [],
+  invites: [],
+  shared_subscriptions: [
+    { ...base(300), name: "Assistente de Fotos", total_value: 34.9, frequency: "monthly", split_mode: "equal", renewal_date: day(24), is_active: true, website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+    { ...base(301), name: "Streaming Família", total_value: 58.9, frequency: "monthly", split_mode: "custom", renewal_date: day(9), is_active: true, website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
+  ],
+  shared_subscription_partners: [
+    { ...base(310), shared_subscription_id: uuid(300), user_id: PARTNER_ID, name: "Rafael Lima", value: 17.45, status: "active", avatar_url: null },
+    { ...base(311), shared_subscription_id: uuid(300), user_id: BIANCA_ID, name: "Bianca Rocha", value: 17.45, status: "active", avatar_url: null },
+    { ...base(312), shared_subscription_id: uuid(301), user_id: PARTNER_ID, name: "Rafael Lima", value: 20, status: "active", avatar_url: null },
+    { ...base(313), shared_subscription_id: uuid(301), user_id: BIANCA_ID, name: "Bianca Rocha", value: 18.9, status: "active", avatar_url: null },
+  ],
   affiliates: [], commissions: [], payout_requests: [], referrals: [], changelog: [], changelog_reads: [], support_messages: [], support_contacts: [],
   chat_sessions: [], user_feedback: [], subscription_plans: [], bank_transactions: [], pluggy_items: [], pluggy_accounts: [], pluggy_transactions: [],
   price_targets: [], asset_watchlist: [], investment_targets: [], financing_payments: [], loan_payments: [], extension_tokens: [],
@@ -99,7 +141,21 @@ const SEED: Record<string, Row[]> = {
 
 const FUNCTIONS: Record<string, (body: any) => unknown> = {
   "check-subscription": () => ({ subscribed: true, plan: "premium", status: "active" }),
-  "market-quotes": () => ({ quotes: {}, factors: {}, indices: { cdi: 13.65, selic: 13.75, ipca12m: 4.47 }, brapiToken: false, marketOpen: false }),
+  "market-quotes": () => {
+    const at = new Date().toISOString();
+    return {
+      quotes: {
+        "stock:ABCD3": { price: 36.85, changePct: 1.2, name: "ABCD Holding (fictícia)", logo: null, updatedAt: at },
+        "stock:FIIX11": { price: 151.3, changePct: -0.35, name: "Fundo Imobiliário Exemplo", logo: null, updatedAt: at },
+        "stock:^BVSP": { price: 158432, changePct: 0.62, name: "Índice demo", logo: null, updatedAt: at },
+        "fx:USD": { price: 5.65, changePct: -0.24, name: "Dólar demo", logo: null, updatedAt: at },
+        "fx:EUR": { price: 6.21, changePct: 0.11, name: "Euro demo", logo: null, updatedAt: at },
+      },
+      // Renda fixa: quanto o valor aplicado já rendeu (fator sobre o aplicado).
+      factors: { [uuid(142)]: 1.0813, [uuid(143)]: 1.0 },
+      indices: { cdi: 13.65, selic: 13.75, ipca12m: 4.47 }, brapiToken: true, marketOpen: false,
+    };
+  },
   "asset-detail": () => ({ error: "Dados de mercado indisponíveis no demo." }),
   "ctrl-ai-chat": () => ({ reply: "Este é o demo: as respostas da Ctrl AI são fictícias." }),
 };
@@ -164,7 +220,10 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
   }
   const fn = /^\/functions\/v1\/([a-z-]+)/.exec(url.pathname);
   if (fn) return json((FUNCTIONS[fn[1]] ?? (() => ({ success: true, demo: true })))(body));
-  if (url.pathname.startsWith("/rest/v1/rpc/")) return json(null);
+  if (url.pathname.startsWith("/rest/v1/rpc/")) {
+    if (url.pathname.endsWith("/couple_members")) return json(store.profiles.filter((p) => [DEMO_USER_ID, PARTNER_ID].includes(p.id)).map((p) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url })));
+    return json(null);
+  }
   const rest = /^\/rest\/v1\/([a-z_]+)$/.exec(url.pathname);
   if (!rest) return null;
   const table = rest[1];

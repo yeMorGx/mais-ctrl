@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/Logo";
 import { INK, PAPER, sans, serif } from "./chapters";
 
 const COLS = [
-  { t: "Produto", l: [["Planos", "/pricing"], ["Baixar para Android", "/download"], ["Novidades", "/changelog"], ["Entrar", "/auth"]] },
+  { t: "Produto", l: [["Planos", "/pricing"], ["Baixar para Android", "/download"], ["Ver demonstração", "/demo"], ["Novidades", "/changelog"], ["Entrar", "/auth"]] },
   { t: "Ajuda", l: [["Suporte", "/support"], ["Programa de afiliados", "/affiliates"]] },
   { t: "Legal", l: [["Termos de uso", "/terms"], ["Privacidade", "/privacy"]] },
 ];

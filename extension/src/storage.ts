@@ -1,5 +1,7 @@
 // Tudo que a extensão guarda fica em chrome.storage.local, neste navegador.
 
+import type { Viewed } from "./types";
+
 const TOKEN = "token";
 const MUTED = "muted";
 const ASKED = "asked";
@@ -29,3 +31,7 @@ export const unmarkAsked = async (key: string) => {
   const list = await read<string[]>(ASKED, []);
   await chrome.storage.local.set({ [ASKED]: list.filter((k) => k !== key) });
 };
+
+const VIEWED = "viewed";
+export const getViewed = () => read<Viewed | null>(VIEWED, null);
+export const setViewed = (v: Viewed) => chrome.storage.local.set({ [VIEWED]: v });

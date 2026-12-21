@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "+Ctrl Extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Registre suas compras online no +Ctrl com um clique, só quando você quiser.",
   "permissions": [
     "storage"

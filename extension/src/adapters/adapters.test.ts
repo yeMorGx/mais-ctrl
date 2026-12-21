@@ -31,9 +31,10 @@ describe("Mercado Livre", () => {
     expect(d).toMatchObject({ store: "Mercado Livre", store_domain: "mercadolivre.com.br", amount: 129.9, kind: "purchase", billing_cycle: null, order_id: "2000012345678", item: "Fone Bluetooth JBL" });
     expect(d.purchased_on).toMatch(TODAY);
   });
-  it("sums up several items as 'N itens' with the full total", () => {
+  it("sums up several items as 'N itens' with their names and the full total", () => {
     const d = detect("www.mercadolivre.com.br", url, "mercadolivre-varios-itens")!;
-    expect(d.item).toBe("2 itens");
+    expect(d.item).toBe("2 itens: Capa de celular, Película");
+    expect(d.products).toHaveLength(2);
     expect(d.amount).toBe(1299.9);
   });
   it("stays silent on the home page and when the total is not found", () => {

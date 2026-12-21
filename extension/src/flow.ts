@@ -1,7 +1,8 @@
 import { purchaseKey, stripUrl, type PurchaseInput } from "../../supabase/functions/_shared/purchase";
 import { categorize } from "../../src/lib/statement";
 import { registerPurchase } from "./api";
-import { getToken, isMuted, markAsked, mute, unmarkAsked, wasAsked } from "./storage";
+import { withViewedProduct } from "./product";
+import { getToken, getViewed, isMuted, markAsked, mute, unmarkAsked, wasAsked } from "./storage";
 import type { Detected, Edited } from "./types";
 
 export type Ui = {
@@ -20,13 +21,15 @@ export async function handleDetected(d: Detected, ui: Ui): Promise<FlowResult> {
   const connected = !!(await getToken());
   if (connected) await markAsked(key);
 
-  const { action, edited } = await ui.ask(d, connected);
+  const { action, edited } = await ui.ask(withViewedProduct(d, await getViewed()), connected);
   if (action === "later") { await markAsked(key); return "later"; }
   if (action === "never") { await mute(d.store_domain); return "never"; }
   if (!connected) return "needs-connect";
 
   const input: PurchaseInput = {
-    ...edited,
+    // Campo a campo: só vai o que a política de privacidade diz.
+    store: edited.store, store_domain: edited.store_domain, item: edited.item, amount: edited.amount,
+    purchased_on: edited.purchased_on, kind: edited.kind, billing_cycle: edited.billing_cycle, order_id: edited.order_id,
     category: edited.category || categorize(`${edited.store} ${edited.item}`, -edited.amount),
     url: stripUrl(edited.url),
   };

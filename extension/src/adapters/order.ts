@@ -2,6 +2,7 @@ import { parseBRL } from "../../../src/lib/money";
 import { isoDay } from "../../../src/lib/purchases";
 import type { Adapter, Detected } from "../types";
 import { readOrderJsonLd } from "./jsonld";
+import { readBoughtProducts, readPlanName } from "./products";
 
 type Config = {
   domain: string;
@@ -56,10 +57,12 @@ export function orderAdapter(c: Config): Adapter {
       if (!amount) return null;
 
       const orderId = ld?.orderId ?? t.match(c.orderId ?? /$^/)?.[1] ?? null;
-      const items = ld?.items ?? [];
-      const heading = doc.querySelector("h2")?.textContent?.trim();
-      const item = items.length > 1 ? `${items.length} itens` : items[0] ?? (c.kind === "subscription" ? c.store : heading) ?? c.store;
-      return { store: c.store, store_domain: c.domain, item, amount, purchased_on: isoDay(), kind: c.kind, billing_cycle: cycle, order_id: orderId, url: url.href };
+      const shown = c.kind === "purchase" ? readBoughtProducts(doc) : [];
+      const products = ld?.items.length ? ld.items.map((name) => ({ name, image: shown.find((p) => p.name === name)?.image ?? null })) : shown;
+      const names = products.map((p) => p.name).join(", ");
+      const item = c.kind === "subscription" ? readPlanName(doc) ?? c.store
+        : products.length > 1 ? `${products.length} itens: ${names}`.slice(0, 200) : names || `Compra em ${c.store}`;
+      return { store: c.store, store_domain: c.domain, item, amount, purchased_on: isoDay(), kind: c.kind, billing_cycle: cycle, order_id: orderId, url: url.href, products };
     },
   };
 }

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Detected, Edited } from "./types";
 
 vi.mock("./storage", () => ({
-  getToken: vi.fn(), isMuted: vi.fn(), mute: vi.fn(), wasAsked: vi.fn(), markAsked: vi.fn(), unmarkAsked: vi.fn(),
+  getToken: vi.fn(), isMuted: vi.fn(), mute: vi.fn(), wasAsked: vi.fn(), markAsked: vi.fn(), unmarkAsked: vi.fn(), getViewed: vi.fn(async () => null),
 }));
 vi.mock("./api", () => ({ registerPurchase: vi.fn() }));
 
@@ -69,6 +69,13 @@ describe("handleDetected", () => {
     expect(sent.amount).toBe(99.9);
     expect(sent.url).toBe("https://www.mercadolivre.com.br/pedido/123");
     expect(sent.category).toBe("Shopping");
+  });
+
+  it("sends only the fields the privacy page lists", async () => {
+    const extra = { ...detected, products: [{ name: "Fone", image: "https://a.com/f.jpg" }], guessed: true };
+    await handleDetected(extra, ask("register", extra));
+    expect(Object.keys(vi.mocked(api.registerPurchase).mock.calls[0][0]).sort()).toEqual(
+      ["amount", "billing_cycle", "category", "item", "kind", "order_id", "purchased_on", "store", "store_domain", "url"]);
   });
 
   it("picks a category itself when the person does not choose one", async () => {

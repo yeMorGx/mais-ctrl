@@ -29,13 +29,14 @@ describe("showOverlay", () => {
   });
 
   it("resolves 'later' and 'never'", async () => {
+    const x = showOverlay(d, true); click("close"); expect((await x).action).toBe("later");
     const a = showOverlay(d, true); click("later"); expect((await a).action).toBe("later");
     const b = showOverlay(d, true); click("never"); expect((await b).action).toBe("never");
   });
 
   it("refuses to register an invalid amount and keeps the card open", async () => {
     const p = showOverlay(d, true);
-    const error = root().querySelector("[data-error]") as HTMLElement;
+    const error = root().querySelector('[data-error="amount"]') as HTMLElement;
     expect(error.hidden).toBe(true);
     (root().querySelector('[data-field="amount"]') as HTMLInputElement).value = "abc";
     click("register");
@@ -51,5 +52,43 @@ describe("showOverlay", () => {
     expect(root().textContent).toContain("Conecte");
     click("later");
     expect((await p).action).toBe("later");
+  });
+
+  it("shows the logo and the photo of each product", () => {
+    showOverlay({ ...d, products: [{ name: "Fone", image: "https://a.com/f.jpg" }, { name: "Capa", image: null }] }, true);
+    expect(root().querySelector(".mark svg")).not.toBeNull();
+    expect([...root().querySelectorAll<HTMLImageElement>(".thumb img")].map((i) => i.src)).toEqual(["https://a.com/f.jpg"]);
+    expect(root().querySelectorAll(".thumb")).toHaveLength(2);
+  });
+
+  it("lets the person correct product, date and type", async () => {
+    const p = showOverlay({ ...d, kind: "purchase", billing_cycle: null }, true);
+    (root().querySelector('[data-field="item"]') as HTMLTextAreaElement).value = "  Fone azul ";
+    (root().querySelector('[data-field="date"]') as HTMLInputElement).value = "2026-12-20";
+    (root().querySelector('[data-kind="yearly"]') as HTMLInputElement).checked = true;
+    click("register");
+    expect((await p).edited).toMatchObject({ item: "Fone azul", purchased_on: "2026-12-20", kind: "subscription", billing_cycle: "yearly" });
+  });
+
+  it("needs a product name", () => {
+    showOverlay(d, true);
+    (root().querySelector('[data-field="item"]') as HTMLTextAreaElement).value = "  ";
+    click("register");
+    expect((root().querySelector('[data-error="item"]') as HTMLElement).hidden).toBe(false);
+  });
+
+  it("asks to check the product only when it is a guess or was not found", () => {
+    const purchase = { ...d, kind: "purchase" as const };
+    showOverlay({ ...purchase, products: [{ name: "Kindle", image: null }], guessed: true }, true);
+    expect(root().querySelector(".hint")).not.toBeNull();
+    showOverlay({ ...purchase, products: [] }, true);
+    expect(root().querySelector(".hint")).not.toBeNull();
+    showOverlay({ ...purchase, products: [{ name: "Kindle", image: null }] }, true);
+    expect(root().querySelector(".hint")).toBeNull();
+  });
+
+  it("never runs markup that came from the page", () => {
+    showOverlay({ ...d, item: '</textarea><img src=x onerror="alert(1)">', store: "<b>x</b>" }, true);
+    expect(root().querySelector("img[onerror], b")).toBeNull();
   });
 });

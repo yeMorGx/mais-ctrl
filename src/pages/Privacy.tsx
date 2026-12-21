@@ -110,6 +110,7 @@ const sections: LegalSection[] = [
         <UL>
           <li>recebemos a loja, o item, o valor, a data, o tipo (compra ou assinatura), a categoria, o número do pedido e o endereço da página sem os parâmetros;</li>
           <li>não recebemos número de cartão, CPF, endereço, senha nem o conteúdo da página;</li>
+          <li>para sugerir o nome do produto, a extensão guarda só no seu navegador o último produto que você abriu em uma loja compatível;</li>
           <li>a extensão só funciona nas lojas compatíveis e no site do MaisCtrl;</li>
           <li>a chave dela só registra compras, e você pode revogar quando quiser em Compras online.</li>
         </UL>

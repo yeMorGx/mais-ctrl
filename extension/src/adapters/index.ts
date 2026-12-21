@@ -1,7 +1,11 @@
 import type { Adapter } from "../types";
+import { amazon } from "./amazon";
+import { mercadolivre } from "./mercadolivre";
+import { netflix } from "./netflix";
+import { shopee } from "./shopee";
+import { spotify } from "./spotify";
 
-// As lojas entram aqui (Tarefa 6).
-const ADAPTERS: Adapter[] = [];
+const ADAPTERS: Adapter[] = [mercadolivre, amazon, shopee, netflix, spotify];
 
 export function adapterFor(hostname: string): Adapter | null {
   const h = hostname.toLowerCase();

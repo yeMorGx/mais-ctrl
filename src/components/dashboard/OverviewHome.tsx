@@ -1,3 +1,5 @@
+import { MonthIncome } from "@/components/income/MonthIncome";
+import type { IncomeSetup } from "@/lib/income";
 import { tv } from "@/i18n/values";
 import { isEn } from "@/i18n/lang";
 import { useMemo } from "react";
@@ -53,9 +55,10 @@ type Props = {
   demoCards?: { cards: UserCard[]; summaryOf: (id: string) => CardSummary };
   demoPurchases?: Purchase[];
   demoCharges?: MonthCharge[];
+  demoIncome?: IncomeSetup | null;
 };
 
-export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases, demoCharges }: Props) => {
+export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases, demoCharges, demoIncome }: Props) => {
   const { user } = useAuth();
   const mine = useUserCards();
   const bought = usePurchases(!demoPurchases);
@@ -118,6 +121,8 @@ export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, on
               : sum.left === 0 ? <>Nada mais vence até {format(monthEnd, "d/MM")}.</>
               : <><b className="font-medium text-foreground">{brl(sum.gone)}</b> já passou e <b className="font-medium text-foreground">{brl(sum.left)}</b> ainda {sum.upcoming === 1 ? "vence" : "vencem"} até {format(monthEnd, "d/MM")}, em {sum.upcoming} {sum.upcoming === 1 ? "cobrança" : "cobranças"}.</>}
           </p>
+
+          {!month.loading && !month.failed && <MonthIncome total={sum.total} gone={sum.gone} today={today} demo={demoIncome} />}
 
           {!month.loading && !month.failed && byKind.length > 0 && (
             <div className="mt-auto">

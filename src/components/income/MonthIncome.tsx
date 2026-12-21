@@ -1,0 +1,67 @@
+import { useState, type ReactNode } from "react";
+import { format } from "date-fns";
+import { ArrowRight, Pencil } from "lucide-react";
+import { useIncome } from "@/hooks/useIncome";
+import { useMonthlyIncome } from "@/hooks/useMonthlyIncome";
+import { incomeIn, type IncomeSetup } from "@/lib/income";
+import { cn } from "@/lib/utils";
+import { IncomeDialog } from "./IncomeDialog";
+
+const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const Stat = ({ label, value, note, tone, className }: { label: string; value: string; note: ReactNode; tone?: string; className?: string }) => (
+  <div className={cn("min-w-0 rounded-2xl bg-secondary/60 p-4", className)}>
+    <p className="text-[13px] text-muted-foreground">{label}</p>
+    <p className={cn("mt-1 truncate text-[1.2rem] sm:text-[1.35rem] font-semibold leading-tight tracking-tight tabular-nums", tone)}>{value}</p>
+    <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{note}</p>
+  </div>
+);
+
+/** No card do mês: quanto caiu na conta, quanto já saiu e quanto sobra. Sem renda cadastrada, chama para cadastrar. */
+export const MonthIncome = ({ total, gone, today, demo }: { total: number; gone: number; today: Date; demo?: IncomeSetup | null }) => {
+  const isDemo = demo !== undefined;
+  const income = useIncome(!isDemo);
+  const [suggested] = useMonthlyIncome();
+  const [local, setLocal] = useState(demo ?? null);
+  const [open, setOpen] = useState(false);
+  const setup = isDemo ? local : income.setup;
+  if (!isDemo && (income.loading || income.failed)) return null;
+
+  const dialog = (
+    <IncomeDialog open={open} onClose={() => setOpen(false)} setup={setup} suggested={suggested} spent={total}
+      onSave={isDemo ? async (s) => setLocal(s) : income.save} />
+  );
+
+  if (!setup) {
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}
+          className="group mt-7 flex w-full items-center justify-between gap-4 rounded-2xl bg-primary/10 p-4 text-left transition-colors hover:bg-primary/15">
+          <span>
+            <span className="block text-[15px] font-medium">Quanto sobra no seu mês?</span>
+            <span className="mt-0.5 block text-[13.5px] text-muted-foreground">Diga quanto você recebe e em que dia cai.</span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-primary">Cadastrar renda <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+        </button>
+        {dialog}
+      </>
+    );
+  }
+
+  const m = incomeIn(setup, today);
+  const rest = Math.round((m.total - total) * 100) / 100;
+  return (
+    <div className="mt-7">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <Stat label="Caiu na conta" value={brl(m.received)} note={m.next ? <>+ {brl(m.pending)} a partir de {format(m.next.date, "d/MM")}</> : "tudo do mês já caiu"} />
+        <Stat label="Já saiu" value={brl(gone)} note={total > gone ? <>faltam {brl(total - gone)}</> : "nada mais a pagar"} />
+        <Stat className="col-span-2 sm:col-span-1" label={rest >= 0 ? "Sobra no mês" : "Falta no mês"} value={brl(Math.abs(rest))} tone={rest >= 0 ? "text-primary" : "text-warning"}
+          note={rest >= 0 ? "depois de pagar tudo" : "os gastos passam da renda"} />
+      </div>
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+        <Pencil className="h-3.5 w-3.5" /> Renda do mês: <b className="font-medium text-foreground tabular-nums">{brl(m.total)}</b>
+      </button>
+      {dialog}
+    </div>
+  );
+};

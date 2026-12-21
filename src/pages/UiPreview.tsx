@@ -216,7 +216,7 @@ export default function UiPreview() {
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
         <div id="visao-geral">
           <OverviewHome bills={DEMO_BILLS} subscriptions={[]} subscriptionCount={1} onGo={() => {}} onAddSubscription={() => {}}
-            demoPurchases={DEMO_PURCHASES}
+            demoPurchases={DEMO_PURCHASES} demoIncome={null}
             demoCharges={monthCharges({ ...activity, purchases: DEMO_PURCHASES, financings: [], loans: [], debts: [] }, NOW)}
             demoCards={{ cards: myCards, summaryOf: (id) => cardSummary(id, activity, new Date()) }} />
         </div>

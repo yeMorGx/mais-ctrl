@@ -139,7 +139,8 @@ export default function i18nPlugin() {
       server.watcher.add(DICT);
       server.watcher.on("change", (f) => {
         if (path.resolve(f) !== DICT) return;
-        dict = loadDict();
+        // O arquivo pode ser lido no meio da gravação: fica com o anterior até a próxima mudança.
+        try { dict = loadDict(); } catch { return; }
         server.moduleGraph.invalidateAll();
         server.ws.send({ type: "full-reload" });
       });

@@ -1,3 +1,4 @@
+import { IncomeSettings } from "@/components/income/IncomeSettings";
 import { LANGS, lang, setLang } from "@/i18n/lang";
 import { useState, useEffect } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
@@ -705,6 +706,8 @@ Em caso de dúvidas, entre em contato com nosso suporte.
           </div>
         </CardContent>
       </Card>
+
+      <IncomeSettings />
 
       <Card>
         <CardHeader>

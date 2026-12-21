@@ -46,9 +46,11 @@ const mock = (en) => {
     credit_card_bills: [bill("f1", "k1", L("Everyday", "Dia a dia"), 1284.37, 10, 0, true), bill("f2", "k2", L("Travel", "Viagens"), 1642.9, 28, 0, false), ...[-1, -2, -3, -4, -5].flatMap((k, i) => [bill(`g${i}`, "k1", L("Everyday", "Dia a dia"), [1510.2, 1192.4, 1731.9, 1388.1, 1240.6][i], 10, k, true), bill(`h${i}`, "k2", L("Travel", "Viagens"), [1180.5, 1420.8, 990.3, 1301.7, 1088.2][i], 28, k, true)])],
     fixed_expenses: [fixed("x1", L("Rent", "Aluguel"), "Moradia", 1850, 5), fixed("x2", L("Electricity", "Luz"), "Contas da casa", 186.4, 14, true), fixed("x3", L("Internet", "Internet"), "Internet e celular", 109.9, 20), fixed("x4", L("Gym", "Academia"), "Saúde", 119.9, 8), fixed("x5", L("Health insurance", "Plano de saúde"), "Saúde", 420, 26)],
     fixed_expense_months: [["x1", 1850], ["x2", 186.4], ["x4", 119.9], ["x3", 109.9]].map(([id, amount], i) => ({ ...base, id: `fm${i}`, expense_id: id, fixed_id: id, fixed_expense_id: id, month: month(), amount, paid_at: `${at(6)}T12:00:00Z` })),
+    user_dashboard_prefs: [{ user_id: uid, answers: { salary: { work: "clt", varies: false, months: {}, pays: [{ amount: 7200, when: { on: "fifth" } }] } } }],
     financings: [], loans: [], debts: [],
     tasks: [{ ...base, id: "t1", title: L("Cancel the free trial", "Cancelar o teste grátis"), completed: false, due_date: at(29), priority: "medium", category: null }],
-    user_roles: [{ role: "admin", user_id: uid }],
+    // admin só na foto do aviso, que ainda está em teste
+    user_roles: location.search.includes("novidades") ? [{ role: "admin", user_id: uid }] : [],
     site_settings: [{ key: "development_banner", value: { enabled: false } }],
     plan_ticket_seen: [{ user_id: uid, signature: "premium:sem-stripe" }],
   };

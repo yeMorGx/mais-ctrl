@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { CORAL, DEEP, INK, MINT, PAPER, afterPreloader, sans, serif } from "./chapters";
 import { BrandBadge } from "./brands";
 import Silk from "@/components/reactbits/Silk";
@@ -71,9 +71,9 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
           <Link to="/comecar" className="mag inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-semibold" style={{ background: MINT, color: INK }}>
             Criar conta grátis <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link to="/download" className="inline-flex items-center justify-center gap-2 rounded-full border px-7 py-3.5 text-[15px]" style={{ borderColor: "rgba(244,241,234,.2)" }}>
-            <Download className="h-4 w-4" /> Baixar para Android
-          </Link>
+          <a href="/demo" className="inline-flex items-center justify-center gap-2 rounded-full border px-7 py-3.5 text-[15px]" style={{ borderColor: "rgba(244,241,234,.2)" }}>
+            <Play className="h-4 w-4" /> Ver demonstração
+          </a>
         </div>
       </div>
 

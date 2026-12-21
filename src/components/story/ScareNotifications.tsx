@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { Download } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CORAL, INK, PAPER, sans, serif } from "./chapters";
@@ -46,6 +48,12 @@ export const ScareNotifications = ({ pin = true }: { pin?: boolean }) => {
               O plano anual que renovou sozinho. A fatura que fechou ontem.{" "}
               <span style={{ color: "rgba(244,241,234,.45)" }}>Você descobre pela notificação.</span>
             </h2>
+            <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <Link to="/download" className="inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3 text-[15px] font-medium" style={{ borderColor: "rgba(244,241,234,.25)" }}>
+                <Download className="h-4 w-4" /> Baixar para Android
+              </Link>
+              <span className="text-sm" style={{ color: "rgba(244,241,234,.55)" }}>O +Ctrl também funciona no celular.</span>
+            </div>
           </div>
           <div className="relative mx-auto h-[560px] w-[300px] overflow-hidden rounded-[2.75rem] border sm:w-[320px]"
             style={{ borderColor: "rgba(244,241,234,.14)", background: "linear-gradient(160deg,#1d3a30 0%,#0f1d18 45%,#2a1612 100%)", boxShadow: "0 50px 100px -40px rgba(0,0,0,.8)" }}>

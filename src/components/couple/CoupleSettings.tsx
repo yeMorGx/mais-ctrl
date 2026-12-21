@@ -52,7 +52,7 @@ export const CoupleSettings = ({ couple }: Props) => {
         if (error) throw error;
         toast({ title: "Espaço +2 desfeito" });
       } else {
-        const { error } = await db.from("couples").update({ partner_id: null, status: "pending" }).eq("id", couple.id);
+        const { error } = await db.rpc("leave_couple", { _couple_id: couple.id });
         if (error) throw error;
         toast({ title: "Você saiu do espaço +2" });
       }
@@ -66,7 +66,7 @@ export const CoupleSettings = ({ couple }: Props) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="icon" className="rounded-full">
+        <Button variant="outline" size="icon" className="shrink-0 rounded-full" aria-label="Configurações do +2">
           <Settings className="h-4 w-4" />
         </Button>
       </DialogTrigger>
@@ -92,7 +92,7 @@ export const CoupleSettings = ({ couple }: Props) => {
             </p>
             <p className="mb-3 text-xs text-muted-foreground">
               {isOwner
-                ? "Isso vai apagar o espaço +2 e todos os dados compartilhados (receitas, despesas, sonhos, timeline...). Ação irreversível."
+                ? "Isso vai apagar o espaço +2 e todos os dados compartilhados (contas, acertos, sonhos e patrimônio). Não dá para desfazer."
                 : "Você vai deixar de fazer parte deste espaço. O criador poderá convidar outra pessoa depois."}
             </p>
             <AlertDialog>

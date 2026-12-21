@@ -1,7 +1,9 @@
-import { Bus, GraduationCap, HeartPulse, House, Lightbulb, ReceiptText, Wifi, type LucideIcon } from "lucide-react";
+import { Bus, GraduationCap, HeartPulse, House, Lightbulb, PartyPopper, PawPrint, ReceiptText, Repeat, ShoppingCart, Utensils, Wifi, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   Moradia: House, "Contas da casa": Lightbulb, "Internet e celular": Wifi, Transporte: Bus, Saúde: HeartPulse, Educação: GraduationCap,
+  // só no +2
+  Mercado: ShoppingCart, Restaurante: Utensils, Assinaturas: Repeat, Lazer: PartyPopper, "Filhos e pets": PawPrint,
 };
 
 export const FixedIcon = ({ category }: { category: string }) => {

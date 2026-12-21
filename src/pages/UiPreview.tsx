@@ -8,6 +8,9 @@ import { HeroSelect } from "@/components/hero/HeroSelect";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Input } from "@/components/ui/input";
 import { CoupleOnboarding } from "@/components/couple/CoupleOnboarding";
+import { CoupleDashboard } from "@/components/couple/CoupleDashboard";
+import { applyCouple, EMPTY_COUPLE, type CoupleData } from "@/hooks/useCoupleMoney";
+import type { CoupleBill } from "@/lib/couple";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
 import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDialog";
@@ -89,6 +92,19 @@ const DEMO_ACTIVITY: CardActivity = {
     { id: "g3", name: "Internet", category: "Internet e celular", amount: 99.9, due_day: 28, varies: false, card_id: "k3", start_month: NOW, end_month: null },
   ],
   fixedMonths: [],
+};
+const cb = (id: string, name: string, category: string, amount: number, due_day: number, p: Partial<CoupleBill> = {}): CoupleBill =>
+  ({ id, name, category, amount, due_day, varies: false, start_month: shiftMonth(NOW, -2), end_month: null, every_months: 1, payer: null, split: null, owner_pct: null, source_id: null, website: null, created_by: "ana", ...p });
+const cpaid = (bill_id: string, paid_by: string, amount: number) => ({ id: `m-${bill_id}`, bill_id, month: NOW, amount, paid_at: NOW, paid_by });
+const DEMO_COUPLE: CoupleData = {
+  ...EMPTY_COUPLE,
+  bills: [cb("b1", "Aluguel", "Moradia", 1800, 5, { payer: "ana" }), cb("b2", "Luz", "Contas da casa", 210, 26, { varies: true }), cb("b3", "Netflix", "Assinaturas", 44.9, 12), cb("b4", "Internet", "Internet e celular", 99.9, 28),
+    cb("b5", "Mercado", "Mercado", 420.5, 14, { start_month: NOW, end_month: NOW }), cb("b6", "Presente da mãe da Ana", "Outros", 150, 18, { start_month: NOW, end_month: NOW, split: "custom", owner_pct: 100 })],
+  months: [cpaid("b1", "ana", 1800), cpaid("b3", "bruno", 44.9), cpaid("b5", "bruno", 420.5), cpaid("b6", "bruno", 150)],
+  incomes: [{ id: "r1", member_id: "ana", name: "Salário", amount: 4200, recurrence: "monthly", received_on: null }, { id: "r2", member_id: "bruno", name: "Salário", amount: 3100, recurrence: "monthly", received_on: null }],
+  dreams: [{ id: "s1", name: "Viagem para o Japão", target_amount: 18000, current_amount: 0, deadline: "2027-10-01", image_url: null }, { id: "s2", name: "Reserva", target_amount: 1000, current_amount: 0, deadline: null, image_url: null }],
+  contributions: [{ id: "c1", dream_id: "s1", member_id: "ana", amount: 3000, contributed_on: ds(-40) }, { id: "c2", dream_id: "s1", member_id: "bruno", amount: 2200, contributed_on: ds(-10) }, { id: "c3", dream_id: "s2", member_id: "bruno", amount: 1000, contributed_on: ds(-3) }],
+  assets: [{ id: "p1", category: "veiculo", name: "Carro", value: 42000 }, { id: "p2", category: "dinheiro", name: "Caixinha", value: 2500 }],
 };
 const DEMO_BILLS: UnifiedBill[] = [
   { id: "b1", name: "Netflix", value: 44.9, dueDate: new Date(Date.now() + 2 * 864e5), kind: "subscription", nature: "fixed", meta: "mensal" },
@@ -176,6 +192,7 @@ export default function UiPreview() {
   const confirm = useConfirm();
   const [myCards, setMyCards] = useState(DEMO_CARDS);
   const [activity, setActivity] = useState(DEMO_ACTIVITY);
+  const [couple, setCouple] = useState(DEMO_COUPLE);
   const [date, setDate] = useState(ds(5));
   const [freq, setFreq] = useState("monthly");
   const [answer, setAnswer] = useState("");
@@ -260,6 +277,12 @@ export default function UiPreview() {
             <BrandNameInput id="ghost-name" placeholder="Nome" value={bname} onChange={setBname} />
             <WebsiteInput id="ghost-site" brandName={bname} placeholder="ex.: elevenlabs.io" value={bsite} onChange={setBsite} />
           </div>
+        </div>
+        <div id="mais2">
+          <CoupleDashboard couple={{ id: "c", owner_id: "ana", partner_id: "bruno", couple_name: "Casa da Ana e do Bruno", status: "active", started_at: ds(-300), created_at: ds(-300), updated_at: ds(-1) }}
+            demo={{ data: couple, people: [{ id: "ana", name: "Ana", avatar: null, me: true }, { id: "bruno", name: "Bruno", avatar: null, me: false }],
+              activities: [{ id: "x1", actor_id: "bruno", action: "marcou como paga", metadata: { name: "Netflix" }, created_at: new Date(Date.now() - 36e5).toISOString() }, { id: "x2", actor_id: "ana", action: "adicionou", metadata: { name: "Internet" }, created_at: new Date(Date.now() - 2e8).toISOString() }],
+              change: (c) => setCouple((d) => applyCouple(d, c)), setSplit: (split) => setCouple((d) => ({ ...d, split })) }} />
         </div>
         <CoupleOnboarding couple={null} />
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}

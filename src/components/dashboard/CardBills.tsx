@@ -192,7 +192,7 @@ export function CardBills() {
               Faturas de cartão
               <Badge variant="secondary">{monthBills.length}</Badge>
             </CardTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1 rounded-lg p-1 bg-secondary/60">
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setMonth(addMonths(month, -1))}>
                   <ChevronLeft className="h-4 w-4" />

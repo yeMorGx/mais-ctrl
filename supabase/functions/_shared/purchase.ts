@@ -75,13 +75,17 @@ export function validatePurchase(raw: unknown): { ok: true; value: PurchaseInput
   };
 }
 
-/** Identifica a compra para não registrar duas vezes. Com número do pedido, só domínio + pedido contam. */
-export async function purchaseHash(
-  p: Pick<PurchaseInput, "store_domain" | "order_id" | "item" | "amount" | "purchased_on">,
-): Promise<string> {
-  const key = p.order_id
+type KeyParts = Pick<PurchaseInput, "store_domain" | "order_id" | "item" | "amount" | "purchased_on">;
+
+/** Chave que identifica a compra. Com número do pedido, só domínio + pedido contam. */
+export const purchaseKey = (p: KeyParts) =>
+  p.order_id
     ? `${p.store_domain}|order|${p.order_id}`
     : `${p.store_domain}|${p.item.toLowerCase()}|${p.amount.toFixed(2)}|${p.purchased_on}`;
+
+/** Hash da chave da compra, para não registrar duas vezes. */
+export async function purchaseHash(p: KeyParts): Promise<string> {
+  const key = purchaseKey(p);
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

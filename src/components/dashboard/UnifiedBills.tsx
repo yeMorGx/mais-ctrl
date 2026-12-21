@@ -3,14 +3,18 @@ import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Receipt, CreditCard, Wallet, Building2, DollarSign, CalendarDays, Repeat, Zap } from "lucide-react";
+import { Receipt, CreditCard, Wallet, Building2, DollarSign, CalendarCheck, CalendarDays, Repeat, Zap } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useCardActivity } from "@/hooks/useCardActivity";
+import { monthOf, shiftMonth } from "@/lib/cardMonth";
+import { fixedIn } from "@/lib/fixedExpenses";
+import { dueInMonth } from "@/lib/userCards";
 import { format, parseISO, isAfter, differenceInDays, startOfMonth, endOfMonth, addMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-export type BillKind = "subscription" | "installment" | "financing" | "debt" | "card";
+export type BillKind = "fixed" | "subscription" | "installment" | "financing" | "debt" | "card";
 type Nature = "fixed" | "variable";
 
 export interface UnifiedBill {
@@ -29,6 +33,7 @@ export interface UnifiedBill {
 
 export const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
   subscription: { label: "Assinatura", icon: <CreditCard className="w-4 h-4" />, className: "text-foreground bg-foreground/5" },
+  fixed:        { label: "Gasto fixo", icon: <CalendarCheck className="w-4 h-4" />, className: "text-primary bg-primary/10" },
   installment:  { label: "Parcela",    icon: <Wallet className="w-4 h-4" />,     className: "text-primary bg-primary/10" },
   financing:    { label: "Financiamento", icon: <Building2 className="w-4 h-4" />, className: "text-primary bg-primary/10" },
   card:         { label: "Fatura de cartão", icon: <Receipt className="w-4 h-4" />, className: "text-primary bg-primary/10" },
@@ -102,6 +107,8 @@ export function useUnifiedBills(subscriptions: any[]) {
     enabled: !!user?.id,
   });
 
+  const { data: activity } = useCardActivity();
+
   const bills = useMemo<UnifiedBill[]>(() => {
     const list: UnifiedBill[] = [];
     const now = new Date();
@@ -118,6 +125,17 @@ export function useUnifiedBills(subscriptions: any[]) {
         website: s.website,
         meta: ({ monthly: "mensal", yearly: "anual", annual: "anual", weekly: "semanal", quarterly: "trimestral", semiannual: "semestral" } as Record<string, string>)[s.frequency ?? ""] ?? s.frequency,
       });
+    });
+
+    // Gasto fixo: a próxima conta em aberto, deste mês ou do que vem.
+    const month = monthOf(now);
+    activity.fixed.forEach((f) => {
+      for (const m of [month, shiftMonth(month, 1)]) {
+        const at = fixedIn(f, activity.fixedMonths, m);
+        if (!at || at.paid) continue;
+        list.push({ id: `g-${f.id}`, name: f.name, value: at.amount, dueDate: parseISO(dueInMonth(parseISO(m), f.due_day)), kind: "fixed", nature: "fixed", meta: f.category });
+        break;
+      }
     });
 
     installments.forEach((i: any) => {
@@ -179,7 +197,7 @@ export function useUnifiedBills(subscriptions: any[]) {
     });
 
     return list.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
-  }, [subscriptions, installments, financings, debts, cardBills]);
+  }, [subscriptions, installments, financings, debts, cardBills, activity]);
 
   return bills;
 }

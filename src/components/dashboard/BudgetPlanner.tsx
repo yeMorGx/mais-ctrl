@@ -9,6 +9,9 @@ import { PiggyBank, Target, Sparkles, AlertTriangle, CheckCircle2 } from "lucide
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useCardActivity } from "@/hooks/useCardActivity";
+import { monthOf } from "@/lib/cardMonth";
+import { fixedIn } from "@/lib/fixedExpenses";
 import { patchBudget, readBudget, useMonthlyIncome } from "@/hooks/useMonthlyIncome";
 
 type MethodId = "70_20_10" | "80_10_10" | "50_30_20" | "custom";
@@ -80,12 +83,16 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
     enabled: !!user?.id,
   });
 
+  const { data: activity } = useCardActivity();
+
   const fixedSpend = useMemo(() => {
     const subs = subscriptions.reduce((s, x) => s + monthlyValue(Number(x.value), x.frequency), 0);
     const inst = installments.reduce((s: number, x: any) => s + Number(x.installment_value || 0), 0);
     const fin  = financings.reduce((s: number, x: any) => s + Number(x.monthly_payment ?? x.installment_value ?? 0), 0);
-    return subs + inst + fin;
-  }, [subscriptions, installments, financings]);
+    const month = monthOf(new Date());
+    const fixed = activity.fixed.reduce((s, f) => s + (fixedIn(f, activity.fixedMonths, month)?.amount ?? 0), 0);
+    return subs + inst + fin + fixed;
+  }, [subscriptions, installments, financings, activity]);
 
   const selected = METHODS.find(m => m.id === method)!;
   const pct = method === "custom" ? custom : { needs: selected.needs, wants: selected.wants, savings: selected.savings };

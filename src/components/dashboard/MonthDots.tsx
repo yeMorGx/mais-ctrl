@@ -2,17 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, startOfMonth, startOfWeek } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarClock, CreditCard, HandCoins, Landmark, Receipt, ShoppingBag, type LucideIcon } from "lucide-react";
+import { CalendarClock, CalendarCheck, CreditCard, HandCoins, Landmark, Receipt, ShoppingBag, type LucideIcon } from "lucide-react";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import type { ChargeKind, MonthCharge } from "@/lib/monthTotal";
 import { cn } from "@/lib/utils";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const ICON: Record<Exclude<ChargeKind, "subscription">, LucideIcon> = {
-  card: Receipt, installment: CreditCard, purchase: ShoppingBag, financing: Landmark, loan: Landmark, debt: HandCoins,
+  fixed: CalendarCheck, card: Receipt, installment: CreditCard, purchase: ShoppingBag, financing: Landmark, loan: Landmark, debt: HandCoins,
 };
 const LABEL: Record<ChargeKind, string> = {
-  subscription: "Assinatura", card: "Fatura", installment: "Parcela", purchase: "Compra online", financing: "Financiamento", loan: "Empréstimo", debt: "Dívida",
+  fixed: "Gasto fixo", subscription: "Assinatura", card: "Fatura", installment: "Parcela", purchase: "Compra online", financing: "Financiamento", loan: "Empréstimo", debt: "Dívida",
 };
 const PANEL = 264;
 const SHOWN = 4;
@@ -120,7 +120,7 @@ export const MonthDots = ({ bills, today, onOpen }: { bills: MonthCharge[]; toda
                         : <SubscriptionLogo name={b.name} website={b.website} size={32} className="!rounded-lg" />}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13.5px] font-medium leading-tight">{b.name}</span>
-                        <span className="block text-[12px] leading-tight text-muted-foreground">{LABEL[b.kind]}{b.paid && b.kind !== "purchase" ? " · paga" : ""}</span>
+                        <span className="block text-[12px] leading-tight text-muted-foreground">{LABEL[b.kind]}{b.paid && b.kind !== "purchase" ? (b.kind === "fixed" ? " · pago" : " · paga") : ""}</span>
                       </span>
                       <span className="text-[13.5px] font-semibold tabular-nums">{brl(b.value)}</span>
                     </li>

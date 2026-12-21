@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { format, parseISO, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, CreditCard, Link2Off, Minus, Pencil, Plus, Receipt } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, CreditCard, Link2Off, Minus, Pencil, Plus, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
@@ -13,18 +13,11 @@ import { isCredit, type UserCard } from "@/lib/userCards";
 import { cn } from "@/lib/utils";
 import { AddToCardDialog, type AddTab } from "./AddToCardDialog";
 import { CardFace } from "./CardFace";
+import { PayCheck } from "./PayCheck";
+import { FixedIcon } from "@/components/fixed/FixedIcon";
+import { payFixed } from "@/lib/fixedExpenses";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-const PayCheck = ({ paid, label, onClick }: { paid: boolean; label: string; onClick: () => void }) => (
-  <button type="button" role="checkbox" aria-checked={paid} aria-label={label} onClick={onClick} className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
-    <motion.span whileTap={{ scale: 0.8 }}
-      className={cn("grid h-7 w-7 place-items-center rounded-full transition-colors",
-        paid ? "bg-primary text-primary-foreground" : "bg-secondary text-transparent ring-1 ring-foreground/15 hover:text-muted-foreground")}>
-      <motion.span initial={false} animate={{ scale: paid ? [0.4, 1.25, 1] : 1 }} transition={{ duration: 0.3 }}><Check className="h-4 w-4" strokeWidth={3} /></motion.span>
-    </motion.span>
-  </button>
-);
 
 const Stepper = ({ row, onSet }: { row: InstallmentRow; onSet: (paid: number) => void }) => {
   const n = paidCount(row);
@@ -38,8 +31,11 @@ const Stepper = ({ row, onSet }: { row: InstallmentRow; onSet: (paid: number) =>
   );
 };
 
+const UNLINK = { installment: "installments", subscription: "subscriptions", fixed: "fixed" } as const;
+
 /** Paga o item no mês. Na parcela, marcar a 5ª também dá as anteriores como pagas. */
-const payItem = (item: MonthItem, month: string): Change => (item.kind === "installment"
+const payItem = (item: MonthItem, month: string, data: CardActivity): Change => (item.kind === "fixed" ? payFixed(item.row, data.fixedMonths, month, true)
+  : item.kind === "installment"
   ? { op: "update", in: "installments", id: item.row.id, row: withPaid(item.row.total_installments, Math.max(paidCount(item.row), item.number)) }
   : { op: "insert", in: "payments", row: { subscription_id: item.row.id, month } });
 
@@ -73,10 +69,11 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
   };
 
   const toggleItem = (item: MonthItem) => {
-    if (!item.paid) return run([payItem(item, month)]);
+    if (!item.paid) return run([payItem(item, month, data)]);
     if (item.kind === "installment") {
       return run([{ op: "update", in: "installments", id: item.row.id, row: withPaid(item.row.total_installments, item.number - 1) }]);
     }
+    if (item.kind === "fixed") return run([payFixed(item.row, data.fixedMonths, month, false)]);
     return run(data.payments.filter((p) => p.subscription_id === item.row.id && p.month.slice(0, 7) === month.slice(0, 7))
       .map((p) => ({ op: "delete", in: "payments", id: p.id })));
   };
@@ -88,7 +85,7 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
     const inside = wasPaid ? [] : m.items.filter((i) => !i.paid);
     run([
       { op: "update", in: "bills", id: m.bill.id, row: { is_paid: !wasPaid, paid_at: wasPaid ? null : new Date().toISOString() } },
-      ...inside.map((i) => payItem(i, month)),
+      ...inside.map((i) => payItem(i, month, data)),
     ], inside.length === 0 ? undefined : `Fatura paga. ${inside.length === 1 ? "1 item dela também foi marcado" : `${inside.length} itens dela também foram marcados`}`);
   };
 
@@ -96,7 +93,7 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
     run([{ op: "update", in: "installments", id: row.id, row: withPaid(row.total_installments, n) }], n >= row.total_installments ? `${row.name}: todas as parcelas pagas` : undefined);
 
   const unlink = (item: MonthItem) =>
-    run([{ op: "update", in: item.kind === "installment" ? "installments" : "subscriptions", id: item.row.id, row: { card_id: null } }], `${item.name} saiu do cartão`);
+    run([{ op: "update", in: UNLINK[item.kind], id: item.row.id, row: { card_id: null } }], `${item.name} saiu do cartão`);
 
   return (
     <div>
@@ -158,10 +155,11 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
                         className="flex flex-wrap items-center gap-x-1 rounded-2xl p-2 sm:gap-x-2 transition-colors hover:bg-secondary/40">
                         <PayCheck paid={item.paid} label={`${item.name}: ${item.paid ? "pago" : "em aberto"}`} onClick={() => toggleItem(item)} />
                         {item.kind === "subscription" ? <SubscriptionLogo name={item.name} website={item.website} size={40} />
+                          : item.kind === "fixed" ? <span className="hidden sm:block"><FixedIcon category={item.row.category} /></span>
                           : <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary sm:grid text-muted-foreground"><CreditCard className="h-4 w-4" /></span>}
                         <span className={cn("min-w-0 flex-1 pl-1 transition-opacity", item.paid && "opacity-60")}>
                           <span className={cn("block truncate text-[15px] font-medium", item.paid && "line-through decoration-foreground/40")}>{item.name}</span>
-                          <span className="block text-[13px] text-muted-foreground">{item.kind === "subscription" ? "Assinatura" : `Parcela ${item.number} de ${item.row.total_installments}`}</span>
+                          <span className="block text-[13px] text-muted-foreground">{item.kind === "subscription" ? "Assinatura" : item.kind === "fixed" ? "Gasto fixo" : `Parcela ${item.number} de ${item.row.total_installments}`}</span>
                         </span>
                         <span className={cn("text-[15px] font-semibold tabular-nums", item.paid && "text-muted-foreground")}>{brl(item.amount)}</span>
                         <Button variant="ghost" size="icon" className="h-9 w-8 shrink-0 text-muted-foreground sm:w-9" aria-label={`Tirar ${item.name} do cartão`} title="Tirar do cartão" onClick={() => unlink(item)}>

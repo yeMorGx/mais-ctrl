@@ -35,7 +35,7 @@ export const useMonthCharges = (
   const debts = useMine("debts", enabled);
   const month = monthOf(new Date());
   const charges = useMemo(() => monthCharges({
-    subscriptions, payments: activity.data.payments, bills: activity.data.bills, installments: activity.data.installments, purchases: purchases.purchases,
+    subscriptions, payments: activity.data.payments, bills: activity.data.bills, installments: activity.data.installments, fixed: activity.data.fixed, fixedMonths: activity.data.fixedMonths, purchases: purchases.purchases,
     financings: financings.data ?? [], loans: loans.data ?? [], debts: debts.data ?? [],
   }, month), [subscriptions, activity.data, purchases.purchases, financings.data, loans.data, debts.data, month]);
   const extra = [financings, loans, debts];

@@ -26,6 +26,7 @@ import { CtrlAIChat } from "@/components/dashboard/CtrlAIChat";
 import { CardBills } from "@/components/dashboard/CardBills";
 import { CardInstallments } from "@/components/dashboard/CardInstallments";
 import { MyCards } from "@/components/cards/MyCards";
+import { FixedTab } from "@/components/fixed/FixedTab";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
 import { InvestmentsBoard } from "@/components/investments/InvestmentsBoard";
@@ -413,6 +414,8 @@ const Dashboard = () => {
         );
       case "cards":
         return <>{header()}{sub === "installments" ? <CardInstallments /> : sub === "mine" ? <MyCards /> : <CardBills />}</>;
+      case "fixed":
+        return <>{header()}<FixedTab /></>;
       case "bills":
         return <>{header()}{sub === "alerts" ? <AlertsPanel subscriptions={subscriptions} /> : <UpcomingPayments subscriptions={subscriptions} />}</>;
       case "debts":
@@ -546,6 +549,7 @@ const Dashboard = () => {
         searchItems={subscriptions.map((x: { id: string; name: string; website?: string | null }) => ({ id: x.id, name: x.name, website: x.website }))}
         onNew={(w) => {
           if (w === "subscription") return hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true);
+          if (w === "fixed") return goTo("fixed");
           if (w === "installment") return goTo("cards", "installments");
           if (w === "debt") return goTo("debts", "debto");
           goTo("tasks");

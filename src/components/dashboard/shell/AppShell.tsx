@@ -47,7 +47,7 @@ export type ShellAccess = {
 /** Cobrança que aparece no sino do topo. */
 export type ShellDue = { id: string; name: string; value: number; dueDate: Date; kindLabel: string; isSubscription: boolean; website?: string | null };
 
-export type NewAction = "subscription" | "installment" | "debt" | "task";
+export type NewAction = "subscription" | "fixed" | "installment" | "debt" | "task";
 
 type Props = {
   section: SectionKey;
@@ -76,7 +76,7 @@ const groupsFor = (access: ShellAccess): { title?: string; items: SectionKey[] }
     ...(access.isAdmin ? (["support-admin"] as SectionKey[]) : []),
   ];
   return [
-    { title: "Dinheiro", items: ["overview", "subscriptions", "cards", "bills", "statement", "purchases", "debts", "tasks"] },
+    { title: "Dinheiro", items: ["overview", "subscriptions", "fixed", "cards", "bills", "statement", "purchases", "debts", "tasks"] },
     { title: "Ferramentas", items: ["ctrl-ai", "investments", "analysis", ...(access.canShare ? (["share"] as SectionKey[]) : [])] },
     ...(admin.length ? [{ title: "Equipe +Ctrl", items: admin }] : []),
   ];
@@ -521,6 +521,7 @@ const NewMenu = ({ onNew }: { onNew: (what: NewAction) => void }) => (
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" className="w-[220px]">
       <DropdownMenuItem onClick={() => onNew("subscription")} className="cursor-pointer">Assinatura</DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onNew("fixed")} className="cursor-pointer">Gasto fixo</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("installment")} className="cursor-pointer">Compra parcelada</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("debt")} className="cursor-pointer">Dívida ou empréstimo</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onNew("task")} className="cursor-pointer">Tarefa</DropdownMenuItem>

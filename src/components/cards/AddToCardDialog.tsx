@@ -47,6 +47,7 @@ export const AddToCardDialog = ({ tab: initial, onClose, card, month, monthLabel
   const loose = [
     ...data.subscriptions.filter((s) => !s.card_id)
       .map((s) => ({ key: s.id, in: "subscriptions" as const, name: s.name, note: "Assinatura", amount: Number(s.value), website: s.website })),
+    ...data.fixed.filter((f) => !f.card_id && !f.end_month).map((f) => ({ key: f.id, in: "fixed" as const, name: f.name, note: "Gasto fixo", amount: Number(f.amount), website: null })),
     ...(credit ? data.installments.filter((i) => !i.card_id && i.is_active) : [])
       .map((i) => ({ key: i.id, in: "installments" as const, name: i.name, note: `Parcela ${i.current_installment} de ${i.total_installments}`, amount: Number(i.installment_value), website: null })),
     ...(credit ? data.bills.filter((b) => !b.card_id) : [])
@@ -82,7 +83,7 @@ export const AddToCardDialog = ({ tab: initial, onClose, card, month, monthLabel
     if (picked.length === 0) return "Marque o que é cobrado neste cartão.";
     return {
       changes: loose.filter((l) => picked.includes(l.key)).map((l) => ({
-        op: "update", in: l.in, id: l.key, row: l.in === "subscriptions" ? { card_id: card.id } : { card_id: card.id, card_name: card.name },
+        op: "update", in: l.in, id: l.key, row: l.in === "subscriptions" || l.in === "fixed" ? { card_id: card.id } : { card_id: card.id, card_name: card.name },
       })),
       done: picked.length === 1 ? "1 item ligado ao cartão" : `${picked.length} itens ligados ao cartão`,
     };
@@ -105,7 +106,7 @@ export const AddToCardDialog = ({ tab: initial, onClose, card, month, monthLabel
           <DialogTitle>Adicionar ao cartão {card.name}</DialogTitle>
           <DialogDescription className="first-letter:uppercase">{monthLabel}</DialogDescription>
         </DialogHeader>
-        <form className="space-y-4 pt-1" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <form noValidate className="space-y-4 pt-1" onSubmit={(e) => { e.preventDefault(); submit(); }}>
           {credit && (
             <Segment<AddTab> label="O que adicionar" value={tab} onChange={(t) => { setTab(t); setError(null); }}
               options={[["bill", bill ? "Editar fatura" : "Fatura"], ["installment", "Parcelada"], ["existing", "Já cadastrado"]]} />

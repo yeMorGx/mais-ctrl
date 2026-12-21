@@ -27,6 +27,7 @@ import ASSETS from "./uiPreviewAssets.json";
 import { AffiliateJoin, AffiliatePanel } from "@/pages/Affiliate";
 import type { Investment, MarketData } from "@/lib/investments";
 import { MyCards } from "@/components/cards/MyCards";
+import { FixedTab } from "@/components/fixed/FixedTab";
 import { OverviewHome } from "@/components/dashboard/OverviewHome";
 import type { UnifiedBill } from "@/components/dashboard/UnifiedBills";
 import { applyChanges } from "@/hooks/useCardActivity";
@@ -80,6 +81,12 @@ const DEMO_ACTIVITY: CardActivity = {
   installments: [demoInst("p1", "k1", "Geladeira", 219.9, 12, 2), demoInst("p2", "k3", "Tênis", 89.9, 4, 3), demoInst("p3", null, "Curso de inglês", 150, 10, 1)],
   subscriptions: [demoSub("a1", "k1", "Netflix", 44.9), demoSub("a2", "k3", "Spotify", 23.9), demoSub("a3", null, "Crunchyroll", 24.9)],
   payments: [],
+  fixed: [
+    { id: "g1", name: "Aluguel", category: "Moradia", amount: 1500, due_day: 5, varies: false, card_id: null, start_month: shiftMonth(NOW, -3), end_month: null },
+    { id: "g2", name: "Luz", category: "Contas da casa", amount: 180, due_day: 26, varies: true, card_id: null, start_month: shiftMonth(NOW, -3), end_month: null },
+    { id: "g3", name: "Internet", category: "Internet e celular", amount: 99.9, due_day: 28, varies: false, card_id: "k3", start_month: NOW, end_month: null },
+  ],
+  fixedMonths: [],
 };
 const DEMO_BILLS: UnifiedBill[] = [
   { id: "b1", name: "Netflix", value: 44.9, dueDate: new Date(Date.now() + 2 * 864e5), kind: "subscription", nature: "fixed", meta: "mensal" },
@@ -174,6 +181,7 @@ export default function UiPreview() {
             demoCharges={monthCharges({ ...activity, purchases: DEMO_PURCHASES, financings: [], loans: [], debts: [] }, NOW)}
             demoCards={{ cards: myCards, summaryOf: (id) => cardSummary(id, activity, new Date()) }} />
         </div>
+        <div id="gastos-fixos"><FixedTab demo={{ cards: myCards, activity, onActivity: async (c) => setActivity((d) => applyChanges(d, c)) }} /></div>
         <div id="meus-cartoes"><MyCards demo={{ cards: myCards, onChange: setMyCards, activity, onActivity: async (c) => setActivity((d) => applyChanges(d, c)) }} /></div>
         <div id="ativo">
           <AssetPage key={asset} symbol={asset} onBack={() => setAsset(asset === "BBAS3" ? "HGLG11" : "BBAS3")}

@@ -1,8 +1,9 @@
 /** Tudo que a pessoa gasta em um mês: o que já saiu e o que ainda vence. Contas puras, sem banco. */
 import { numberIn, paidCount, subscriptionIn, type BillRow, type InstallmentRow, type PaymentRow, type SubscriptionRow } from "./cardMonth";
+import { fixedIn, type FixedMonthRow, type FixedRow } from "./fixedExpenses";
 import type { Purchase } from "./purchases";
 
-export type ChargeKind = "subscription" | "card" | "installment" | "purchase" | "financing" | "loan" | "debt";
+export type ChargeKind = "fixed" | "subscription" | "card" | "installment" | "purchase" | "financing" | "loan" | "debt";
 export type MonthCharge = { id: string; name: string; kind: ChargeKind; value: number; dueDate: Date; paid: boolean; website?: string | null };
 
 /** Linha de useAllSubscriptions (assinaturas próprias e a parte da pessoa nas divididas). */
@@ -11,6 +12,7 @@ export type MonthSubscription = Pick<SubscriptionRow, "id" | "name" | "value" | 
 type Term = { id: string; name: string; installment_value: number; due_day: number; start_date: string };
 export type MonthSources = {
   subscriptions: MonthSubscription[]; payments: PaymentRow[]; bills: BillRow[]; installments: InstallmentRow[]; purchases: Purchase[];
+  fixed: FixedRow[]; fixedMonths: FixedMonthRow[];
   financings: (Term & { term_months: number; current_installment: number })[];
   loans: (Term & { total_installments: number; paid_installments: number })[];
   /** Só o que a pessoa deve (type = i_owe). */
@@ -38,6 +40,10 @@ export const monthCharges = (src: MonthSources, month: string): MonthCharge[] =>
   const billed = new Set(src.bills.filter((b) => b.card_id && b.reference_month.slice(0, 7) === ym).map((b) => b.card_id));
   const inBill = (cardId?: string | null) => !!cardId && billed.has(cardId);
 
+  for (const f of src.fixed) {
+    const now = inBill(f.card_id) ? null : fixedIn(f, src.fixedMonths, month);
+    if (now) list.push({ id: `g-${f.id}`, name: f.name, kind: "fixed", value: now.amount, dueDate: at(f.due_day), paid: now.paid });
+  }
   for (const s of src.subscriptions) {
     if (!s.renewal_date || inBill(s.card_id)) continue;
     const value = subscriptionIn({ website: null, card_id: null, next_value: null, ...s, created_at: null }, month);

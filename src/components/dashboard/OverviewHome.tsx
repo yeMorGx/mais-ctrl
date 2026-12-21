@@ -27,6 +27,7 @@ const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", curren
 
 /** Cores do mês: verde de destaque em tons, aviso só para dívida. */
 const KIND_COLOR: Record<ChargeKind, string> = {
+  fixed: "hsl(var(--c-primary) / .8)",
   subscription: "hsl(var(--c-primary))",
   card: "hsl(var(--c-primary) / .62)",
   installment: "hsl(var(--c-primary) / .38)",
@@ -35,9 +36,9 @@ const KIND_COLOR: Record<ChargeKind, string> = {
   loan: "hsl(var(--c-foreground) / .25)",
   debt: "hsl(var(--c-warning))",
 };
-const KIND_ORDER: ChargeKind[] = ["subscription", "card", "installment", "purchase", "financing", "loan", "debt"];
+const KIND_ORDER: ChargeKind[] = ["subscription", "fixed", "card", "installment", "purchase", "financing", "loan", "debt"];
 const KIND_PLURAL: Record<ChargeKind, string> = {
-  subscription: "Assinaturas", card: "Faturas", installment: "Parcelas", purchase: "Compras online", financing: "Financiamentos", loan: "Empréstimos", debt: "Dívidas",
+  fixed: "Gastos fixos", subscription: "Assinaturas", card: "Faturas", installment: "Parcelas", purchase: "Compras online", financing: "Financiamentos", loan: "Empréstimos", debt: "Dívidas",
 };
 
 type Props = {

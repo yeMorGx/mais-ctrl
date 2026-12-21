@@ -1,5 +1,5 @@
 import {
-  CalendarClock, CreditCard, Globe, Headphones, Home, Landmark, LineChart, ListChecks,
+  CalendarCheck, CalendarClock, CreditCard, Globe, Headphones, Home, Landmark, LineChart, ListChecks,
   MessageSquare, Receipt, Repeat, Share2, ShoppingBag, Sparkles, TrendingUp, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 
@@ -16,6 +16,7 @@ export type Section = {
 export const SECTIONS = {
   overview: { key: "overview", label: "Visão geral", icon: Home, hint: "O que entra, o que sai e o que vence este mês." },
   subscriptions: { key: "subscriptions", label: "Assinaturas", icon: Repeat, hint: "Serviços que cobram todo mês ou todo ano." },
+  fixed: { key: "fixed", label: "Gastos fixos", icon: CalendarCheck, hint: "Contas que você paga todo mês." },
   cards: {
     key: "cards", label: "Cartões", icon: CreditCard, hint: "Faturas de cada cartão e compras parceladas.",
     subs: [{ key: "bills", label: "Faturas" }, { key: "installments", label: "Parcelas" }, { key: "mine", label: "Meus cartões" }],

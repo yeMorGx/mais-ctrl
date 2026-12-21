@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { monthCharges, monthTotal, type MonthSources } from "./monthTotal";
 
-const NONE: MonthSources = { subscriptions: [], payments: [], bills: [], installments: [], purchases: [], financings: [], loans: [], debts: [] };
+const NONE: MonthSources = { subscriptions: [], payments: [], bills: [], installments: [], purchases: [], financings: [], loans: [], debts: [], fixed: [], fixedMonths: [] };
 const DEZ = "2026-12-01";
 const today = new Date(2026, 11, 21, 15);
 const sub = (p = {}) => ({ id: "s", name: "Netflix", value: 50, frequency: "monthly", renewal_date: "2026-12-10", ...p });

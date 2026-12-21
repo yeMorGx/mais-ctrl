@@ -5,7 +5,10 @@ import { EMPTY_ACTIVITY, type CardActivity } from "@/lib/cardMonth";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
-const TABLE = { bills: "credit_card_bills", installments: "card_installments", subscriptions: "subscriptions", payments: "subscription_payments" } as const;
+const TABLE = {
+  bills: "credit_card_bills", installments: "card_installments", subscriptions: "subscriptions", payments: "subscription_payments",
+  fixed: "fixed_expenses", fixedMonths: "fixed_expense_months",
+} as const;
 
 export type Bucket = keyof CardActivity;
 type Row = Record<string, unknown>;
@@ -26,7 +29,7 @@ export const applyChanges = (data: CardActivity, changes: Change[]): CardActivit
   return next as unknown as CardActivity;
 };
 
-/** Faturas, parcelas, assinaturas e marcações de pago da pessoa, para montar o mês de cada cartão. */
+/** Faturas, parcelas, assinaturas, gastos fixos e marcações de pago da pessoa, para montar o mês de cada cartão. */
 export const useCardActivity = (enabled = true) => {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -35,16 +38,18 @@ export const useCardActivity = (enabled = true) => {
     queryKey: key,
     queryFn: async (): Promise<CardActivity> => {
       const mine = (t: string) => db.from(t).select("*").eq("user_id", user!.id);
-      const [bills, installments, subscriptions, payments] = await Promise.all([
-        mine(TABLE.bills), mine(TABLE.installments), mine(TABLE.subscriptions).eq("is_active", true), mine(TABLE.payments),
+      const [bills, installments, subscriptions, payments, fixed, fixedMonths] = await Promise.all([
+        mine(TABLE.bills), mine(TABLE.installments), mine(TABLE.subscriptions).eq("is_active", true), mine(TABLE.payments), mine(TABLE.fixed), mine(TABLE.fixedMonths),
       ]);
-      for (const r of [bills, installments, subscriptions, payments]) if (r.error) throw r.error;
-      return { bills: bills.data, installments: installments.data, subscriptions: subscriptions.data, payments: payments.data };
+      for (const r of [bills, installments, subscriptions, payments, fixed, fixedMonths]) if (r.error) throw r.error;
+      return { bills: bills.data, installments: installments.data, subscriptions: subscriptions.data, payments: payments.data, fixed: fixed.data, fixedMonths: fixedMonths.data };
     },
     enabled: !!user?.id && enabled,
   });
 
-  const change = async (changes: Change[]) => {
+  const change = async (list: Change[]) => {
+    // O id nasce aqui: clicar de novo antes da resposta mexe na mesma linha.
+    const changes = list.map((c) => (c.op === "insert" ? { ...c, row: { id: crypto.randomUUID(), ...c.row } } : c));
     await qc.cancelQueries({ queryKey: key });
     qc.setQueryData<CardActivity>(key, (d) => (d ? applyChanges(d, changes) : d));
     try {

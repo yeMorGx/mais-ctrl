@@ -66,7 +66,7 @@ export const CardDialog = ({ open, onOpenChange, editing, others, onSave }: {
           <DialogTitle>{editing ? "Editar cartão" : "Novo cartão"}</DialogTitle>
           <DialogDescription>Só o que ajuda a reconhecer o cartão.</DialogDescription>
         </DialogHeader>
-        <form className="grid gap-6 pt-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <form noValidate className="grid gap-6 pt-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" onSubmit={(e) => { e.preventDefault(); submit(); }}>
           <div className="space-y-4 sm:sticky sm:top-0 sm:self-start">
             <motion.div key={d.color} initial={{ rotateY: -14, opacity: 0.6 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 20 }} style={{ transformPerspective: 900 }}
               className="mx-auto max-w-[340px]">

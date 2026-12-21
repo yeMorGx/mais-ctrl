@@ -1,4 +1,6 @@
 /** O que cai em um cartão em um mês, e quanto disso já foi pago. Contas puras, sem banco. */
+import { fixedIn, type FixedMonthRow, type FixedRow } from "./fixedExpenses";
+
 export type BillRow = { id: string; card_id: string | null; card_name: string; reference_month: string; amount: number; due_date: string | null; is_paid: boolean };
 export type InstallmentRow = {
   id: string; card_id: string | null; card_name: string | null; name: string; installment_value: number;
@@ -9,8 +11,10 @@ export type SubscriptionRow = {
   frequency: string; renewal_date: string; created_at: string | null;
 };
 export type PaymentRow = { id: string; subscription_id: string; month: string };
-export type CardActivity = { bills: BillRow[]; installments: InstallmentRow[]; subscriptions: SubscriptionRow[]; payments: PaymentRow[] };
-export const EMPTY_ACTIVITY: CardActivity = { bills: [], installments: [], subscriptions: [], payments: [] };
+export type CardActivity = {
+  bills: BillRow[]; installments: InstallmentRow[]; subscriptions: SubscriptionRow[]; payments: PaymentRow[]; fixed: FixedRow[]; fixedMonths: FixedMonthRow[];
+};
+export const EMPTY_ACTIVITY: CardActivity = { bills: [], installments: [], subscriptions: [], payments: [], fixed: [], fixedMonths: [] };
 
 /** Meses são sempre "yyyy-mm-01". */
 const index = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1;
@@ -40,9 +44,10 @@ export const subscriptionIn = (s: SubscriptionRow, month: string): number | null
   return Number(value) * ({ weekly: 4, daily: 30 }[s.frequency] ?? 1);
 };
 
-export type MonthItem = { key: string; kind: "installment" | "subscription"; name: string; amount: number; paid: boolean; website?: string | null } & (
+export type MonthItem = { key: string; kind: "installment" | "subscription" | "fixed"; name: string; amount: number; paid: boolean; website?: string | null } & (
   | { kind: "installment"; row: InstallmentRow; number: number }
   | { kind: "subscription"; row: SubscriptionRow }
+  | { kind: "fixed"; row: FixedRow }
 );
 export type CardMonth = {
   bill: BillRow | null; items: MonthItem[];
@@ -71,6 +76,10 @@ export const cardMonth = (cardId: string, data: CardActivity, month: string): Ca
     if (amount == null) continue;
     const paid = data.payments.some((p) => p.subscription_id === row.id && p.month.slice(0, 7) === month.slice(0, 7));
     items.push({ key: `s-${row.id}`, kind: "subscription", row, name: row.name, amount, paid, website: row.website });
+  }
+  for (const row of data.fixed) {
+    const now = row.card_id === cardId ? fixedIn(row, data.fixedMonths, month) : null;
+    if (now) items.push({ key: `g-${row.id}`, kind: "fixed", row, name: row.name, amount: now.amount, paid: now.paid });
   }
   const known = cents(items.reduce((s, i) => s + i.amount, 0));
   const total = bill ? Number(bill.amount) : known;

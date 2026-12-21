@@ -14,7 +14,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 
 /** Categorias por palavra-chave. Simples de propósito: a pessoa vê e a gente não inventa o que não sabe. */
 const RULES: [string, RegExp][] = [
-  ["Alimentação", /ifood|rappi|restaurante|lanchonete|padaria|mercado|supermerc|atacad|hortifruti|acougue|pizzaria|burger|mc ?donald|starbucks/],
+  ["Alimentação", /ifood|rappi|restaurante|lanchonete|padaria|mercado(?! ?livre)|supermerc|atacad|hortifruti|acougue|pizzaria|burger|mc ?donald|starbucks/],
   ["Transporte", /uber|99 ?app|99pop|cabify|posto|combustivel|shell|ipiranga|estaciona|pedagio|sem parar|metro|onibus|bilhete unico/],
   ["Assinaturas", /netflix|spotify|disney|hbo|max\b|prime video|amazon prime|youtube|apple\.com|google one|icloud|crunchyroll|deezer|chatgpt|openai|claude|canva|notion|adobe|microsoft 365|globoplay|paramount/],
   ["Moradia", /aluguel|condominio|iptu|luz|energia|enel|cemig|copel|agua|sabesp|gas\b|internet|vivo|claro|tim\b|oi\b|net\b/],

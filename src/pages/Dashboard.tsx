@@ -1,3 +1,4 @@
+import { FreeYearModal, FREE_YEAR_ROLLOUT } from "@/components/dashboard/FreeYearModal";
 import { useState, useEffect, useCallback } from "react";
 import { useOnboardingImport } from "@/hooks/useOnboardingImport";
 import { Button } from "@/components/ui/button";
@@ -231,7 +232,7 @@ const Dashboard = () => {
   useOnboardingImport(user?.id, refetchAll);
 
   // Fetch user subscription plan
-  const { data: userSubscription } = useQuery({
+  const { data: userSubscription, isLoading: subLoading } = useQuery({
     queryKey: ["userSubscription", user?.id],
     queryFn: async () => {
       if (!user) return null;
@@ -560,6 +561,7 @@ const Dashboard = () => {
       >
         {space === "couple" ? <CoupleSpace /> : renderSection()}
       </AppShell>
+      <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} />
       <AddSubscriptionDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={refetch} />
     </>
   );

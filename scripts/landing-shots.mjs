@@ -18,6 +18,8 @@ const SHOTS = [
   ["d-overview", "", DESK], ["d-cards", "?tab=cards&sub=mine", DESK], ["d-fixed", "?tab=fixed", DESK], ["d-analysis", "?tab=analysis", DESK], 
   // recortes usados na seção dos cursores
   ["c-analysis", "?tab=analysis", DESK, [262, 66, 1166, 402]], ["c-cards", "?tab=cards&sub=mine", DESK, [262, 78, 1166, 376]], ["c-fixed", "?tab=fixed", DESK, [262, 66, 1166, 402]],
+  // topo do e-mail do 1 ano grátis: o próprio modal, sem texto nem botões (vai para public/email)
+  ["free-year", "?novidades=1", { w: 1000, h: 760, scale: 1120 / 640 }, "modal"],
   ["m-overview", "", PHONE], ["m-cards", "?tab=cards&sub=mine", PHONE], ["m-fixed", "?tab=fixed", PHONE], ["m-analysis", "?tab=analysis", PHONE], 
 ];
 
@@ -46,7 +48,7 @@ const mock = (en) => {
     fixed_expense_months: [["x1", 1850], ["x2", 186.4], ["x4", 119.9], ["x3", 109.9]].map(([id, amount], i) => ({ ...base, id: `fm${i}`, expense_id: id, fixed_id: id, fixed_expense_id: id, month: month(), amount, paid_at: `${at(6)}T12:00:00Z` })),
     financings: [], loans: [], debts: [],
     tasks: [{ ...base, id: "t1", title: L("Cancel the free trial", "Cancelar o teste grátis"), completed: false, due_date: at(29), priority: "medium", category: null }],
-    user_roles: [],
+    user_roles: [{ role: "admin", user_id: uid }],
     site_settings: [{ key: "development_banner", value: { enabled: false } }],
     plan_ticket_seen: [{ user_id: uid, signature: "premium:sem-stripe" }],
   };
@@ -120,8 +122,18 @@ try {
     if (ok < 3) throw new Error(`${name}: a tela não carregou`);
     await sleep(3000);
     const info = await c.send("Runtime.evaluate", { expression: "location.pathname+location.search", returnByValue: true });
-    const { data } = await c.send("Page.captureScreenshot", { format: "webp", quality: 88, ...(clip && { clip: { x: clip[0], y: clip[1], width: clip[2], height: clip[3], scale: 1 } }) });
-    const file = path.join(OUT, en ? "en" : "pt", `${name}.webp`);
+    if (clip === "modal") {
+      const r = await c.send("Runtime.evaluate", { returnByValue: true, expression: `(() => {
+        const s = document.createElement("style");
+        s.textContent = "[data-free-year]{width:640px!important;border-radius:0!important;box-shadow:none!important;animation:none!important} [data-free-year] button,[data-free-year] [data-free-year-extra]{display:none!important}";
+        document.head.append(s);
+        const b = document.querySelector("[data-free-year]").getBoundingClientRect();
+        return [b.x, b.y, b.width, b.height - 40];
+      })()` });
+      clip = r.result.value; await sleep(300);
+    }
+    const { data } = await c.send("Page.captureScreenshot", { ...(name === "free-year" ? { format: "png" } : { format: "webp", quality: 88 }), ...(clip && { clip: { x: clip[0], y: clip[1], width: clip[2], height: clip[3], scale: 1 } }) });
+    const file = name === "free-year" ? path.join(OUT, "..", "email", `free-year-${en ? "en" : "pt"}.png`) : path.join(OUT, en ? "en" : "pt", `${name}.webp`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, Buffer.from(data, "base64"));
     console.log(file, info.result.value);

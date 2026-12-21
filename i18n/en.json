@@ -184,6 +184,7 @@
   "+2 · Espaço do casal": "+2 · Couple space",
   "+2 casal": "+2 couple",
   "+Premium (R$ 29,90/mês ou R$ 179,90/ano)": "+Premium (R$ 29.90/month or R$ 179.90/year)",
+  "+PREMIUM | GRÁTIS": "+PREMIUM | FREE",
   "+Premium Trial (teste)": "+Premium Trial",
   "+Share - Divida assinaturas": "+Share - Split subscriptions",
   "+Share e +Couple": "+Share and +Couple",
@@ -220,6 +221,7 @@
   "0 meses": "0 months",
   "04 · No dia a dia": "04 · Day to day",
   "07:00": "7:00 AM",
+  "1 ANO": "1 YEAR",
   "1 ano de +2": "1 year of +2",
   "1 compra": "1 purchase",
   "1 conta trazida": "1 bill brought over",
@@ -536,6 +538,7 @@
   "Assinaturas, cartões e parcelas": "Subscriptions, cards and installments",
   "Assinaturas, cartões e parcelas no celular, com aviso antes de cada cobrança. É a mesma conta do site. Grátis pra até 5 assinaturas.": "Subscriptions, cards and installments on your phone, with an alert before each charge. It's the same account as the website. Free for up to 5 subscriptions.",
   "assinaturas, sem cartão de crédito.": "subscriptions, no credit card needed.",
+  "Assine o Premium antes do app chegar ao Google Play e à App Store e ganhe 1 ano grátis no lançamento.": "Subscribe to Premium before the app launches on Google Play and the App Store, and you get 1 year free when it launches.",
   "Assinou em {0}": "Subscribed on {0}",
   "Assista à demonstração completa": "Watch the full demo",
   "Assunto": "Subject",
@@ -3577,6 +3580,7 @@
   "Ver o Premium": "See Premium",
   "Ver plano": "View plan",
   "Ver planos": "See plans",
+  "Ver planos Premium": "See Premium plans",
   "Ver todos": "See all",
   "Ver visão individual de cada um": "See each person's individual view",
   "Verde": "Green",
@@ -3759,6 +3763,9 @@
   },
   "src/components/dashboard/FinancialOverview.tsx": {
    "mais": "more"
+  },
+  "src/components/dashboard/FreeYearModal.tsx": {
+   "Novidade": "What's new"
   },
   "src/components/dashboard/HelpTab.tsx": {
    "seu@email.com": "you@email.com"

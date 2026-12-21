@@ -17,7 +17,7 @@ import { Face, FormError } from "./parts";
 const SHAPE = "sm:aspect-[2.64]";
 
 /** Topo do +2: foto do casal, nomes e há quanto tempo estão juntos. Sem foto, fica o fundo coral. */
-export const CoupleBanner = ({ couple, people, settings, demo }: { couple: Couple; people: Person[]; settings?: ReactNode; demo?: boolean }) => {
+export const CoupleBanner = ({ couple, people, settings, nav, demo }: { couple: Couple; people: Person[]; settings?: ReactNode; nav?: ReactNode; demo?: boolean }) => {
   const cover = useCoupleCover(couple, !demo);
   const [open, setOpen] = useState(false);
   // Na prévia local a foto fica só na memória.
@@ -55,6 +55,8 @@ export const CoupleBanner = ({ couple, people, settings, demo }: { couple: Coupl
           {line && <p className="mt-1 text-[14px] leading-snug text-white/80 first-letter:uppercase">{line}</p>}
         </div>
       </div>
+
+      {nav && <div className="absolute left-4 top-4 z-10 hidden max-w-[calc(100%-15rem)] rounded-2xl bg-black/55 p-1 backdrop-blur-md sm:block">{nav}</div>}
 
       <CoverDialog open={open} onClose={() => setOpen(false)} url={url} y={y}
         onSave={async (photo, pos) => { if (demo) setLocal((l) => ({ url: photo ? URL.createObjectURL(photo) : l.url, y: pos })); else await cover.save(photo, pos); }}

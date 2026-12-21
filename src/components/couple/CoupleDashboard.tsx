@@ -49,10 +49,7 @@ export const CoupleDashboard = ({ couple, demo }: { couple: Couple; demo?: Coupl
   if (store.loading) return <div className="space-y-3"><Skeleton className="h-24 rounded-[20px]" /><div className="grid gap-3 lg:grid-cols-2"><Skeleton className="h-72 rounded-[20px]" /><Skeleton className="h-72 rounded-[20px]" /></div></div>;
   if (store.failed) return <p className="rounded-[20px] bg-card p-6 text-sm text-muted-foreground">Não deu para carregar o espaço de vocês agora. Atualize a página para tentar de novo.</p>;
 
-  return (
-    <div className="space-y-5">
-      <CoupleBanner couple={couple} people={store.people} settings={demo ? undefined : <CoupleSettings couple={couple} />} demo={!!demo} />
-
+  const navBlock = (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Seções do +2" className="flex w-full overflow-x-auto rounded-2xl bg-card p-1 [scrollbar-width:none] sm:w-auto">
           {TABS.map(([k, label]) => (
@@ -65,6 +62,14 @@ export const CoupleDashboard = ({ couple, demo }: { couple: Couple; demo?: Coupl
         </nav>
         {(tab === "mes" || tab === "contas") && <MonthNav month={month} onChange={setMonth} />}
       </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <CoupleBanner couple={couple} people={store.people} settings={demo ? undefined : <CoupleSettings couple={couple} />} nav={navBlock} demo={!!demo} />
+
+      <div className="sm:hidden">{navBlock}</div>
+
 
       {tab === "mes" && <MonthTab store={store} month={month} now={now} today={today} onPay={pay} onGo={() => go("contas")} save={save} />}
       {tab === "contas" && <BillsTab store={store} month={month} now={now} today={today} onPay={pay} onPayer={(i, id) => mark(i, id)} save={save} />}

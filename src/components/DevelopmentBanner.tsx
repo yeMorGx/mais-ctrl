@@ -21,13 +21,13 @@ export const DevelopmentBanner = () => {
 
   // Fetch site settings to check if banner should be shown
   const { data: bannerSetting } = useQuery({
-    queryKey: ['site-settings', 'development_banner'],
+    queryKey: ['site-settings', 'show_development_banner'],
     enabled: location.pathname.startsWith('/dashboard'),
     queryFn: async () => {
       const { data, error } = await supabase
         .from('site_settings')
         .select('value')
-        .eq('key', 'development_banner')
+        .eq('key', 'show_development_banner')
         .maybeSingle();
       
       if (error) return { enabled: true }; // Default to showing banner

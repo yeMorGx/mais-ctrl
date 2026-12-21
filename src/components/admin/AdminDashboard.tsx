@@ -1,8 +1,10 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, DollarSign, CreditCard, TrendingUp, Activity, AlertCircle } from "lucide-react";
+import { Users, DollarSign, CreditCard, TrendingUp, Activity } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
+import { cumulativeByMonth, countByMonth, lastMonths, splitPremium } from "@/lib/adminStats";
+import { PREMIUM_ANNUAL_PER_MONTH, PREMIUM_MONTHLY, isAnnualPeriod } from "@/lib/plans";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
 interface AdminDashboardProps {
@@ -27,13 +29,23 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     queryFn: async () => {
       const { data } = await supabase
         .from("user_subscriptions")
-        .select("created_at, current_period_start, current_period_end")
+        .select("plan, status, stripe_subscription_id, created_at, current_period_start, current_period_end")
         .eq("plan", "premium")
         .eq("status", "active");
       return data || [];
     },
   });
   const premiumUsers = premiumRows.length;
+  const { paid, granted } = splitPremium(premiumRows);
+
+  // Datas de cadastro, para o gráfico de crescimento (dados reais, não estimados)
+  const { data: signupDates = [] } = useQuery({
+    queryKey: ["admin-signup-dates"],
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("created_at");
+      return (data || []).map((r) => r.created_at);
+    },
+  });
 
   // Cadastros nos últimos 30 dias e nos 30 anteriores (para a variação real)
   const { data: signupTrend = { last: 0, prev: 0 } } = useQuery({
@@ -62,14 +74,9 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
   });
 
-  // Receita mensal recorrente com os preços reais (Pricing.tsx):
-  // mensal R$ 29,90; anual R$ 179,90 = R$ 14,99/mês. O plano é deduzido pelo tamanho do período.
-  const MONTHLY = 29.9;
-  const ANNUAL_PER_MONTH = 179.9 / 12;
-  const isAnnual = (r: { current_period_start: string | null; current_period_end: string | null }) =>
-    !!r.current_period_start && !!r.current_period_end &&
-    new Date(r.current_period_end).getTime() - new Date(r.current_period_start).getTime() > 45 * 864e5;
-  const monthlyRevenue = premiumRows.reduce((sum, r) => sum + (isAnnual(r) ? ANNUAL_PER_MONTH : MONTHLY), 0);
+  // Receita mensal recorrente: só assinaturas pagas no Stripe e ligadas a uma conta.
+  // As liberadas pelo admin não cobram nada e ficam de fora.
+  const monthlyRevenue = paid.reduce((sum, r) => sum + (isAnnualPeriod(r) ? PREMIUM_ANNUAL_PER_MONTH : PREMIUM_MONTHLY), 0);
   const conversionRate = totalUsers > 0 ? ((premiumUsers / totalUsers) * 100).toFixed(1) : "0.0";
 
   const d30 = Date.now() - 30 * 864e5;
@@ -99,7 +106,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       title: "Receita Mensal",
       value: `${(monthlyRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
       icon: DollarSign,
-      description: "Mensal R$ 29,90 · anual R$ 14,99/mês",
+      description: `Pagas no Stripe: ${paid.length} · Liberadas: ${granted.length}`,
       trend: null as string | null,
       trendUp: true,
     },
@@ -113,24 +120,12 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
     },
   ];
 
-  // Mock data for charts
-  const revenueData = [
-    { month: "Jan", value: 4200 },
-    { month: "Fev", value: 5100 },
-    { month: "Mar", value: 4800 },
-    { month: "Abr", value: 6200 },
-    { month: "Mai", value: 7100 },
-    { month: "Jun", value: 8400 },
-  ];
-
-  const userGrowthData = [
-    { month: "Jan", users: 120 },
-    { month: "Fev", users: 145 },
-    { month: "Mar", users: 168 },
-    { month: "Abr", users: 195 },
-    { month: "Mai", users: 223 },
-    { month: "Jun", users: totalUsers },
-  ];
+  // Gráficos com dados reais dos últimos 6 meses
+  const months = lastMonths(6);
+  const premiumPerMonth = countByMonth(premiumRows.map((r) => r.created_at), months);
+  const revenueData = months.map((m, i) => ({ month: m.label, value: premiumPerMonth[i] }));
+  const growth = cumulativeByMonth(signupDates, months);
+  const userGrowthData = months.map((m, i) => ({ month: m.label, users: growth[i] }));
 
   const planDistribution = [
     { name: "Free", value: totalUsers - premiumUsers, color: "#1FD18A" },
@@ -171,19 +166,20 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         {/* Revenue Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Receita Mensal</CardTitle>
-            <CardDescription>Últimos 6 meses</CardDescription>
+            <CardTitle>Novos Premium por mês</CardTitle>
+            <CardDescription>Últimos 6 meses, entre os Premium ativos</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={revenueData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
-                <YAxis />
+                <YAxis allowDecimals={false} />
                 <Tooltip />
                 <Line 
                   type="monotone" 
                   dataKey="value" 
+                  name="Novos Premium" 
                   stroke="hsl(var(--c-primary))" 
                   strokeWidth={2}
                   dot={{ fill: "hsl(var(--c-primary))" }}
@@ -197,16 +193,16 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         <Card>
           <CardHeader>
             <CardTitle>Crescimento de Usuários</CardTitle>
-            <CardDescription>Evolução mensal</CardDescription>
+            <CardDescription>Total de contas ao fim de cada mês</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={userGrowthData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
-                <YAxis />
+                <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="users" fill="hsl(var(--c-primary))" />
+                <Bar dataKey="users" name="Usuários" fill="hsl(var(--c-primary))" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -244,41 +240,30 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
           </CardContent>
         </Card>
 
-        {/* System Status */}
+        {/* Assinaturas Premium */}
         <Card>
           <CardHeader>
-            <CardTitle>Status do Sistema</CardTitle>
-            <CardDescription>Monitoramento em tempo real</CardDescription>
+            <CardTitle>Assinaturas Premium</CardTitle>
+            <CardDescription>Quem paga e quem foi liberado sem cobrança</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-primary" />
-                <span className="text-sm">Servidor</span>
+                <CreditCard className="h-4 w-4 text-primary" />
+                <span className="text-sm">Pagas no Stripe, ligadas a uma conta</span>
               </div>
-              <Badge variant="default" className="bg-primary">Online</Badge>
+              <Badge variant="default" className="bg-primary">{paid.length}</Badge>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-primary" />
-                <span className="text-sm">Banco de Dados</span>
+                <span className="text-sm">Liberadas pelo admin, sem cobrança</span>
               </div>
-              <Badge variant="default" className="bg-primary">Online</Badge>
+              <Badge variant="secondary">{granted.length}</Badge>
             </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-primary" />
-                <span className="text-sm">Pagamentos (Stripe)</span>
-              </div>
-              <Badge variant="default" className="bg-primary">Online</Badge>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-warning" />
-                <span className="text-sm">Tickets Pendentes</span>
-              </div>
-              <Badge variant="secondary">3</Badge>
-            </div>
+            <p className="text-xs text-muted-foreground">
+              A receita acima conta só as pagas. Um pagamento no Stripe de e-mail diferente do da conta não aparece aqui.
+            </p>
           </CardContent>
         </Card>
       </div>

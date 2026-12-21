@@ -1,4 +1,5 @@
 import { brl, premiumChargeValue, premiumMonthlyValue } from "@/lib/plans";
+import { countByMonth, isPaidSub, lastMonths, splitPremium } from "@/lib/adminStats";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,9 +63,9 @@ export const AdminPayments = () => {
   });
 
   // Calculate metrics
-  const activePremium = payments.filter(p => p.plan === "premium" && p.status === "active");
-  const totalRevenue = activePremium.reduce((s, p) => s + premiumChargeValue(p), 0);
-  const monthlyRecurring = activePremium.reduce((s, p) => s + premiumMonthlyValue(p), 0);
+  // Só conta como receita o que está pago no Stripe; as liberadas pelo admin não cobram nada.
+  const { paid: paidPremium, granted: grantedPremium } = splitPremium(payments);
+  const monthlyRecurring = paidPremium.reduce((s, p) => s + premiumMonthlyValue(p), 0);
 
   const activeSubscriptions = payments.filter(p => p.status === "active").length;
   const cancelledSubscriptions = payments.filter(p => p.status === "cancelled").length;
@@ -89,15 +90,10 @@ export const AdminPayments = () => {
     return matchesSearch && matchesStatus && matchesPeriod;
   });
 
-  // Mock revenue data for charts
-  const revenueData = [
-    { month: "Jan", revenue: 4200, subscriptions: 34 },
-    { month: "Fev", revenue: 5100, subscriptions: 41 },
-    { month: "Mar", revenue: 4800, subscriptions: 38 },
-    { month: "Abr", revenue: 6200, subscriptions: 50 },
-    { month: "Mai", revenue: 7100, subscriptions: 57 },
-    { month: "Jun", revenue: totalRevenue, subscriptions: activeSubscriptions },
-  ];
+  // Novas assinaturas por mês, com as datas reais do banco
+  const months = lastMonths(6);
+  const perMonth = countByMonth(payments.map((p) => p.created_at), months);
+  const revenueData = months.map((m, i) => ({ month: m.label, subscriptions: perMonth[i] }));
 
   const statusDistribution = [
     { name: "Ativo", value: activeSubscriptions, color: "#10B981" },
@@ -114,7 +110,7 @@ export const AdminPayments = () => {
         p.profiles?.email || "",
         p.plan,
         p.status,
-        p.plan === "premium" ? brl(premiumChargeValue(p)) : "R$ 0,00",
+        p.plan === "premium" && isPaidSub(p) ? brl(premiumChargeValue(p)) : "R$ 0,00",
       ])
     ].map(row => row.join(",")).join("\n");
 
@@ -159,14 +155,14 @@ export const AdminPayments = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Receita Total
+              Assinaturas pagas
             </CardTitle>
             <DollarSign className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{(totalRevenue).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</div>
+            <div className="text-2xl font-bold">{paidPremium.length}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              +12.5% em relação ao mês anterior
+              Premium ativas no Stripe, ligadas a uma conta
             </p>
           </CardContent>
         </Card>
@@ -181,7 +177,7 @@ export const AdminPayments = () => {
           <CardContent>
             <div className="text-2xl font-bold">{(monthlyRecurring).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês</div>
             <p className="text-xs text-muted-foreground mt-1">
-              {activeSubscriptions} assinaturas ativas
+              Só as pagas, sem contar as liberadas
             </p>
           </CardContent>
         </Card>
@@ -189,14 +185,14 @@ export const AdminPayments = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total de Transações
+              Registros de assinatura
             </CardTitle>
             <CreditCard className="h-4 w-4 text-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{payments.length}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Desde o início
+              Todas as contas, inclusive as sem cobrança
             </p>
           </CardContent>
         </Card>
@@ -204,16 +200,14 @@ export const AdminPayments = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Taxa de Conversão
+              Liberadas sem cobrança
             </CardTitle>
             <TrendingUp className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {payments.length > 0 ? ((activeSubscriptions / payments.length) * 100).toFixed(1) : 0}%
-            </div>
+            <div className="text-2xl font-bold">{grantedPremium.length}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Free para Premium
+              Premium dado pelo admin
             </p>
           </CardContent>
         </Card>
@@ -224,7 +218,7 @@ export const AdminPayments = () => {
         {/* Revenue Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Evolução da Receita</CardTitle>
+            <CardTitle>Novas assinaturas por mês</CardTitle>
             <CardDescription>Últimos 6 meses</CardDescription>
           </CardHeader>
           <CardContent>
@@ -232,14 +226,14 @@ export const AdminPayments = () => {
               <LineChart data={revenueData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
-                <YAxis />
+                <YAxis allowDecimals={false} />
                 <Tooltip />
                 <Line 
                   type="monotone" 
-                  dataKey="revenue" 
+                  dataKey="subscriptions" 
                   stroke="hsl(var(--c-primary))" 
                   strokeWidth={2}
-                  name="Receita (R$)"
+                  name="Novas assinaturas"
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -374,7 +368,7 @@ export const AdminPayments = () => {
                       </TableCell>
                       <TableCell>{getStatusBadge(payment.status)}</TableCell>
                       <TableCell className="font-medium">
-                        {payment.plan === "premium" ? brl(premiumChargeValue(payment)) : "R$ 0,00"}
+                        {payment.plan === "premium" && isPaidSub(payment) ? brl(premiumChargeValue(payment)) : payment.plan === "premium" ? "Liberada" : "R$ 0,00"}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {payment.current_period_start && payment.current_period_end ? (

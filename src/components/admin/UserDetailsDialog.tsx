@@ -26,13 +26,16 @@ interface UserDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onRefetch: () => void;
+  initialTab?: "overview" | "edit" | "subscription";
 }
 
-export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch }: UserDetailsDialogProps) => {
+export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch, initialTab = "overview" }: UserDetailsDialogProps) => {
   const { user: currentUser } = useAuth();
   const OWNER_ID = "0aa7f072-7169-48f3-9389-170100fb2418";
   const isOwner = currentUser?.id === OWNER_ID;
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
+  // cada vez que abre, vai para a aba pedida (Ver detalhes, Editar ou Assinatura)
+  useEffect(() => { if (open) setActiveTab(initialTab); }, [open, initialTab]);
 
   // Fetch user's subscriptions (assinaturas do app, não o plano premium)
   const { data: subscriptions = [] } = useQuery({

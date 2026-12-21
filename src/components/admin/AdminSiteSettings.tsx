@@ -247,11 +247,11 @@ export const AdminSiteSettings = () => {
                   <div>
                     <p className="font-medium">Modo de Manutenção</p>
                     <p className="text-sm text-muted-foreground">
-                      Exibe uma mensagem de manutenção para todos os usuários
+                      Ainda não está ligado ao site: o interruptor não tem efeito para os usuários
                     </p>
                   </div>
                 </div>
-                <Switch checked={maintenanceMode} onCheckedChange={handleToggleMaintenance} />
+                <Switch checked={maintenanceMode} onCheckedChange={handleToggleMaintenance} disabled />
               </div>
 
               <Button onClick={handleSaveGeneral}>
@@ -335,38 +335,16 @@ export const AdminSiteSettings = () => {
               <CardTitle>Segurança</CardTitle>
               <CardDescription>Configurações de segurança do sistema</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
-                <Shield className="h-5 w-5 text-primary" />
+            <CardContent className="space-y-4">
+              <div className="p-4 rounded-lg flex items-start gap-3 bg-secondary/60">
+                <Shield className="h-5 w-5 text-primary mt-0.5" />
                 <div>
-                  <p className="font-medium">Confirmação de E-mail</p>
+                  <p className="font-medium">Estas opções não são verificadas aqui</p>
                   <p className="text-sm text-muted-foreground">
-                    Usuários precisam confirmar o e-mail ao criar conta
+                    Confirmação de e-mail, autenticação em duas etapas e as políticas de acesso das tabelas (RLS)
+                    ficam no painel do Supabase. Esta tela não lê nem altera nada disso, então não mostra um status.
                   </p>
                 </div>
-                <Badge className="ml-auto bg-primary">Ativo</Badge>
-              </div>
-
-              <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
-                <Shield className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-medium">Autenticação 2FA</p>
-                  <p className="text-sm text-muted-foreground">
-                    Usuários podem ativar autenticação em duas etapas
-                  </p>
-                </div>
-                <Badge className="ml-auto bg-primary">Disponível</Badge>
-              </div>
-
-              <div className="p-4 rounded-lg flex items-center gap-3 bg-secondary/60">
-                <Shield className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-medium">RLS (Row Level Security)</p>
-                  <p className="text-sm text-muted-foreground">
-                    Todas as tabelas possuem políticas de segurança
-                  </p>
-                </div>
-                <Badge className="ml-auto bg-primary">Ativo</Badge>
               </div>
             </CardContent>
           </Card>

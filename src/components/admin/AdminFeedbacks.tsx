@@ -24,12 +24,21 @@ interface Feedback {
 }
 
 const emojiLabels: Record<string, { label: string; icon: React.ElementType; color: string }> = {
+  // valores que o botão de feedback grava hoje
+  love: { label: "Adorei", icon: ThumbsUp, color: "text-primary" },
+  like: { label: "Gostei", icon: Smile, color: "text-primary" },
+  neutral: { label: "Neutro", icon: Meh, color: "text-warning" },
+  confused: { label: "Confuso", icon: Frown, color: "text-warning" },
+  frustrated: { label: "Frustrado", icon: ThumbsDown, color: "text-destructive" },
+  // formato antigo, com o emoji gravado direto
   "😍": { label: "Adorei", icon: ThumbsUp, color: "text-primary" },
   "😊": { label: "Bom", icon: Smile, color: "text-primary" },
   "😐": { label: "Ok", icon: Meh, color: "text-warning" },
   "😕": { label: "Não gostei", icon: Frown, color: "text-warning" },
   "😢": { label: "Muito ruim", icon: ThumbsDown, color: "text-destructive" },
 };
+
+const EMOJI_CHAR: Record<string, string> = { love: "😍", like: "😊", neutral: "😐", confused: "😕", frustrated: "😤" };
 
 export const AdminFeedbacks = () => {
   const { toast } = useToast();
@@ -99,8 +108,8 @@ export const AdminFeedbacks = () => {
   }, {} as Record<string, number>);
 
   const totalFeedbacks = feedbacks.length;
-  const positiveCount = (emojiStats["😍"] || 0) + (emojiStats["😊"] || 0);
-  const negativeCount = (emojiStats["😕"] || 0) + (emojiStats["😢"] || 0);
+  const positiveCount = ["love", "like", "😍", "😊"].reduce((n, k) => n + (emojiStats[k] || 0), 0);
+  const negativeCount = ["confused", "frustrated", "😕", "😢"].reduce((n, k) => n + (emojiStats[k] || 0), 0);
   const landingCount = feedbacks.filter(f => f.show_on_landing).length;
   const satisfactionRate = totalFeedbacks > 0 
     ? Math.round((positiveCount / totalFeedbacks) * 100) 
@@ -194,11 +203,11 @@ export const AdminFeedbacks = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos os emojis</SelectItem>
-                <SelectItem value="😍">😍 Adorei</SelectItem>
-                <SelectItem value="😊">😊 Bom</SelectItem>
-                <SelectItem value="😐">😐 Ok</SelectItem>
-                <SelectItem value="😕">😕 Não gostei</SelectItem>
-                <SelectItem value="😢">😢 Muito ruim</SelectItem>
+                <SelectItem value="love">😍 Adorei</SelectItem>
+                <SelectItem value="like">😊 Gostei</SelectItem>
+                <SelectItem value="neutral">😐 Neutro</SelectItem>
+                <SelectItem value="confused">😕 Confuso</SelectItem>
+                <SelectItem value="frustrated">😤 Frustrado</SelectItem>
               </SelectContent>
             </Select>
             <Select value={pageFilter} onValueChange={setPageFilter}>
@@ -250,7 +259,7 @@ export const AdminFeedbacks = () => {
                     key={feedback.id}
                     className="flex items-start gap-4 p-4 rounded-lg bg-card"
                   >
-                    <div className="text-3xl">{feedback.emoji}</div>
+                    <div className="text-3xl">{EMOJI_CHAR[feedback.emoji] ?? feedback.emoji}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <Badge variant="outline">{feedback.page}</Badge>

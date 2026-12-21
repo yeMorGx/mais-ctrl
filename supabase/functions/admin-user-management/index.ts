@@ -195,6 +195,53 @@ serve(async (req) => {
         });
       }
 
+      case "deleteUser": {
+        const { userId } = params;
+
+        if (!userId) {
+          return new Response(JSON.stringify({ error: "Missing required fields" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        // Ninguém apaga a própria conta nem outra conta de admin por aqui.
+        if (userId === user.id) {
+          return new Response(JSON.stringify({ error: "Você não pode apagar a própria conta" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const { data: targetRole } = await supabaseAdmin
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userId)
+          .eq("role", "admin")
+          .maybeSingle();
+        if (targetRole) {
+          return new Response(JSON.stringify({ error: "Tire o papel de admin antes de apagar esta conta" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+
+        const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
+        if (error) {
+          logStep("Delete user error", { error: error.message });
+          return new Response(JSON.stringify({ error: error.message }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        // Se o perfil não sumir junto com a conta, remove também.
+        await supabaseAdmin.from("profiles").delete().eq("id", userId);
+
+        logStep("User deleted", { userId });
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       default:
         return new Response(JSON.stringify({ error: "Invalid action" }), {
           status: 400,

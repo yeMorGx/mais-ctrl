@@ -51,6 +51,7 @@ export const AdminUsers = () => {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [showUserDetails, setShowUserDetails] = useState(false);
+  const [detailsTab, setDetailsTab] = useState<"overview" | "edit" | "subscription">("overview");
   const [showAddUser, setShowAddUser] = useState(false);
   const [userToDelete, setUserToDelete] = useState<any>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -135,8 +136,9 @@ export const AdminUsers = () => {
     return <Badge variant="outline">Free</Badge>;
   };
 
-  const handleViewDetails = (user: any) => {
+  const handleViewDetails = (user: any, tab: "overview" | "edit" | "subscription" = "overview") => {
     setSelectedUser(user);
+    setDetailsTab(tab);
     setShowUserDetails(true);
   };
 
@@ -149,12 +151,13 @@ export const AdminUsers = () => {
     if (!userToDelete) return;
 
     try {
-      const { error } = await supabase
-        .from("profiles")
-        .delete()
-        .eq("id", userToDelete.id);
+      // Apaga a conta de login e o perfil, pela função do servidor (só admin consegue)
+      const { data, error } = await supabase.functions.invoke("admin-user-management", {
+        body: { action: "deleteUser", userId: userToDelete.id },
+      });
 
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
       toast({
         title: "Usuário excluído",
@@ -367,10 +370,10 @@ export const AdminUsers = () => {
                             <DropdownMenuItem onClick={() => handleViewDetails(user)}>
                               Ver Detalhes
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleViewDetails(user, "edit")}>
                               Editar Usuário
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleViewDetails(user, "subscription")}>
                               Gerenciar Assinatura
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -398,6 +401,7 @@ export const AdminUsers = () => {
         open={showUserDetails}
         onOpenChange={setShowUserDetails}
         onRefetch={refetch}
+        initialTab={detailsTab}
       />
       <AddUserDialog
         open={showAddUser}

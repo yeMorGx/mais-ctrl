@@ -16,6 +16,7 @@ import { DateInput } from "@/components/hero/DateInput";
 import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { cleanDomain } from "@/lib/brandCatalog";
+import { SubscriptionCardField } from "@/components/cards/CardPicker";
 
 interface AddSubscriptionDialogProps {
   open: boolean;
@@ -59,6 +60,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
   const [value, setValue] = useState("");
   const [frequency, setFrequency] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
+  const [cardId, setCardId] = useState<string | null>(null);
   const [renewalDate, setRenewalDate] = useState("");
   // Como a pessoa está usando: assinante normal, teste grátis ou pagou só para testar.
   const [usage, setUsage] = useState<Usage | null>(null);
@@ -70,7 +72,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
   const planToCancel = usage === "paid_test" || (usage === "trial" && cancelAfterTrial);
 
   const reset = () => {
-    setStep(1); setName(""); setWebsite(""); setValue(""); setFrequency(""); setPaymentMethod("");
+    setStep(1); setName(""); setWebsite(""); setValue(""); setFrequency(""); setPaymentMethod(""); setCardId(null);
     setRenewalDate(""); setUsage(null); setTrialEndDate(""); setCancelAfterTrial(false); setSameValue(null); setNextValue("");
   };
 
@@ -134,6 +136,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
         value: parseFloat(value),
         frequency,
         payment_method: paymentMethod,
+        ...(cardId ? { card_id: cardId } : {}),
         renewal_date: renewalDate,
         trial_end_date: hasTrial && trialEndDate ? new Date(trialEndDate).toISOString() : null,
         plan_to_cancel: planToCancel,
@@ -246,6 +249,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess }: AddSubs
                       </SelectContent>
                     </Select>
                   </div>
+                  <SubscriptionCardField method={paymentMethod} cardId={cardId} onChange={setCardId} />
                   <div className="space-y-2">
                     <Label htmlFor="renewal" className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />Data de renovação</Label>
                     <DateInput id="renewal" value={renewalDate} onChange={(e) => setRenewalDate(e.target.value)} />

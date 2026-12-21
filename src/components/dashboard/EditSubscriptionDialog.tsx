@@ -13,6 +13,7 @@ import { Check, ChevronsUpDown, CreditCard } from "lucide-react";
 import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { cleanDomain } from "@/lib/brandCatalog";
+import { SubscriptionCardField } from "@/components/cards/CardPicker";
 import { cn } from "@/lib/utils";
 import { DateInput } from "@/components/hero/DateInput";
 import { Switch } from "@/components/ui/switch";
@@ -27,6 +28,7 @@ interface Subscription {
   website?: string | null;
   plan_to_cancel?: boolean | null;
   next_value?: number | null;
+  card_id?: string | null;
 }
 
 interface EditSubscriptionDialogProps {
@@ -52,6 +54,7 @@ export const EditSubscriptionDialog = ({
   const [isLoading, setIsLoading] = useState(false);
   const [frequency, setFrequency] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
+  const [cardId, setCardId] = useState<string | null>(null);
   const [name, setName] = useState<string>("");
   const [brandOpen, setBrandOpen] = useState(false);
   const [website, setWebsite] = useState("");
@@ -62,6 +65,7 @@ export const EditSubscriptionDialog = ({
     if (subscription) {
       setFrequency(subscription.frequency);
       setPaymentMethod(subscription.payment_method);
+      setCardId(subscription.card_id ?? null);
       setName(subscription.name);
       setWebsite(subscription.website ?? "");
       setPlanToCancel(!!subscription.plan_to_cancel);
@@ -97,6 +101,7 @@ export const EditSubscriptionDialog = ({
           value,
           frequency: frequency || subscription.frequency,
           payment_method: paymentMethod || subscription.payment_method,
+          ...(cardId || subscription.card_id ? { card_id: cardId } : {}),
           renewal_date: renewalDate,
         })
         .eq("id", subscription.id);
@@ -271,6 +276,8 @@ export const EditSubscriptionDialog = ({
               </SelectContent>
             </Select>
           </div>
+
+          <SubscriptionCardField method={paymentMethod} cardId={cardId} onChange={setCardId} />
 
           <div className="space-y-3 rounded-xl bg-muted/30 p-3">
             <label className="flex items-center justify-between gap-3 text-sm">

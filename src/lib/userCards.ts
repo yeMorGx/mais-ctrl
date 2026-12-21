@@ -12,6 +12,8 @@ export type UserCard = {
   kind: CardKind;
   format: CardFormat;
   color: string;
+  /** Desenho de fundo (CARD_PATTERNS). */
+  pattern: string;
   closing_day: number | null;
   due_day: number | null;
   credit_limit: number | null;
@@ -43,28 +45,28 @@ export const CARD_THEMES: CardTheme[] = [
 ];
 export const themeOf = (key: string): CardTheme => CARD_THEMES.find((t) => t.key === key) ?? CARD_THEMES[0];
 
-/** Bancos da lista, com o site (para achar a logo) e a cor sugerida. */
-export const BANKS: { name: string; site: string; color: string }[] = [
-  { name: "Nubank", site: "nubank.com.br", color: "roxo" },
-  { name: "Itaú", site: "itau.com.br", color: "laranja" },
-  { name: "Inter", site: "inter.co", color: "laranja" },
-  { name: "C6 Bank", site: "c6bank.com.br", color: "preto" },
-  { name: "Bradesco", site: "bradesco.com.br", color: "vermelho" },
-  { name: "Santander", site: "santander.com.br", color: "vermelho" },
-  { name: "Banco do Brasil", site: "bb.com.br", color: "azul" },
-  { name: "Caixa", site: "caixa.gov.br", color: "azul" },
-  { name: "Mercado Pago", site: "mercadopago.com.br", color: "azul" },
-  { name: "PicPay", site: "picpay.com", color: "verde" },
-  { name: "BTG Pactual", site: "btgpactual.com", color: "azul" },
-  { name: "XP", site: "xpi.com.br", color: "preto" },
-  { name: "Neon", site: "neon.com.br", color: "azul" },
-  { name: "Sicredi", site: "sicredi.com.br", color: "verde" },
-  { name: "Sicoob", site: "sicoob.com.br", color: "verde" },
+/** Bancos da lista, com a logo de uma cor só (public/brands/banks), a proporção dela e a cor sugerida. */
+export const BANKS: { name: string; logo: string; ratio: number; color: string }[] = [
+  { name: "Nubank", logo: "nubank", ratio: 1.818, color: "roxo" },
+  { name: "Itaú", logo: "itau", ratio: 2.25, color: "laranja" },
+  { name: "Inter", logo: "inter", ratio: 1.075, color: "laranja" },
+  { name: "C6 Bank", logo: "c6", ratio: 1.854, color: "preto" },
+  { name: "Bradesco", logo: "bradesco", ratio: 1.003, color: "vermelho" },
+  { name: "Santander", logo: "santander", ratio: 1.003, color: "vermelho" },
+  { name: "Banco do Brasil", logo: "banco-do-brasil", ratio: 1.011, color: "azul" },
+  { name: "Caixa", logo: "caixa", ratio: 1.204, color: "azul" },
+  { name: "Mercado Pago", logo: "mercado-pago", ratio: 1.446, color: "azul" },
+  { name: "PicPay", logo: "picpay", ratio: 1.143, color: "verde" },
+  { name: "BTG Pactual", logo: "btg", ratio: 1.094, color: "azul" },
+  { name: "XP", logo: "xp", ratio: 1.157, color: "preto" },
+  { name: "Neon", logo: "neon", ratio: 4.596, color: "azul" },
+  { name: "Sicredi", logo: "sicredi", ratio: 1.001, color: "verde" },
+  { name: "Sicoob", logo: "sicoob", ratio: 1.136, color: "verde" },
 ];
-export const bankSite = (name: string | null) => BANKS.find((b) => b.name === name)?.site ?? null;
+export const bankOf = (name: string | null) => BANKS.find((b) => b.name === name) ?? null;
 
 export const EMPTY_CARD: CardDraft = {
-  name: "", bank: null, last4: "", network: null, kind: "credit", format: "physical", color: "grafite",
+  name: "", bank: null, last4: "", network: null, kind: "credit", format: "physical", color: "grafite", pattern: "arcos",
   closing_day: null, due_day: null, credit_limit: null,
 };
 
@@ -82,28 +84,6 @@ export const cardError = (d: CardDraft, others: { name: string }[]): string | nu
     if (day != null && (!Number.isInteger(day) || day < 1 || day > 31)) return `O dia de ${label} vai de 1 a 31.`;
   if (d.credit_limit != null && !(d.credit_limit >= 0)) return "Confira o limite.";
   return null;
-};
-
-/** O que a pilha mostra embaixo do cartão da frente. */
-export type CardSummary = {
-  /** Fatura em aberto que vence primeiro. */
-  open: { amount: number; dueDate: string | null; month: string } | null;
-  /** Quantas outras faturas do cartão ainda não foram pagas. */
-  moreOpen: number;
-  /** Soma mensal das parcelas ativas. */
-  installments: number;
-};
-type BillRow = { card_id?: string | null; amount: number; due_date: string | null; reference_month: string; is_paid: boolean };
-type InstallmentRow = { card_id?: string | null; installment_value: number; is_active: boolean };
-
-export const summarize = (cardId: string, bills: BillRow[], installments: InstallmentRow[]): CardSummary => {
-  const open = bills.filter((b) => b.card_id === cardId && !b.is_paid)
-    .sort((a, b) => (a.due_date ?? a.reference_month).localeCompare(b.due_date ?? b.reference_month));
-  return {
-    open: open[0] ? { amount: Number(open[0].amount), dueDate: open[0].due_date, month: open[0].reference_month } : null,
-    moreOpen: Math.max(0, open.length - 1),
-    installments: installments.filter((i) => i.card_id === cardId && i.is_active).reduce((s, i) => s + Number(i.installment_value), 0),
-  };
 };
 
 /** Data de vencimento (yyyy-mm-dd) do dia escolhido dentro do mês; dia 31 vira o último dia do mês. */

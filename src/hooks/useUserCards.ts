@@ -22,7 +22,7 @@ export const useUserCards = () => {
   });
 
   const refresh = () => {
-    for (const key of ["user_cards", ...LINKED]) qc.invalidateQueries({ queryKey: [key] });
+    for (const key of ["user_cards", "card_activity", ...LINKED]) qc.invalidateQueries({ queryKey: [key] });
   };
 
   /** Salva e devolve o id. Ao trocar o apelido, os lançamentos ligados acompanham o nome novo. */

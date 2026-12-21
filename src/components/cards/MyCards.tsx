@@ -1,14 +1,18 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { useToast } from "@/hooks/use-toast";
+import { useCardActivity, type Change } from "@/hooks/useCardActivity";
 import { useUserCards } from "@/hooks/useUserCards";
+import type { CardActivity } from "@/lib/cardMonth";
 import { FORMAT_LABEL, isCredit, type CardDraft, type UserCard } from "@/lib/userCards";
 import { CardDialog } from "./CardDialog";
 import { CardFace } from "./CardFace";
+import { CardPage } from "./CardPage";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -20,13 +24,25 @@ const details = (c: UserCard) => [
 ].filter(Boolean).join(" · ");
 
 /** Aba Cartões → Meus cartões. `demo` é só da prévia local (/__ui): guarda em memória. */
-export const MyCards = ({ demo }: { demo?: { cards: UserCard[]; onChange: (cards: UserCard[]) => void } }) => {
+type Demo = { cards: UserCard[]; onChange: (cards: UserCard[]) => void; activity: CardActivity; onActivity: (c: Change[]) => Promise<void> };
+export const MyCards = ({ demo }: { demo?: Demo }) => {
   const real = useUserCards();
+  const live = useCardActivity(!demo);
+  // O cartão aberto fica no endereço (?cartao=), então o botão voltar do navegador funciona.
+  const [params, setParams] = useSearchParams();
   const confirm = useConfirm();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<UserCard | null>(null);
   const cards = demo?.cards ?? real.cards;
+
+  const opened = cards.find((c) => c.id === params.get("cartao"));
+  const show = (id: string | null) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set("cartao", id); else next.delete("cartao");
+    setParams(next);
+    if (!demo) window.scrollTo({ top: 0 });
+  };
 
   const start = (c: UserCard | null) => { setEditing(c); setOpen(true); };
 
@@ -66,6 +82,17 @@ export const MyCards = ({ demo }: { demo?: { cards: UserCard[]; onChange: (cards
     return <p className="rounded-[20px] bg-card p-6 text-sm text-muted-foreground">Não deu para carregar seus cartões agora. Atualize a página para tentar de novo.</p>;
   }
 
+  const dialog = <CardDialog open={open} onOpenChange={setOpen} editing={editing} others={cards} onSave={save} />;
+  if (opened) {
+    return (
+      <>
+        <CardPage key={opened.id} card={opened} data={demo?.activity ?? live.data} loading={!demo && live.loading} failed={!demo && live.failed}
+          onBack={() => show(null)} onEdit={() => start(opened)} onChange={demo?.onActivity ?? live.change} />
+        {dialog}
+      </>
+    );
+  }
+
   return (
     <>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -73,7 +100,8 @@ export const MyCards = ({ demo }: { demo?: { cards: UserCard[]; onChange: (cards
           {cards.map((c) => (
             <motion.li key={c.id} layout initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }}
               transition={{ type: "spring", stiffness: 320, damping: 30 }} className="rounded-[20px] bg-card p-4">
-              <motion.div whileHover={{ y: -4 }} transition={{ type: "spring", stiffness: 320, damping: 22 }}><CardFace card={c} /></motion.div>
+              <motion.button type="button" aria-label={`Abrir ${c.name}`} onClick={() => show(c.id)} whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 320, damping: 22 }} className="block w-full text-left"><CardFace card={c} /></motion.button>
               <div className="mt-3 flex items-center justify-between gap-2 pl-1">
                 <p className="min-w-0 text-[13px] text-muted-foreground">{details(c)}</p>
                 <span className="flex shrink-0">
@@ -94,7 +122,7 @@ export const MyCards = ({ demo }: { demo?: { cards: UserCard[]; onChange: (cards
           </button>
         </li>
       </ul>
-      <CardDialog open={open} onOpenChange={setOpen} editing={editing} others={cards} onSave={save} />
+      {dialog}
     </>
   );
 };

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useUserCards } from "@/hooks/useUserCards";
 import { isCredit, type UserCard } from "@/lib/userCards";
 
@@ -33,6 +34,25 @@ export const CardPicker = ({ id, cardId, name, placeholder, onChange }: {
           else if (cardId) onChange({ card_id: null, card_name: "" });
         }} />
       {showText && text}
+    </div>
+  );
+};
+
+const NONE = "__nenhum";
+
+/** "Em qual cartão?" da assinatura. Só aparece quando ela é paga no cartão e há cartão cadastrado para isso. */
+export const SubscriptionCardField = ({ method, cardId, onChange }: { method: string; cardId: string | null; onChange: (id: string | null) => void }) => {
+  const { cards, loading, failed } = useUserCards();
+  const fits = cards.filter((c) => (method === "credit" ? c.kind !== "debit" : method === "debit" ? c.kind !== "credit" : false));
+  const stale = !loading && !failed && !!method && !!cardId && !fits.some((c) => c.id === cardId);
+  // Trocou para Pix, boleto ou outra função: o cartão antigo deixa de valer.
+  useEffect(() => { if (stale) onChange(null); }, [stale, onChange]);
+  if (fits.length === 0) return null;
+  return (
+    <div className="space-y-2">
+      <Label>Em qual cartão?</Label>
+      <HeroSelect aria-label="Cartão da assinatura" value={cardId ?? NONE} onChange={(v) => onChange(v === NONE ? null : v)}
+        options={[{ value: NONE, label: "Não ligar a um cartão" }, ...fits.map((c) => ({ value: c.id, label: `${c.name} · final ${c.last4}` }))]} />
     </div>
   );
 };

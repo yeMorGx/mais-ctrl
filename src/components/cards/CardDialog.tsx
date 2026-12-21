@@ -1,41 +1,22 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 import {
-  BANKS, CARD_THEMES, cardError, EMPTY_CARD, FORMAT_LABEL, isCredit, KIND_LABEL, NETWORKS,
+  BANKS, CARD_THEMES, cardError, EMPTY_CARD, FORMAT_LABEL, isCredit, KIND_LABEL, NETWORKS, themeOf,
   type CardDraft, type CardFormat, type CardKind, type UserCard,
 } from "@/lib/userCards";
 import { cn } from "@/lib/utils";
 import { CardFace } from "./CardFace";
+import { Field, Segment } from "./CardFields";
+import { CARD_PATTERNS, CardPattern } from "./CardPattern";
 import { CardNetworkLogo } from "./CardNetworkLogo";
 
 const OTHER = "__outro";
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
-
-const Segment = <T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) => (
-  <div role="radiogroup" aria-label={label} className="flex rounded-xl bg-secondary p-1">
-    {options.map(([k, text]) => (
-      <button key={k} type="button" role="radio" aria-checked={value === k} onClick={() => onChange(k)}
-        className={cn("relative h-9 flex-1 whitespace-nowrap rounded-lg px-2 text-[13px] font-medium transition-colors", value === k ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-        {value === k && <motion.span layoutId={`seg-${label}`} className="absolute inset-0 rounded-lg bg-foreground/10" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-        <span className="relative">{text}</span>
-      </button>
-    ))}
-  </div>
-);
-
-const Field = ({ label, htmlFor, hint, children, className }: { label: string; htmlFor?: string; hint?: ReactNode; children: ReactNode; className?: string }) => (
-  <div className={cn("space-y-2", className)}>
-    <Label htmlFor={htmlFor}>{label}</Label>
-    {children}
-    {hint && <p className="text-[12.5px] text-muted-foreground">{hint}</p>}
-  </div>
-);
 
 /** Cadastro do cartão com a prévia ao vivo. Não existe campo para número completo, validade ou CVV. */
 export const CardDialog = ({ open, onOpenChange, editing, others, onSave }: {
@@ -50,13 +31,14 @@ export const CardDialog = ({ open, onOpenChange, editing, others, onSave }: {
   useEffect(() => {
     if (!open) return;
     if (editing) {
-      const { name, bank, last4, network, kind, format, color, closing_day, due_day, credit_limit } = editing;
-      setD({ name, bank, last4, network, kind, format, color, closing_day, due_day, credit_limit });
+      const { name, bank, last4, network, kind, format, color, pattern, closing_day, due_day, credit_limit } = editing;
+      setD({ name, bank, last4, network, kind, format, color, pattern: pattern ?? "arcos", closing_day, due_day, credit_limit });
     } else setD(EMPTY_CARD);
     setColorTouched(!!editing);
     setError(null);
   }, [open, editing]);
 
+  const theme = themeOf(d.color);
   const chooseBank = (v: string) => {
     const bank = BANKS.find((b) => b.name === v);
     const nameWasBank = !d.name.trim() || BANKS.some((b) => b.name === d.name);
@@ -97,6 +79,17 @@ export const CardDialog = ({ open, onOpenChange, editing, others, onSave }: {
                   className={cn("grid h-7 w-7 place-items-center rounded-full sm:h-8 sm:w-8 transition-transform hover:scale-110", d.color === t.key && "ring-2 ring-primary ring-offset-2 ring-offset-background")}
                   style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}>
                   {d.color === t.key && <Check className="h-3.5 w-3.5" style={{ color: t.ink === "light" ? "#fff" : "#15171A" }} />}
+                </button>
+              ))}
+            </div>
+            <div role="radiogroup" aria-label="Desenho do cartão" className="grid grid-cols-5 gap-2">
+              {CARD_PATTERNS.map((p) => (
+                <button key={p.key} type="button" role="radio" aria-checked={d.pattern === p.key} onClick={() => set({ pattern: p.key })} className="group/p space-y-1 text-center">
+                  <span className={cn("relative block aspect-[1.586] overflow-hidden rounded-lg transition-transform group-hover/p:scale-105", d.pattern === p.key && "ring-2 ring-primary ring-offset-2 ring-offset-background")}
+                    style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
+                    <CardPattern pattern={p.key} ink={theme.ink} glow={theme.glow} />
+                  </span>
+                  <span className={cn("block text-[11.5px]", d.pattern === p.key ? "text-foreground" : "text-muted-foreground")}>{p.label}</span>
                 </button>
               ))}
             </div>

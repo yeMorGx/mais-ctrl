@@ -71,10 +71,11 @@ const Dashboard = () => {
   const current = resolveTab(searchParams.get("tab"), searchParams.get("sub"));
   const { affiliate } = useAffiliate();
 
-  const goTo = (section: SectionKey, sub?: string) => {
+  const goTo = (section: SectionKey, sub?: string, cardId?: string) => {
     const next = new URLSearchParams(searchParams);
     next.delete("success");
     next.delete("ativo");
+    if (cardId) next.set("cartao", cardId); else next.delete("cartao");
     if (section === "overview") next.delete("tab"); else next.set("tab", section);
     if (sub) next.set("sub", sub); else next.delete("sub");
     setSearchParams(next);
@@ -397,7 +398,7 @@ const Dashboard = () => {
           <OverviewHome
             bills={bills}
             subscriptionCount={subscriptions.length}
-            onGo={(t, sb) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub); }}
+            onGo={(t, sb, cardId) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub, cardId); }}
             onAddSubscription={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
           />
         );

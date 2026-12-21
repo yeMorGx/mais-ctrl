@@ -27,7 +27,9 @@ import type { Investment, MarketData } from "@/lib/investments";
 import { MyCards } from "@/components/cards/MyCards";
 import { OverviewHome } from "@/components/dashboard/OverviewHome";
 import type { UnifiedBill } from "@/components/dashboard/UnifiedBills";
-import { EMPTY_CARD, summarize, type UserCard } from "@/lib/userCards";
+import { applyChanges } from "@/hooks/useCardActivity";
+import { cardSummary, monthOf, shiftMonth, type CardActivity } from "@/lib/cardMonth";
+import { EMPTY_CARD, type UserCard } from "@/lib/userCards";
 
 const ds = (d: number) => {
   const x = new Date(); x.setDate(x.getDate() + d);
@@ -55,16 +57,27 @@ const DEMO = [
 const card = (p: Partial<UserCard> & Pick<UserCard, "id" | "name" | "last4">): UserCard => ({ ...EMPTY_CARD, ...p });
 const DEMO_CARDS: UserCard[] = [
   card({ id: "k1", name: "Nubank", bank: "Nubank", last4: "4821", network: "mastercard", kind: "both", color: "roxo", closing_day: 3, due_day: 10, credit_limit: 4500 }),
-  card({ id: "k2", name: "Itaú Black", bank: "Itaú", last4: "0917", network: "visa", color: "preto", closing_day: 20, due_day: 28 }),
-  card({ id: "k3", name: "Inter compras online", bank: "Inter", last4: "3350", network: "mastercard", format: "virtual", color: "laranja", due_day: 15 }),
-  card({ id: "k4", name: "Caixa", bank: "Caixa", last4: "7702", network: "elo", kind: "debit", color: "azul" }),
-  card({ id: "k5", name: "Amex", last4: "1009", network: "amex", color: "prata", due_day: 5 }),
+  card({ id: "k2", name: "Itaú Black", bank: "Itaú", last4: "0917", network: "visa", color: "preto", pattern: "relevo", closing_day: 20, due_day: 28 }),
+  card({ id: "k3", name: "Inter compras online", bank: "Inter", last4: "3350", network: "mastercard", format: "virtual", color: "laranja", pattern: "luz", due_day: 15 }),
+  card({ id: "k4", name: "Caixa", bank: "Caixa", last4: "7702", network: "elo", kind: "debit", color: "azul", pattern: "facetas" }),
+  card({ id: "k5", name: "Amex", last4: "1009", network: "amex", color: "prata", pattern: "liso", due_day: 5 }),
 ];
-const DEMO_CARD_BILLS = [
-  { card_id: "k1", amount: 1284.37, due_date: ds(6), reference_month: ds(0), is_paid: false },
-  { card_id: "k1", amount: 310, due_date: ds(36), reference_month: ds(30), is_paid: false },
-  { card_id: "k2", amount: 642.9, due_date: ds(-2), reference_month: ds(0), is_paid: false },
-];
+const NOW = monthOf(new Date());
+const demoInst = (id: string, card_id: string | null, name: string, installment_value: number, total: number, paid: number) => ({
+  id, card_id, card_name: null, name, installment_value, total_installments: total, current_installment: paid + 1, due_day: 10, start_date: shiftMonth(NOW, -paid), is_active: true,
+});
+const demoSub = (id: string, card_id: string | null, name: string, value: number) => ({
+  id, card_id, name, website: null, value, next_value: null, frequency: "monthly", renewal_date: NOW, created_at: shiftMonth(NOW, -6),
+});
+const DEMO_ACTIVITY: CardActivity = {
+  bills: [
+    { id: "f1", card_id: "k1", card_name: "Nubank", amount: 1284.37, due_date: ds(6), reference_month: NOW, is_paid: false },
+    { id: "f2", card_id: "k2", card_name: "Itaú Black", amount: 642.9, due_date: ds(-2), reference_month: NOW, is_paid: false },
+  ],
+  installments: [demoInst("p1", "k1", "Geladeira", 219.9, 12, 2), demoInst("p2", "k3", "Tênis", 89.9, 4, 3), demoInst("p3", null, "Curso de inglês", 150, 10, 1)],
+  subscriptions: [demoSub("a1", "k1", "Netflix", 44.9), demoSub("a2", "k3", "Spotify", 23.9), demoSub("a3", null, "Crunchyroll", 24.9)],
+  payments: [],
+};
 const DEMO_BILLS: UnifiedBill[] = [
   { id: "b1", name: "Netflix", value: 44.9, dueDate: new Date(Date.now() + 2 * 864e5), kind: "subscription", nature: "fixed", meta: "mensal" },
   { id: "b2", name: "Nubank · dez/26", value: 1284.37, dueDate: new Date(Date.now() + 6 * 864e5), kind: "card", nature: "variable", meta: "fatura do mês" },
@@ -121,6 +134,7 @@ const DEMO_STATEMENT = [
 export default function UiPreview() {
   const confirm = useConfirm();
   const [myCards, setMyCards] = useState(DEMO_CARDS);
+  const [activity, setActivity] = useState(DEMO_ACTIVITY);
   const [date, setDate] = useState(ds(5));
   const [freq, setFreq] = useState("monthly");
   const [answer, setAnswer] = useState("");
@@ -144,9 +158,9 @@ export default function UiPreview() {
         <h1 className="text-2xl font-semibold">Componentes HeroUI (prévia local)</h1>
         <div id="visao-geral">
           <OverviewHome bills={DEMO_BILLS} subscriptionCount={1} onGo={() => {}} onAddSubscription={() => {}}
-            demoCards={{ cards: myCards, summaryOf: (id) => summarize(id, DEMO_CARD_BILLS, [{ card_id: "k3", installment_value: 219.9, is_active: true }]) }} />
+            demoCards={{ cards: myCards, summaryOf: (id) => cardSummary(id, activity, new Date()) }} />
         </div>
-        <div id="meus-cartoes"><MyCards demo={{ cards: myCards, onChange: setMyCards }} /></div>
+        <div id="meus-cartoes"><MyCards demo={{ cards: myCards, onChange: setMyCards, activity, onActivity: async (c) => setActivity((d) => applyChanges(d, c)) }} /></div>
         <div id="ativo">
           <AssetPage key={asset} symbol={asset} onBack={() => setAsset(asset === "BBAS3" ? "HGLG11" : "BBAS3")}
             demo={{ detail: (ASSETS as unknown as Record<string, AssetDetail & { history: HistoryPoint[] }>)[asset], history: (ASSETS as unknown as Record<string, { history: HistoryPoint[] }>)[asset].history }} />

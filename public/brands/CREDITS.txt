@@ -1,3 +1,4 @@
 Logos de marcas: pacote thesvg (@thesvg/icons 4.1.4, MIT), marcas pertencem aos donos.
 Usadas só pra identificar a assinatura que a pessoa paga.
 Bandeiras de cartão (public/brands/cards e CardNetworkLogo.tsx): aaronfagan/svg-credit-card-payment-icons, Apache-2.0.
+Logos de bancos (public/brands/banks): Tgentil/Bancos-em-SVG e simple-icons (CC0), recortadas para uma cor só. As marcas pertencem aos donos.

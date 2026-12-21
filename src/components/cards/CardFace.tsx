@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
-import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
-import { bankSite, KIND_LABEL, NETWORKS, themeOf, type CardDraft } from "@/lib/userCards";
+import { bankOf, KIND_LABEL, NETWORKS, themeOf, type CardDraft } from "@/lib/userCards";
 import { cn } from "@/lib/utils";
 import { CardNetworkLogo } from "./CardNetworkLogo";
+import { CardPattern } from "./CardPattern";
 
 const Chip = () => (
   <svg viewBox="0 0 48 36" className="h-full w-auto" aria-hidden>
@@ -23,6 +23,13 @@ const Contactless = () => (
   </svg>
 );
 
+/** Logo do banco direto sobre o cartão, na cor do texto. A área é parecida em todas, seja a logo larga ou quadrada. */
+const BankLogo = ({ logo, ratio }: { logo: string; ratio: number }) => {
+  const mask = `url(/brands/banks/${logo}.svg) center / contain no-repeat`;
+  const side = Math.sqrt(ratio);
+  return <span aria-hidden className="shrink-0" style={{ width: `${7.8 * side}cqw`, height: `${7.8 / side}cqw`, background: "currentColor", mask, WebkitMask: mask }} />;
+};
+
 /**
  * Frente do cartão. As medidas usam cqw (largura do próprio cartão), então ele fica igual em qualquer tamanho.
  * Mostra só apelido, banco, bandeira e os 4 últimos números.
@@ -30,6 +37,7 @@ const Contactless = () => (
 export const CardFace = ({ card, className, style }: { card: CardDraft; className?: string; style?: CSSProperties }) => {
   const t = themeOf(card.color);
   const light = t.ink === "light";
+  const bank = bankOf(card.bank);
   const network = NETWORKS.find((n) => n.key === card.network);
   return (
     <div style={{ containerType: "inline-size", ...style }} className={cn("w-full select-none", className)}>
@@ -42,19 +50,10 @@ export const CardFace = ({ card, className, style }: { card: CardDraft; classNam
           boxShadow: `inset 0 0 0 1px rgb(255 255 255 / ${light ? 0.12 : 0.4}), inset 0 1.5px 0 rgb(255 255 255 / ${light ? 0.24 : 0.7})`,
         }}
       >
-        {/* relevo: arcos finos saindo do canto, como a gravação do cartão */}
-        <svg viewBox="0 0 317 200" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden
-          fill="none" stroke={light ? "#fff" : "#000"} strokeOpacity={light ? 0.07 : 0.06}>
-          {[70, 100, 130, 160, 190, 220, 250].map((r) => <circle key={r} cx="300" cy="215" r={r} strokeWidth="9" />)}
-        </svg>
+        <CardPattern pattern={card.pattern} ink={t.ink} glow={t.glow} />
 
         <div className="absolute inset-x-[5.5cqw] top-[3.6cqw] flex h-[9cqw] items-center gap-[2.6cqw]">
-          {card.bank && (
-            <span className="grid h-[8.4cqw] w-[8.4cqw] shrink-0 place-items-center overflow-hidden bg-white" style={{ borderRadius: "2.2cqw" }}>
-              <SubscriptionLogo name={card.bank} website={bankSite(card.bank)} size={96}
-                className="!h-full !w-full !rounded-none !bg-white [&>img]:!h-[74%] [&>img]:!w-[74%]" />
-            </span>
-          )}
+          {bank && <BankLogo logo={bank.logo} ratio={bank.ratio} />}
           <span className="min-w-0 flex-1 truncate font-semibold tracking-[-0.01em]" style={{ fontSize: "5.2cqw" }}>
             {card.name || "Seu cartão"}
           </span>

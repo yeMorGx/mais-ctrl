@@ -12,7 +12,9 @@ import { serif } from "@/components/story/chapters";
 import { cn } from "@/lib/utils";
 import { CardStackPanel } from "@/components/cards/CardStackPanel";
 import { useUserCards } from "@/hooks/useUserCards";
-import { summarize, type CardSummary, type UserCard } from "@/lib/userCards";
+import { useCardActivity } from "@/hooks/useCardActivity";
+import { cardSummary, type CardSummary } from "@/lib/cardMonth";
+import type { UserCard } from "@/lib/userCards";
 import { KIND_META, type BillKind, type UnifiedBill } from "./UnifiedBills";
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -34,7 +36,7 @@ const KIND_PLURAL: Record<BillKind, string> = {
 type Props = {
   bills: UnifiedBill[];
   subscriptionCount: number;
-  onGo: (tab: string, sub?: string) => void;
+  onGo: (tab: string, sub?: string, cardId?: string) => void;
   onAddSubscription: () => void;
   /** Só da prévia local (/__ui). */
   demoCards?: { cards: UserCard[]; summaryOf: (id: string) => CardSummary };
@@ -43,28 +45,10 @@ type Props = {
 export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription, demoCards }: Props) => {
   const { user } = useAuth();
   const mine = useUserCards();
-  // Mesmas chaves de useUnifiedBills: os dados já vêm de lá, aqui só lemos com o cartão de cada lançamento.
-  const { data: cardBills = [] } = useQuery({
-    queryKey: ["credit_card_bills", user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("credit_card_bills").select("*").eq("user_id", user!.id);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user?.id,
-  });
-  const { data: installments = [] } = useQuery({
-    queryKey: ["card_installments", user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("card_installments").select("*").eq("user_id", user!.id).eq("is_active", true);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user?.id,
-  });
+  const activity = useCardActivity(!demoCards);
   const cardsPanel = demoCards ? <CardStackPanel {...demoCards} onGo={onGo} />
-    : mine.loading || mine.failed ? null
-    : <CardStackPanel cards={mine.cards} summaryOf={(id) => summarize(id, cardBills, installments)} onGo={onGo} />;
+    : mine.loading || mine.failed || activity.loading || activity.failed ? null
+    : <CardStackPanel cards={mine.cards} summaryOf={(id) => cardSummary(id, activity.data, new Date())} onGo={onGo} />;
   const { data: tasks = [] } = useQuery({
     queryKey: ["tasks", user?.id],
     queryFn: async () => {
@@ -81,7 +65,8 @@ export const OverviewHome = ({ bills, subscriptionCount, onGo, onAddSubscription
 
   const m = useMemo(() => {
     const spend = bills.filter((b) => !b.receivable);
-    const month = spend.filter((b) => b.dueDate >= today && b.dueDate <= monthEnd);
+    // O que está dentro de uma fatura lançada já está no valor dela: não soma de novo.
+    const month = spend.filter((b) => !b.insideCardBill && b.dueDate >= today && b.dueDate <= monthEnd);
     const byKind = KIND_ORDER.map((k) => ({ kind: k, total: month.filter((b) => b.kind === k).reduce((s, b) => s + b.value, 0) }))
       .filter((x) => x.total > 0);
     const total = month.reduce((s, b) => s + b.value, 0);

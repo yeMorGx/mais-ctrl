@@ -15,6 +15,7 @@ export interface CombinedSubscription {
   website?: string | null;
   plan_to_cancel?: boolean;
   next_value?: number | null;
+  card_id?: string | null;
 }
 
 export const useAllSubscriptions = () => {
@@ -90,7 +91,8 @@ export const useAllSubscriptions = () => {
           trial_end_date: sub.trial_end_date,
           website: sub.website,
           plan_to_cancel: sub.plan_to_cancel,
-          next_value: sub.next_value != null ? Number(sub.next_value) : null
+          next_value: sub.next_value != null ? Number(sub.next_value) : null,
+          card_id: (sub as { card_id?: string | null }).card_id ?? null
         })));
       }
 

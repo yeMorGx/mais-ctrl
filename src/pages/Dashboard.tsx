@@ -1,4 +1,5 @@
-import { DemoNotice, useDemoNotice } from "@/demo/DemoNotice";
+import { DemoInvite, DemoNotice, useDemoNotice } from "@/demo/DemoNotice";
+import { isDemo } from "@/demo/install";
 import { PrivacyNews, PRIVACY_NEWS_ROLLOUT } from "@/components/privacy/PrivacyNews";
 import { FreeYearModal, FREE_YEAR_ROLLOUT } from "@/components/dashboard/FreeYearModal";
 import { useState, useEffect, useCallback } from "react";
@@ -566,6 +567,7 @@ const Dashboard = () => {
         {space === "couple" ? <CoupleSpace /> : renderSection()}
       </AppShell>
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
+      {isDemo && <DemoInvite waiting={demoNotice.open} />}
       <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} onOpen={setFreeYearOpen} />
       <PrivacyNews userId={user?.id} hidden={authLoading || subLoading || freeYearOpen || (PRIVACY_NEWS_ROLLOUT === "admins" && !isAdmin)} />
       <AddSubscriptionDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={refetch} />

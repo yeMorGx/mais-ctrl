@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { useMemo, useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, FileUp, Loader2, MoreHorizontal, Repeat, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -126,7 +127,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                     <ul className="mt-4 space-y-3">
                       {sum.categories.slice(0, 7).map((c) => (
                         <li key={c.name}>
-                          <div className="flex justify-between text-sm"><span>{c.name}</span><span className="tabular-nums text-muted-foreground">{brl(c.value)}</span></div>
+                          <div className="flex justify-between text-sm"><span>{tv(c.name)}</span><span className="tabular-nums text-muted-foreground">{brl(c.value)}</span></div>
                           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
                             <div className="h-full rounded-full" style={{ width: `${(c.value / sum.categories[0].value) * 100}%`, background: MINT }} />
                           </div>
@@ -144,7 +145,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                         <span className="text-xs text-muted-foreground tabular-nums">{fmtDay(t.posted_on)}</span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">{t.description}</span>
-                          <span className="block truncate text-xs text-muted-foreground">{t.category}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{tv(t.category)}</span>
                         </span>
                         <span className={cn("text-sm font-semibold tabular-nums", t.amount > 0 ? "text-primary" : "")}>{t.amount > 0 ? "+" : "−"}{brl(Math.abs(t.amount))}</span>
                         <DropdownMenu>

@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -428,7 +429,7 @@ export function TodoList() {
                       </Badge>
                       {task.category && (
                         <Badge variant="secondary" className="text-xs">
-                          {task.category}
+                          {tv(task.category)}
                         </Badge>
                       )}
                       {task.reminder_enabled && (

@@ -84,9 +84,10 @@ export const PAY_SOURCE = "Vindi e Opinion Box, Relatório Assinaturas 2026";
 /** Assinaturas digitais (academia fica de fora da comparação com a média, que é só de digitais). */
 export const NON_DIGITAL = new Set(["Academia"]);
 
-/** Aceita 44,90 · 44.90 · 1.234,56 · 1234.5 */
+/** Aceita 44,90 · 44.90 · 1.234,56 · 1,234.56 · 1234.5 */
 export const parseBRL = (raw: string) => {
   const t = raw.replace(/[^\d.,]/g, "");
+  if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(t)) return Number(t.replace(/,/g, "")) || 0;
   if (t.includes(",")) return Number(t.replace(/\./g, "").replace(",", ".")) || 0;
   if (/^\d+\.\d{1,2}$/.test(t)) return Number(t) || 0;
   return Number(t.replace(/\./g, "")) || 0;

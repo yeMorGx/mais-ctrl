@@ -1,3 +1,4 @@
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Link } from "react-router-dom";
 import { LogoMark } from "@/components/Logo";
 import { INK, PAPER, sans, serif } from "./chapters";
@@ -30,7 +31,7 @@ export const FooterBig = () => (
       </div>
 
       <div className="mt-16 flex flex-col justify-between gap-2 border-t pt-6 text-xs md:flex-row" style={{ borderColor: "rgba(244,241,234,.1)", color: "rgba(244,241,234,.4)" }}>
-        <span>© {new Date().getFullYear()} MaisCtrl</span>
+        <span className="flex items-center gap-3">© {new Date().getFullYear()} MaisCtrl <LanguageSwitcher className="text-xs" /></span>
         <span>Marcas citadas pertencem aos seus donos e não têm parceria com o +Ctrl.</span>
       </div>
     </div>

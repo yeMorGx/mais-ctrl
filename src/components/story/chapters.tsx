@@ -1,3 +1,5 @@
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { isEn } from "@/i18n/lang";
 import { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
@@ -30,19 +32,21 @@ export const CORAL = "#FF5B3A";
 export const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
 export const sans = { fontFamily: "'Geist', 'Figtree', ui-sans-serif, system-ui, sans-serif" } as const;
 
-export const brl = (n: number) =>
-  n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+/** Preço cobrado de verdade: sempre em reais, nos dois idiomas. */
+const price = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+/** Valores de exemplo da história: dólar em inglês, real em português. */
+export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: isEn ? "USD" : "BRL" });
 
 /* Valores ilustrativos, só pra contar a história. */
 export const SUBS = [
-  { name: "Netflix", day: "03", value: 55.9 },
-  { name: "Spotify", day: "05", value: 21.9 },
-  { name: "Academia", day: "08", value: 119.9 },
-  { name: "iCloud+", day: "10", value: 14.9 },
-  { name: "App de meditação", day: "14", value: 34.9 },
-  { name: "YouTube Premium", day: "17", value: 24.9 },
-  { name: "Clube de delivery", day: "21", value: 19.9 },
-  { name: "Curso que você abandonou", day: "26", value: 89.9 },
+  { name: "Netflix", day: "03", value: isEn ? 17.99 : 55.9 },
+  { name: "Spotify", day: "05", value: isEn ? 11.99 : 21.9 },
+  { name: "Academia", day: "08", value: isEn ? 49.99 : 119.9 },
+  { name: "iCloud+", day: "10", value: isEn ? 2.99 : 14.9 },
+  { name: "App de meditação", day: "14", value: isEn ? 12.99 : 34.9 },
+  { name: "YouTube Premium", day: "17", value: isEn ? 13.99 : 24.9 },
+  { name: "Clube de delivery", day: "21", value: isEn ? 9.99 : 19.9 },
+  { name: "Curso que você abandonou", day: "26", value: isEn ? 29.99 : 89.9 },
 ];
 export const SUBS_TOTAL = SUBS.reduce((s, x) => s + x.value, 0);
 
@@ -103,6 +107,7 @@ export const Nav = () => (
     >
       Entrar
     </Link>
+    <LanguageSwitcher className="fixed right-[10.5rem] top-[1.3rem] z-50 text-white mix-blend-difference sm:right-64 md:right-72" />
     <Link
       to="/comecar"
       className="fixed right-5 top-4 z-50 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:scale-[1.03] md:right-10"
@@ -520,8 +525,8 @@ export const Pricing = () => {
     },
     {
       name: "Premium anual",
-      price: brl(annualTotal / 12),
-      per: `por mês · ${brl(annualTotal)} por ano`,
+      price: price(annualTotal / 12),
+      per: `por mês · ${price(annualTotal)} por ano`,
       items: [
         "Assinaturas ilimitadas",
         "+Share e +Couple",
@@ -535,7 +540,7 @@ export const Pricing = () => {
     },
     {
       name: "Premium mensal",
-      price: brl(monthly),
+      price: price(monthly),
       per: "por mês",
       items: ["Tudo do Premium", "Cancele quando quiser"],
       cta: "Assinar mensal",

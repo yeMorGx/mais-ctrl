@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { useMemo, useState } from "react";
 import { Loader2, Plug, Plus, Repeat, Sparkles, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -142,7 +143,7 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{p.store} · {p.item}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {p.category}{p.kind === "subscription" ? " · assinatura" : ""}{p.source === "extension" ? " · extensão" : ""}
+                        {tv(p.category)}{p.kind === "subscription" ? " · assinatura" : ""}{p.source === "extension" ? " · extensão" : ""}
                       </span>
                     </span>
                     <span className="text-sm font-semibold tabular-nums">{brl(p.amount)}</span>

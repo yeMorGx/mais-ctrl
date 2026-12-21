@@ -4,7 +4,10 @@ export function parseBRL(text: string): number | null {
   const m = text.match(/\d[\d.,]*/);
   if (!m) return null;
   let s = m[0].replace(/[.,]+$/, "");
-  if (s.includes(",")) {
+  // "1,299.90": vírgula de milhar e ponto decimal (jeito americano).
+  if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) {
+    s = s.replace(/,/g, "");
+  } else if (s.includes(",")) {
     if (s.split(",").length !== 2) return null;
     s = s.replace(/\./g, "").replace(",", ".");
   } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {

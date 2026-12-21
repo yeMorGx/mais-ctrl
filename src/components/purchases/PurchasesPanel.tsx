@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ArrowRight } from "lucide-react";
@@ -41,7 +42,7 @@ export const PurchasesPanel = ({ purchases, onOpen }: { purchases: Purchase[]; o
       {sum.count > 0 && (
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <RankBars title="Por loja" items={sum.byStore.slice(0, 3).map((s) => ({ name: s.store, value: s.total }))} />
-          <RankBars title="Por categoria" items={sum.byCategory.slice(0, 3).map((c) => ({ name: c.category, value: c.total }))} />
+          <RankBars title="Por categoria" items={sum.byCategory.slice(0, 3).map((c) => ({ name: tv(c.category), value: c.total }))} />
         </div>
       )}
     </div>

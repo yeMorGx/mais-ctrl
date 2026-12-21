@@ -1,3 +1,4 @@
+import { LANGS, lang, setLang } from "@/i18n/lang";
 import { useState, useEffect } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -716,10 +717,17 @@ Em caso de dúvidas, entre em contato com nosso suporte.
               <Globe className="h-4 w-4 text-muted-foreground" />
               <div>
                 <Label>Idioma</Label>
-                <p className="text-sm text-muted-foreground">Português (Brasil)</p>
+                <p className="text-sm text-muted-foreground">Vale para o site e o painel neste aparelho</p>
               </div>
             </div>
-            <Button variant="outline" size="sm">Alterar</Button>
+            <div className="flex shrink-0 rounded-full bg-secondary p-1" role="group" aria-label="Idioma">
+              {LANGS.map((l) => (
+                <button key={l.code} type="button" aria-pressed={l.code === lang} onClick={() => setLang(l.code)}
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${l.code === lang ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  {l.name}
+                </button>
+              ))}
+            </div>
           </div>
         </CardContent>
       </Card>

@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { ListBox, Select } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
@@ -38,8 +39,8 @@ export const HeroSelect = ({
       {/* Dentro de um diálogo do Radix, a trava de rolagem dele também seguraria a rolagem da lista. */}
       <ListBox onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}>
         {options.map((o) => (
-          <ListBox.Item key={o.value} id={o.value} textValue={o.label}>
-            {o.label}
+          <ListBox.Item key={o.value} id={o.value} textValue={tv(o.label)}>
+            {tv(o.label)}
             <ListBox.ItemIndicator />
           </ListBox.Item>
         ))}

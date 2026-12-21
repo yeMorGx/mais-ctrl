@@ -1,3 +1,4 @@
+import { isEn } from "@/i18n/lang";
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -7,6 +8,7 @@ import { BrandBadge } from "./brands";
 gsap.registerPlugin(ScrollTrigger);
 
 const WEEK = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const ordinal = (n: number) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 const OFFSET = 2; // dezembro de 2026 começa numa terça
 const DAYS = 31;
 
@@ -86,7 +88,7 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
                     {c && (
                       <div className="mc-charge flex flex-col items-start gap-1">
                         <BrandBadge name={c.name} size={compact ? 20 : 24} />
-                        {!compact && <span className="text-[10px] font-medium leading-none tabular-nums" style={{ color: PAPER }}>{c.value.toFixed(2).replace(".", ",")}</span>}
+                        {!compact && <span className="text-[10px] font-medium leading-none tabular-nums" style={{ color: PAPER }}>{isEn ? c.value.toFixed(2) : c.value.toFixed(2).replace(".", ",")}</span>}
                       </div>
                     )}
                     {c && (
@@ -96,14 +98,14 @@ export const MonthCalendar = ({ compact = false }: { compact?: boolean }) => {
                           <BrandBadge name={c.name} size={28} />
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium" style={{ color: PAPER }}>{c.name}</p>
-                            <p className="text-[11px]" style={{ color: "rgba(244,241,234,.5)" }}>Cobra todo dia {d}</p>
+                            <p className="text-[11px]" style={{ color: "rgba(244,241,234,.5)" }}>{isEn ? `Charges on the ${ordinal(d)} of every month` : `Cobra todo dia ${d}`}</p>
                           </div>
                         </div>
                         <div className="mt-3 flex items-baseline justify-between">
                           <span className="text-lg tabular-nums" style={{ color: PAPER }}>{brl(c.value)}</span>
                           <span className="text-[11px] tabular-nums" style={{ color: "rgba(244,241,234,.5)" }}>{brl(c.value * 12)}/ano</span>
                         </div>
-                        <p className="mt-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>Aviso 3 dias antes, no dia {d - 3 > 0 ? d - 3 : d}</p>
+                        <p className="mt-2 rounded-lg px-2 py-1 text-[11px]" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>{isEn ? `Alert 3 days before, on the ${ordinal(d - 3 > 0 ? d - 3 : d)}` : `Aviso 3 dias antes, no dia ${d - 3 > 0 ? d - 3 : d}`}</p>
                       </div>
                     )}
                   </div>

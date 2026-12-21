@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { monthSummary, type Purchase } from "./purchases";
 
 export type Insight = { id: string; text: string };
@@ -39,7 +40,7 @@ export function monthInsights(rows: Purchase[], month: string): Insight[] {
   if (fresh.length) out.push({ id: "subscriptions", text: `Assinatura nova: ${fresh.join(", ")}. Confira se ainda vale a pena.` });
 
   const cat = cur.byCategory[0];
-  if (cat && cur.byCategory.length > 1) out.push({ id: "category", text: `A categoria com mais gasto foi ${cat.category}: ${brl(cat.total)}.` });
+  if (cat && cur.byCategory.length > 1) out.push({ id: "category", text: `A categoria com mais gasto foi ${tv(cat.category)}: ${brl(cat.total)}.` });
 
   return out.slice(0, 5);
 }

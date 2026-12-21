@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -472,7 +473,7 @@ export function CardInstallments() {
                             <Badge variant="outline">{installment.card_name}</Badge>
                           )}
                           {installment.category && (
-                            <Badge variant="secondary">{installment.category}</Badge>
+                            <Badge variant="secondary">{tv(installment.category)}</Badge>
                           )}
                           {overdue && (
                             <Badge variant="destructive">Atrasada</Badge>

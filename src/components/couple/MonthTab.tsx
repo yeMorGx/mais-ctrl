@@ -1,3 +1,4 @@
+import { tv } from "@/i18n/values";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
@@ -95,7 +96,7 @@ export const MonthTab = ({ store, month, now, today, onPay, onGo, save }: {
                 {store.activities.slice(0, 4).map((x) => (
                   <li key={x.id} className="flex items-center gap-3 text-[13.5px]">
                     <Face person={store.person(x.actor_id)} size={28} />
-                    <span className="min-w-0 flex-1 truncate"><b className="font-medium">{store.person(x.actor_id)?.name ?? "Alguém"}</b> <span className="text-muted-foreground">{x.action}{x.metadata?.name ? ` ${x.metadata.name}` : ""}</span></span>
+                    <span className="min-w-0 flex-1 truncate"><b className="font-medium">{store.person(x.actor_id)?.name ?? "Alguém"}</b> <span className="text-muted-foreground">{tv(x.action)}{x.metadata?.name ? ` ${x.metadata.name}` : ""}</span></span>
                     <span className="shrink-0 text-[12px] text-muted-foreground">{formatDistanceToNow(new Date(x.created_at), { locale: ptBR, addSuffix: true })}</span>
                   </li>
                 ))}

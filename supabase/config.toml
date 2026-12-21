@@ -53,3 +53,9 @@ verify_jwt = false
 
 [functions.market-quotes]
 verify_jwt = true
+
+[functions.extension-connect]
+verify_jwt = true
+
+[functions.extension-register]
+verify_jwt = false

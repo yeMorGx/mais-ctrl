@@ -12,17 +12,17 @@ import { MESSAGES, cleanCode, clearPendingCode, daysLabel, saveGranted, savePend
 
 const muted = "rgba(244,241,234,.6)";
 
-// O que o +Premium libera, com fotos reais do modo demo (scripts/premium-shots.mjs, dados fictícios).
-const shot = (name: string) => `/premium/${isEn ? "en" : "pt"}/${name}.webp`;
+// O que o +Premium libera: cartões montados por scripts/premium-cards.mjs com recortes do modo demo (dados fictícios).
+const card = (name: string) => `/premium/cards/${isEn ? "en" : "pt"}/${name}.webp`;
 const FEATURES: FlexCarouselItem[] = [
-  { src: shot("subscriptions"), title: "Assinaturas ilimitadas", subtitle: "O plano grátis para em 5", alt: "Lista de assinaturas no +Ctrl" },
-  { src: shot("share"), title: "+Share", subtitle: "Divida assinaturas e veja a parte de cada um", alt: "Assinaturas divididas no +Share" },
-  { src: shot("invest"), title: "+Invest", subtitle: "Carteira, cotações e proventos", alt: "Carteira de investimentos no +Invest" },
-  { src: shot("ai"), title: "Ctrl AI", subtitle: "Pergunte sobre o seu dinheiro", alt: "Conversa com a Ctrl AI" },
-  { src: shot("analysis"), title: "Relatórios", subtitle: "Para onde foi cada real do mês", alt: "Relatório de gastos do período" },
-  { src: shot("couple"), title: "+2", subtitle: "As contas do casal num lugar só", alt: "Espaço do casal no +2" },
-  { src: shot("cards"), title: "Cartões e faturas", subtitle: "Faturas, parcelas e limites", alt: "Cartões de crédito cadastrados" },
-  { src: shot("overview"), title: "Seu mês", subtitle: "Quanto caiu, quanto saiu e quanto sobra", alt: "Resumo do mês no painel" },
+  { src: card("subscriptions"), title: "Sem limite de assinaturas" },
+  { src: card("share"), title: "+Share: divida e veja a parte de cada um" },
+  { src: card("invest"), title: "+Invest: sua carteira num lugar só" },
+  { src: card("ai"), title: "Ctrl AI: pergunte sobre o seu dinheiro" },
+  { src: card("analysis"), title: "Relatórios: para onde foi cada real" },
+  { src: card("couple"), title: "+2: as contas do casal juntas" },
+  { src: card("cards"), title: "Cartões: fechamento, vencimento e limite" },
+  { src: card("overview"), title: "Seu mês: quanto caiu, saiu e sobra" },
 ];
 
 /** Página aberta pelo link de +Premium: mostra o presente e leva a pessoa a criar a conta ou ativar. */
@@ -72,6 +72,7 @@ export default function PremiumLink() {
     }
   };
 
+  const narrow = typeof window !== "undefined" && window.innerWidth < 640;
   const loading = !info || authLoading;
   const valid = info?.status === "valid";
 
@@ -85,60 +86,67 @@ export default function PremiumLink() {
           </div>
         </div>
       ) : valid ? (
-        <div className="flex min-h-screen flex-col py-10">
-          <div className="mx-auto w-full max-w-md px-5 text-center">
-            <LogoMark className="mx-auto h-10 w-10" />
-            <span className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "rgba(31,209,138,.14)", color: MINT }}>
-              <Gift className="h-4 w-4" /> Presente
-            </span>
-            <h1 className="mt-4 text-4xl leading-tight tracking-[-0.02em]" style={serif}>
-              Você ganhou <span style={{ color: MINT, fontStyle: "italic" }}>{daysLabel(info!.days ?? 0)}</span> de +Premium
-            </h1>
-            <p className="mt-3 text-[15px] leading-relaxed" style={{ color: muted }}>
-              Tudo do +Premium, sem cobrar nada. Arraste para ver o que entra.
-            </p>
-          </div>
-
-          {/* o que a pessoa vai ter, passando no meio da tela */}
-          <div className="relative mt-2 w-full" style={{ height: "clamp(340px, 46vh, 560px)" }}>
+        <div className="relative min-h-[100svh] overflow-hidden">
+          {/* o que a pessoa vai ter, passando por trás da página toda (a curva não corta nas pontas) */}
+          <div className="absolute inset-x-0 z-0" style={{ top: narrow ? 52 : 16, height: "100svh" }}>
             <FlexCarousel
               items={FEATURES}
               preset="liquid"
               intro="rise"
               fit="natural"
-              cardHeight={0.56}
-              gap={14}
-              radius={18}
-              squeeze={0.2}
+              cardHeight={narrow ? 0.39 : 0.47}
+              lensWidth={narrow ? 1.25 : undefined}
+              bend={narrow ? 0.22 : undefined}
+              gap={narrow ? 12 : 18}
+              radius={22}
+              squeeze={0.15}
               autoplay
-              interval={3}
-              captions
+              interval={3.2}
+              captions={false}
               captureWheel={false}
               ariaLabel="O que o +Premium libera"
             />
           </div>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[300px]" style={{ background: `linear-gradient(${INK} 0, ${INK} 62%, transparent)` }} />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[200px]" style={{ background: `linear-gradient(transparent, ${INK} 52%)` }} />
 
-          <div className="mx-auto w-full max-w-md px-5 pt-3 text-center">
-            {message ? (
-              <p className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "rgba(244,241,234,.18)" }}>{message}</p>
-            ) : user ? (
-              <button onClick={activate} disabled={busy}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold disabled:opacity-60"
-                style={{ background: MINT, color: INK }}>
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />} Ativar meu +Premium
-              </button>
-            ) : (
-              <div className="flex flex-col gap-3">
-                <Link to="/comecar" className="inline-flex items-center justify-center rounded-full px-6 py-3.5 text-[15px] font-semibold" style={{ background: MINT, color: INK }}>
-                  Criar conta e ativar
-                </Link>
-                <Link to="/auth" className="inline-flex items-center justify-center rounded-full border px-6 py-3.5 text-[15px]" style={{ borderColor: "rgba(244,241,234,.2)" }}>
-                  Já tenho conta
-                </Link>
-                <p className="text-xs" style={{ color: muted }}>O +Premium é ativado assim que você entrar na conta, neste mesmo aparelho.</p>
-              </div>
-            )}
-            <p className="mt-4 text-xs" style={{ color: muted }}>Depois do prazo, a conta volta para o plano grátis.</p>
+          <div className="pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-between py-8">
+            <div className="mx-auto w-full max-w-md px-5 text-center">
+              <LogoMark className="mx-auto h-9 w-9" />
+              <span className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "rgba(31,209,138,.14)", color: MINT }}>
+                <Gift className="h-4 w-4" /> Presente
+              </span>
+              <h1 className="mt-3 text-[2.15rem] leading-tight tracking-[-0.02em] sm:text-4xl" style={serif}>
+                Você ganhou <span style={{ color: MINT, fontStyle: "italic" }}>{daysLabel(info!.days ?? 0)}</span> de +Premium
+              </h1>
+              <p className="mt-2 text-[15px] leading-relaxed" style={{ color: muted }}>
+                Tudo do +Premium, sem cobrar nada. Arraste para ver o que entra.
+              </p>
+            </div>
+
+            <div className="pointer-events-auto mx-auto w-full max-w-md px-5 text-center">
+              {message ? (
+                <p className="rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "rgba(244,241,234,.18)", background: INK }}>{message}</p>
+              ) : user ? (
+                <button onClick={activate} disabled={busy}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold disabled:opacity-60"
+                  style={{ background: MINT, color: INK }}>
+                  {busy && <Loader2 className="h-4 w-4 animate-spin" />} Ativar meu +Premium
+                </button>
+              ) : (
+                <div className="flex flex-col gap-2.5">
+                  <Link to="/comecar" className="inline-flex items-center justify-center rounded-full px-6 py-3.5 text-[15px] font-semibold" style={{ background: MINT, color: INK }}>
+                    Criar conta e ativar
+                  </Link>
+                  <Link to="/auth" className="inline-flex items-center justify-center rounded-full border px-6 py-3.5 text-[15px]" style={{ borderColor: "rgba(244,241,234,.2)", background: INK }}>
+                    Já tenho conta
+                  </Link>
+                </div>
+              )}
+              <p className="mt-3 text-xs" style={{ color: muted }}>
+                {user ? "Depois do prazo, a conta volta para o plano grátis." : "Ativa ao entrar na conta, neste aparelho. Depois do prazo, volta para o plano grátis."}
+              </p>
+            </div>
           </div>
         </div>
       ) : (

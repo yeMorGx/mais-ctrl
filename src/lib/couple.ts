@@ -101,3 +101,17 @@ export const togetherFor = (started: string | null, created: string, now: Date):
   const [years, rest] = [Math.floor(months / 12), months % 12];
   return [years ? `${years} ${years === 1 ? "ano" : "anos"}` : "", rest ? `${rest} ${rest === 1 ? "mês" : "meses"}` : ""].filter(Boolean).join(" e ");
 };
+
+/** Dias juntos e quanto falta para o próximo aniversário de namoro. Mesma regra do "juntos há": só com data informada. */
+export const coupleTime = (started: string | null, created: string, now: Date) => {
+  if (!started || started.slice(0, 10) >= created.slice(0, 10)) return null;
+  const [y, m, d] = started.slice(0, 10).split("-").map(Number);
+  const day = (a: Date) => Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) / 864e5;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = day(today) - day(new Date(y, m - 1, d));
+  if (days < 1) return null;
+  let years = today.getFullYear() - y;
+  let next = new Date(today.getFullYear(), m - 1, d);
+  if (next < today) { next = new Date(today.getFullYear() + 1, m - 1, d); years += 1; }
+  return { days, years, until: day(next) - day(today) };
+};

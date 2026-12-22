@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "framer-motion";
-import { Camera, ImagePlus, MoveVertical, Trash2 } from "lucide-react";
+import { animate, motion, useReducedMotion } from "framer-motion";
+import { Camera, Heart, ImagePlus, MoveVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
@@ -8,7 +8,7 @@ import type { Couple } from "@/hooks/useCouple";
 import { shrink, useCoupleCover } from "@/hooks/useCoupleCover";
 import type { Person } from "@/hooks/useCoupleMoney";
 import { useToast } from "@/hooks/use-toast";
-import { togetherFor } from "@/lib/couple";
+import { coupleTime, togetherFor } from "@/lib/couple";
 import { cn } from "@/lib/utils";
 import { CORAL, FloatingHearts } from "./CoupleLove";
 import { Face, FormError } from "./parts";
@@ -17,7 +17,7 @@ import { Face, FormError } from "./parts";
 const SHAPE = "sm:aspect-[2.64]";
 
 /** Topo do +2: foto do casal, nomes e há quanto tempo estão juntos. Sem foto, fica o fundo coral. */
-export const CoupleBanner = ({ couple, people, settings, nav, demo }: { couple: Couple; people: Person[]; settings?: ReactNode; nav?: ReactNode; demo?: boolean }) => {
+export const CoupleBanner = ({ couple, people, settings, demo }: { couple: Couple; people: Person[]; settings?: ReactNode; demo?: boolean }) => {
   const cover = useCoupleCover(couple, !demo);
   const [open, setOpen] = useState(false);
   // Na prévia local a foto fica só na memória.
@@ -26,6 +26,7 @@ export const CoupleBanner = ({ couple, people, settings, nav, demo }: { couple: 
   const y = demo ? local.y : couple.cover_y ?? 50;
   const names = people.map((p) => p.name).join(" e ");
   const since = togetherFor(couple.started_at, couple.created_at, new Date());
+  const time = coupleTime(couple.started_at, couple.created_at, new Date());
   const line = [couple.couple_name ? names : null, since ? `juntos há ${since}` : null].filter(Boolean).join(", ");
 
   return (
@@ -54,14 +55,57 @@ export const CoupleBanner = ({ couple, people, settings, nav, demo }: { couple: 
           <h1 className="line-clamp-2 text-balance text-[1.6rem] font-semibold leading-[1.12] tracking-tight text-white sm:text-[2rem]">{couple.couple_name || names}</h1>
           {line && <p className="mt-1 text-[14px] leading-snug text-white/80 first-letter:uppercase">{line}</p>}
         </div>
+        {time && <Together {...time} />}
       </div>
-
-      {nav && <div className="absolute left-4 top-4 z-10 hidden max-w-[calc(100%-15rem)] rounded-2xl bg-black/55 p-1 backdrop-blur-md sm:block">{nav}</div>}
 
       <CoverDialog open={open} onClose={() => setOpen(false)} url={url} y={y}
         onSave={async (photo, pos) => { if (demo) setLocal((l) => ({ url: photo ? URL.createObjectURL(photo) : l.url, y: pos })); else await cover.save(photo, pos); }}
         onRemove={async () => { if (demo) setLocal({ url: null, y: 50 }); else await cover.remove(); }} />
     </header>
+  );
+};
+
+/** Número que conta do zero até o valor ao aparecer. */
+const CountUp = ({ to }: { to: number }) => {
+  const still = useReducedMotion();
+  const [n, setN] = useState(still ? to : 0);
+  useEffect(() => {
+    if (still) return setN(to);
+    const run = animate(0, to, { duration: 1.4, delay: 0.2, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) });
+    return () => run.stop();
+  }, [to, still]);
+  return <>{n.toLocaleString("pt-BR")}</>;
+};
+
+/** Dias juntos e um anel que enche até o próximo aniversário de namoro. */
+const Together = ({ days, years, until }: { days: number; years: number; until: number }) => {
+  const still = useReducedMotion();
+  const R = 21, C = 2 * Math.PI * R;
+  const done = Math.min(1, Math.max(0.02, 1 - until / 365));
+  const yearsLabel = `${years} ${years === 1 ? "ano" : "anos"}`;
+  return (
+    <motion.div initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="flex shrink-0 items-center gap-3.5 self-start rounded-[22px] border border-white/10 bg-black/40 py-3 pl-3 pr-5 text-white backdrop-blur-xl sm:ml-auto sm:self-end">
+      <span className="relative grid h-[52px] w-[52px] shrink-0 place-items-center">
+        <svg viewBox="0 0 52 52" className="absolute inset-0 -rotate-90" aria-hidden>
+          <circle cx="26" cy="26" r={R} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="4" />
+          <motion.circle cx="26" cy="26" r={R} fill="none" stroke={CORAL} strokeWidth="4" strokeLinecap="round" strokeDasharray={C}
+            initial={{ strokeDashoffset: still ? C * (1 - done) : C }} animate={{ strokeDashoffset: C * (1 - done) }} transition={{ delay: 0.3, duration: 1.4, ease: [0.16, 1, 0.3, 1] }} />
+        </svg>
+        <motion.span animate={still ? undefined : { scale: [1, 1.18, 1, 1.12, 1] }} transition={{ duration: 1.3, repeat: Infinity, repeatDelay: 1.6, ease: "easeInOut" }}>
+          <Heart className="h-[18px] w-[18px]" style={{ color: CORAL, fill: CORAL }} />
+        </motion.span>
+      </span>
+      <span className="min-w-0">
+        <span className="flex items-baseline gap-1.5">
+          <span className="text-[1.6rem] font-semibold leading-none tracking-tight tabular-nums"><CountUp to={days} /></span>
+          <span className="text-[13px] font-medium text-white/80">{days === 1 ? "dia juntos" : "dias juntos"}</span>
+        </span>
+        <span className="mt-1.5 block text-[12.5px] leading-tight text-white/65">
+          {until === 0 ? `Hoje vocês fazem ${yearsLabel}` : `Faltam ${until} ${until === 1 ? "dia" : "dias"} para ${yearsLabel}`}
+        </span>
+      </span>
+    </motion.div>
   );
 };
 

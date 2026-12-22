@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billIn, coupleMonth, dreamProgress, togetherFor, type CoupleBill, type CoupleMoney } from "./couple";
+import { billIn, coupleMonth, dreamProgress, togetherFor, coupleTime, type CoupleBill, type CoupleMoney } from "./couple";
 
 const [NOV, DEZ, JAN] = ["2026-11-01", "2026-12-01", "2027-01-01"];
 const pair = { owner: "ana", partner: "bia" };
@@ -64,4 +64,14 @@ describe("juntos há", () => {
   const at = (s: string) => togetherFor(s, "2026-07-08T10:00:00Z", new Date(2026, 11, 21));
   it("conta anos e meses completos", () => expect(["2023-10-21", "2024-12-22", "2025-12-21", "2026-06-01"].map(at)).toEqual(["3 anos e 2 meses", "1 ano e 11 meses", "1 ano", "6 meses"]));
   it("não inventa com a data padrão do espaço", () => expect([at("2026-07-08"), at("2026-08-01")]).toEqual([null, null]));
+});
+
+describe("tempo do casal", () => {
+  const at = (s: string) => coupleTime(s, "2026-07-08T10:00:00Z", new Date(2026, 11, 21, 15));
+  it("conta os dias e o próximo aniversário", () => {
+    expect(at("2025-12-21")).toEqual({ days: 365, years: 1, until: 0 });
+    expect(at("2023-12-31")).toEqual({ days: 1086, years: 3, until: 10 });
+    expect(at("2024-10-21")).toEqual({ days: 791, years: 3, until: 304 });
+  });
+  it("sem data informada não mostra nada", () => expect(at("2026-07-08")).toBeNull());
 });

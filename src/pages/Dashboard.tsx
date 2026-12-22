@@ -2,7 +2,7 @@ import { DemoInvite, DemoNotice, useDemoNotice } from "@/demo/DemoNotice";
 import { isDemo } from "@/demo/install";
 import { PrivacyNews, PRIVACY_NEWS_ROLLOUT } from "@/components/privacy/PrivacyNews";
 import { FreeYearModal, FREE_YEAR_ROLLOUT } from "@/components/dashboard/FreeYearModal";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, startTransition } from "react";
 import { useOnboardingImport } from "@/hooks/useOnboardingImport";
 import { Button } from "@/components/ui/button";
 import { Plus, Lock } from "lucide-react";
@@ -48,6 +48,7 @@ import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
 import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
 import { CoupleSpace } from "@/components/couple/CoupleSpace";
+import { SpaceTransition } from "@/components/couple/SpaceTransition";
 import { Logo } from "@/components/Logo";
 import { SuccessAnimation } from "@/components/SuccessAnimation";
 import { PlanTicketGate } from "@/components/dashboard/PlanTicketGate";
@@ -109,8 +110,12 @@ const Dashboard = () => {
   const tickerHidden = useTickerHidden();
   const [walletPreset, setWalletPreset] = useState<{ type: string; ticker: string; name?: string } | null>(null);
 
-  const changeSpace = (s: "solo" | "couple") => {
-    setSpace(s);
+  // A troca passa pela tela de carregamento: o conteúdo muda quando ela já cobriu tudo.
+  const [movingTo, setMovingTo] = useState<"solo" | "couple" | null>(null);
+  const changeSpace = (s: "solo" | "couple") => { if (s !== space && !movingTo) setMovingTo(s); };
+  const applySpace = (s: "solo" | "couple") => {
+    startTransition(() => setSpace(s));
+    window.scrollTo({ top: 0 });
     try { localStorage.setItem("ctrl.space", s); } catch { /* modo privado */ }
     const url = new URL(window.location.href);
     if (s === "couple") url.searchParams.set("space", "couple");
@@ -566,6 +571,7 @@ const Dashboard = () => {
       >
         {space === "couple" ? <CoupleSpace /> : renderSection()}
       </AppShell>
+      <SpaceTransition to={movingTo} onCover={applySpace} onDone={() => setMovingTo(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
       {isDemo && <DemoInvite waiting={demoNotice.open} />}
       <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} onOpen={setFreeYearOpen} />

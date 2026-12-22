@@ -3,12 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Copy, Eye, EyeOff, Home, Link2, RotateCw } from "lucide-react";
 import { setTickerHidden } from "@/lib/tickerPref";
 import { toast } from "sonner";
+import { couplePath, pathTo, placeOf } from "@/components/dashboard/shell/sections";
 
 /**
  * Menu do botão direito da plataforma, no lugar do menu do navegador.
  * Em campos de texto continua o do navegador (colar, corretor ortográfico).
  */
-const APP_ROUTES = ["/dashboard", "/admin", ...(import.meta.env.DEV ? ["/__ui"] : [])];
+const APP_ROUTES = ["/admin", ...(import.meta.env.DEV ? ["/__ui"] : [])];
 const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']");
 
@@ -17,7 +18,8 @@ type Item = { key: string; label: string; icon: typeof Copy; run: () => void; hi
 export function AppContextMenu() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const inApp = APP_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
+  const place = placeOf(pathname);
+  const inApp = !!place || APP_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
   const [pos, setPos] = useState<{ x: number; y: number; selection: string; ticker: "top" | "invest" | null } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +78,9 @@ export function AppContextMenu() {
     { key: "back", label: "Voltar", icon: ArrowLeft, hint: "Alt+←", run: () => window.history.back() },
     { key: "forward", label: "Avançar", icon: ArrowRight, hint: "Alt+→", run: () => window.history.forward() },
     { key: "reload", label: "Recarregar", icon: RotateCw, hint: "F5", run: () => window.location.reload() },
-    { key: "home", label: "Visão geral", icon: Home, run: () => navigate("/dashboard") },
+    place?.space === "couple"
+      ? { key: "home", label: "Nosso mês", icon: Home, run: () => navigate(couplePath("month")) }
+      : { key: "home", label: "Visão geral", icon: Home, run: () => navigate(pathTo("overview")) },
     { key: "link", label: "Copiar link desta tela", icon: Link2, run: () => copy(window.location.href, "Link copiado") },
   ];
 

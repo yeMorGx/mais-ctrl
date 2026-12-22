@@ -13,6 +13,7 @@ import { isOnce, type CoupleBill, type CoupleItem, type CoupleMonth } from "@/li
 import { cn } from "@/lib/utils";
 import { BillDialog, ImportDialog, type Save } from "./CoupleDialogs";
 import { brl, day, Face, monthName, Panel } from "./parts";
+import { useNovo } from "./useNovo";
 
 /** Contas: as que se repetem e os gastos avulsos do mês, com quem pagou. */
 export const BillsTab = ({ store, month, now, today, onPay, onPayer, save }: {
@@ -20,6 +21,7 @@ export const BillsTab = ({ store, month, now, today, onPay, onPayer, save }: {
 }) => {
   const [dialog, setDialog] = useState<{ editing: CoupleBill | null; once?: boolean } | null>(null);
   const [importing, setImporting] = useState(false);
+  useNovo({ conta: () => setDialog({ editing: null }), gasto: () => setDialog({ editing: null, once: true }) });
   const confirm = useConfirm();
   const fixed = now.items.filter((i) => !isOnce(i.bill));
   const once = now.items.filter((i) => isOnce(i.bill));

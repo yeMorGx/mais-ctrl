@@ -12,11 +12,13 @@ import { dreamProgress, type Dream } from "@/lib/couple";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
 import { brl, day, Face, monthName, Panel, PersonPick } from "./parts";
+import { useNovo } from "./useNovo";
 
 /** Sonhos: quanto já foi guardado, por quem, e quanto falta por mês. */
 export const DreamsTab = ({ store, today, save }: { store: CoupleStore; today: string; save: Save }) => {
   const [form, setForm] = useState<{ editing: Dream | null } | null>(null);
   const [saving, setSaving] = useState<Dream | null>(null);
+  useNovo({ sonho: () => setForm({ editing: null }) });
   const [history, setHistory] = useState<string | null>(null);
   const confirm = useConfirm();
   const dreams = store.data.dreams.map((d) => ({ d, p: dreamProgress(d, store.data.contributions, store.pair, today) })).sort((a, b) => Number(a.p.done) - Number(b.p.done));

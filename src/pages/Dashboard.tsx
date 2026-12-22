@@ -2,7 +2,7 @@ import { DemoInvite, DemoNotice, useDemoNotice } from "@/demo/DemoNotice";
 import { isDemo } from "@/demo/install";
 import { PrivacyNews, PRIVACY_NEWS_ROLLOUT } from "@/components/privacy/PrivacyNews";
 import { FreeYearModal, FREE_YEAR_ROLLOUT } from "@/components/dashboard/FreeYearModal";
-import { useState, useEffect, useCallback, startTransition } from "react";
+import { useState, useEffect, useCallback, useRef, startTransition } from "react";
 import { useOnboardingImport } from "@/hooks/useOnboardingImport";
 import { Button } from "@/components/ui/button";
 import { Plus, Lock } from "lucide-react";
@@ -45,8 +45,13 @@ import { isFii } from "@/lib/assets";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { useTickerHidden } from "@/lib/tickerPref";
 import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
-import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
+import {
+  COUPLE_SECTIONS, SECTIONS, assetPath, couplePath, newAddress, pathTo, placeOf, resolveTab, saveSpace,
+  type Place, type Section, type SectionKey, type Space,
+} from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
+import { useCouple } from "@/hooks/useCouple";
+import type { CoupleData } from "@/hooks/useCoupleMoney";
 import { CoupleSpace } from "@/components/couple/CoupleSpace";
 import { RecapInvite } from "@/components/recap/RecapInvite";
 import { SpaceTransition } from "@/components/couple/SpaceTransition";
@@ -54,7 +59,7 @@ import { Logo } from "@/components/Logo";
 import { SuccessAnimation } from "@/components/SuccessAnimation";
 import { PlanTicketGate } from "@/components/dashboard/PlanTicketGate";
 import { useAuth } from "@/hooks/useAuth";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -64,64 +69,59 @@ import { useSession } from "@/hooks/useSession";
 const FREE_LIMIT = 5;
 const BASIC_LIMIT = 15;
 
+/** Lê a tela pelo endereço. Links antigos (/dashboard?tab=…) seguem para o endereço novo. */
 const Dashboard = () => {
+  const { pathname, search, hash } = useLocation();
+  const moved = newAddress(pathname, search);
+  if (moved) return <Navigate to={moved + hash} replace />;
+  return <Panel place={placeOf(pathname) ?? { space: "solo", section: "overview" }} />;
+};
+
+const Panel = ({ place }: { place: Place }) => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [freeYearOpen, setFreeYearOpen] = useState(false);
   const demoNotice = useDemoNotice();
-  const [space, setSpace] = useState<"solo" | "couple">(() => {
-    if (typeof window === "undefined") return "solo";
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("space") === "couple" || url.searchParams.get("couple_token")) return "couple";
-    return (localStorage.getItem("ctrl.space") as "solo" | "couple") || "solo";
-  });
+  const { space } = place;
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
   const { user, signOut, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const current = resolveTab(searchParams.get("tab"), searchParams.get("sub"));
+  const [searchParams] = useSearchParams();
+  const { pathname, search, state } = useLocation();
+  const current: { section: SectionKey; sub?: string } = place.space === "solo" ? place : { section: "overview" };
+  const couple = useCouple(space === "couple");
   const { affiliate } = useAffiliate();
 
   const goTo = (section: SectionKey, sub?: string, cardId?: string) => {
-    const next = new URLSearchParams(searchParams);
-    next.delete("success");
-    next.delete("ativo");
-    if (cardId) next.set("cartao", cardId); else next.delete("cartao");
-    if (section === "overview") next.delete("tab"); else next.set("tab", section);
-    if (sub) next.set("sub", sub); else next.delete("sub");
-    setSearchParams(next);
-    window.scrollTo({ top: 0 });
+    travel(pathTo(section, sub) + (cardId ? `?cartao=${encodeURIComponent(cardId)}` : ""));
   };
 
-  // +Invest: página de um ativo (?tab=investments&ativo=PETR4).
-  const ativo = searchParams.get("ativo")?.toUpperCase() ?? null;
+  // +Invest: página de um ativo (/investimentos/ativo/PETR4). Voltar leva à lista de onde ela foi aberta.
+  const ativo = (place.space === "solo" && place.asset) || null;
   const openAsset = (symbol: string) => {
-    const next = new URLSearchParams(searchParams);
-    next.set("tab", "investments");
-    if (!next.get("sub")) next.set("sub", "wallet");
-    next.set("ativo", symbol);
-    setSearchParams(next);
+    navigate(assetPath(symbol), { state: { from: pathname } });
     window.scrollTo({ top: 0 });
   };
-  const closeAsset = () => {
-    const next = new URLSearchParams(searchParams);
-    next.delete("ativo");
-    setSearchParams(next);
-  };
+  const closeAsset = () => navigate((state as { from?: string } | null)?.from ?? pathTo("investments"));
   const tickerHidden = useTickerHidden();
   const [walletPreset, setWalletPreset] = useState<{ type: string; ticker: string; name?: string } | null>(null);
 
   // A troca passa pela tela de carregamento: o conteúdo muda quando ela já cobriu tudo.
-  const [movingTo, setMovingTo] = useState<"solo" | "couple" | null>(null);
-  const changeSpace = (s: "solo" | "couple") => { if (s !== space && !movingTo) setMovingTo(s); };
-  const applySpace = (s: "solo" | "couple") => {
-    startTransition(() => setSpace(s));
+  const [moving, setMoving] = useState<{ to: Space; path: string } | null>(null);
+  /** Vai para uma tela. Se ela é do outro espaço, passa pela tela de carregamento. */
+  const travel = (path: string) => {
+    const to = placeOf(path.split("?")[0])?.space ?? space;
+    if (to !== space) { if (!moving) setMoving({ to, path }); return; }
+    navigate(path);
     window.scrollTo({ top: 0 });
-    try { localStorage.setItem("ctrl.space", s); } catch { /* modo privado */ }
-    const url = new URL(window.location.href);
-    if (s === "couple") url.searchParams.set("space", "couple");
-    else url.searchParams.delete("space");
-    window.history.replaceState(window.history.state, "", url.toString());
+  };
+  // Cada espaço reabre na tela em que a pessoa estava.
+  const lastPath = useRef<Record<Space, string>>({ solo: pathTo("overview"), couple: couplePath("month") });
+  useEffect(() => { lastPath.current[space] = pathname; saveSpace(space); }, [space, pathname]);
+  const changeSpace = (s: Space) => { if (s !== space) travel(lastPath.current[s]); };
+  const applySpace = () => {
+    if (moving) startTransition(() => navigate(moving.path));
+    window.scrollTo({ top: 0 });
   };
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -211,7 +211,7 @@ const Dashboard = () => {
     const success = searchParams.get('success');
     if (success === 'true') {
       setShowSuccessAnimation(true);
-      window.history.replaceState({}, '', '/dashboard');
+      navigate(pathname, { replace: true });
       setTimeout(() => { pollSubscriptionAfterPayment(); }, 1500);
     }
   }, [searchParams]);
@@ -231,9 +231,11 @@ const Dashboard = () => {
   // Redirect if not logged in
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate("/auth");
+      // Depois de entrar, a pessoa volta para o endereço que tinha aberto.
+      const back = pathname + search;
+      navigate(back === pathTo("overview") ? "/auth" : `/auth?redirect=${encodeURIComponent(back)}`);
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, pathname, search]);
 
   // Fetch all subscriptions (normal + shared)
   const { data: subscriptions = [], refetch } = useAllSubscriptions();
@@ -306,7 +308,7 @@ const Dashboard = () => {
 
 
   // Fetch user roles
-  const { data: userRoles = [] } = useQuery({
+  const { data: userRoles = [], isFetching: rolesLoading } = useQuery({
     queryKey: ["userRoles", user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -323,7 +325,7 @@ const Dashboard = () => {
   });
 
   // Participa de alguma assinatura dividida por outra pessoa (convidado do +Share)
-  const { data: isSharePartner = false } = useQuery({
+  const { data: isSharePartner = false, isFetching: partnerLoading } = useQuery({
     queryKey: ["sharePartner", user?.id],
     queryFn: async () => {
       if (!user) return false;
@@ -342,8 +344,15 @@ const Dashboard = () => {
   const isLiveChatAgent = userRoles.includes("support") || userRoles.includes("admin");
   const isAdmin = userRoles.includes("admin") || isOwner;
 
-
-
+  // Nome da tela na aba do navegador
+  const here = place.space === "couple" ? COUPLE_SECTIONS[place.section] : (SECTIONS[place.section] as Section);
+  const tabName = ativo ?? (here as Section).subs?.find((x) => x.key === current.sub)?.label ?? here.label;
+  const title = space === "couple" && place.section !== "settings" ? `${tabName} · +2 · +Ctrl` : `${tabName} · +Ctrl`;
+  useEffect(() => {
+    const before = document.title;
+    document.title = title;
+    return () => { document.title = before; };
+  }, [title]);
 
   if (authLoading || !user) {
     return (
@@ -379,7 +388,7 @@ const Dashboard = () => {
     isLiveChatAgent,
     isAffiliate: !!affiliate,
   };
-  // telas que só aparecem pra quem tem acesso; quem cair nelas pelo link volta pra visão geral
+  // telas que só aparecem pra quem tem acesso; quem cair nelas pelo link vai para a visão geral
   const allowed: Record<string, boolean> = {
     share: access.canShare,
     team: isOwner,
@@ -387,11 +396,13 @@ const Dashboard = () => {
     "live-chat": isLiveChatAgent,
     "support-admin": isAdmin,
   };
-  const section: SectionKey = allowed[current.section] === false ? "overview" : current.section;
+  const section = current.section;
+  const denied = allowed[section] === false;
+  const checkingAccess = rolesLoading || partnerLoading || subLoading;
   const meta = SECTIONS[section] as Section;
   const sub = current.sub;
   const header = (props: { actions?: React.ReactNode; showTitle?: boolean } = {}) => (
-    <PageHeader section={meta} sub={sub} onSub={(s) => goTo(section, s)} {...props} />
+    <PageHeader section={meta} sub={sub} {...props} />
   );
 
   const addButton = (
@@ -407,6 +418,7 @@ const Dashboard = () => {
   );
 
   const renderSection = () => {
+    if (denied) return checkingAccess ? <p className="py-20 text-center text-muted-foreground">Carregando...</p> : <Navigate to={pathTo("overview")} replace />;
     switch (section) {
       case "overview":
         return (
@@ -552,13 +564,17 @@ const Dashboard = () => {
         />
       )}
       <AppShell
-        section={section}
-        space={space}
+        place={place}
+        coupleReady={couple.isPending || couple.data?.status === "active"}
         user={shellUser}
         access={access}
         counts={{ subscriptions: subscriptions.length, bills: dueSoon.length || undefined, tasks: undefined }}
         dueSoon={dueSoon}
         searchItems={subscriptions.map((x: { id: string; name: string; website?: string | null }) => ({ id: x.id, name: x.name, website: x.website }))}
+        coupleItems={() => {
+          const d = queryClient.getQueryData<CoupleData>(["couple-money", couple.data?.id]);
+          return d ? [...d.bills.map((b) => ({ id: b.id, name: b.name, section: "bills" as const })), ...d.dreams.map((x) => ({ id: x.id, name: x.name, section: "dreams" as const }))] : [];
+        }}
         onNew={(w) => {
           if (w === "subscription") return hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true);
           if (w === "fixed") return goTo("fixed");
@@ -566,13 +582,13 @@ const Dashboard = () => {
           if (w === "debt") return goTo("debts", "debto");
           goTo("tasks");
         }}
-        onNavigate={(s, sb) => goTo(s, sb)}
+        onNavigate={travel}
         onSpaceChange={changeSpace}
         onSignOut={signOut}
       >
-        {space === "couple" ? <CoupleSpace /> : renderSection()}
+        {place.space === "couple" ? <CoupleSpace section={place.section} /> : renderSection()}
       </AppShell>
-      <SpaceTransition to={movingTo} onCover={applySpace} onDone={() => setMovingTo(null)} />
+      <SpaceTransition to={moving?.to ?? null} onCover={applySpace} onDone={() => setMoving(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
       {isDemo && <DemoInvite waiting={demoNotice.open} />}
       <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} onOpen={setFreeYearOpen} />

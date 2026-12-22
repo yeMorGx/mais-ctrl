@@ -12,6 +12,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
+import { PANEL_ROUTES } from "@/components/dashboard/shell/sections";
 import Pricing from "./pages/Pricing";
 import Support from "./pages/Support";
 import AdminPanel from "./pages/AdminPanel";
@@ -62,8 +63,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/comecar" element={<Onboarding />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/demo" element={<Dashboard />} />
+            {/* Cada tela do painel tem o seu endereço; trocar de tela não recria o painel. */}
+            {PANEL_ROUTES.map((path) => <Route key={path} path={path} element={<Dashboard />} />)}
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/support" element={<Support />} />
             <Route path="/admin" element={<AdminPanel />} />

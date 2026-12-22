@@ -1,3 +1,4 @@
+import { pathTo } from "@/components/dashboard/shell/sections";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
@@ -167,7 +168,7 @@ export const DashboardHeader = () => {
                         {isOwner && (
                           <>
                             <DropdownMenuItem 
-                              onClick={() => navigate("/dashboard?tab=team")}
+                              onClick={() => navigate(pathTo("team"))}
                               className="cursor-pointer hover:bg-primary/10"
                             >
                               <Users className="h-4 w-4 mr-2 text-primary" />
@@ -175,7 +176,7 @@ export const DashboardHeader = () => {
                             </DropdownMenuItem>
                             
                             <DropdownMenuItem 
-                              onClick={() => navigate("/dashboard?tab=site-management")}
+                              onClick={() => navigate(pathTo("site-management"))}
                               className="cursor-pointer hover:bg-primary/10"
                             >
                               <Globe className="h-4 w-4 mr-2 text-muted-foreground" />
@@ -185,7 +186,7 @@ export const DashboardHeader = () => {
                         )}
                         
                         <DropdownMenuItem 
-                          onClick={() => navigate("/dashboard?tab=live-chat")}
+                          onClick={() => navigate(pathTo("live-chat"))}
                           className="cursor-pointer hover:bg-primary/10"
                         >
                           <MessageSquare className="h-4 w-4 mr-2 text-foreground" />
@@ -193,7 +194,7 @@ export const DashboardHeader = () => {
                         </DropdownMenuItem>
                         
                         <DropdownMenuItem 
-                          onClick={() => navigate("/dashboard?tab=support-admin")}
+                          onClick={() => navigate(pathTo("support-admin"))}
                           className="cursor-pointer hover:bg-primary/10"
                         >
                           <Activity className="h-4 w-4 mr-2 text-primary" />
@@ -206,7 +207,7 @@ export const DashboardHeader = () => {
                   
                   <DropdownMenuGroup>
                     <DropdownMenuItem 
-                      onClick={() => navigate("/dashboard?tab=profile")}
+                      onClick={() => navigate(pathTo("account", "profile"))}
                       className="cursor-pointer"
                     >
                       <User className="h-4 w-4 mr-2" />
@@ -214,7 +215,7 @@ export const DashboardHeader = () => {
                     </DropdownMenuItem>
                     
                     <DropdownMenuItem 
-                      onClick={() => navigate("/dashboard?tab=share")}
+                      onClick={() => navigate(pathTo("share"))}
                       className="cursor-pointer"
                     >
                       <Share2 className="h-4 w-4 mr-2" />
@@ -232,7 +233,7 @@ export const DashboardHeader = () => {
                     )}
                     
                     <DropdownMenuItem 
-                      onClick={() => navigate("/dashboard?tab=settings")}
+                      onClick={() => navigate(pathTo("account", "settings"))}
                       className="cursor-pointer"
                     >
                       <Settings className="h-4 w-4 mr-2" />
@@ -240,7 +241,7 @@ export const DashboardHeader = () => {
                     </DropdownMenuItem>
                     
                     <DropdownMenuItem 
-                      onClick={() => navigate("/dashboard?tab=help")}
+                      onClick={() => navigate(pathTo("account", "help"))}
                       className="cursor-pointer"
                     >
                       <HelpCircle className="h-4 w-4 mr-2" />

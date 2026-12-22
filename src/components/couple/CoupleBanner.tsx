@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { Camera, Heart, ImagePlus, MoveVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { Face, FormError } from "./parts";
 const SHAPE = "sm:aspect-[2.64]";
 
 /** Topo do +2: foto do casal, nomes e há quanto tempo estão juntos. Sem foto, fica o fundo coral. */
-export const CoupleBanner = ({ couple, people, settings, demo }: { couple: Couple; people: Person[]; settings?: ReactNode; demo?: boolean }) => {
+export const CoupleBanner = ({ couple, people, demo }: { couple: Couple; people: Person[]; demo?: boolean }) => {
   const cover = useCoupleCover(couple, !demo);
   const [open, setOpen] = useState(false);
   // Na prévia local a foto fica só na memória.
@@ -44,7 +44,6 @@ export const CoupleBanner = ({ couple, people, settings, demo }: { couple: Coupl
         <Button variant="outline" size={url ? "icon" : "sm"} className="h-10 rounded-full" aria-label={url ? "Trocar ou ajustar a foto" : undefined} onClick={() => setOpen(true)}>
           {url ? <Camera className="h-4 w-4" /> : <><ImagePlus className="mr-2 h-4 w-4" />Colocar foto</>}
         </Button>
-        {settings}
       </div>
 
       <div className="flex w-full min-w-0 flex-col gap-3 p-5 sm:flex-row sm:items-end sm:gap-4 sm:p-6">

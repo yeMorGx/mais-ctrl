@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { couplePath, type CoupleSectionKey } from "@/components/dashboard/shell/sections";
 import { Loader2 } from "lucide-react";
 import { useCouple } from "@/hooks/useCouple";
 import { CoupleOnboarding } from "./CoupleOnboarding";
@@ -12,11 +13,11 @@ import { useQueryClient } from "@tanstack/react-query";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 
-export const CoupleSpace = () => {
+export const CoupleSpace = ({ section }: { section: CoupleSectionKey }) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { data: couple, isLoading } = useCouple();
+  const { data: couple, isPending } = useCouple();
   const [params, setParams] = useSearchParams();
 
   // Accept an invite token if present
@@ -37,11 +38,12 @@ export const CoupleSpace = () => {
     })();
   }, [params, user, toast, qc, setParams]);
 
-  if (isLoading) {
+  if (isPending) {
     return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }
   if (!couple || couple.status !== "active") {
-    return <CoupleOnboarding couple={couple ?? null} />;
+    // Sem um +2 ativo só existe a tela de criar e convidar.
+    return section === "month" ? <CoupleOnboarding couple={couple ?? null} /> : <Navigate to={couplePath("month")} replace />;
   }
-  return <CoupleDashboard couple={couple} />;
+  return <CoupleDashboard couple={couple} section={section} />;
 };

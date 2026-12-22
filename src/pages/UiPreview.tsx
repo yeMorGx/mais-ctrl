@@ -9,6 +9,7 @@ import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { Input } from "@/components/ui/input";
 import { CoupleOnboarding } from "@/components/couple/CoupleOnboarding";
 import { CoupleDashboard } from "@/components/couple/CoupleDashboard";
+import { COUPLE_SECTIONS, type CoupleSectionKey } from "@/components/dashboard/shell/sections";
 import { applyCouple, EMPTY_COUPLE, type CoupleData } from "@/hooks/useCoupleMoney";
 import type { CoupleBill } from "@/lib/couple";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
@@ -193,6 +194,7 @@ export default function UiPreview() {
   const [myCards, setMyCards] = useState(DEMO_CARDS);
   const [activity, setActivity] = useState(DEMO_ACTIVITY);
   const [couple, setCouple] = useState(DEMO_COUPLE);
+  const [coupleTab, setCoupleTab] = useState<CoupleSectionKey>("month");
   const [date, setDate] = useState(ds(5));
   const [freq, setFreq] = useState("monthly");
   const [answer, setAnswer] = useState("");
@@ -279,7 +281,8 @@ export default function UiPreview() {
           </div>
         </div>
         <div id="mais2">
-          <CoupleDashboard couple={{ id: "c", owner_id: "ana", partner_id: "bruno", couple_name: "Casa da Ana e do Bruno", status: "active", started_at: "2023-10-21", created_at: ds(-300), updated_at: ds(-1) }}
+          <div className="mb-4 flex flex-wrap gap-2">{Object.values(COUPLE_SECTIONS).filter((s) => s.key !== "settings").map((s) => <Button key={s.key} variant="outline" onPress={() => setCoupleTab(s.key as CoupleSectionKey)}>{s.label}</Button>)}</div>
+          <CoupleDashboard section={coupleTab} couple={{ id: "c", owner_id: "ana", partner_id: "bruno", couple_name: "Casa da Ana e do Bruno", status: "active", started_at: "2023-10-21", created_at: ds(-300), updated_at: ds(-1) }}
             demo={{ data: couple, people: [{ id: "ana", name: "Ana", avatar: null, me: true }, { id: "bruno", name: "Bruno", avatar: null, me: false }],
               activities: [{ id: "x1", actor_id: "bruno", action: "marcou como paga", metadata: { name: "Netflix" }, created_at: new Date(Date.now() - 36e5).toISOString() }, { id: "x2", actor_id: "ana", action: "adicionou", metadata: { name: "Internet" }, created_at: new Date(Date.now() - 2e8).toISOString() }],
               change: (c) => setCouple((d) => applyCouple(d, c)), setSplit: (split) => setCouple((d) => ({ ...d, split })) }} />

@@ -1,3 +1,4 @@
+import { pathTo } from "@/components/dashboard/shell/sections";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -83,11 +84,11 @@ export default function Invite() {
     const result = (data as { result?: string } | null)?.result;
     if (result === "already") {
       toast.info("Você já participa desta assinatura");
-      navigate("/dashboard?tab=share");
+      navigate(pathTo("share"));
       return;
     }
     setAccepted(true);
-    setTimeout(() => navigate("/dashboard?tab=share"), 2200);
+    setTimeout(() => navigate(pathTo("share")), 2200);
   };
 
   const people = info ? info.partners_count + (info.is_partner || accepted ? 0 : 1) : 0;
@@ -188,7 +189,7 @@ export default function Invite() {
                       accepted={accepted}
                       onAccept={accept}
                       onLogin={goLogin}
-                      onOpen={() => navigate("/dashboard?tab=share")}
+                      onOpen={() => navigate(pathTo("share"))}
                     />
                   </div>
 

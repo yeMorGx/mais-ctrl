@@ -1,15 +1,16 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTheme } from "next-themes";
+import { placeOf } from "@/components/dashboard/shell/sections";
 
 // Rotas da plataforma (depois do login) que usam a paleta 60-30-10 em preto.
 // As telas externas (landing, auth, onboarding, download, termos) ficam com o visual próprio.
-const APP_ROUTES = ["/dashboard", "/demo", "/admin", "/affiliate", "/recap"];
+const APP_ROUTES = ["/admin", "/affiliate", "/recap"];
 
 export function AppThemeScope() {
   const { pathname } = useLocation();
   const { resolvedTheme } = useTheme();
-  const inApp = APP_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
+  const inApp = !!placeOf(pathname) || APP_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
 
   useEffect(() => {
     const html = document.documentElement;

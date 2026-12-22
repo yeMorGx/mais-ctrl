@@ -9,6 +9,7 @@ import { useCoupleList } from "@/hooks/useCouple";
 import type { CoupleAsset, CoupleStore } from "@/hooks/useCoupleMoney";
 import { FormDialog, type Save } from "./CoupleDialogs";
 import { brl, Panel } from "./parts";
+import { useNovo } from "./useNovo";
 import { InvestmentsSection } from "./sections/InvestmentsSection";
 
 const KINDS: Record<string, { label: string; icon: LucideIcon }> = {
@@ -19,6 +20,7 @@ const KINDS: Record<string, { label: string; icon: LucideIcon }> = {
 /** Patrimônio: bens e investimentos do casal, somados. */
 export const WealthTab = ({ store, save }: { store: CoupleStore; save: Save }) => {
   const [form, setForm] = useState<{ editing: CoupleAsset | null } | null>(null);
+  useNovo({ bem: () => setForm({ editing: null }) });
   const confirm = useConfirm();
   const { data: investments = [] } = useCoupleList<{ current_amount: number }>("couple_investments", store.demo ? undefined : store.couple.id);
   const invested = investments.reduce((s, i) => s + Number(i.current_amount), 0);

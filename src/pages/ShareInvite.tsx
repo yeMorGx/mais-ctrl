@@ -1,3 +1,4 @@
+import { pathTo } from "@/components/dashboard/shell/sections";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,7 +82,7 @@ export default function ShareInvite() {
         description: "Você já está nesta assinatura compartilhada",
         variant: "destructive"
       });
-      navigate('/dashboard?tab=share');
+      navigate(pathTo("share"));
       return;
     }
 
@@ -119,7 +120,7 @@ export default function ShareInvite() {
         description: `Você entrou em ${subscription.name}. Seu valor: R$ ${newValue}`
       });
 
-      navigate('/dashboard?tab=share');
+      navigate(pathTo("share"));
     } catch (error: any) {
       toast({
         title: "Erro ao entrar",

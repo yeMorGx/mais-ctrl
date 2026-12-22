@@ -20,7 +20,7 @@ export type Couple = {
   cover_y?: number;
 };
 
-export const useCouple = () => {
+export const useCouple = (enabled = true) => {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["couple", user?.id],
@@ -35,7 +35,7 @@ export const useCouple = () => {
         .maybeSingle();
       return (data as Couple) ?? null;
     },
-    enabled: !!user,
+    enabled: enabled && !!user,
   });
 };
 

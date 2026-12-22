@@ -23,9 +23,9 @@ import { serif, sans } from "@/components/story/chapters";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { useTickerHidden } from "@/lib/tickerPref";
-import { SECTIONS, type Section, type SectionKey } from "./sections";
-
-export type Space = "solo" | "couple";
+import type { Novo } from "@/components/couple/useNovo";
+import { CORAL } from "@/components/couple/CoupleLove";
+import { COUPLE_SECTIONS, SECTIONS, couplePath, pathTo, type CoupleSectionKey, type Place, type Section, type SectionKey, type Space } from "./sections";
 
 export type ShellUser = {
   name: string;
@@ -51,9 +51,14 @@ export type ShellDue = { id: string; name: string; value: number; dueDate: Date;
 
 export type NewAction = "subscription" | "fixed" | "installment" | "debt" | "task";
 
+/** Item do menu lateral, da barra do celular e da busca. */
+type Item = Pick<Section, "key" | "label" | "icon"> & { to: string; short?: string; count?: number; locked?: boolean };
+type Group = { title?: string; items: Item[] };
+
 type Props = {
-  section: SectionKey;
-  space: Space;
+  place: Place;
+  /** Há um +2 ativo. Sem ele, o menu do +2 mostra só a tela de criar. */
+  coupleReady: boolean;
   user: ShellUser;
   access: ShellAccess;
   /** Contadores ao lado do nome no menu (ex.: assinaturas ativas). */
@@ -62,7 +67,10 @@ type Props = {
   dueSoon: ShellDue[];
   /** Nomes de assinaturas, para a busca. */
   searchItems: { id: string; name: string; website?: string | null }[];
-  onNavigate: (section: SectionKey, sub?: string) => void;
+  /** Contas e sonhos do casal, para a busca do +2. */
+  coupleItems: () => { id: string; name: string; section: CoupleSectionKey }[];
+  /** Vai para um endereço do painel, mesmo que seja do outro espaço. */
+  onNavigate: (path: string) => void;
   onSpaceChange: (space: Space) => void;
   onNew: (what: NewAction) => void;
   onSignOut: () => void;
@@ -71,17 +79,28 @@ type Props = {
 
 const MOBILE_TABS: SectionKey[] = ["overview", "subscriptions", "cards", "bills"];
 
-const groupsFor = (access: ShellAccess): { title?: string; items: SectionKey[] }[] => {
+const soloGroups = (access: ShellAccess, isPremium: boolean, counts: Props["counts"] = {}): Group[] => {
   const admin: SectionKey[] = [
     ...(access.isOwner ? (["team", "site-management"] as SectionKey[]) : []),
     ...(access.isLiveChatAgent ? (["live-chat"] as SectionKey[]) : []),
     ...(access.isAdmin ? (["support-admin"] as SectionKey[]) : []),
   ];
-  return [
+  const item = (key: SectionKey): Item => ({
+    ...SECTIONS[key], to: pathTo(key), count: counts[key], locked: key === "analysis" && !isPremium, short: key === "overview" ? "Início" : undefined,
+  });
+  const groups: { title: string; items: SectionKey[] }[] = [
     { title: "Dinheiro", items: ["overview", "subscriptions", "fixed", "cards", "bills", "statement", "purchases", "debts", "tasks"] },
     { title: "Ferramentas", items: ["ctrl-ai", "investments", "analysis", ...(access.canShare ? (["share"] as SectionKey[]) : [])] },
     ...(admin.length ? [{ title: "Equipe +Ctrl", items: admin }] : []),
   ];
+  return groups.map((g) => ({ title: g.title, items: g.items.map(item) }));
+};
+
+const COUPLE_TABS: CoupleSectionKey[] = ["month", "bills", "dreams", "wealth"];
+const coupleGroups = (ready: boolean): Group[] => {
+  const item = (key: CoupleSectionKey): Item => ({ ...COUPLE_SECTIONS[key], to: couplePath(key) });
+  if (!ready) return [{ items: [{ ...item("month"), label: "Criar o +2" }] }];
+  return [{ title: "Do casal", items: COUPLE_TABS.map(item) }, { title: "Ajustes", items: [item("settings")] }];
 };
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -89,16 +108,26 @@ const initials = (name: string, email: string) =>
   (name.trim() ? name.trim().split(/\s+/).map((n) => n[0]).slice(0, 2).join("") : email.slice(0, 2)).toUpperCase();
 const whenLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" : format(d, "EEE, d 'de' MMM", { locale: ptBR }));
 
-/** Moldura do painel: menu lateral + topo no computador; topo + barra embaixo no celular. */
+/**
+ * Moldura do painel: menu lateral + topo no computador; topo + barra embaixo no celular.
+ * Meu espaço e +2 são dois espaços: cada um com o seu menu, a sua barra, a sua busca e o seu "Novo".
+ */
 export const AppShell = (p: Props) => {
-  const { section, space, user, access, counts = {}, onNavigate, onSpaceChange, onSignOut, children } = p;
+  const { place, user, access, onNavigate, onSpaceChange, onSignOut, children } = p;
+  const { space } = place;
+  const love = space === "couple";
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem("ctrl.sidebar") === "min"; } catch { return false; }
   });
-  const groups = groupsFor(access);
-  const active = space === "couple" ? null : section;
+  const groups = love ? coupleGroups(p.coupleReady) : soloGroups(access, user.isPremium, p.counts);
+  const active: string = place.section;
+  const tabs: string[] = love ? COUPLE_TABS : MOBILE_TABS;
+  const tabItems = groups.flatMap((g) => g.items).filter((i) => tabs.includes(i.key));
+  const accent = love ? CORAL : undefined;
+  const home = love ? couplePath("month") : pathTo("overview");
+  const menuName = love ? "+2" : "Painel";
 
   useEffect(() => {
     try { localStorage.setItem("ctrl.sidebar", collapsed ? "min" : "full"); } catch { /* modo privado */ }
@@ -116,12 +145,10 @@ export const AppShell = (p: Props) => {
   const tickerHidden = useTickerHidden();
   usePrivacyMode();
   const { hidden, setHidden } = usePrivacy();
-  const go = (key: SectionKey, sub?: string) => {
-    if (space === "couple") onSpaceChange("solo");
-    onNavigate(key, sub);
-    setMoreOpen(false);
-    setSearchOpen(false);
-  };
+  const close = () => { setMoreOpen(false); setSearchOpen(false); };
+  const go = (path: string) => { close(); onNavigate(path); };
+  /** Clique em um link do menu: o próprio link troca a tela. */
+  const followed = () => { close(); window.scrollTo({ top: 0 }); };
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -134,9 +161,9 @@ export const AppShell = (p: Props) => {
           )}
         >
           <div className={cn("flex h-16 items-center", collapsed ? "justify-center" : "justify-between px-5")}>
-            <Link to="/dashboard" className="flex items-center gap-2.5" aria-label="MaisCtrl">
+            <Link to={home} className="flex items-center gap-2.5" aria-label={love ? "MaisCtrl +2" : "MaisCtrl"}>
               <LogoMark className="h-7 w-7" />
-              {!collapsed && <span className="text-[17px] font-semibold tracking-tight">MaisCtrl</span>}
+              {!collapsed && <span className="text-[17px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> +2</span>}</span>}
             </Link>
             {!collapsed && (
               <button type="button" onClick={() => setCollapsed(true)} aria-label="Recolher menu"
@@ -150,7 +177,7 @@ export const AppShell = (p: Props) => {
             <SpaceToggle space={space} onChange={onSpaceChange} vertical={collapsed} />
           </div>
 
-          <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3" aria-label="Painel">
+          <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3" aria-label={menuName}>
             {groups.map((g, i) => (
               <div key={i}>
                 {g.title && !collapsed && (
@@ -158,18 +185,15 @@ export const AppShell = (p: Props) => {
                 )}
                 {collapsed && i > 0 && <div className="mx-3 mb-3 border-t border-border" />}
                 <ul className="space-y-0.5">
-                  {g.items.map((key) => (
-                    <li key={key}>
-                      <NavItem section={SECTIONS[key]} active={active === key} count={counts[key]}
-                        locked={key === "analysis" && !user.isPremium} collapsed={collapsed} onClick={() => go(key)} />
-                    </li>
+                  {g.items.map((item) => (
+                    <li key={item.key}><NavItem item={item} active={active === item.key} accent={accent} collapsed={collapsed} onClick={followed} /></li>
                   ))}
                 </ul>
               </div>
             ))}
           </nav>
 
-          {!user.isPremium && !collapsed && <PlanNote user={user} />}
+          {!love && !user.isPremium && !collapsed && <PlanNote user={user} />}
 
           <div className="border-t border-border p-3">
             {collapsed && (
@@ -178,32 +202,32 @@ export const AppShell = (p: Props) => {
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
             )}
-            <UserMenu user={user} access={access} collapsed={collapsed} onAccount={(s) => go("account", s)} onSignOut={onSignOut} />
+            <UserMenu user={user} access={access} collapsed={collapsed} onAccount={(s) => go(pathTo("account", s))} onSignOut={onSignOut} />
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* ---------- topo (computador e celular) ---------- */}
           <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
-            {!tickerHidden && <GlobalTicker premium={user.isPremium} />}
+            {!love && !tickerHidden && <GlobalTicker premium={user.isPremium} />}
             <div className="mx-auto flex h-16 w-full max-w-[1560px] items-center gap-3 px-3 sm:px-4 lg:px-6">
-              <Link to="/dashboard" className="flex items-center gap-2 lg:hidden" aria-label="MaisCtrl">
+              <Link to={home} className="flex items-center gap-2 lg:hidden" aria-label={love ? "MaisCtrl +2" : "MaisCtrl"}>
                 <LogoMark className="h-6 w-6" />
-                <span className="text-[15px] font-semibold tracking-tight">MaisCtrl</span>
+                <span className="text-[15px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> +2</span>}</span>
               </Link>
 
               <button type="button" onClick={() => setSearchOpen(true)}
                 className="hidden h-10 w-full max-w-[380px] items-center gap-2.5 rounded-xl bg-secondary px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:bg-secondary/70 lg:flex">
                 <Search className="h-4 w-4" />
-                <span className="flex-1">Buscar assinatura ou tela</span>
+                <span className="flex-1">{love ? "Buscar conta, sonho ou tela" : "Buscar assinatura ou tela"}</span>
                 <kbd className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-secondary/60">Ctrl K</kbd>
               </button>
 
               <div className="ml-auto flex items-center gap-1.5">
                 <IconButton label="Buscar" className="lg:hidden" onClick={() => setSearchOpen(true)}><Search className="h-[18px] w-[18px]" /></IconButton>
                 <IconButton label={hidden ? "Mostrar valores" : "Esconder valores"} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff className="h-[18px] w-[18px] text-primary" /> : <Eye className="h-[18px] w-[18px]" />}</IconButton>
-                <DueBell items={p.dueSoon} onSeeAll={() => go("bills", "calendar")} />
-                <NewMenu onNew={(w) => { if (space === "couple") onSpaceChange("solo"); p.onNew(w); }} />
+                {!love && <DueBell items={p.dueSoon} onSeeAll={() => go(pathTo("bills", "calendar"))} />}
+                {love ? p.coupleReady && <NewMenu options={COUPLE_NEW} onNew={([key, what]) => go(couplePath(key) + "?novo=" + what)} /> : <NewMenu options={SOLO_NEW} onNew={p.onNew} />}
               </div>
             </div>
           </header>
@@ -214,21 +238,19 @@ export const AppShell = (p: Props) => {
         </div>
 
         {/* ---------- celular: barra de baixo ---------- */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden" aria-label="Painel">
-          {MOBILE_TABS.map((key) => {
-            const s = SECTIONS[key];
-            const on = active === key;
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden" aria-label={menuName}>
+          {tabItems.map((item) => {
+            const on = active === item.key;
             return (
-              <button key={key} type="button" onClick={() => go(key)} aria-current={on ? "page" : undefined}
+              <Link key={item.key} to={item.to} onClick={followed} aria-current={on ? "page" : undefined} style={on ? { color: accent } : undefined}
                 className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", on ? "text-primary" : "text-muted-foreground")}>
-                <s.icon className="h-5 w-5" strokeWidth={on ? 2.2 : 1.8} />
-                {key === "overview" ? "Início" : s.label}
-              </button>
+                <item.icon className="h-5 w-5" strokeWidth={on ? 2.2 : 1.8} />
+                {item.short ?? item.label}
+              </Link>
             );
           })}
-          <button type="button" onClick={() => setMoreOpen(true)}
-            className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-              (active && !MOBILE_TABS.includes(active)) || space === "couple" ? "text-primary" : "text-muted-foreground")}>
+          <button type="button" onClick={() => setMoreOpen(true)} style={tabs.includes(active) ? undefined : { color: accent }}
+            className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", tabs.includes(active) ? "text-muted-foreground" : "text-primary")}>
             <MoreHorizontal className="h-5 w-5" />
             Mais
           </button>
@@ -241,16 +263,14 @@ export const AppShell = (p: Props) => {
             <div className="space-y-6 px-4 pb-8 pt-4">
               <SpaceToggle space={space} onChange={(s) => { onSpaceChange(s); setMoreOpen(false); }} />
               {groups.map((g, i) => {
-                const items = g.items.filter((k) => !MOBILE_TABS.includes(k));
+                const items = g.items.filter((i) => !tabs.includes(i.key));
                 if (!items.length) return null;
                 return (
                   <div key={i}>
                     {g.title && <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[.09em] text-muted-foreground/70">{g.title}</p>}
                     <ul className="space-y-0.5">
-                      {items.map((key) => (
-                        <li key={key}>
-                          <NavItem section={SECTIONS[key]} active={active === key} count={counts[key]} locked={key === "analysis" && !user.isPremium} onClick={() => go(key)} large />
-                        </li>
+                      {items.map((item) => (
+                        <li key={item.key}><NavItem item={item} active={active === item.key} accent={accent} onClick={followed} large /></li>
                       ))}
                     </ul>
                   </div>
@@ -261,7 +281,7 @@ export const AppShell = (p: Props) => {
                 <ul className="space-y-0.5">
                   {SECTIONS.account.subs.map((s) => (
                     <li key={s.key}>
-                      <button type="button" onClick={() => go("account", s.key)}
+                      <button type="button" onClick={() => go(pathTo("account", s.key))}
                         className="flex h-12 w-full items-center rounded-xl px-3 text-left text-[15px] font-medium text-foreground/75 hover:bg-secondary">
                         {s.label}
                       </button>
@@ -269,7 +289,7 @@ export const AppShell = (p: Props) => {
                   ))}
                 </ul>
               </div>
-              {!user.isPremium && <PlanNote user={user} flush />}
+              {!love && !user.isPremium && <PlanNote user={user} flush />}
               <div className="flex items-center justify-between gap-3 rounded-2xl px-3 py-3 bg-secondary/60">
                 <div className="flex min-w-0 items-center gap-3">
                   <UserAvatar user={user} />
@@ -287,29 +307,37 @@ export const AppShell = (p: Props) => {
         </Sheet>
 
         <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
-          <CommandInput placeholder="Buscar assinatura ou tela" />
+          <CommandInput placeholder={love ? "Buscar conta, sonho ou tela" : "Buscar assinatura ou tela"} />
           <CommandList>
             <CommandEmpty>Nada encontrado.</CommandEmpty>
-            {p.searchItems.length > 0 && (
+            {!love && p.searchItems.length > 0 && (
               <CommandGroup heading="Assinaturas">
                 {p.searchItems.map((s) => (
-                  <CommandItem key={s.id} value={`assinatura ${s.name}`} onSelect={() => go("subscriptions")}>
+                  <CommandItem key={s.id} value={`assinatura ${s.name}`} onSelect={() => go(pathTo("subscriptions"))}>
                     <SubscriptionLogo name={s.name} website={s.website} size={22} /> <span className="ml-2">{s.name}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
             )}
+            {love && searchOpen && [["bills", "Contas"], ["dreams", "Sonhos"]].map(([key, heading]) => {
+              const found = p.coupleItems().filter((i) => i.section === key);
+              const { icon: Icon } = COUPLE_SECTIONS[key as CoupleSectionKey];
+              return found.length > 0 && (
+                <CommandGroup key={key} heading={heading}>
+                  {found.map((i) => (
+                    <CommandItem key={i.id} value={`${i.name} ${i.id}`} onSelect={() => go(couplePath(i.section))}><Icon className="mr-2 h-4 w-4" /> {i.name}</CommandItem>
+                  ))}
+                </CommandGroup>
+              );
+            })}
             <CommandGroup heading="Ir para">
-              {groups.flatMap((g) => g.items).map((key) => {
-                const s = SECTIONS[key];
-                return (
-                  <CommandItem key={key} value={`tela ${s.label}`} onSelect={() => go(key)}>
-                    <s.icon className="mr-2 h-4 w-4" /> {s.label}
-                  </CommandItem>
-                );
-              })}
+              {groups.flatMap((g) => g.items).map((item) => (
+                <CommandItem key={item.key} value={`tela ${item.label}`} onSelect={() => go(item.to)}>
+                  <item.icon className="mr-2 h-4 w-4" /> {item.label}
+                </CommandItem>
+              ))}
               {SECTIONS.account.subs.map((s) => (
-                <CommandItem key={s.key} value={`tela ${s.label}`} onSelect={() => go("account", s.key)}>
+                <CommandItem key={s.key} value={`tela ${s.label}`} onSelect={() => go(pathTo("account", s.key))}>
                   <User className="mr-2 h-4 w-4" /> {s.label}
                 </CommandItem>
               ))}
@@ -330,15 +358,16 @@ const IconButton = ({ label, children, className, onClick }: { label: string; ch
   </button>
 );
 
-const NavItem = ({ section, active, count, locked, collapsed, onClick, large }: {
-  section: Section; active: boolean; count?: number; locked?: boolean; collapsed?: boolean; onClick: () => void; large?: boolean;
+const NavItem = ({ item, active, accent, collapsed, onClick, large }: {
+  item: Item; active: boolean; accent?: string; collapsed?: boolean; onClick: () => void; large?: boolean;
 }) => {
-  const btn = (
-    <button
-      type="button"
+  const { label, count, locked, icon: Icon } = item;
+  const link = (
+    <Link
+      to={item.to}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? section.label : undefined}
+      aria-label={collapsed ? label : undefined}
       className={cn(
         "group relative flex w-full items-center gap-3 rounded-xl font-medium transition-colors",
         collapsed ? "h-10 justify-center" : "px-3 text-left",
@@ -346,22 +375,22 @@ const NavItem = ({ section, active, count, locked, collapsed, onClick, large }: 
         active ? "bg-secondary text-foreground" : "text-foreground/65 hover:bg-secondary/60 hover:text-foreground",
       )}
     >
-      {active && !collapsed && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-primary" />}
-      <section.icon className={cn("h-[18px] w-[18px] shrink-0", active && "text-primary")} strokeWidth={active ? 2.1 : 1.8} />
-      {!collapsed && <span className="flex-1 truncate">{section.label}</span>}
+      {active && !collapsed && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-primary" style={{ background: accent }} />}
+      <Icon className={cn("h-[18px] w-[18px] shrink-0", active && "text-primary")} style={active ? { color: accent } : undefined} strokeWidth={active ? 2.1 : 1.8} />
+      {!collapsed && <span className="flex-1 truncate">{label}</span>}
       {!collapsed && locked && <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-label="Premium" />}
       {!collapsed && !locked && !!count && (
         <span className="min-w-[22px] rounded-md bg-secondary px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums text-muted-foreground group-aria-[current=page]:bg-background">
           {count}
         </span>
       )}
-    </button>
+    </Link>
   );
-  if (!collapsed) return btn;
+  if (!collapsed) return link;
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{btn}</TooltipTrigger>
-      <TooltipContent side="right">{section.label}{count ? ` · ${count}` : ""}</TooltipContent>
+      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipContent side="right">{label}{count ? ` · ${count}` : ""}</TooltipContent>
     </Tooltip>
   );
 };
@@ -517,7 +546,15 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
   );
 };
 
-const NewMenu = ({ onNew }: { onNew: (what: NewAction) => void }) => (
+const SOLO_NEW: [NewAction, string][] = [
+  ["subscription", "Assinatura"], ["fixed", "Gasto fixo"], ["installment", "Compra parcelada"], ["debt", "Dívida ou empréstimo"], ["task", "Tarefa"],
+];
+/** Tela do +2 e o que abrir nela (ver useNovo). */
+const COUPLE_NEW: [[CoupleSectionKey, Novo], string][] = [
+  [["bills", "conta"], "Conta de todo mês"], [["bills", "gasto"], "Gasto avulso"], [["dreams", "sonho"], "Sonho"], [["wealth", "bem"], "Bem"],
+];
+
+const NewMenu = <T,>({ options, onNew }: { options: [T, string][]; onNew: (what: T) => void }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <button type="button" className="ml-1 inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[14px] font-semibold text-primary-foreground transition hover:brightness-110 sm:px-4">
@@ -525,43 +562,38 @@ const NewMenu = ({ onNew }: { onNew: (what: NewAction) => void }) => (
       </button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" className="w-[220px]">
-      <DropdownMenuItem onClick={() => onNew("subscription")} className="cursor-pointer">Assinatura</DropdownMenuItem>
-      <DropdownMenuItem onClick={() => onNew("fixed")} className="cursor-pointer">Gasto fixo</DropdownMenuItem>
-      <DropdownMenuItem onClick={() => onNew("installment")} className="cursor-pointer">Compra parcelada</DropdownMenuItem>
-      <DropdownMenuItem onClick={() => onNew("debt")} className="cursor-pointer">Dívida ou empréstimo</DropdownMenuItem>
-      <DropdownMenuItem onClick={() => onNew("task")} className="cursor-pointer">Tarefa</DropdownMenuItem>
+      {options.map(([what, label]) => <DropdownMenuItem key={label} onClick={() => onNew(what)} className="cursor-pointer">{label}</DropdownMenuItem>)}
     </DropdownMenuContent>
   </DropdownMenu>
 );
 
 /* ---------- cabeçalho de cada tela ---------- */
 
-export const PageHeader = ({ section, sub, onSub, actions, showTitle = true }: {
+export const PageHeader = ({ section, sub, actions, showTitle = true }: {
   section: Section;
   sub?: string;
-  onSub?: (sub: string) => void;
   actions?: ReactNode;
   showTitle?: boolean;
 }) => (
-  <div className={cn((actions || (section.subs && onSub)) && "mb-6")}>
+  <div className={cn((actions || section.subs) && "mb-6")}>
     {/* Sem título visível: a tela já está marcada no menu. O h1 fica só para leitores de tela. */}
     {showTitle && <h1 className="sr-only">{section.label}</h1>}
     {showTitle && actions && <div className="flex flex-wrap justify-end gap-3">{actions}</div>}
-    {section.subs && onSub && (
-      <div className={cn("flex gap-1 overflow-x-auto border-b border-border", showTitle && actions && "mt-4")} role="tablist">
+    {section.subs && (
+      <nav className={cn("flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]", showTitle && actions && "mt-4")} aria-label={section.label}>
         {section.subs.map((s) => {
           const on = s.key === sub;
           return (
-            <button key={s.key} type="button" role="tab" aria-selected={on} onClick={() => onSub(s.key)}
+            <Link key={s.key} to={pathTo(section.key as SectionKey, s.key)} aria-current={on ? "page" : undefined}
               className={cn(
-                "-mb-px whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1 text-[14px] font-medium transition-colors",
+                "whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1 text-[14px] font-medium transition-colors",
                 on ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}>
               {s.label}
-            </button>
+            </Link>
           );
         })}
-      </div>
+      </nav>
     )}
   </div>
 );

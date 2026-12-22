@@ -4,6 +4,7 @@ import { Gift, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { isDemo } from "@/demo/install";
+import { placeOf } from "@/components/dashboard/shell/sections";
 import { getPremiumLink, redeemPremiumLink } from "@/lib/premiumLinkApi";
 import {
   MESSAGES, clearPendingCode, daysLabel, readPendingCode, saveGranted, takeGranted, type Granted,
@@ -73,7 +74,8 @@ export const PremiumLinkLayer = () => {
 
   // faixa de "Premium ativo", uma vez, no painel
   useEffect(() => {
-    if (pathname.startsWith("/dashboard")) setGranted(takeGranted());
+    const g = placeOf(pathname) ? takeGranted() : null;
+    if (g) setGranted(g);
   }, [pathname]);
 
   if (closed) return null;

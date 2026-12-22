@@ -99,7 +99,7 @@ const SEED: Record<string, Row[]> = {
     { ...base(153), investment_id: uuid(143), side: "buy", traded_on: addDays(-200), quantity: 1, price: 2000, fees: 0, estimated: true },
   ],
   couples: [{ id: COUPLE_ID, owner_id: DEMO_USER_ID, partner_id: PARTNER_ID, couple_name: "Marina e Rafael", status: "active", cover_path: "/demo/casal.jpg", cover_y: 50, started_at: day(12, -27), created_at: `${monthStart(-14)}T12:00:00Z`, updated_at: now() }],
-  couple_split: [{ couple_id: COUPLE_ID, mode: "proportional", owner_pct: 60, updated_at: now() }],
+  couple_split: [{ couple_id: COUPLE_ID, mode: "income", owner_pct: 60, updated_at: now() }],
   couple_bills: [
     { ...base(200), couple_id: COUPLE_ID, name: "Aluguel", category: "Moradia", amount: 1850, due_day: 5, varies: false, start_month: monthStart(-6), end_month: null, every_months: 1, payer: DEMO_USER_ID, split: null, owner_pct: null, source_id: null, website: null, created_by: DEMO_USER_ID },
     { ...base(201), couple_id: COUPLE_ID, name: "Luz", category: "Contas da casa", amount: 210, due_day: 14, varies: true, start_month: monthStart(-6), end_month: null, every_months: 1, payer: null, split: null, owner_pct: null, source_id: null, website: null, created_by: PARTNER_ID },

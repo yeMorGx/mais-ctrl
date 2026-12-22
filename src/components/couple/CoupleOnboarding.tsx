@@ -1,3 +1,4 @@
+import { COUPLE_SECTIONS } from "@/components/dashboard/shell/sections";
 import { useState } from "react";
 import { Heart, Copy, Mail, Loader2, Check } from "lucide-react";
 import { publicOrigin } from "@/lib/native";
@@ -77,7 +78,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
         .single();
       if (error) throw error;
       // Fire-and-forget e-mail via existing function (best-effort)
-      const link = `${publicOrigin()}/dashboard?space=couple&couple_token=${data.token}`;
+      const link = `${publicOrigin()}${COUPLE_SECTIONS.month.path}?couple_token=${data.token}`;
       try {
         const { error: fnError } = await supabase.functions.invoke("send-couple-invite", {
           body: {
@@ -107,7 +108,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
   };
 
   const inviteLink = invite
-    ? `${publicOrigin()}/dashboard?space=couple&couple_token=${invite.token}`
+    ? `${publicOrigin()}${COUPLE_SECTIONS.month.path}?couple_token=${invite.token}`
     : "";
 
   const copyLink = async () => {

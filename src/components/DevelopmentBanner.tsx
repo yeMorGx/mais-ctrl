@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { pathTo, placeOf } from "@/components/dashboard/shell/sections";
+import { isDemo } from "@/demo/install";
 
 const HIDE_KEY = "maisctrl:hide-dev-banner";
 
@@ -17,12 +19,13 @@ export const DevelopmentBanner = () => {
     setIsVisible(false);
   };
   const location = useLocation();
+  const inPanel = !isDemo && !!placeOf(location.pathname);
   const bannerRef = useRef<HTMLDivElement>(null);
 
   // Fetch site settings to check if banner should be shown
   const { data: bannerSetting } = useQuery({
     queryKey: ['site-settings', 'show_development_banner'],
-    enabled: location.pathname.startsWith('/dashboard'),
+    enabled: inPanel,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('site_settings')
@@ -37,7 +40,7 @@ export const DevelopmentBanner = () => {
 
   // Don't show on landing page (/) or if setting is disabled
   // a faixa é só pra quem está dentro do app (painel), nunca no site público
-  const isLandingPage = !location.pathname.startsWith('/dashboard');
+  const isLandingPage = !inPanel;
   const isEnabled = bannerSetting?.enabled !== false;
   const shouldRender = isVisible && !isLandingPage && isEnabled;
 
@@ -78,7 +81,7 @@ export const DevelopmentBanner = () => {
           <strong>Site em desenvolvimento constante.</strong>{" "}
           Encontrou um bug?{" "}
           <Link 
-            to="/dashboard?tab=help" 
+            to={pathTo("account", "help")}
             className="underline underline-offset-2 hover:no-underline font-semibold inline-flex items-center gap-1"
           >
             Entre em contato

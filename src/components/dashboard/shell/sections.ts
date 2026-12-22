@@ -1,55 +1,123 @@
 import {
-  CalendarCheck, CalendarClock, CreditCard, Globe, Headphones, Home, Landmark, LineChart, ListChecks,
-  MessageSquare, Receipt, Repeat, Share2, ShoppingBag, Sparkles, TrendingUp, UserRound, Users, type LucideIcon,
+  CalendarCheck, CalendarClock, CreditCard, Gem, Globe, Headphones, Heart, Home, Landmark, LineChart, ListChecks,
+  MessageSquare, Receipt, Repeat, Settings, Share2, ShoppingBag, Sparkles, Star, TrendingUp, UserRound, Users, type LucideIcon,
 } from "lucide-react";
+import { isDemo } from "@/demo/install";
 
-/** Uma tela do painel. `subs` são as divisões internas (ex.: Cartões → Faturas | Parcelas). */
+/** Uma tela do painel (Meu espaço ou +2). `subs` são as divisões internas (ex.: Cartões → Faturas | Parcelas). */
 export type Section = {
   key: string;
+  /** Endereço da tela no site. */
+  path: string;
   label: string;
   icon: LucideIcon;
   /** Frase curta que diz o que tem na tela. Sem slogan. */
   hint?: string;
-  subs?: { key: string; label: string }[];
+  /** Sem `path`, a divisão fica no endereço da própria tela (é a primeira que abre). */
+  subs?: { key: string; path?: string; label: string }[];
 };
 
 export const SECTIONS = {
-  overview: { key: "overview", label: "Visão geral", icon: Home, hint: "O que entra, o que sai e o que vence este mês." },
-  subscriptions: { key: "subscriptions", label: "Assinaturas", icon: Repeat, hint: "Serviços que cobram todo mês ou todo ano." },
-  fixed: { key: "fixed", label: "Gastos fixos", icon: CalendarCheck, hint: "Contas que você paga todo mês." },
+  overview: { key: "overview", path: "/dashboard", label: "Visão geral", icon: Home, hint: "O que entra, o que sai e o que vence este mês." },
+  subscriptions: { key: "subscriptions", path: "/assinaturas", label: "Assinaturas", icon: Repeat, hint: "Serviços que cobram todo mês ou todo ano." },
+  fixed: { key: "fixed", path: "/gastos-fixos", label: "Gastos fixos", icon: CalendarCheck, hint: "Contas que você paga todo mês." },
   cards: {
-    key: "cards", label: "Cartões", icon: CreditCard, hint: "Faturas de cada cartão e compras parceladas.",
-    subs: [{ key: "bills", label: "Faturas" }, { key: "installments", label: "Parcelas" }, { key: "mine", label: "Meus cartões" }],
+    key: "cards", path: "/cartoes", label: "Cartões", icon: CreditCard, hint: "Faturas de cada cartão e compras parceladas.",
+    subs: [{ key: "bills", label: "Faturas" }, { key: "installments", path: "parcelas", label: "Parcelas" }, { key: "mine", path: "meus", label: "Meus cartões" }],
   },
   bills: {
-    key: "bills", label: "Vencimentos", icon: CalendarClock, hint: "Tudo que vence, por data.",
-    subs: [{ key: "calendar", label: "Calendário" }, { key: "alerts", label: "Renovações" }],
+    key: "bills", path: "/vencimentos", label: "Vencimentos", icon: CalendarClock, hint: "Tudo que vence, por data.",
+    subs: [{ key: "calendar", label: "Calendário" }, { key: "alerts", path: "renovacoes", label: "Renovações" }],
   },
-  statement: { key: "statement", label: "Extrato", icon: Receipt, hint: "Importe o extrato do banco e veja para onde foi o dinheiro." },
-  purchases: { key: "purchases", label: "Compras online", icon: ShoppingBag, hint: "O que você comprou na internet, por mês." },
+  statement: { key: "statement", path: "/extrato", label: "Extrato", icon: Receipt, hint: "Importe o extrato do banco e veja para onde foi o dinheiro." },
+  purchases: { key: "purchases", path: "/compras", label: "Compras online", icon: ShoppingBag, hint: "O que você comprou na internet, por mês." },
   debts: {
-    key: "debts", label: "Dívidas", icon: Landmark, hint: "Quem te deve, o que você deve e financiamentos.",
-    subs: [{ key: "debto", label: "Debto" }, { key: "loans", label: "Empréstimos" }, { key: "financings", label: "Financiamentos" }],
+    key: "debts", path: "/dividas", label: "Dívidas", icon: Landmark, hint: "Quem te deve, o que você deve e financiamentos.",
+    subs: [{ key: "debto", label: "Debto" }, { key: "loans", path: "emprestimos", label: "Empréstimos" }, { key: "financings", path: "financiamentos", label: "Financiamentos" }],
   },
   investments: {
-    key: "investments", label: "+Invest", icon: TrendingUp, hint: "Ações, FIIs, cripto e renda fixa com o valor de hoje.",
-    subs: [{ key: "wallet", label: "Carteira" }, { key: "watchlist", label: "Favoritos" }, { key: "calculators", label: "Calculadoras" }],
+    key: "investments", path: "/investimentos", label: "+Invest", icon: TrendingUp, hint: "Ações, FIIs, cripto e renda fixa com o valor de hoje.",
+    subs: [{ key: "wallet", label: "Carteira" }, { key: "watchlist", path: "favoritos", label: "Favoritos" }, { key: "calculators", path: "calculadoras", label: "Calculadoras" }],
   },
-  tasks: { key: "tasks", label: "Tarefas", icon: ListChecks, hint: "Lembretes de pagar, cancelar ou conferir." },
-  "ctrl-ai": { key: "ctrl-ai", label: "Ctrl AI", icon: Sparkles },
-  analysis: { key: "analysis", label: "Análise", icon: LineChart, hint: "Quanto cada assinatura pesa no seu mês." },
-  share: { key: "share", label: "+Share", icon: Share2, hint: "Assinaturas divididas com outras pessoas." },
+  tasks: { key: "tasks", path: "/tarefas", label: "Tarefas", icon: ListChecks, hint: "Lembretes de pagar, cancelar ou conferir." },
+  "ctrl-ai": { key: "ctrl-ai", path: "/ctrl-ai", label: "Ctrl AI", icon: Sparkles },
+  analysis: { key: "analysis", path: "/analise", label: "Análise", icon: LineChart, hint: "Quanto cada assinatura pesa no seu mês." },
+  share: { key: "share", path: "/divididas", label: "+Share", icon: Share2, hint: "Assinaturas divididas com outras pessoas." },
   account: {
-    key: "account", label: "Conta", icon: UserRound,
-    subs: [{ key: "profile", label: "Perfil e plano" }, { key: "settings", label: "Configurações" }, { key: "help", label: "Ajuda" }],
+    key: "account", path: "/conta", label: "Conta", icon: UserRound,
+    subs: [{ key: "profile", label: "Perfil e plano" }, { key: "settings", path: "configuracoes", label: "Configurações" }, { key: "help", path: "ajuda", label: "Ajuda" }],
   },
-  team: { key: "team", label: "Equipe", icon: Users, hint: "Quem tem acesso de admin ou suporte." },
-  "site-management": { key: "site-management", label: "Site", icon: Globe },
-  "live-chat": { key: "live-chat", label: "Chat ao vivo", icon: MessageSquare },
-  "support-admin": { key: "support-admin", label: "Suporte", icon: Headphones },
+  team: { key: "team", path: "/equipe", label: "Equipe", icon: Users, hint: "Quem tem acesso de admin ou suporte." },
+  "site-management": { key: "site-management", path: "/site", label: "Site", icon: Globe },
+  "live-chat": { key: "live-chat", path: "/chat-ao-vivo", label: "Chat ao vivo", icon: MessageSquare },
+  "support-admin": { key: "support-admin", path: "/atendimento", label: "Suporte", icon: Headphones },
 } satisfies Record<string, Section>;
 
 export type SectionKey = keyof typeof SECTIONS;
+
+/** Telas do +2. É outro espaço, com menu próprio. */
+export const COUPLE_SECTIONS = {
+  month: { key: "month", path: "/mais2", label: "Nosso mês", icon: Heart },
+  bills: { key: "bills", path: "/mais2/contas", label: "Contas", icon: Receipt },
+  dreams: { key: "dreams", path: "/mais2/sonhos", label: "Sonhos", icon: Star },
+  wealth: { key: "wealth", path: "/mais2/patrimonio", label: "Patrimônio", icon: Gem },
+  settings: { key: "settings", path: "/mais2/configuracoes", label: "Configurações do +2", icon: Settings },
+} satisfies Record<string, Section>;
+
+export type CoupleSectionKey = keyof typeof COUPLE_SECTIONS;
+
+export type Space = "solo" | "couple";
+/** Onde a pessoa está, lido do endereço. */
+export type Place =
+  | { space: "solo"; section: SectionKey; sub?: string; asset?: string }
+  | { space: "couple"; section: CoupleSectionKey };
+
+/* ---------- endereços ---------- */
+
+/** Na demonstração tudo fica dentro de /demo, e a Visão geral é o próprio /demo. */
+const inSite = (path: string) => (isDemo ? (path === "/dashboard" ? "/demo" : `/demo${path}`) : path);
+const ASSET = `${SECTIONS.investments.path}/ativo`;
+
+export const pathTo = (section: SectionKey, sub?: string) => {
+  const s = SECTIONS[section] as Section;
+  const extra = s.subs?.find((x) => x.key === sub)?.path;
+  return inSite(extra ? `${s.path}/${extra}` : s.path);
+};
+export const couplePath = (section: CoupleSectionKey) => inSite(COUPLE_SECTIONS[section].path);
+/** +Invest: página de um ativo. */
+export const assetPath = (symbol: string) => inSite(`${ASSET}/${encodeURIComponent(symbol)}`);
+
+const PLACES = new Map<string, Place>([
+  ...Object.values(SECTIONS as Record<string, Section>).flatMap((s): [string, Place][] => {
+    const section = s.key as SectionKey;
+    return s.subs
+      ? s.subs.map((x) => [x.path ? `${s.path}/${x.path}` : s.path, { space: "solo", section, sub: x.key }])
+      : [[s.path, { space: "solo", section }]];
+  }),
+  ...Object.values(COUPLE_SECTIONS).map((s): [string, Place] => [s.path, { space: "couple", section: s.key as CoupleSectionKey }]),
+]);
+
+/** Todas as rotas do painel, para o roteador. */
+export const PANEL_ROUTES = ["/demo", ...[...PLACES.keys(), `${ASSET}/:symbol`].flatMap((p) => [p, `/demo${p}`])];
+
+const SPACE_KEY = "ctrl.space";
+/** Último espaço aberto neste aparelho. */
+export const lastSpace = (): Space => {
+  try { return localStorage.getItem(SPACE_KEY) === "couple" ? "couple" : "solo"; } catch { return "solo"; }
+};
+export const saveSpace = (s: Space) => { try { localStorage.setItem(SPACE_KEY, s); } catch { /* modo privado */ } };
+
+/** Tela de um endereço, ou null quando ele não é do painel. */
+export const placeOf = (pathname: string): Place | null => {
+  const demo = /^\/demo(?=\/|$)/.test(pathname);
+  const path = (demo ? pathname.slice("/demo".length) : pathname).replace(/\/+$/, "");
+  if (demo && !path) return { space: "solo", section: "overview" };
+  const symbol = path.startsWith(`${ASSET}/`) ? path.slice(ASSET.length + 1) : null;
+  if (symbol && !symbol.includes("/")) {
+    try { return { space: "solo", section: "investments", sub: "wallet", asset: decodeURIComponent(symbol).toUpperCase() }; } catch { return null; }
+  }
+  return PLACES.get(path.toLowerCase()) ?? null;
+};
 
 /** Nomes antigos de aba (links salvos, e-mails, ?tab=) → tela nova. */
 const LEGACY: Record<string, [SectionKey, string?]> = {
@@ -62,6 +130,7 @@ const LEGACY: Record<string, [SectionKey, string?]> = {
   settings: ["account", "settings"],
   help: ["account", "help"],
   ai: ["ctrl-ai"],
+  plano: ["account", "profile"],
 };
 
 export const resolveTab = (tab: string | null, sub: string | null): { section: SectionKey; sub?: string } => {
@@ -77,4 +146,21 @@ export const resolveTab = (tab: string | null, sub: string | null): { section: S
     return { section, sub: valid ? sub! : subs?.[0].key };
   }
   return { section: "overview" };
+};
+
+const OLD_COUPLE: Record<string, CoupleSectionKey> = { contas: "bills", sonhos: "dreams", patrimonio: "wealth" };
+
+/** Endereço antigo (/dashboard?tab=…, ?space=couple) → o novo, com os outros parâmetros. null se já é novo. */
+export const newAddress = (pathname: string, search: string): string | null => {
+  const place = placeOf(pathname);
+  if (place?.space !== "solo" || place.section !== "overview") return null;
+  const q = new URLSearchParams(search);
+  const couple = q.get("space") === "couple" || q.has("couple_token");
+  if (!couple && !["tab", "ativo", "space", "mais2"].some((k) => q.has(k))) return null;
+  const old = resolveTab(q.get("tab"), q.get("sub"));
+  const asset = q.get("ativo");
+  const to = couple ? couplePath(OLD_COUPLE[q.get("mais2") ?? ""] ?? "month") : asset ? assetPath(asset.toUpperCase()) : pathTo(old.section, old.sub);
+  for (const k of ["tab", "sub", "ativo", "space", "mais2"]) q.delete(k);
+  const rest = q.toString();
+  return rest ? `${to}?${rest}` : to;
 };

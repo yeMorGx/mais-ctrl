@@ -48,6 +48,7 @@ import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
 import { SECTIONS, resolveTab, type Section, type SectionKey } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
 import { CoupleSpace } from "@/components/couple/CoupleSpace";
+import { RecapInvite } from "@/components/recap/RecapInvite";
 import { SpaceTransition } from "@/components/couple/SpaceTransition";
 import { Logo } from "@/components/Logo";
 import { SuccessAnimation } from "@/components/SuccessAnimation";
@@ -409,13 +410,13 @@ const Dashboard = () => {
     switch (section) {
       case "overview":
         return (
-          <OverviewHome
+          <><RecapInvite /><OverviewHome
             bills={bills}
             subscriptions={subscriptions}
             subscriptionCount={subscriptions.length}
             onGo={(t, sb, cardId) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub, cardId); }}
             onAddSubscription={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
-          />
+          /></>
         );
       case "subscriptions":
         return (

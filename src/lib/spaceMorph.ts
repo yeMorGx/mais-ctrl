@@ -57,8 +57,10 @@ const STAR = "M0,-20.53C0,-9.19 9.19,0 20.53,0C9.19,0 0,9.19 0,20.53C0,9.19 -9.1
 const INNER = { heart: 13.5, star: 8.4 };
 export const holeScale = (shape: "heart" | "star", w: number, h: number) => (Math.hypot(w, h) / 2 / INNER[shape]) * 1.05;
 
+const placed = (shape: "heart" | "star", scale: number, w: number, h: number) =>
+  (shape === "heart" ? HEART : STAR).replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${(w / 2 + x * scale).toFixed(1)} ${(h / 2 + y * scale).toFixed(1)}`);
+
 /** Recorte da tela inteira com um buraco (coração ou estrela) no meio. */
-export const holeClip = (shape: "heart" | "star", scale: number, w: number, h: number) => {
-  const hole = (shape === "heart" ? HEART : STAR).replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${(w / 2 + x * scale).toFixed(1)} ${(h / 2 + y * scale).toFixed(1)}`);
-  return `path(evenodd, "M0 0H${w}V${h}H0Z${hole}")`;
-};
+export const holeClip = (shape: "heart" | "star", scale: number, w: number, h: number) => `path(evenodd, "M0 0H${w}V${h}H0Z${placed(shape, scale, w, h)}")`;
+/** O contrário: só o que está dentro da forma aparece. */
+export const shapeClip = (shape: "heart" | "star", scale: number, w: number, h: number) => `path("${placed(shape, scale, w, h)}")`;

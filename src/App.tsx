@@ -29,6 +29,8 @@ import { PremiumLinkLayer } from "@/components/PremiumLinkLayer";
 import { lazy, Suspense } from "react";
 // Prévia dos componentes só em desenvolvimento (não entra no build de produção)
 const UiPreview = import.meta.env.DEV ? lazy(() => import("./pages/UiPreview")) : null;
+// Tela cheia e pesada, aberta uma vez por ano: fica fora do pacote principal.
+const Recap = lazy(() => import("./pages/Recap"));
 import { NativeBridge } from "./components/NativeBridge";
 import { AppThemeScope } from "./components/AppThemeScope";
 import { I18nProvider } from "@heroui/react";
@@ -75,6 +77,7 @@ const App = () => (
             <Route path="/affiliates" element={<Affiliates />} />
             <Route path="/affiliate" element={<Affiliate />} />
             <Route path="/download" element={<Download />} />
+            <Route path="/recap" element={<Suspense fallback={<div className="fixed inset-0 bg-[#0A0A0A]" />}><Recap /></Suspense>} />
             <Route path="/premium/:code" element={<PremiumLink />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

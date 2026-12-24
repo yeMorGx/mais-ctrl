@@ -52,7 +52,7 @@ export const PlanPanel = ({ plan, checking, onCheck }: { plan: PlanInfo; checkin
         </div>
         {plan.tier !== "free" && (
           <div className="h-36 w-36 shrink-0 self-center">
-            <Suspense fallback={null}><ChromeLogo className="h-full w-full" /></Suspense>
+            <Suspense fallback={null}><ChromeLogo metal={plan.tier === "basic" ? "silver" : "gold"} className="h-full w-full" /></Suspense>
           </div>
         )}
       </Box>

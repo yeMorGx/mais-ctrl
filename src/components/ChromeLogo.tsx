@@ -31,8 +31,10 @@ const clear = (root: THREE.Object3D) => root.traverse((o) => {
   (o.material as THREE.Material).dispose();
 });
 
-/** Símbolo do +Ctrl em 3D, de cromo. Gira devagar e segue o ponteiro; sem WebGL, mostra o símbolo normal. */
-const ChromeLogo = ({ className = "h-32 w-32" }: { className?: string }) => {
+const METAL = { silver: 0xf2f4f3, gold: 0xf2b83a };
+
+/** Símbolo do +Ctrl em 3D, de metal polido: prata ou ouro. Gira devagar e segue o ponteiro; sem WebGL, mostra o símbolo normal. */
+const ChromeLogo = ({ metal = "silver", className = "h-32 w-32" }: { metal?: keyof typeof METAL; className?: string }) => {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [flat, setFlat] = useState(false);
@@ -80,7 +82,7 @@ const ChromeLogo = ({ className = "h-32 w-32" }: { className?: string }) => {
       // O SVG cresce para baixo: meia-volta em X põe de pé sem virar as faces do avesso.
       geometry.rotateX(Math.PI);
       geometry.scale(0.05, 0.05, 0.05);
-      logo.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xf2f4f3, metalness: 1, roughness: 0.06 })));
+      logo.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: METAL[metal], metalness: 1, roughness: 0.06 })));
       ready = true;
       wake();
     }).catch(() => { if (alive) setFlat(true); });
@@ -115,7 +117,7 @@ const ChromeLogo = ({ className = "h-32 w-32" }: { className?: string }) => {
       env.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [metal]);
 
   return (
     <div ref={box} className={className} aria-hidden="true">

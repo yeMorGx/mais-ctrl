@@ -3,7 +3,7 @@ import { usePrivacy, usePrivacyMode } from "@/hooks/usePrivacy";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  Bell, ChevronsUpDown, Heart, HelpCircle, Settings, Lock, LogOut, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, User, Wallet,
+  Bell, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, User, Wallet,
 } from "lucide-react";
 import { format, isToday, isTomorrow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -279,7 +279,7 @@ export const AppShell = (p: Props) => {
               <div>
                 <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[.09em] text-muted-foreground/70">Conta</p>
                 <ul className="space-y-0.5">
-                  {SECTIONS.account.subs.map((s) => (
+                  {(SECTIONS.account as Section).subs!.filter((s) => !s.within).map((s) => (
                     <li key={s.key}>
                       <button type="button" onClick={() => go(pathTo("account", s.key))}
                         className="flex h-12 w-full items-center rounded-xl px-3 text-left text-[15px] font-medium text-foreground/75 hover:bg-secondary">
@@ -481,8 +481,8 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
     <DropdownMenuContent side="top" align="start" className="w-[236px]">
       <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={() => onAccount("profile")} className="cursor-pointer"><User className="mr-2 h-4 w-4" /> Perfil e plano</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onAccount("settings")} className="cursor-pointer"><Settings className="mr-2 h-4 w-4" /> Configurações</DropdownMenuItem>
+      <DropdownMenuItem onClick={() => onAccount("plan")} className="cursor-pointer"><Crown className="mr-2 h-4 w-4" /> Meu plano</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onAccount("help")} className="cursor-pointer"><HelpCircle className="mr-2 h-4 w-4" /> Ajuda</DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild className="cursor-pointer">
@@ -581,8 +581,8 @@ export const PageHeader = ({ section, sub, actions, showTitle = true }: {
     {showTitle && actions && <div className="flex flex-wrap justify-end gap-3">{actions}</div>}
     {section.subs && (
       <nav className={cn("flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]", showTitle && actions && "mt-4")} aria-label={section.label}>
-        {section.subs.map((s) => {
-          const on = s.key === sub;
+        {section.subs.filter((s) => !s.within).map((s) => {
+          const on = s.key === sub || s.key === section.subs!.find((x) => x.key === sub)?.within;
           return (
             <Link key={s.key} to={pathTo(section.key as SectionKey, s.key)} aria-current={on ? "page" : undefined}
               className={cn(

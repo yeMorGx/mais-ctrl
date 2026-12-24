@@ -23,6 +23,7 @@ const countryCodes = [
 ];
 
 interface PhoneInputProps {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   isVerified?: boolean;
@@ -83,6 +84,7 @@ const extractCountryCode = (phone: string): { code: string; number: string } => 
 };
 
 export function PhoneInput({
+  id,
   value,
   onChange,
   isVerified = false,
@@ -133,7 +135,7 @@ export function PhoneInput({
   return (
     <div className={cn("flex gap-2", className)}>
       <Select value={countryCode} onValueChange={handleCountryChange} disabled={disabled}>
-        <SelectTrigger className="w-[120px] shrink-0">
+        <SelectTrigger className="w-[120px] shrink-0" aria-label="Código do país">
           <SelectValue>
             <span className="flex items-center gap-2">
               <span>{selectedCountry.flag}</span>
@@ -156,7 +158,9 @@ export function PhoneInput({
       
       <div className="relative flex-1">
         <Input
+          id={id}
           type="tel"
+          autoComplete="tel-national"
           placeholder={countryCode === "+55" ? "(11) 99999-9999" : countryCode === "+1" ? "(555) 123-4567" : "Número"}
           value={phoneNumber}
           onChange={handlePhoneChange}

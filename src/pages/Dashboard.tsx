@@ -11,13 +11,11 @@ import { AddSubscriptionDialog } from "@/components/dashboard/AddSubscriptionDia
 import { FinancialAnalysis } from "@/components/dashboard/FinancialAnalysis";
 import { UpcomingPayments } from "@/components/dashboard/UpcomingPayments";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
-import { ProfileTab } from "@/components/dashboard/ProfileTab";
 import { ShareTab } from "@/components/dashboard/ShareTab";
-import { SettingsTab } from "@/components/dashboard/SettingsTab";
+import { SettingsPage } from "@/components/settings/SettingsPage";
 import { HelpTab } from "@/components/dashboard/HelpTab";
 import { SupportAdminTab } from "@/components/dashboard/SupportAdminTab";
 import { TeamManagement } from "@/components/dashboard/TeamManagement";
-import { PlanManagement } from "@/components/dashboard/PlanManagement";
 import { LiveChatTab } from "@/components/dashboard/LiveChatTab";
 import { SiteManagement } from "@/components/dashboard/SiteManagement";
 import { OverviewHome } from "@/components/dashboard/OverviewHome";
@@ -434,7 +432,7 @@ const Panel = ({ place }: { place: Place }) => {
         return (
           <>
             {header({ actions: addButton })}
-            <SubscriptionList subscriptions={subscriptions} onUpdate={refetch} showEdit premiumPlan={premiumPlanCard} onViewPlan={() => goTo("account", "profile")} />
+            <SubscriptionList subscriptions={subscriptions} onUpdate={refetch} showEdit premiumPlan={premiumPlanCard} onViewPlan={() => goTo("account", "plan")} />
           </>
         );
       case "cards":
@@ -517,24 +515,19 @@ const Panel = ({ place }: { place: Place }) => {
         return (
           <>
             {header()}
-            {sub === "settings" ? <SettingsTab /> : sub === "help" ? <HelpTab /> : (
-              <>
-                <ProfileTab />
-                <div className="mt-10">
-                  <div className="mb-6 flex items-center justify-between">
-                    <h2 className="text-2xl font-semibold">Meu plano</h2>
-                    <Button variant="outline" onClick={() => handleCheckSubscription(false)} disabled={isCheckingSubscription}>
-                      {isCheckingSubscription ? "Verificando..." : "Verificar status"}
-                    </Button>
-                  </div>
-                  <PlanManagement
-                    isPremium={userSubscription?.plan === "premium"}
-                    subscriptionEnd={userSubscription?.current_period_end}
-                    status={userSubscription?.status}
-                    hasStripeSubscription={!!userSubscription?.stripe_subscription_id || !!userSubscription?.stripe_customer_id}
-                  />
-                </div>
-              </>
+            {sub === "help" ? <HelpTab /> : (
+              <SettingsPage
+                sub={sub}
+                isPremium={isPremium}
+                plan={{
+                  tier: isLifetime ? "lifetime" : isPremium ? "premium" : isBasic ? "basic" : "free",
+                  endsAt: userSubscription?.current_period_end ?? null,
+                  canceled: userSubscription?.status === "canceled",
+                  hasStripe: !!userSubscription?.stripe_subscription_id || !!userSubscription?.stripe_customer_id,
+                }}
+                checking={isCheckingSubscription}
+                onCheckPlan={() => handleCheckSubscription(false)}
+              />
             )}
           </>
         );

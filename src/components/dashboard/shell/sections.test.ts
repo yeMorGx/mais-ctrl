@@ -25,8 +25,9 @@ describe("endereços do painel", () => {
   });
   it("links antigos levam ao endereço novo e mantêm o resto", () => {
     expect(newAddress("/dashboard", "?tab=cards&sub=mine&cartao=1")).toBe("/cartoes/meus?cartao=1");
-    expect(newAddress("/dashboard", "?tab=settings")).toBe("/conta/configuracoes");
-    expect(newAddress("/dashboard", "?tab=plano")).toBe("/conta");
+    expect(newAddress("/dashboard", "?tab=settings")).toBe("/conta");
+    expect(placeOf("/conta/configuracoes")).toEqual({ space: "solo", section: "account", sub: "settings" });
+    expect(newAddress("/dashboard", "?tab=plano")).toBe("/conta/plano");
     expect(newAddress("/dashboard", "?tab=investments&ativo=petr4")).toBe("/investimentos/ativo/PETR4");
     expect(newAddress("/dashboard", "?space=couple&couple_token=abc")).toBe("/mais2?couple_token=abc");
     expect(newAddress("/dashboard", "?space=couple&mais2=sonhos")).toBe("/mais2/sonhos");

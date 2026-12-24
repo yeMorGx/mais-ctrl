@@ -1,0 +1,31 @@
+import { describe, expect, it, vi } from "vitest";
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("@/i18n/lang", () => ({ isEn: false, lang: "pt-BR" }));
+import { cell, toCsv, withNames } from "./exportData";
+
+describe("exportar dados", () => {
+  it("escreve número, data e sim/não como no Brasil", () => {
+    expect(cell(1284.37)).toBe("1284,37");
+    expect(cell(-5)).toBe("-5");
+    expect(cell("2026-12-05")).toBe("05/12/2026");
+    expect(cell(true)).toBe("Sim");
+    expect(cell(null)).toBe("");
+    expect(cell("monthly", "frequency")).toBe("Mensal");
+    expect(cell("fii", "type")).toBe("FIIs");
+    expect(cell("reserva", "name")).toBe("reserva");
+  });
+  it("protege separador, aspas e fórmula", () => {
+    expect(cell('a;"b"')).toBe('"a;""b"""');
+    expect(cell("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
+    expect(cell("+55 11")).toBe("'+55 11");
+  });
+  it("troca o código do item pelo nome", () => {
+    const [, paid] = withNames([{ rows: [{ id: "a", name: "Netflix" }] }, { rows: [{ subscription_id: "a", month: "2026-12-01" }, { subscription_id: "x" }] }]);
+    expect(paid.rows).toEqual([{ subscription_id: "Netflix", month: "2026-12-01" }, { subscription_id: "" }]);
+  });
+  it("deixa de fora o que está vazio", () => {
+    const cols: [string, string][] = [["name", "Nome"]];
+    const csv = toCsv([{ block: { title: "Cartões", cols }, rows: [{ name: "Nubank" }] }, { block: { title: "Tarefas", cols }, rows: [] }]);
+    expect(csv).toBe("\uFEFFCartões\r\nNome\r\nNubank\r\n");
+  });
+});

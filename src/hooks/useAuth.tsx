@@ -103,9 +103,6 @@ export const useAuth = () => {
 
   const signOut = async () => {
     try {
-      // Remove premium theme on logout
-      document.body.classList.remove('premium-theme');
-      
       const { error } = await supabase.auth.signOut();
       
       // Ignorar erros de sessão não encontrada (já está deslogado)

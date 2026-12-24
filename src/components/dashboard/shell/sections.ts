@@ -14,7 +14,8 @@ export type Section = {
   /** Frase curta que diz o que tem na tela. Sem slogan. */
   hint?: string;
   /** Sem `path`, a divisão fica no endereço da própria tela (é a primeira que abre). */
-  subs?: { key: string; path?: string; label: string }[];
+  /** `within`: a divisão aparece dentro de outra (o menu de Configurações), não nas abas do topo. */
+  subs?: { key: string; path?: string; label: string; within?: string }[];
 };
 
 export const SECTIONS = {
@@ -45,7 +46,16 @@ export const SECTIONS = {
   share: { key: "share", path: "/divididas", label: "+Share", icon: Share2, hint: "Assinaturas divididas com outras pessoas." },
   account: {
     key: "account", path: "/conta", label: "Conta", icon: UserRound,
-    subs: [{ key: "profile", label: "Perfil e plano" }, { key: "settings", path: "configuracoes", label: "Configurações" }, { key: "help", path: "ajuda", label: "Ajuda" }],
+    subs: [
+      { key: "settings", label: "Configurações" },
+      { key: "profile", path: "perfil", label: "Perfil", within: "settings" },
+      { key: "plan", path: "plano", label: "Plano", within: "settings" },
+      { key: "alerts", path: "avisos", label: "Avisos", within: "settings" },
+      { key: "prefs", path: "preferencias", label: "Preferências", within: "settings" },
+      { key: "security", path: "seguranca", label: "Segurança", within: "settings" },
+      { key: "data", path: "dados", label: "Seus dados", within: "settings" },
+      { key: "help", path: "ajuda", label: "Ajuda" },
+    ],
   },
   team: { key: "team", path: "/equipe", label: "Equipe", icon: Users, hint: "Quem tem acesso de admin ou suporte." },
   "site-management": { key: "site-management", path: "/site", label: "Site", icon: Globe },
@@ -94,6 +104,8 @@ const PLACES = new Map<string, Place>([
       ? s.subs.map((x) => [x.path ? `${s.path}/${x.path}` : s.path, { space: "solo", section, sub: x.key }])
       : [[s.path, { space: "solo", section }]];
   }),
+  // Endereço que Configurações já teve: segue abrindo.
+  ["/conta/configuracoes", { space: "solo", section: "account", sub: "settings" }],
   ...Object.values(COUPLE_SECTIONS).map((s): [string, Place] => [s.path, { space: "couple", section: s.key as CoupleSectionKey }]),
 ]);
 
@@ -130,7 +142,7 @@ const LEGACY: Record<string, [SectionKey, string?]> = {
   settings: ["account", "settings"],
   help: ["account", "help"],
   ai: ["ctrl-ai"],
-  plano: ["account", "profile"],
+  plano: ["account", "plan"],
 };
 
 export const resolveTab = (tab: string | null, sub: string | null): { section: SectionKey; sub?: string } => {

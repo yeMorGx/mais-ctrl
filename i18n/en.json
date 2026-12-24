@@ -4061,7 +4061,8 @@
   "Estados Unidos": "United States",
   "Espanha": "Spain",
   "Reino Unido": "United Kingdom",
-  "Alemanha": "Germany"
+  "Alemanha": "Germany",
+  "Plano Básico": "Basic plan"
  },
  "files": {
   "src/components/admin/AddUserDialog.tsx": {

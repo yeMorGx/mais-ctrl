@@ -437,7 +437,7 @@ const PlanNote = ({ user, flush }: { user: ShellUser; flush?: boolean }) => {
   return (
     <div className={cn("rounded-2xl p-3.5 bg-secondary/60", !flush && "mx-3 mb-3")}>
       <div className="flex items-baseline justify-between text-[13px]">
-        <span className="font-medium">Plano Free</span>
+        <span className="font-medium">{user.isBasic ? "Plano Básico" : "Plano Free"}</span>
         <span className="tabular-nums text-muted-foreground">{used} de {user.freeLimit} assinaturas</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">

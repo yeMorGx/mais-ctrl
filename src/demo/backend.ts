@@ -194,6 +194,12 @@ const FUNCTIONS: Record<string, (body: any) => unknown> = {
       indices: { cdi: 13.65, selic: 13.75, ipca12m: 4.47 }, brapiToken: true, marketOpen: false,
     };
   },
+  "place-suggestions": () => ({
+    state: "ready", day: new Date().toISOString().slice(0, 10),
+    items: ([["Bistrô da Praça", "eat", "Restaurante", "Vila Mariana", 4.8, 1240, -23.5892, -46.6344], ["Mirante das Luzes", "visit", "Mirante", "Sumaré", 4.7, 3180, -23.5462, -46.6788], ["Café Jardim", "eat", "Cafeteria", "Pinheiros", 4.6, 870, -23.5663, -46.6905],
+      ["Casa das Artes", "visit", "Centro cultural", "Consolação", 4.8, 2050, -23.5537, -46.6602], ["Forno do Bairro", "eat", "Pizzaria", "Perdizes", 4.7, 1530, -23.5361, -46.6759], ["Parque das Figueiras", "visit", "Parque", "Moema", 4.9, 6400, -23.6012, -46.6655]] as const)
+      .map(([name, kind, category, area, rating, reviews, lat, lng], i) => ({ id: `demo-${i}`, name, kind, category, area, address: `${area}, São Paulo`, rating, reviews, lat, lng, price: null, photo: null, url: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` })),
+  }),
   "asset-detail": () => ({ error: "Dados de mercado indisponíveis no demo." }),
   "ctrl-ai-chat": () => ({ content: "## Resumo do seu mês\n\n- A maior saída é o **aluguel**, com **R$ 1.850,00**.\n- As duas faturas de cartão somam **R$ 2.927,27**.\n- O **Duolingo Super** está marcado para cancelar antes da renovação de **R$ 359,90**.\n\nQuer ver o que vence nos próximos dias?\n\n*Resposta de exemplo da demonstração.*" }),
 };

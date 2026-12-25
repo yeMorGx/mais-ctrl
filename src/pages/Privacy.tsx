@@ -58,6 +58,7 @@ const sections: LegalSection[] = [
           <li><B>Stripe:</B> pagamentos do Premium;</li>
           <li><B>Pluggy:</B> conexão com bancos pelo Open Finance, se você usar;</li>
           <li><B>Komoot (Photon) e OpenFreeMap:</B> busca de endereços e mapa dos Lugares do Couple, só quando você usa essa parte;</li>
+          <li><B>Apify e Google Maps:</B> sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;</li>
           <li><B>Resend:</B> envio de e-mails;</li>
           <li><B>Twilio:</B> envio de notificações por mensagem;</li>
           <li><B>Provedor de IA da Ctrl AI:</B> <Pending>nome da empresa de IA</Pending>;</li>

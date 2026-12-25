@@ -89,7 +89,7 @@ export const useCoupleLife = (couple: Couple, local = false) => {
   };
 
   return {
-    data, change, loading: !local && query.isLoading, failed: !local && query.isError,
+    data, change, local, loading: !local && query.isLoading, failed: !local && query.isError,
     /** Enquanto não sabe, não mostra trava. O banco confere de novo ao gravar. */
     premium: local || premium.data !== false,
     photo: (path: string | null) => (!path ? null : ready(path) ? path : photos.data?.[path] ?? null),

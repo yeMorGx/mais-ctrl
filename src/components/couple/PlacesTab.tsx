@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { serif } from "@/components/story/chapters";
+import type { Suggestion } from "@/hooks/useNearby";
 import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_PLACES, IDEAS, placeState, siteOf, type Place, type PlaceKind } from "@/lib/coupleLife";
@@ -16,6 +17,7 @@ import { homeArea, placeAt, type Point } from "@/lib/places";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
+import { Nearby } from "./Nearby";
 import { Hearts, HeartsBurst, Moment, PremiumAsk } from "./gift";
 import type { Pin } from "./PlacesMap";
 import type { SaveLife } from "./life";
@@ -89,6 +91,13 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
     try { localStorage.setItem(PASSED, JSON.stringify(next)); } catch { /* modo privado */ }
     return true;
   };
+  const want = (s: Suggestion) => {
+    if (full) { setAsk(limit); return false; }
+    const id = crypto.randomUUID();
+    save([{ op: "insert", in: "places", row: { id, name: s.name, kind: s.kind, url: s.url, price: null, note: null, lat: s.lat, lng: s.lng, address: s.address } }, { op: "insert", in: "votes", row: { place_id: id, member_id: me.id, want: true } }], `${s.name} no mapa de vocês`);
+    setPlaced(id);
+    return true;
+  };
   const schedule = (p: Place) => navigate(`${couplePath("outings")}?novo=encontro&lugar=${p.id}`);
   const detail = places.find((p) => p.id === seen) ?? null;
 
@@ -106,6 +115,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
           <p className="ml-auto"><a className="hover:underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a className="hover:underline" href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a className="hover:underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
         </div>
       </div>
+      <Nearby coupleId={store.couple.id} near={near} places={places} today={today} local={life.local} onWant={want} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
         <section aria-label="Cartas para escolher">
           <Deck cards={deck} other={other} onSwipe={swipe} onAdd={() => add()} />

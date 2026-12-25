@@ -4380,7 +4380,26 @@
   "busca de endereços e mapa dos Lugares do Couple, só quando você usa essa parte;": "address search and the map in Couple Places, only when you use that part;",
   "Endereço": "Address",
   "Use {0} ou mais.": "Enter {0} or more.",
-  "Use {0} ou menos.": "Enter {0} or less."
+  "Use {0} ou menos.": "Enter {0} or less.",
+  "{0} no mapa de vocês": "{0} is on your map",
+  "Perto de vocês hoje": "Near you today",
+  "Digam a região e todo dia chegam lugares novos.": "Tell us your area and new places arrive every day.",
+  "Buscando os lugares de hoje. Leva um ou dois minutos.": "Finding today's places. It takes a minute or two.",
+  "Em {0}. Amanhã tem mais.": "In {0}. More tomorrow.",
+  "Na região dos lugares de vocês. Amanhã tem mais.": "Around the places you saved. More tomorrow.",
+  "Trocar região": "Change area",
+  "As sugestões não responderam.": "Suggestions didn't load.",
+  "Vocês já viram todas de hoje.": "You've seen all of today's places.",
+  "Hoje não veio nada para esta região. Amanhã tem busca nova.": "Nothing came up for this area today. We'll search again tomorrow.",
+  "Notas e fotos do Google Maps": "Ratings and photos from Google Maps",
+  "Não mostrar {0}": "Hide {0}",
+  "{0} avaliações": "{0} reviews",
+  "Região de vocês": "Your area",
+  "Cidade ou bairro": "City or neighborhood",
+  "A busca do mapa não respondeu. Tente de novo.": "Map search didn't respond. Try again.",
+  "Nada com esse nome. Tente a cidade.": "Nothing by that name. Try the city.",
+  "Apify e Google Maps:": "Apify and Google Maps:",
+  "sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;": "place suggestions in Couple. We only send the approximate area, about 11 km wide, without saying who asked. Photos come from Google's servers;"
  },
  "files": {
   "src/components/admin/AddUserDialog.tsx": {

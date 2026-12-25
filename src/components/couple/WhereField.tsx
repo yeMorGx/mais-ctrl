@@ -9,7 +9,7 @@ import { CORAL } from "./CoupleLove";
 export type Where = Point & { address: string };
 
 /** Busca no mapa: escreve, escolhe e o ponto fica marcado. */
-export const WhereField = ({ value, near, onPick, onClear }: { value: Where | null; near: Point | null; onPick: (f: Found) => void; onClear: () => void }) => {
+export const WhereField = ({ value, near, region = false, onPick, onClear }: { value: Where | null; /** Escolhe a cidade ou o bairro, e não um lugar. */ region?: boolean; near: Point | null; onPick: (f: Found) => void; onClear: () => void }) => {
   const id = useId();
   const [text, setText] = useState("");
   const [state, setState] = useState<"idle" | "wait" | "done" | "error">("idle");
@@ -40,9 +40,9 @@ export const WhereField = ({ value, near, onPick, onClear }: { value: Where | nu
     </Field>
   );
   return (
-    <Field label="Onde fica" htmlFor={id}>
+    <Field label={region ? "Região de vocês" : "Onde fica"} htmlFor={id}>
       <Input id={id} role="combobox" aria-expanded={list.length > 0} aria-controls={`${id}-list`} aria-activedescendant={list[at] ? `${id}-${at}` : undefined} aria-autocomplete="list" autoComplete="off" maxLength={120}
-        placeholder="Nome do lugar, rua ou cidade" value={text} onChange={(e) => setText(e.target.value)}
+        placeholder={region ? "Cidade ou bairro" : "Nome do lugar, rua ou cidade"} value={text} onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && q) { e.preventDefault(); if (list[at]) choose(list[at]); }
           if (list.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setAt((i) => (i + (e.key === "ArrowDown" ? 1 : list.length - 1)) % list.length); }
@@ -57,7 +57,7 @@ export const WhereField = ({ value, near, onPick, onClear }: { value: Where | nu
         ))}
       </ul>
       <p role="status" className="text-[12.5px] text-muted-foreground empty:hidden">
-        {state === "wait" ? "Procurando..." : state === "error" ? "A busca do mapa não respondeu. Dá para salvar assim mesmo." : state === "done" && !list.length ? "Nada com esse nome. Tente a rua, ou use Marcar no mapa." : null}
+        {state === "wait" ? "Procurando..." : state === "error" ? region ? "A busca do mapa não respondeu. Tente de novo." : "A busca do mapa não respondeu. Dá para salvar assim mesmo." : state === "done" && !list.length ? region ? "Nada com esse nome. Tente a cidade." : "Nada com esse nome. Tente a rua, ou use Marcar no mapa." : null}
       </p>
     </Field>
   );

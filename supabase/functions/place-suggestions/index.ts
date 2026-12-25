@@ -1,0 +1,80 @@
+// Sugestões de lugares perto do casal, com dados do Google Maps pelo Apify (segredo APIFY_TOKEN).
+// Uma busca por dia por região, guardada em public.place_suggestions. PLACE_SEARCHES_PER_DAY limita o gasto do site inteiro (padrão 2, até US$ 0,10 cada).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { searchInput, toSuggestions } from "../_shared/nearby.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const API = "https://api.apify.com/v2";
+const FIELDS = "placeId,title,url,location,totalScore,reviewsCount,permanentlyClosed,temporarilyClosed,isAdvertisement,searchString,categoryName,neighborhood,city,address,price,imageUrl";
+const weekday = () => new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })).getDay();
+
+const apify = async (token: string, path: string, init?: RequestInit) => {
+  const res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new Error(`apify ${res.status}`);
+  return res.json();
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) return json({ error: "Unauthorized" }, 401);
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const asUser = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
+    const { data: { user } } = await asUser.auth.getUser();
+    if (!user) return json({ error: "Unauthorized" }, 401);
+
+    const token = Deno.env.get("APIFY_TOKEN");
+    if (!token) return json({ state: "off", day: null, items: [] });
+
+    const body = await req.json().catch(() => null);
+    const near = (v: unknown, max: number) => (typeof v === "number" && Math.abs(v) <= max ? Math.round(v * 10) / 10 : null);
+    const lat = near(body?.lat, 90), lng = near(body?.lng, 180);
+    if (lat === null || lng === null) return json({ error: "Região inválida" }, 400);
+
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const { data: couple } = await admin.from("couples").select("id").or(`owner_id.eq.${user.id},partner_id.eq.${user.id}`).limit(1).maybeSingle();
+    if (!couple) return json({ error: "As sugestões são do espaço do casal." }, 403);
+
+    const limit = Number(Deno.env.get("PLACE_SEARCHES_PER_DAY") ?? 2);
+    const cap = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 2;
+    const { data: got, error } = await admin.rpc("claim_place_search", { _couple_id: couple.id, _lat: lat, _lng: lng, _cap: cap });
+    if (error) throw error;
+    const mark = async (row: Record<string, unknown>) => {
+      const { error } = await admin.from("place_suggestions").update(row).eq("id", got.id);
+      if (error) throw error;
+    };
+    const last = (state: "ready" | "searching") => json({ state, day: got.day, items: got.items });
+
+    if (got.created) {
+      try {
+        const run = await apify(token, "/acts/compass~crawler-google-places/runs?timeout=180&maxTotalChargeUsd=0.10", { method: "POST", body: JSON.stringify(searchInput(lat, lng, weekday())) });
+        await mark({ run_id: run.data.id });
+        return last("searching");
+      } catch (e) {
+        console.error("place-suggestions start", e instanceof Error ? e.message : "error");
+        await mark({ status: "failed" });
+        return last("ready");
+      }
+    }
+    if (got.status !== "searching") return last("ready");
+    if (!got.run_id) return last("searching");
+
+    const { data: run } = await apify(token, `/actor-runs/${encodeURIComponent(got.run_id)}`);
+    if (["READY", "RUNNING", "TIMING-OUT", "ABORTING"].includes(run.status)) return last("searching");
+    // Parou no tempo ou no teto de gasto: o que já veio vale.
+    const rows = await apify(token, `/datasets/${encodeURIComponent(run.defaultDatasetId)}/items?clean=true&limit=40&fields=${FIELDS}`);
+    const items = toSuggestions(rows, new Date(new Date(run.startedAt).toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })).getDay());
+    if (!items.length) { await mark({ status: "failed" }); return last("ready"); }
+    await mark({ status: "ready", items });
+    return json({ state: "ready", day: new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }), items });
+  } catch (e) {
+    console.error("place-suggestions", e instanceof Error ? e.message : "error");
+    return json({ error: "As sugestões não responderam." }, 500);
+  }
+});

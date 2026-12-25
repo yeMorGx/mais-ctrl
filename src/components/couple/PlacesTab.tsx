@@ -102,8 +102,11 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   const mineStay = at && stayOf(at, homes, known), theirsStay = where.state === "both" && theirs ? stayOf(theirs, homes, known) : null;
   const old = !!theirs && minutesAgo(theirs.seen_at, now) >= STALE;
   const theirLine = theirsStay && other ? theirStay(theirsStay, me.id, other.name, old) : null;
-  const together = other ? ourStay(mineStay ?? theirsStay, me.id, other.name) : "";
-  const pair = where.state === "both" && mine && theirs && me && other ? { me, other, mine, theirs, tag: theirLine && !old ? theirLine : `${other.name}, ${seenText(theirs.seen_at, now)}`, together, old } : null;
+  const ours = mineStay ?? theirsStay, side = !!mine && !!theirs && isTogether(mine, theirs);
+  const together = other ? ourStay(ours, me.id, other.name) : "";
+  // Os dois na mesma casa, mesmo que o sinal separe um pouco os pontos.
+  const inside = ours && "home" in ours && (side || (!!mineStay && !!theirsStay && "home" in theirsStay && theirsStay.home.id === ours.home.id)) ? ours.home : null;
+  const pair = where.state === "both" && mine && theirs && me && other ? { me, other, mine, theirs, tag: theirLine && !old ? theirLine : `${other.name}, ${seenText(theirs.seen_at, now)}`, together, inside, old } : null;
   const houses = homes.map((h): House => ({
     home: h, mine: h.member_id === null || h.member_id === me?.id,
     label: h.member_id === null ? "Nossa casa" : h.member_id === me?.id ? "Minha casa" : `Casa de ${other?.name ?? "seu par"}`,
@@ -147,7 +150,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
     <div className="space-y-5">
       <div>
         <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={at} hereTag={mineStay && myStay(mineStay, me.id, other?.name ?? "seu par")} houses={houses} adjusting={adjusting} onAdjust={(p) => { if (adjusting) void save([{ op: "update", in: "homes", id: adjusting, row: p }], ""); }} onAdjusted={() => setAdjusting(null)} onHome={(home) => setHomeForm({ home })} pair={pair} look={look} asking={asking} onLocate={locateMe} onCorrect={move} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
-        {me && other && <TogetherBar where={where} me={me} other={other} stay={mine && theirs && isTogether(mine, theirs) ? together : theirLine} onLocate={findMe} onSee={() => { setLook((n) => n + 1); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />}
+        {me && other && <TogetherBar where={where} me={me} other={other} stay={side || (pair && inside) ? together : theirLine} onLocate={findMe} onSee={() => { setLook((n) => n + 1); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />}
         {homeForm && me && <HomeDialog homes={homes} home={homeForm.home} me={me} other={other} near={here ?? near} save={save} onLocate={findMe} onAdjust={adjust} onClose={() => setHomeForm(null)} />}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
           {loose.length > 0 && (

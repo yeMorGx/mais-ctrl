@@ -21,7 +21,7 @@ import { Picture } from "./scenes";
 setWorkerUrl(workerUrl);
 
 /** Os dois com a localização ligada. */
-export type Pair = { me: Person; other: Person; mine: Spot; theirs: Spot; /** O que vai escrito embaixo do rosto do par, e dos dois quando estão juntos. */ tag: string; together: string; old: boolean };
+export type Pair = { me: Person; other: Person; mine: Spot; theirs: Spot; /** O que vai escrito embaixo do rosto do par, e dos dois quando estão juntos. */ tag: string; together: string; /** A casa em que os dois estão. */ inside: Home | null; old: boolean };
 /** Uma casa no mapa. `lit`: tem alguém lá agora. `mine`: a pessoa pode mudar. */
 export type House = { home: Home; label: string; lit: boolean; mine: boolean };
 export type PinState = "both" | "one" | "been";
@@ -55,7 +55,7 @@ const PlacesMap = ({ pins, photo, here, hereTag, pair, look, houses, adjusting, 
 
   const two = pair ? [pair.mine, pair.theirs] : null, twoRef = useRef(two);
   twoRef.current = two;
-  const close = !!pair && isTogether(pair.mine, pair.theirs);
+  const close = !!pair && (!!pair.inside || isTogether(pair.mine, pair.theirs));
   const middle = pair && { lat: (pair.mine.lat + pair.theirs.lat) / 2, lng: (pair.mine.lng + pair.theirs.lng) / 2 };
 
   const start = useRef(pins);
@@ -161,8 +161,9 @@ const PlacesMap = ({ pins, photo, here, hereTag, pair, look, houses, adjusting, 
     <section aria-label="Nosso mapa" className="couple-map relative h-[470px] overflow-hidden rounded-[24px] bg-[#1C1210] sm:h-[520px]" data-far={far || undefined}>
       <div ref={box} className="isolate h-full w-full" />
       {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} photo={photo(p.place.image_path)} order={i} on={chosen === p.place.id} quiet={busy} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
-      {map && houses.map((h) => <HouseOnMap key={h.home.id} map={map} house={h} moving={h.home.id === adjusting} quiet={busy} onMove={onAdjust} onClick={() => (h.mine ? onHome(h.home) : goHome(h.home))} />)}
-      {map && !house && pair && close && middle && <BothOnMap map={map} at={middle} pair={pair} />}
+      {map && houses.filter((h) => !!house || h.home.id !== pair?.inside?.id).map((h) => <HouseOnMap key={h.home.id} map={map} house={h} moving={h.home.id === adjusting} quiet={busy} onMove={onAdjust} onClick={() => (h.mine ? onHome(h.home) : goHome(h.home))} />)}
+      {map && !house && pair && close && middle && !pair.inside && <BothOnMap map={map} at={middle} pair={pair} />}
+      {map && !house && pair?.inside && <BothAtHome map={map} home={pair.inside} pair={pair} quiet={busy} onClick={() => { const h = houses.find((x) => x.home.id === pair.inside?.id); if (h) (h.mine ? onHome : goHome)(h.home); }} />}
       {map && !house && ready && pair && !close && <Between map={map} a={pair.mine} b={pair.theirs} />}
       {map && !house && pair && !close && <PersonOnMap map={map} at={pair.theirs} face={pair.other} up={pair.theirs.lat > pair.mine.lat} old={pair.old} tag={pair.tag} />}
       {map && !house && here && !close && <PersonOnMap map={map} at={here} face={pair?.me} up={!!pair && pair.mine.lat >= pair.theirs.lat} tag={here.accuracy > 150 ? "Você está por aqui. Arraste para acertar" : hereTag ?? "Você está aqui"} onMove={(p) => { follow.current = false; onCorrect(p); }} />}
@@ -310,6 +311,34 @@ const BothOnMap = ({ map, at, pair }: { map: MapLibre; at: Point; pair: Pair }) 
       <span className="relative flex"><Face person={pair.me} size={48} className="couple-me-face" /><Face person={pair.other} size={48} className="couple-me-face -ml-3" /></span>
       <span className="couple-me-tag"><Heart aria-hidden className="mr-1 inline h-3 w-3 align-[-1px]" fill="currentColor" />{pair.together}</span>
     </span>, el);
+};
+
+/** Os dois em casa: a casa fica larga e cada um aparece em uma janela. */
+const BothAtHome = ({ map, home, pair, quiet, onClick }: { map: MapLibre; home: Home; pair: Pair; quiet: boolean; onClick: () => void }) => {
+  const [el] = useState(() => document.createElement("div"));
+  const { lat, lng } = home;
+  useEffect(() => {
+    const marker = new Marker({ element: el, anchor: "bottom" }).setLngLat([lng, lat]).addTo(map);
+    for (const a of ["role", "tabindex", "aria-label"]) el.removeAttribute(a);
+    el.style.zIndex = "4";
+    return () => { marker.remove(); };
+  }, [map, el, lat, lng]);
+  useEffect(() => { el.style.pointerEvents = quiet ? "none" : ""; }, [el, quiet]);
+  return createPortal(
+    <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} className="couple-home couple-home-wide" data-lit>
+      <span aria-hidden className="couple-home-glow" />
+      <Heart aria-hidden className="couple-home-smoke" fill="currentColor" /><Heart aria-hidden className="couple-home-smoke" fill="currentColor" />
+      <svg viewBox="0 0 160 104" className="relative h-full w-full" aria-hidden>
+        <path d="M118 10h15v32h-15z" fill="#C9543F" />
+        <path d="M14 42h132v56a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#FBF0E1" />
+        <path d="M76 5.400a9 9 0 0 1 8 0l69.500 34.200c5.400 2.700 3.500 10.400-2.500 10.400H9c-6 0-7.900-7.700-2.500-10.400z" fill="#FF8E78" stroke="#2B0B08" strokeOpacity=".18" />
+        <path d="M69 104V79a11 11 0 0 1 22 0v25z" fill="#8E2A2A" /><circle cx="86" cy="88" r="1.800" fill="#FFC94D" />
+        <path d="M80 41c-5.400-4.200-9-7.300-9-11.200a4.900 4.900 0 0 1 9-2.500 4.900 4.900 0 0 1 9 2.500c0 3.900-3.600 7-9 11.200z" fill="#2B0B08" />
+      </svg>
+      <span className="couple-home-pane left-[21px]"><Face person={pair.me} size={42} className="couple-home-guest" /></span>
+      <span className="couple-home-pane right-[21px]"><Face person={pair.other} size={42} className="couple-home-guest" /></span>
+      <span className="couple-me-tag couple-home-tag">{pair.together}</span>
+    </button>, el);
 };
 
 /** A casa. Com alguém dentro, as janelas acendem e sobe um coração da chaminé. */

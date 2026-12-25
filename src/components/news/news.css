@@ -56,9 +56,9 @@
 .nw-rel { scroll-margin-top: calc(28px + var(--nw-top, 0px)); } .nw-rel + .nw-rel { margin-top: 110px; }
 .nw-cover { position: relative; height: 440px; overflow: hidden; border-radius: 32px; background: var(--a); color: var(--ai); perspective: 1400px; }
 .nw-cover-t { position: absolute; z-index: 2; inset: 36px auto 36px 40px; width: 46%; display: flex; flex-direction: column; }
-.nw-cover-t > span { font-size: 15px; font-weight: 600; } .nw-cover-t p { max-width: calc(43cqw - 40px); }
+.nw-cover-t > span { font-size: 15px; font-weight: 600; }
 .nw-cover h2 { margin-top: auto; font-size: clamp(54px, 11cqw, 104px); } .nw-cover h2.long { font-size: clamp(40px, 6.4cqw, 62px); }
-.nw-cover p { max-width: 360px; margin-top: 14px; font-size: 17px; font-weight: 500; line-height: 1.4; }
+.nw-cover p { max-width: min(360px, calc(43cqw - 40px)); margin-top: 14px; font-size: 17px; font-weight: 500; line-height: 1.4; }
 .nw-cover-im { position: absolute; left: 49%; top: 64px; width: 760px; overflow: hidden; border-radius: 20px; transform: rotateY(-24deg) rotateX(9deg) rotateZ(3deg); transform-origin: 0 50%; box-shadow: -30px 50px 80px #0008; transition: transform .8s var(--nw-ease); }
 .nw-cover:hover .nw-cover-im { transform: rotateY(-16deg) rotateX(6deg) rotateZ(2deg) translateX(-14px); }
 .nw-cover-im img { display: block; width: 100%; }
@@ -81,7 +81,7 @@
 .nw-none { padding: 64px 32px; border-radius: 32px; background: var(--nw-card); text-align: center; color: var(--nw-soft); }
 @container (max-width: 700px) {
   .nw-rel + .nw-rel { margin-top: 72px; }
-  .nw-cover { height: 470px; border-radius: 26px; } .nw-cover-t { inset: 24px 24px auto; width: auto; } .nw-cover-t p { max-width: none; } .nw-cover h2 { margin-top: 16px; font-size: 64px; } .nw-cover h2.long { font-size: 42px; } .nw-cover-im { left: 24px; top: 282px; width: 520px; }
+  .nw-cover { height: 470px; border-radius: 26px; } .nw-cover-t { inset: 24px 24px auto; width: auto; } .nw-cover p { max-width: 360px; } .nw-cover h2 { margin-top: 16px; font-size: 64px; } .nw-cover h2.long { font-size: 42px; } .nw-cover-im { left: 24px; top: 282px; width: 520px; }
   .nw-cover.flat .nw-cover-t { padding: 24px; } .nw-cover.flat h2 { margin-top: 20px; }
   .nw-ch { margin-top: 44px; } .nw-ch > h3 { font-size: 38px; } .nw-how { grid-template-columns: minmax(0, 1fr); border-radius: 24px; } .nw-how .nw-cam { order: -1; aspect-ratio: 1.15; } .nw-steps { padding: 12px 12px 18px; }
   .nw-also { margin-top: 44px; padding: 24px 20px; } .nw-also li { grid-template-columns: 84px 1fr; gap: 10px; }

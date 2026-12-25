@@ -6,16 +6,16 @@ const BUCKET = "couple-covers";
 const HOUR = 60 * 60;
 const files = () => supabase.storage.from(BUCKET);
 
-/** Diminui a foto para no máximo 1800 px e tira os dados escondidos dela (local, aparelho). */
-export const shrink = async (file: Blob): Promise<Blob> => {
+/** Diminui a foto e tira os dados escondidos dela (local, aparelho). Navegador que não grava em webp devolve png. */
+export const shrink = async (file: Blob, max = 1800, type = "image/jpeg", quality = 0.85): Promise<Blob> => {
   const img = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+  const k = Math.min(1, max / Math.max(img.width, img.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(img.width * k);
   canvas.height = Math.round(img.height * k);
   canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
   img.close();
-  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("imagem"))), "image/jpeg", 0.85));
+  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("imagem"))), type, quality));
 };
 
 /** Apaga todas as fotos do casal. Usado antes de desfazer o espaço. */

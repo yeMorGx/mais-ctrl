@@ -3,7 +3,7 @@ import { usePrivacy, usePrivacyMode } from "@/hooks/usePrivacy";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  Bell, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, User, Wallet,
+  Bell, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, Megaphone, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, User, Wallet,
 } from "lucide-react";
 import { format, isToday, isTomorrow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -295,6 +295,7 @@ export const AppShell = (p: Props) => {
                       </button>
                     </li>
                   ))}
+                  <li><Link to="/changelog" className="flex h-12 w-full items-center rounded-xl px-3 text-[15px] font-medium text-foreground/75 hover:bg-secondary">Novidades</Link></li>
                 </ul>
               </div>
               {!love && !user.isPremium && <PlanNote user={user} flush />}
@@ -492,6 +493,7 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
       <DropdownMenuItem onClick={() => onAccount("settings")} className="cursor-pointer"><Settings className="mr-2 h-4 w-4" /> Configurações</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onAccount("plan")} className="cursor-pointer"><Crown className="mr-2 h-4 w-4" /> Meu plano</DropdownMenuItem>
       <DropdownMenuItem onClick={() => onAccount("help")} className="cursor-pointer"><HelpCircle className="mr-2 h-4 w-4" /> Ajuda</DropdownMenuItem>
+      <DropdownMenuItem asChild className="cursor-pointer"><Link to="/changelog"><Megaphone className="mr-2 h-4 w-4" /> Novidades</Link></DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild className="cursor-pointer">
         <Link to="/affiliate"><Wallet className="mr-2 h-4 w-4" /> {access.isAffiliate ? "Painel de afiliado" : "Indicar e ganhar 20%"}</Link>

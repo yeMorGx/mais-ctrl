@@ -31,7 +31,7 @@ interface AdminSidebarProps {
 }
 
 export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminSidebarProps) => {
-  const { open } = useSidebar();
+  const { open, setOpenMobile } = useSidebar();
 
   const menuItems = [
     {
@@ -75,7 +75,7 @@ export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminS
       id: "feedbacks",
     },
     {
-      title: "Changelog",
+      title: "Novidades",
       icon: FileText,
       id: "changelog",
     },
@@ -113,7 +113,7 @@ export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminS
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton
-                    onClick={() => onSectionChange(item.id)}
+                    onClick={() => { onSectionChange(item.id); setOpenMobile(false); }}
                     isActive={activeSection === item.id}
                     className={
                       activeSection === item.id

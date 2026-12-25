@@ -40,11 +40,13 @@ type Props = {
   name: string;
   /* segura o ticket enquanto outra animação está na tela */
   blocked?: boolean;
+  /* avisa enquanto o ticket está na tela ou ainda pode aparecer */
+  onBusy?: (busy: boolean) => void;
 };
 
 const storageKey = (userId: string) => `ctrl.planTicket.${userId}`;
 
-export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDate, name, blocked }: Props) {
+export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDate, name, blocked, onBusy }: Props) {
   const paid = !!plan && plan !== "free";
   const signature = paid ? `${plan}:${subscriptionKey || "sem-stripe"}` : null;
   const [seen, setSeen] = useState<string | null>(null);
@@ -86,6 +88,8 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
 
   const open = loaded && !!signature && signature !== seen && !closed && !blocked;
   const visible = open || (torn && !closed);
+  const busy = paid && !closed && (!loaded || torn || signature !== seen);
+  useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
 
   useEffect(() => {
     const on = () => setNarrow(window.innerWidth < 600);

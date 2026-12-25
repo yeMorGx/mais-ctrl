@@ -14,7 +14,7 @@ import { AdminReports } from "@/components/admin/AdminReports";
 import { AdminSettings } from "@/components/admin/AdminSettings";
 import { AdminRoles } from "@/components/admin/AdminRoles";
 import { AdminFeedbacks } from "@/components/admin/AdminFeedbacks";
-import { AdminChangelog } from "@/components/admin/AdminChangelog";
+import { AdminLaunches } from "@/components/admin/launches/AdminLaunches";
 import { AdminSiteSettings } from "@/components/admin/AdminSiteSettings";
 import { AdminAffiliates } from "@/components/admin/AdminAffiliates";
 import { AdminLinks } from "@/components/admin/AdminLinks";
@@ -82,7 +82,7 @@ const AdminPanel = () => {
       case "feedbacks":
         return <AdminFeedbacks />;
       case "changelog":
-        return <AdminChangelog />;
+        return <AdminLaunches />;
       case "site-settings":
         return <AdminSiteSettings />;
       case "reports":
@@ -103,10 +103,10 @@ const AdminPanel = () => {
           isOwner={isOwner}
         />
         
-        <div className="flex-1 flex flex-col w-full">
+        <div className="flex-1 flex flex-col w-full min-w-0">
           <AdminHeader isOwner={isOwner} />
           
-          <main className="flex-1 p-6 overflow-auto">
+          <main className={`flex-1 p-6 ${activeSection === "changelog" ? "min-w-0" : "overflow-auto"}`}>
             {renderContent()}
           </main>
         </div>

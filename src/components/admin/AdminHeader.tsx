@@ -1,6 +1,7 @@
 import { Crown, Moon, Sun, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -48,9 +49,10 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
   };
 
   return (
-    <header className="h-16 border-b bg-card/50 backdrop-blur-xs sticky top-0 z-10 px-6">
+    <header className="h-16 border-b bg-card/50 backdrop-blur-xs sticky top-0 z-10 px-4 md:px-6">
       <div className="h-full flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-2 md:gap-4">
+          <SidebarTrigger className="-ml-2 h-10 w-10 shrink-0 md:hidden" aria-label="Abrir menu" />
           <Button
             variant="ghost"
             size="icon"
@@ -63,7 +65,7 @@ export const AdminHeader = ({ isOwner }: AdminHeaderProps) => {
           
           <div>
             <h1 className="text-xl font-bold">Painel Administrativo</h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="hidden text-sm text-muted-foreground sm:block">
               Gerencie todo o sistema +Ctrl
             </p>
           </div>

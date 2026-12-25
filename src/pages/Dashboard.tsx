@@ -50,6 +50,7 @@ import {
 } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
 import { useCouple } from "@/hooks/useCouple";
+import { useWhereSender } from "@/hooks/useWhere";
 import type { CoupleData } from "@/hooks/useCoupleMoney";
 import { CoupleBell } from "@/components/couple/CoupleBell";
 import { CoupleOffer } from "@/components/couple/CoupleOffer";
@@ -72,6 +73,9 @@ const FREE_LIMIT = 5;
 const BASIC_LIMIT = 15;
 
 /** Lê a tela pelo endereço. Links antigos (/dashboard?tab=…) seguem para o endereço novo. */
+/** Quem ligou a localização para o par continua em dia em qualquer tela. */
+const WhereSender = () => { useWhereSender(useCouple().data); return null; };
+
 const Dashboard = () => {
   const { pathname, search, hash } = useLocation();
   const moved = newAddress(pathname, search);
@@ -592,6 +596,7 @@ const Panel = ({ place }: { place: Place }) => {
       >
         {place.space === "couple" ? <CoupleSpace section={place.section} /> : renderSection()}
       </AppShell>
+      <WhereSender />
       <CoupleOffer hidden={space === "couple" || !!moving} onOpen={travel} />
       <SpaceTransition to={moving?.to ?? null} onCover={applySpace} onDone={() => setMoving(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />

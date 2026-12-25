@@ -6,13 +6,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import type { Couple } from "@/hooks/useCouple";
 import { useCoupleLife } from "@/hooks/useCoupleLife";
 import { useCoupleMoney } from "@/hooks/useCoupleMoney";
+import { useWhere } from "@/hooks/useWhere";
 import { addDays, ahead, type AgendaItem } from "@/lib/coupleCalendar";
 import { daysBetween, placeState } from "@/lib/coupleLife";
 import { billsOn, Bubbles, lookOf, marksOf } from "./agenda";
 import { CORAL } from "./CoupleLove";
 import { Bow, wrapStyle } from "./gift";
 import { inDays } from "./OutingsTab";
-import { brl } from "./parts";
+import { brl, Face } from "./parts";
 import { Picture } from "./scenes";
 
 const SECTION: Record<AgendaItem["kind"], CoupleSectionKey> = { event: "calendar", outing: "outings", date: "dates", bill: "bills" };
@@ -22,6 +23,7 @@ export const CoupleBell = ({ couple }: { couple: Couple }) => {
   const store = useCoupleMoney(couple), life = useCoupleLife(couple);
   const d = new Date();
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const asked = useWhere(couple).state === "asked";
   const loading = store.loading || life.loading, failed = store.failed || life.failed;
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -32,7 +34,7 @@ export const CoupleBell = ({ couple }: { couple: Couple }) => {
     [events, outings, dates, couple.started_at, couple.created_at, store.data, store.pair, today]);
   const gift = wishes.find((w) => w.member_id === me && w.given_at && !w.opened_at);
   const cards = places.filter((p) => { const s = placeState(p, votes, me); return !p.visited_on && s.other && s.mine === null; });
-  const count = loading || failed ? 0 : week.length + (gift ? 1 : 0) + (cards.length ? 1 : 0);
+  const count = loading || failed ? 0 : week.length + (gift ? 1 : 0) + (cards.length ? 1 : 0) + (asked ? 1 : 0);
   const go = (to: CoupleSectionKey) => { setOpen(false); navigate(couplePath(to)); window.scrollTo({ top: 0 }); };
   const row = (key: string, to: CoupleSectionKey, art: ReactNode, title: string, line: string, end?: string) => (
     <li key={key}>
@@ -53,9 +55,10 @@ export const CoupleBell = ({ couple }: { couple: Couple }) => {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(360px,calc(100vw-24px))] rounded-[20px] border-0 bg-card p-2">
         <div className="max-h-[min(440px,66svh)] overflow-y-auto">
-          {(gift || cards.length > 0) && (
+          {(gift || asked || cards.length > 0) && (
             <ul className="mb-1">
               {gift && row("gift", "wishes", <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl" style={wrapStyle(gift.id)}><Bow className="w-9" /></span>, `${store.person(gift.given_by)?.name ?? "Seu par"} te deu um presente`, "Toque para abrir")}
+              {asked && row("where", "places", <Face person={other ?? null} size={44} />, `${other?.name ?? "Seu par"} quer aparecer no mapa com você`, "Toque para ver e aceitar")}
               {cards.length > 0 && row("cards", "places", <Picture kind={cards[0].kind} seed={cards[0].id} src={life.photo(cards[0].image_path)} className="h-11 w-11 rounded-xl" />, `${other?.name ?? "Seu par"} quer ir a ${cards.length} ${cards.length === 1 ? "lugar" : "lugares"}`, "Veja se dá match")}
             </ul>
           )}

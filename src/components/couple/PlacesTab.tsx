@@ -11,12 +11,14 @@ import { Input } from "@/components/ui/input";
 import { serif } from "@/components/story/chapters";
 import { useToast } from "@/hooks/use-toast";
 import { useMyPlace } from "@/hooks/useMyPlace";
+import { useWhere } from "@/hooks/useWhere";
 import type { Suggestion } from "@/hooks/useNearby";
 import { googlePhoto, type LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_PLACES, IDEAS, placeState, siteOf, type Place, type PlaceKind } from "@/lib/coupleLife";
 import { homeArea, placeAt, type Point } from "@/lib/places";
 import { instagramHandle, instagramOf, mapLinkIn, placeFromLink, readShared, type Shared } from "@/lib/shareLink";
+import { minutesAgo, seenText, STALE } from "@/lib/where";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
@@ -28,6 +30,7 @@ import { brl, Face, monthName, Panel } from "./parts";
 import { PhotoField, type Picked } from "./PhotoField";
 import { Picture } from "./scenes";
 import { useNovo } from "./useNovo";
+import { TogetherBar, useNow } from "./TogetherBar";
 import { VisitDialog } from "./VisitDialog";
 import { WhereField, type Where } from "./WhereField";
 
@@ -82,6 +85,16 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
     else if (got === "error") toast({ title: "Não deu para achar você agora", description: "Veja se a localização do aparelho está ligada e tente de novo.", variant: "destructive" });
     return typeof got === "object" ? got : null;
   };
+  // Com a tela do mapa aberta, a posição do par é conferida mais vezes.
+  const where = useWhere(store.demo ? null : store.couple, 15_000);
+  const { mine, theirs } = where;
+  const now = useNow();
+  const [look, setLook] = useState(0);
+  const pair = where.state === "both" && mine && theirs && me && other ? { me, other, mine, theirs, ago: seenText(theirs.seen_at, now), old: minutesAgo(theirs.seen_at, now) >= STALE } : null;
+  // Ligada, a pessoa vê no mapa a mesma posição que o par vê.
+  const at = where.state === "none" || where.state === "asked" ? here : mine ?? here;
+  const locateMe = async () => { const got = await findMe(); if (got && (where.state === "both" || where.state === "waiting")) void where.found(got); return got; };
+  const move = (p: Point) => { correct(p); if (at === mine && mine) void where.fix(p); };
   const loose = open.filter((x) => x.p.lat === null && x.s.mine !== false).map((x) => x.p);
   useNovo({ lugar: (params) => { const text = params.get("compartilhado"); add(undefined, text ? readShared(text) : undefined); } });
 
@@ -116,7 +129,8 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   return (
     <div className="space-y-5">
       <div>
-        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={here} asking={asking} onLocate={findMe} onCorrect={correct} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
+        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={at} pair={pair} look={look} asking={asking} onLocate={locateMe} onCorrect={move} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
+        {me && other && <TogetherBar where={where} me={me} other={other} onLocate={findMe} onSee={() => { setLook((n) => n + 1); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
           {loose.length > 0 && (
             <p className="flex flex-wrap items-center gap-2 text-[13.5px]">Fora do mapa:

@@ -682,6 +682,16 @@ html.app-theme[data-space="couple"], html.app-theme.dark[data-space="couple"] {
 .couple-me::before, .couple-me::after { content: ""; position: absolute; inset: 0; border-radius: 999px; background: rgb(255 142 120 / 0.45); pointer-events: none; animation: couple-me-wave 2.6s ease-out infinite; }
 .couple-me::after { animation-delay: 1.3s; }
 .couple-me-tag { position: absolute; top: 22px; left: 50%; translate: -50% 0; white-space: nowrap; border-radius: 999px; background: #fff3ec; color: #2b0b08; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+.couple-me[data-face] { width: 48px; height: 48px; }
+.couple-me[data-both] { width: 84px; }
+.couple-me[data-still] { cursor: default; }
+.couple-me[data-both]::before, .couple-me[data-both]::after { inset: 0 18px; }
+.couple-me-face { position: relative; background: #2b0b08 !important; border: 3px solid #ff8e78; box-shadow: 0 0 0 2.5px #fff3ec, 0 8px 22px rgb(0 0 0 / 0.5); }
+.couple-me[data-face] .couple-me-tag { top: 56px; }
+.couple-me[data-face][data-up] .couple-me-tag { top: auto; bottom: 56px; }
+.couple-me[data-old] .couple-me-face { filter: grayscale(0.85); }
+.couple-me[data-old]::before, .couple-me[data-old]::after { display: none; }
+.couple-between { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 999px; background: #ff8e78; color: #2b0b08; padding: 4px 11px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 @keyframes couple-me-wave { from { transform: scale(1); opacity: 0.9; } to { transform: scale(4.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .couple-pin { animation: none; transition: none; } .couple-me::before, .couple-me::after { animation: none; opacity: 0; } }
 .couple-map .maplibregl-cooperative-gesture-screen { background: rgb(28 18 16 / 0.72); color: #ffe9e2; font-size: 1rem; font-weight: 600; }

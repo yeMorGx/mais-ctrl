@@ -156,6 +156,8 @@ const SEED: Record<string, Row[]> = {
     { ...base(440), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, place_id: uuid(423), title: "Cantina italiana", scheduled_on: addDays(4), at_time: "20:00:00", amount: 180, payer: PARTNER_ID, done_at: null },
     { ...base(441), couple_id: COUPLE_ID, created_by: PARTNER_ID, place_id: uuid(425), title: "Pizzaria da esquina", scheduled_on: addDays(-24), at_time: null, amount: 110, payer: DEMO_USER_ID, done_at: now() },
   ],
+  // O par já ligou a dele: falta a visita aceitar.
+  couple_where: [{ user_id: PARTNER_ID, couple_id: COUPLE_ID, with_id: DEMO_USER_ID, lat: -23.5874, lng: -46.6824, accuracy: 15 }],
   couple_events: [
     { ...base(460), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, member_id: null, title: "Aula de dança", starts_on: addDays(-19), ends_on: null, at_time: "19:30:00", repeats: "weekly", place: "Estúdio da praça", note: null, remind: 1 },
     { ...base(461), couple_id: COUPLE_ID, created_by: PARTNER_ID, member_id: PARTNER_ID, title: "Dentista", starts_on: addDays(3), ends_on: null, at_time: "10:00:00", repeats: "none", place: "Rua das Acácias, 40", note: "Levar o exame", remind: 1 },
@@ -275,6 +277,10 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
   if (fn) return json((FUNCTIONS[fn[1]] ?? (() => ({ success: true, demo: true })))(body));
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     if (url.pathname.endsWith("/couple_members")) return json(store.profiles.filter((p) => [DEMO_USER_ID, PARTNER_ID].includes(p.id)).map((p) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url })));
+    if (url.pathname.endsWith("/couple_whereabouts")) {
+      const all = tableOf("couple_where"), both = all.length > 1;
+      return json(all.map((w) => (both || w.user_id === DEMO_USER_ID ? { ...w, seen_at: now() } : { user_id: w.user_id, lat: null, lng: null, accuracy: null, seen_at: null })));
+    }
     if (url.pathname.endsWith("/couple_is_premium")) return json(true);
     if (url.pathname.endsWith("/give_wish")) {
       const wish = tableOf("couple_wishes").find((w) => w.id === body?._wish_id);

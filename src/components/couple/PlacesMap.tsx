@@ -4,19 +4,24 @@ import { LngLatBounds, Map as MapLibre, Marker, setWorkerUrl } from "maplibre-gl
 // Só `?url`: o arquivo já vem pronto, e o esbuild do Vite 5 o quebra ao compactar ("e is not defined"), deixando o mapa vazio.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Heart, Landmark, LocateFixed, Maximize2, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
+import { Heart, Landmark, LocateFixed, Maximize2, UsersRound, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
 import { serif } from "@/components/story/chapters";
 import { Button } from "@/components/ui/button";
 import type { Place, PlaceKind } from "@/lib/coupleLife";
 import { homeArea, howFar, km, round, type Point } from "@/lib/places";
 import type { Me } from "@/hooks/useMyPlace";
 import { cn } from "@/lib/utils";
+import type { Person } from "@/hooks/useCoupleMoney";
+import { isTogether, type Spot } from "@/lib/where";
 import { CORAL } from "./CoupleLove";
 import { loadStyle } from "./mapStyle";
+import { Face } from "./parts";
 import { Picture } from "./scenes";
 
 setWorkerUrl(workerUrl);
 
+/** Os dois com a localização ligada. `ago`: há quanto tempo é a posição do par. */
+export type Pair = { me: Person; other: Person; mine: Spot; theirs: Spot; ago: string; old: boolean };
 export type PinState = "both" | "one" | "been";
 export type Pin = { place: Place & Point; state: PinState; label: string };
 const ICON: Record<PlaceKind, LucideIcon> = { eat: Utensils, visit: Landmark, trip: Plane };
@@ -28,9 +33,10 @@ const BRAZIL: [number, number] = [-52, -15];
 const language = () => (document.documentElement.lang.toLowerCase().startsWith("en") ? "en" : "pt");
 
 /** O mapa do casal: o que os dois querem, o que falta decidir e onde já foram. `focus`: lugar que acabou de entrar. */
-const PlacesMap = ({ pins, photo, here, asking, focus, onLocate, onCorrect, onOpen, onMark }: { pins: Pin[]; /** A foto do lugar, se houver. */ photo: (path: string | null) => string | null; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; asking: boolean; onLocate: () => Promise<Me | null>; /** A pessoa arrastou o próprio ponto. */ onCorrect: (p: Point) => void; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
+const PlacesMap = ({ pins, photo, here, pair, look, asking, focus, onLocate, onCorrect, onOpen, onMark }: { pins: Pin[]; /** A foto do lugar, se houver. */ photo: (path: string | null) => string | null; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; /** Os dois, quando os dois ligaram. */ pair: Pair | null; /** Muda quando a pessoa pede para ver os dois. */ look: number; asking: boolean; onLocate: () => Promise<Me | null>; /** A pessoa arrastou o próprio ponto. */ onCorrect: (p: Point) => void; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
   const box = useRef<HTMLDivElement>(null), rail = useRef<HTMLUListElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
+  const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [far, setFar] = useState(true);
@@ -39,11 +45,16 @@ const PlacesMap = ({ pins, photo, here, asking, focus, onLocate, onCorrect, onOp
   const [marking, setMarking] = useState(false);
   const shown = useMemo(() => pins.filter((p) => !only || p.state === only).sort((a, b) => (here ? km(here, a.place) - km(here, b.place) : ORDER.indexOf(a.state) - ORDER.indexOf(b.state))), [pins, only, here]);
 
-  const fit = (m: MapLibre, points: Point[], duration = 1400) => {
+  const fit = (m: MapLibre, points: Point[], duration = 1400, padding = { top: 175, bottom: 125, left: 44, right: 64 }) => {
     if (!points.length) return;
     const bounds = points.reduce((b, p) => b.extend([p.lng, p.lat]), new LngLatBounds());
-    m.fitBounds(bounds, { padding: { top: 175, bottom: 125, left: 44, right: 64 }, maxZoom: 14, duration });
+    m.fitBounds(bounds, { padding, maxZoom: 14, duration });
   };
+
+  const two = pair ? [pair.mine, pair.theirs] : null, twoRef = useRef(two);
+  twoRef.current = two;
+  const close = !!pair && isTogether(pair.mine, pair.theirs);
+  const middle = pair && { lat: (pair.mine.lat + pair.theirs.lat) / 2, lng: (pair.mine.lng + pair.theirs.lng) / 2 };
 
   const start = useRef(pins);
   start.current = pins;
@@ -63,10 +74,10 @@ const PlacesMap = ({ pins, photo, here, asking, focus, onLocate, onCorrect, onOp
       const zoom = () => setFar(m.getZoom() < 9);
       m.on("zoom", zoom);
       zoom();
-      m.once("load", () => { if (!follow.current) fit(m, home, 1800); });
+      m.once("load", () => { setReady(true); if (!follow.current && !twoRef.current) fit(m, home, 1800); });
       setMap(m);
     }).catch(() => { if (live) setFailed(true); });
-    return () => { live = false; made?.remove(); setMap(null); };
+    return () => { live = false; made?.remove(); setMap(null); setReady(false); };
   }, [attempt]);
 
   // Chega perto de onde a pessoa está, tanto quanto o sinal permite. Enquanto o ponto se afina, o mapa acompanha.
@@ -89,6 +100,19 @@ const PlacesMap = ({ pins, photo, here, asking, focus, onLocate, onCorrect, onOp
   // Quem já permitiu e ainda não marcou nada abre o mapa onde está.
   const alone = !!map && !!here && pins.length === 0;
   useEffect(() => { if (alone && here) map.jumpTo({ center: [here.lng, here.lat], zoom: closeUp(here) }); }, [alone, here, map]);
+
+  // Com os dois ligados, o mapa abre mostrando os dois. Depois, só quando a pessoa pedir.
+  const seeTwo = () => {
+    if (!map || !twoRef.current) return;
+    follow.current = false;
+    setChosen(null);
+    // Os rostos são maiores que os pontos, e o nome fica embaixo deles.
+    fit(map, twoRef.current, 1800, { top: 160, bottom: 190, left: 80, right: 110 });
+  };
+  const seeTwoRef = useRef(seeTwo);
+  seeTwoRef.current = seeTwo;
+  const paired = ready && !!pair;
+  useEffect(() => { if (paired) seeTwoRef.current(); }, [paired, look]);
 
   const go = (id: string) => {
     const pin = pins.find((p) => p.place.id === id);
@@ -122,7 +146,10 @@ const PlacesMap = ({ pins, photo, here, asking, focus, onLocate, onCorrect, onOp
     <section aria-label="Nosso mapa" className="couple-map relative h-[470px] overflow-hidden rounded-[24px] bg-[#1C1210] sm:h-[520px]" data-far={far || undefined}>
       <div ref={box} className="isolate h-full w-full" />
       {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} photo={photo(p.place.image_path)} order={i} on={chosen === p.place.id} quiet={marking} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
-      {map && here && <MeOnMap map={map} me={here} onMove={(p) => { follow.current = false; onCorrect(p); }} />}
+      {map && pair && close && middle && <BothOnMap map={map} at={middle} pair={pair} />}
+      {map && ready && pair && !close && <Between map={map} a={pair.mine} b={pair.theirs} />}
+      {map && pair && !close && <PersonOnMap map={map} at={pair.theirs} face={pair.other} up={pair.theirs.lat > pair.mine.lat} old={pair.old} tag={`${pair.other.name}, ${pair.ago}`} />}
+      {map && here && !close && <PersonOnMap map={map} at={here} face={pair?.me} up={!!pair && pair.mine.lat >= pair.theirs.lat} tag={here.accuracy > 150 ? "Você está por aqui. Arraste para acertar" : "Você está aqui"} onMove={(p) => { follow.current = false; onCorrect(p); }} />}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#1C1210] to-transparent" />
       <div className="pointer-events-none absolute inset-x-4 top-4 sm:inset-x-6 sm:top-5">
         <div className="flex items-start justify-between gap-3">
@@ -150,6 +177,7 @@ const PlacesMap = ({ pins, photo, here, asking, focus, onLocate, onCorrect, onOp
       {map && !marking && (
         <div className="absolute right-3 top-[112px] flex flex-col overflow-hidden rounded-2xl bg-[#2E1A16]/90 text-[#FFE9E2] sm:right-6">
           <Tool label="Onde estou" busy={asking} onClick={locate}><LocateFixed className={cn("h-4 w-4", here && "text-[#FF8E78]", asking && "animate-pulse")} /></Tool>
+          {pair && <Tool label="Ver nós dois" onClick={seeTwo}><UsersRound className="h-4 w-4 text-[#FF8E78]" /></Tool>}
           <Tool label="Aproximar" onClick={() => map.zoomIn()}><Plus className="h-4 w-4" /></Tool>
           <Tool label="Afastar" onClick={() => map.zoomOut()}><Minus className="h-4 w-4" /></Tool>
           {shown.length > 1 && <Tool label="Ver todos os pontos" onClick={() => { follow.current = false; setChosen(null); fit(map, shown.map((p) => p.place)); }}><Maximize2 className="h-4 w-4" /></Tool>}
@@ -208,23 +236,74 @@ const Tool = ({ label, busy = false, onClick, children }: { label: string; busy?
 
 const closeUp = (me: Me) => (me.accuracy <= 150 ? 15.5 : me.accuracy <= 1000 ? 14 : me.accuracy <= 4000 ? 12 : 10);
 
-/** A pessoa no mapa. O círculo mostra a margem de erro do sinal, e ela pode arrastar o ponto para o lugar certo. */
-const MeOnMap = ({ map, me, onMove }: { map: MapLibre; me: Me; onMove: (p: Point) => void }) => {
+/** Uma pessoa no mapa. O círculo mostra a margem de erro do sinal. Com `onMove`, dá para arrastar o ponto para o lugar certo. */
+const PersonOnMap = ({ map, at, tag, face, up = false, old = false, onMove }: { map: MapLibre; at: Me; tag: string; face?: Person; /** Nome em cima, para não cobrir a linha entre os dois. */ up?: boolean; /** Posição de um tempo atrás. */ old?: boolean; onMove?: (p: Point) => void }) => {
   const [el] = useState(() => document.createElement("div"));
-  const { lat, lng, accuracy } = me;
-  const move = useRef(onMove);
+  const { lat, lng, accuracy } = at;
+  const drag = !!onMove, move = useRef(onMove);
   move.current = onMove;
   useEffect(() => {
-    const marker = new Marker({ element: el, anchor: "center", draggable: true }).setLngLat([lng, lat]).addTo(map);
+    const marker = new Marker({ element: el, anchor: "center", draggable: drag }).setLngLat([lng, lat]).addTo(map);
     for (const a of ["role", "tabindex", "aria-label"]) el.removeAttribute(a);
-    marker.on("dragend", () => { const p = marker.getLngLat(); move.current({ lat: p.lat, lng: p.lng }); });
+    el.style.zIndex = "4";
+    marker.on("dragend", () => { const p = marker.getLngLat(); move.current?.({ lat: p.lat, lng: p.lng }); });
     // Metros viram pixels conforme a aproximação do mapa.
     const size = () => el.style.setProperty("--around", `${(2 * accuracy * 2 ** map.getZoom()) / (78271.517 * Math.cos((lat * Math.PI) / 180))}px`);
     size();
     map.on("zoom", size);
     return () => { map.off("zoom", size); marker.remove(); };
-  }, [map, el, lat, lng, accuracy]);
-  return createPortal(<span className="couple-me">{accuracy > 30 && <span aria-hidden className="couple-me-around" />}<span className="couple-me-dot" /><span className="couple-me-tag">{accuracy > 150 ? "Você está por aqui. Arraste para acertar" : "Você está aqui"}</span></span>, el);
+  }, [map, el, lat, lng, accuracy, drag]);
+  return createPortal(
+    <span className="couple-me" data-face={face ? true : undefined} data-old={old || undefined} data-up={up || undefined} data-still={!drag || undefined}>
+      {accuracy > 30 && <span aria-hidden className="couple-me-around" />}
+      {face ? <Face person={face} size={48} className="couple-me-face" /> : <span className="couple-me-dot" />}
+      <span className="couple-me-tag">{tag}</span>
+    </span>, el);
+};
+
+/** Os dois no mesmo lugar: um ponto só, com os dois rostos. */
+const BothOnMap = ({ map, at, pair }: { map: MapLibre; at: Point; pair: Pair }) => {
+  const [el] = useState(() => document.createElement("div"));
+  const { lat, lng } = at;
+  useEffect(() => {
+    const marker = new Marker({ element: el, anchor: "center" }).setLngLat([lng, lat]).addTo(map);
+    for (const a of ["role", "tabindex", "aria-label"]) el.removeAttribute(a);
+    el.style.zIndex = "4";
+    return () => { marker.remove(); };
+  }, [map, el, lat, lng]);
+  return createPortal(
+    <span className="couple-me" data-face data-both data-still>
+      <span className="relative flex"><Face person={pair.me} size={48} className="couple-me-face" /><Face person={pair.other} size={48} className="couple-me-face -ml-3" /></span>
+      <span className="couple-me-tag"><Heart aria-hidden className="mr-1 inline h-3 w-3 align-[-1px]" fill="currentColor" />Vocês estão juntos</span>
+    </span>, el);
+};
+
+/** A linha entre os dois, em arco, com a distância no meio. */
+const Between = ({ map, a, b }: { map: MapLibre; a: Point; b: Point }) => {
+  const [el] = useState(() => document.createElement("div"));
+  const curve = arc(a, b), top = curve[Math.floor(curve.length / 2)];
+  const key = `${a.lat},${a.lng},${b.lat},${b.lng}`;
+  useEffect(() => {
+    const id = "couple-between";
+    map.addSource(id, { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: curve } } });
+    map.addLayer({ id, type: "line", source: id, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": CORAL, "line-width": 3.5, "line-dasharray": [0.2, 2] } });
+    const marker = new Marker({ element: el, anchor: "center" }).setLngLat(top).addTo(map);
+    for (const x of ["role", "tabindex", "aria-label"]) el.removeAttribute(x);
+    el.style.zIndex = "3";
+    return () => {
+      marker.remove();
+      // Ao sair da tela o mapa já foi desmontado, e a linha foi junto.
+      try { map.removeLayer(id); map.removeSource(id); } catch { /* mapa desmontado */ }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, el, key]);
+  return createPortal(<span className="couple-between"><Heart aria-hidden className="h-3.5 w-3.5" fill="currentColor" />{howFar(a, b)}</span>, el);
+};
+/** Curva entre dois pontos, com a barriga para cima. */
+const arc = (a: Point, b: Point): [number, number][] => {
+  const [l, r] = a.lng <= b.lng ? [a, b] : [b, a], dx = r.lng - l.lng, dy = r.lat - l.lat;
+  const mid = { lng: l.lng + dx / 2 - dy * 0.22, lat: l.lat + dy / 2 + dx * 0.22 };
+  return Array.from({ length: 41 }, (_, i) => { const t = i / 40, u = 1 - t; return [u * u * l.lng + 2 * u * t * mid.lng + t * t * r.lng, u * u * l.lat + 2 * u * t * mid.lat + t * t * r.lat]; });
 };
 
 const PinOnMap = ({ map, pin, photo, order, on, quiet, onClick }: { map: MapLibre; pin: Pin; photo: string | null; order: number; on: boolean; quiet: boolean; onClick: () => void }) => {

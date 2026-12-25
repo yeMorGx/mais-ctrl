@@ -19,7 +19,7 @@ import type { SaveLife } from "./life";
 import { inDays } from "./OutingsTab";
 import { brl, day as dayLabel, Face, monthName } from "./parts";
 import { Picture } from "./scenes";
-import { useNovo } from "./useNovo";
+import { useDateParam, useNovo } from "./useNovo";
 
 type Tone = "both" | "me" | "other" | "date" | "bill";
 /** Tudo que é marcado fica salmão: quem diz de quem é são os rostos. */
@@ -65,6 +65,7 @@ export const CalendarTab = ({ couple, store, life, today, save }: { couple: Coup
     setMonth(`${d.slice(0, 7)}-01`);
     if (focus) requestAnimationFrame(() => requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>(`[data-day="${d}"]`)?.focus()));
   };
+  useDateParam("dia", pick);
   const turn = (by: number) => { const m = shiftMonth(month, by); setWay(by); setMonth(m); setPicked(m.slice(0, 7) === today.slice(0, 7) ? today : m); };
   const add = (d: string) => { pick(d); setForm({ editing: null, day: d }); };
   useNovo({ compromisso: () => setForm({ editing: null, day: picked }) });

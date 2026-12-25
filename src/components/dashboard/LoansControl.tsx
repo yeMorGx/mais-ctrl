@@ -38,6 +38,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { DateInput } from "@/components/hero/DateInput";
+import { coupleCtx, fromLoan, offerToCouple } from "@/lib/coupleOffer";
 
 type LoanType = "personal" | "bank" | "consigned" | "friend" | "overdraft" | "other";
 type LoanStatus = "active" | "paused" | "paid_off";
@@ -181,13 +182,17 @@ export function LoansControl() {
         const { error } = await (supabase as any).from("loans").update(payload).eq("id", editing.id);
         if (error) throw error;
       } else {
-        const { error } = await (supabase as any).from("loans").insert(payload);
+        const id = crypto.randomUUID();
+        const { error } = await (supabase as any).from("loans").insert({ ...payload, id });
         if (error) throw error;
+        return fromLoan({ ...payload, id });
       }
+      return null;
     },
-    onSuccess: () => {
+    onSuccess: (item) => {
       queryClient.invalidateQueries({ queryKey: ["loans", user?.id] });
       setDialogOpen(false);
+      offerToCouple(item);
       toast({ title: editing ? "Empréstimo atualizado" : "Empréstimo adicionado" });
     },
     onError: (e: any) => toast({ title: "Erro", description: e.message, variant: "destructive" }),
@@ -272,7 +277,7 @@ export function LoansControl() {
               : 0;
             const remaining = Math.max(0, total - Number(loan.installment_value) * loan.paid_installments);
             return (
-              <Card key={loan.id} className="overflow-hidden">
+              <Card key={loan.id} {...coupleCtx(fromLoan(loan))} className="overflow-hidden">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">

@@ -1,3 +1,4 @@
+import { coupleCtx } from "@/lib/coupleOffer";
 import { MonthIncome } from "@/components/income/MonthIncome";
 import type { IncomeSetup } from "@/lib/income";
 import { tv } from "@/i18n/values";
@@ -227,7 +228,7 @@ const UpcomingList = ({ bills }: { bills: UnifiedBill[] }) => {
           <p className="px-6 pb-1 pt-4 text-[12px] font-medium text-muted-foreground">{dayLabel(g.day)}</p>
           <ul>
             {g.items.map((b) => (
-              <li key={b.id} className="flex items-center gap-3.5 px-6 py-2.5">
+              <li key={b.id} {...coupleCtx(b.couple ?? null)} className="flex items-center gap-3.5 px-6 py-2.5">
                 {b.kind === "subscription" ? <SubscriptionLogo name={b.name} website={b.website} size={36} /> : (
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">{KIND_META[b.kind].icon}</span>
                 )}

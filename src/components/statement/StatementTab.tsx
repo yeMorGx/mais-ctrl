@@ -1,3 +1,4 @@
+import { coupleCtx, fromPurchase } from "@/lib/coupleOffer";
 import { tv } from "@/i18n/values";
 import { useMemo, useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, FileUp, Loader2, MoreHorizontal, Repeat, Trash2 } from "lucide-react";
@@ -141,7 +142,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                   <p className="px-4 pb-1 pt-4 text-sm text-muted-foreground">Lançamentos ({rows.length})</p>
                   <ul className="max-h-[520px] overflow-y-auto">
                     {rows.map((t) => (
-                      <li key={t.id} className="grid grid-cols-[2.5rem_1fr_auto_2rem] items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-secondary/60">
+                      <li key={t.id} {...coupleCtx(t.amount < 0 ? fromPurchase({ id: t.id, item: t.description, amount: -t.amount, purchased_on: t.posted_on, category: t.category }) : null)} className="grid grid-cols-[2.5rem_1fr_auto_2rem] items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-secondary/60">
                         <span className="text-xs text-muted-foreground tabular-nums">{fmtDay(t.posted_on)}</span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">{t.description}</span>

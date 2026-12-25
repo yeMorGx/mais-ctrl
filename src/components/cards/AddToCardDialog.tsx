@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { DateInput } from "@/components/hero/DateInput";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import type { Change } from "@/hooks/useCardActivity";
-import { shiftMonth, withPaid, type BillRow, type CardActivity } from "@/lib/cardMonth";
+import { monthOf, shiftMonth, withPaid, type BillRow, type CardActivity } from "@/lib/cardMonth";
 import { dueInMonth, isCredit, type UserCard } from "@/lib/userCards";
 import { cn } from "@/lib/utils";
 import { Field, Segment } from "./CardFields";
+import { fromCardBill, fromInstallments, type OfferItem, offerToCouple } from "@/lib/coupleOffer";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export type AddTab = "bill" | "installment" | "existing";
@@ -55,14 +56,18 @@ export const AddToCardDialog = ({ tab: initial, onClose, card, month, monthLabel
   ];
 
   /** Mudanças e mensagem de sucesso, ou o texto do erro. */
-  const build = (): { changes: Change[]; done: string } | string => {
+  const build = (): { changes: Change[]; done: string; offer?: OfferItem | null } | string => {
+    const id = crypto.randomUUID();
     if (tab === "bill") {
       const n = Number(amount);
       if (!(n > 0)) return "Informe o valor da fatura.";
       const row = { amount: n, due_date: due || null };
       return bill
         ? { changes: [{ op: "update", in: "bills", id: bill.id, row }], done: "Fatura atualizada" }
-        : { changes: [{ op: "insert", in: "bills", row: { ...row, card_id: card.id, card_name: card.name, reference_month: month, is_paid: false } }], done: "Fatura adicionada" };
+        : {
+          changes: [{ op: "insert", in: "bills", row: { id, ...row, card_id: card.id, card_name: card.name, reference_month: month, is_paid: false } }], done: "Fatura adicionada",
+          offer: fromCardBill({ id, ...row, card_name: card.name, reference_month: month, is_paid: false }),
+        };
     }
     if (tab === "installment") {
       const [v, t, p, d] = [Number(value), Number(total), Number(paid || 0), Number(day)];
@@ -71,13 +76,15 @@ export const AddToCardDialog = ({ tab: initial, onClose, card, month, monthLabel
       if (!Number.isInteger(t) || t < 1 || t > 120) return "O número de parcelas vai de 1 a 120.";
       if (!Number.isInteger(p) || p < 0 || p >= t) return `As pagas vão de 0 a ${t - 1}.`;
       if (!Number.isInteger(d) || d < 1 || d > 31) return "O dia do vencimento vai de 1 a 31.";
+      // A próxima a pagar cai no mês que está aberto na tela.
+      const start_date = dueInMonth(parseISO(shiftMonth(month, -p)), d);
       return {
         changes: [{ op: "insert", in: "installments", row: {
-          name: name.trim(), installment_value: v, total_value: Math.round(v * t * 100) / 100, total_installments: t, ...withPaid(t, p),
-          // A próxima a pagar cai no mês que está aberto na tela.
-          due_day: d, start_date: dueInMonth(parseISO(shiftMonth(month, -p)), d), card_id: card.id, card_name: card.name, alert_enabled: true,
+          id, name: name.trim(), installment_value: v, total_value: Math.round(v * t * 100) / 100, total_installments: t, ...withPaid(t, p),
+          due_day: d, start_date, card_id: card.id, card_name: card.name, alert_enabled: true,
         } }],
         done: "Compra parcelada adicionada",
+        offer: fromInstallments({ id, name, amount: v, due_day: d, start_date, total: t, paid: p }, monthOf(new Date())),
       };
     }
     if (picked.length === 0) return "Marque o que é cobrado neste cartão.";
@@ -95,7 +102,7 @@ export const AddToCardDialog = ({ tab: initial, onClose, card, month, monthLabel
     setSaving(true);
     const ok = await onChange(r.changes, r.done);
     setSaving(false);
-    if (ok) onClose();
+    if (ok) { onClose(); offerToCouple(r.offer ?? null); }
   };
   const field = (set: (v: string) => void) => (e: { target: { value: string } }) => { set(e.target.value); setError(null); };
 

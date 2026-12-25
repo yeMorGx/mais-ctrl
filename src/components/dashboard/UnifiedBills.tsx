@@ -1,3 +1,4 @@
+import { coupleCtx, fromCardBill, fromDebt, fromFinancing, fromFixed, fromInstallmentRow, fromSubscription, type OfferItem } from "@/lib/coupleOffer";
 import { tv } from "@/i18n/values";
 import { useMemo, useState } from "react";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
@@ -30,6 +31,8 @@ export interface UnifiedBill {
   receivable?: boolean;
   /** Site da assinatura, para achar a logo. */
   website?: string | null;
+  /** Como a conta entra no Couple. */
+  couple?: OfferItem | null;
 }
 
 export const KIND_META: Record<BillKind, { label: string; icon: React.ReactNode; className: string }> = {
@@ -124,6 +127,7 @@ export function useUnifiedBills(subscriptions: any[]) {
         kind: "subscription",
         nature: "fixed",
         website: s.website,
+        couple: s.renewal_date ? fromSubscription(s) : null,
         meta: ({ monthly: "mensal", yearly: "anual", annual: "anual", weekly: "semanal", quarterly: "trimestral", semiannual: "semestral" } as Record<string, string>)[s.frequency ?? ""] ?? s.frequency,
       });
     });
@@ -134,7 +138,7 @@ export function useUnifiedBills(subscriptions: any[]) {
       for (const m of [month, shiftMonth(month, 1)]) {
         const at = fixedIn(f, activity.fixedMonths, m);
         if (!at || at.paid) continue;
-        list.push({ id: `g-${f.id}`, name: f.name, value: at.amount, dueDate: parseISO(dueInMonth(parseISO(m), f.due_day)), kind: "fixed", nature: "fixed", meta: f.category });
+        list.push({ id: `g-${f.id}`, name: f.name, value: at.amount, dueDate: parseISO(dueInMonth(parseISO(m), f.due_day)), kind: "fixed", nature: "fixed", meta: f.category, couple: fromFixed(f) });
         break;
       }
     });
@@ -151,6 +155,7 @@ export function useUnifiedBills(subscriptions: any[]) {
         kind: "installment",
         nature: "fixed",
         meta: `${i.current_installment}/${i.total_installments}`,
+        couple: fromInstallmentRow(i),
       });
     });
 
@@ -166,6 +171,7 @@ export function useUnifiedBills(subscriptions: any[]) {
         kind: "financing",
         nature: "fixed",
         meta: f.institution || undefined,
+        couple: fromFinancing(f),
       });
     });
 
@@ -180,6 +186,7 @@ export function useUnifiedBills(subscriptions: any[]) {
         nature: "variable",
         meta: d.type === "i_owe" ? "Eu devo" : "Me devem",
         receivable: d.type !== "i_owe",
+        couple: fromDebt(d),
       });
     });
 
@@ -194,6 +201,7 @@ export function useUnifiedBills(subscriptions: any[]) {
         kind: "card",
         nature: "variable",
         meta: "fatura do mês",
+        couple: fromCardBill(c),
       });
     });
 
@@ -259,6 +267,7 @@ export function UnifiedBills({ subscriptions }: UnifiedBillsProps) {
               return (
                 <div
                   key={b.id}
+                  {...coupleCtx(b.couple ?? null)}
                   className="flex items-center justify-between gap-3 p-3 rounded-xl bg-secondary/60 hover:bg-secondary transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">

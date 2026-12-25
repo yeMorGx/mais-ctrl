@@ -1,3 +1,4 @@
+import { coupleCtx, fromFixed, fromInstallmentRow, fromSubscription } from "@/lib/coupleOffer";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { format, parseISO, startOfDay } from "date-fns";
@@ -151,7 +152,7 @@ export const CardPage = ({ card, data, loading, failed, onBack, onEdit, onChange
                 <ul>
                   <AnimatePresence initial={false}>
                     {m.items.map((item) => (
-                      <motion.li key={item.key} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                      <motion.li key={item.key} {...coupleCtx(item.kind === "subscription" ? fromSubscription(item.row) : item.kind === "fixed" ? fromFixed(item.row) : fromInstallmentRow(item.row))} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                         className="flex flex-wrap items-center gap-x-1 rounded-2xl p-2 sm:gap-x-2 transition-colors hover:bg-secondary/40">
                         <PayCheck paid={item.paid} label={`${item.name}: ${item.paid ? "pago" : "em aberto"}`} onClick={() => toggleItem(item)} />
                         {item.kind === "subscription" ? <SubscriptionLogo name={item.name} website={item.website} size={40} />

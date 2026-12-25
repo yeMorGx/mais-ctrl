@@ -1,3 +1,4 @@
+import { coupleCtx, fromSubscription } from "@/lib/coupleOffer";
 import { useState, useEffect, useCallback } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useNavigate } from "react-router-dom";
@@ -445,7 +446,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
         const openEdit = () => { setEditingSubscription(subscription); setIsEditDialogOpen(true); };
 
         return (
-        <Card key={subscription.id}>
+        <Card key={subscription.id} {...coupleCtx(me && subscription.renewal_date ? fromSubscription({ ...subscription, value: Number(me.value || 0) }) : null)}>
           <CardContent className="space-y-4 p-4 sm:p-5">
             {/* topo: assinatura, quem divide e valores */}
             <div className="flex items-center gap-3">

@@ -20,6 +20,7 @@ import { getBrandLogoUrl } from "@/lib/subscriptionLogos";
 import { DateInput } from "@/components/hero/DateInput";
 import { CardPicker } from "@/components/cards/CardPicker";
 import { dueInMonth } from "@/lib/userCards";
+import { coupleCtx, fromCardBill, offerToCouple } from "@/lib/coupleOffer";
 
 interface CardBill {
   id: string;
@@ -105,6 +106,7 @@ export function CardBills() {
       return;
     }
     setSaving(true);
+    const id = crypto.randomUUID();
     const payload = {
       user_id: user?.id,
       card_name: form.card_name.trim(),
@@ -118,7 +120,7 @@ export function CardBills() {
     };
     const query = editing
       ? (supabase as any).from("credit_card_bills").update(payload).eq("id", editing.id)
-      : (supabase as any).from("credit_card_bills").insert(payload);
+      : (supabase as any).from("credit_card_bills").insert({ ...payload, id });
     const { error } = await query;
     setSaving(false);
     if (error) {
@@ -134,6 +136,7 @@ export function CardBills() {
     setForm(emptyForm);
     setEditing(null);
     refresh();
+    if (!editing) offerToCouple(fromCardBill({ ...payload, id }));
   };
 
   const togglePaid = async (bill: CardBill) => {
@@ -161,6 +164,7 @@ export function CardBills() {
     const rows = prev
       .filter((b) => !existing.has(b.card_name))
       .map((b) => ({
+        id: crypto.randomUUID(),
         user_id: user?.id,
         card_name: b.card_name,
         ...(b.card_id ? { card_id: b.card_id } : {}),
@@ -180,6 +184,7 @@ export function CardBills() {
     }
     toast({ title: `${rows.length} fatura(s) copiada(s) do mês anterior` });
     refresh();
+    offerToCouple(...rows.map((r) => fromCardBill({ ...r, amount: Number(r.amount) })));
   };
 
   return (
@@ -308,7 +313,7 @@ export function CardBills() {
               {monthBills.map((b) => {
                 const logo = getBrandLogoUrl?.(b.card_name);
                 return (
-                  <div key={b.id} className="flex items-center justify-between gap-3 rounded-xl bg-secondary/60 p-3 transition-colors hover:bg-secondary">
+                  <div key={b.id} {...coupleCtx(fromCardBill(b))} className="flex items-center justify-between gap-3 rounded-xl bg-secondary/60 p-3 transition-colors hover:bg-secondary">
                     <div className="flex min-w-0 items-center gap-3">
                       {logo ? <SubscriptionLogo name={b.card_name} size={36} /> : (
                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-primary"><CreditCard className="h-4 w-4" /></div>

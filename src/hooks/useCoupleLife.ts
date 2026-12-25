@@ -41,8 +41,8 @@ const ready = (path: string) => /^(\/demo\/|blob:)/.test(path) || GOOGLE.test(pa
 /** Fotos do Google que já estão sendo copiadas nesta visita. */
 const copying = new Set<string>();
 
-/** Desejos, lugares, encontros, datas e compromissos. O que o outro fizer aparece em até 30 segundos. `local`: prévia sem banco. */
-export const useCoupleLife = (couple: Couple, local = false) => {
+/** Desejos, lugares, encontros, datas e compromissos. O que o outro fizer aparece em até 30 segundos. `local`: prévia sem banco. `more`: outras fotos do casal que a tela mostra. */
+export const useCoupleLife = (couple: Couple, local = false, more: (string | null)[] = []) => {
   const { user } = useAuth();
   const qc = useQueryClient();
   const key = ["couple-life", couple.id];
@@ -69,7 +69,7 @@ export const useCoupleLife = (couple: Couple, local = false) => {
   });
   const data = local ? preview : query.data ?? EMPTY_LIFE;
 
-  const paths = [...data.wishes, ...data.places].map((x) => x.image_path).filter((x): x is string => !!x && !ready(x)).sort();
+  const paths = [...data.wishes, ...data.places].map((x) => x.image_path).concat(more).filter((x): x is string => !!x && !ready(x)).sort();
   const photos = useQuery({
     queryKey: ["couple-wish-photos", couple.id, paths], enabled: paths.length > 0, staleTime: 50 * 60_000, refetchInterval: 50 * 60_000, placeholderData: (old) => old,
     queryFn: async () => {
@@ -94,7 +94,7 @@ export const useCoupleLife = (couple: Couple, local = false) => {
     } finally { qc.invalidateQueries({ queryKey: key }); }
   };
 
-  const upload = async (blob: Blob, name: "desejo" | "lugar") => {
+  const upload = async (blob: Blob, name: "desejo" | "lugar" | "sonho") => {
     if (local || isDemo) return URL.createObjectURL(blob);
     const path = `${couple.id}/${name}-${crypto.randomUUID()}.jpg`;
     const { error } = await files().upload(path, blob, { contentType: "image/jpeg", cacheControl: "3600" });

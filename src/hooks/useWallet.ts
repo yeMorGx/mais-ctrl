@@ -1,3 +1,4 @@
+import { askCouple, fromInvestment } from "@/lib/coupleOffer";
 import { useEffect, useMemo, useRef } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +34,7 @@ export const saveHolding = async (userId: string, draft: InvestmentDraft, trade?
   if (!trade || !usesTrades(draft.type)) {
     const { error } = await db.from("investments").insert({ ...draft, user_id: userId });
     if (error) throw error;
+    askCouple(fromInvestment(draft));
     return;
   }
   const { data: same, error: e1 } = await db.from("investments").select("id").eq("user_id", userId).eq("type", draft.type).eq("ticker", draft.ticker).limit(1);
@@ -49,6 +51,7 @@ export const saveHolding = async (userId: string, draft: InvestmentDraft, trade?
     if (created) await db.from("investments").delete().eq("id", id);
     throw error;
   }
+  if (created) askCouple(fromInvestment(draft));
 };
 
 /** Carteira pessoal: ativos, lançamentos, metas, cotações, histórico de preços e proventos. */

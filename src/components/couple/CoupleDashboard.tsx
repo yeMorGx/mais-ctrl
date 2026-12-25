@@ -20,6 +20,7 @@ import { LifeStrip } from "./LifeStrip";
 import { MonthTab } from "./MonthTab";
 import { OutingsTab } from "./OutingsTab";
 import { MonthNav } from "./parts";
+import { useDateParam } from "./useNovo";
 import { PlacesTab } from "./PlacesTab";
 import { WealthTab } from "./WealthTab";
 import { WishesTab } from "./WishesTab";
@@ -31,7 +32,7 @@ const LIFE = new Set<CoupleSectionKey>(["wishes", "places", "outings", "dates", 
 /** Espaço Couple: cada tela tem o seu endereço e o seu item no menu. O mês escolhido vale para Nosso mês e Contas. */
 export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; section: CoupleSectionKey; demo?: CoupleDemo }) => {
   const store = useCoupleMoney(couple, demo);
-  const life = useCoupleLife(couple, !!demo);
+  const life = useCoupleLife(couple, !!demo, store.data.dreams.map((x) => x.image_url));
   const { toast } = useToast();
   // Fotos que ainda estão no endereço do Google ganham uma cópia, uma por vez.
   const { places } = life.data;
@@ -39,6 +40,7 @@ export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; sec
   useEffect(() => { void (async () => { for (const p of places) await life.keepPhoto(p); })(); }, [places]);
   const navigate = useNavigate();
   const [month, setMonth] = useState(() => monthOf(new Date()));
+  useDateParam("mes", (date) => setMonth(`${date.slice(0, 7)}-01`));
   const d = new Date();
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const now = coupleMonth(moneyOf(store.data), store.pair, month);
@@ -80,7 +82,7 @@ export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; sec
 
       {section === "month" && <MonthTab store={store} month={month} now={now} today={today} onPay={pay} onGo={() => { navigate(couplePath("bills")); window.scrollTo({ top: 0 }); }} save={save} />}
       {section === "bills" && <BillsTab store={store} month={month} now={now} today={today} onPay={pay} onPayer={(i, id) => mark(i, id)} save={save} />}
-      {section === "dreams" && <DreamsTab store={store} today={today} save={save} />}
+      {section === "dreams" && <DreamsTab store={store} life={life} today={today} save={save} />}
       {section === "wealth" && <WealthTab store={store} save={save} />}
       {section === "wishes" && <WishesTab store={store} life={life} save={saveLife} />}
       {section === "places" && <PlacesTab store={store} life={life} today={today} save={saveLife} saveMoney={save} />}

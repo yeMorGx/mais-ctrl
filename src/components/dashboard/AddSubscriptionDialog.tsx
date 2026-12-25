@@ -17,6 +17,8 @@ import { BrandNameInput, WebsiteInput } from "@/components/hero/GhostInput";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { cleanDomain } from "@/lib/brandCatalog";
 import { SubscriptionCardField } from "@/components/cards/CardPicker";
+import { fromSubscription, offerToCouple } from "@/lib/coupleOffer";
+import { monthOf } from "@/lib/cardMonth";
 
 interface AddSubscriptionDialogProps {
   open: boolean;
@@ -136,7 +138,9 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess, initial }
     }
     setIsLoading(true);
     try {
+      const id = crypto.randomUUID();
       const { error } = await supabase.from("subscriptions").insert({
+        id,
         user_id: user.id,
         name,
         website: cleanDomain(website),
@@ -153,6 +157,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess, initial }
       toast({ title: hasTrial ? "Assinatura em teste adicionada!" : "Assinatura adicionada!", description: `${name} foi cadastrada com sucesso.` });
       onSuccess();
       handleClose(false);
+      if (!planToCancel) offerToCouple(fromSubscription({ id, name, value: parseFloat(value), frequency, renewal_date: renewalDate, website: cleanDomain(website) }, monthOf(new Date())));
     } catch (error: any) {
       toast({ title: "Erro ao adicionar", description: error.message, variant: "destructive" });
     } finally {

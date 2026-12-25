@@ -1,3 +1,4 @@
+import { coupleCtx, fromFixed } from "@/lib/coupleOffer";
 import { tv } from "@/i18n/values";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -117,7 +118,7 @@ export const FixedTab = ({ demo }: { demo?: Demo }) => {
                   const late = !done && due < today;
                   const card = cards.find((c) => c.id === row.card_id);
                   return (
-                    <motion.li key={row.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    <motion.li key={row.id} {...coupleCtx(row.end_month ? null : fromFixed(row))} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                       className="flex items-center gap-x-1 rounded-2xl p-2 transition-colors hover:bg-secondary/40 sm:gap-x-2">
                       <PayCheck paid={done} label={`${row.name}: ${done ? "pago" : "em aberto"}`} onClick={() => run([payFixed(row, data.fixedMonths, month, !done)])} />
                       <span className="hidden sm:block"><FixedIcon category={row.category} /></span>

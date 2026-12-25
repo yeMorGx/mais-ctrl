@@ -775,3 +775,6 @@ html.hide-salary [data-salary] { display: inline-block; filter: blur(0.42em); us
 html.hide-money .recharts-wrapper:not(:hover) .recharts-yAxis .recharts-cartesian-axis-tick-value,
 html.hide-money .recharts-wrapper:not(:hover) svg [data-money] { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { [data-money], [data-salary] { transition: none; } }
+
+/* Segurar o dedo na linha abre o menu do site, não a seleção de texto do celular. */
+@media (pointer: coarse) { [data-couple] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }

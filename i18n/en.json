@@ -1855,7 +1855,7 @@
   "guardamos no seu navegador o acesso à conta, para você não precisar entrar toda vez.": "we keep your account access in your browser, so you do not have to sign in every time.",
   "Guardamos seus dados enquanto a conta existir. Quando você pede a exclusão, apagamos os dados da conta, exceto o que a lei nos obriga a manter por mais tempo, como registros de pagamento para fins fiscais e registros de acesso por 6 meses (Marco Civil da Internet).": "We keep your data for as long as your account exists. When you ask for deletion, we erase your account data, except what the law requires us to keep longer, such as payment records for tax purposes and access logs for the period required by law.",
   "Guardando": "Saving",
-  "Guardar": "Saving",
+  "Guardar": "Save",
   "Guardar para {0}": "Save for {0}",
   "guardou para": "saved for",
   "HH:mm": "h:mm a",
@@ -4611,7 +4611,33 @@
   "Nada marcado para vocês esta semana.": "Nothing planned for you two this week.",
   "Foto do lugar": "Photo of the place",
   "Lugares salvos": "Saved places",
-  "Volta a Paraty": "Back to Paraty"
+  "Volta a Paraty": "Back to Paraty",
+  "uma vez": "one time",
+  "por mês, até a última parcela": "a month, until the last installment",
+  "a cada {0} meses": "every {0} months",
+  "{0} contas": "{0} bills",
+  "trouxe {0} contas do Meu espaço": "brought {0} bills from My space",
+  "Adicionar no Couple?": "Add to Couple?",
+  "Está no Couple": "It's in Couple",
+  "Não deu para salvar. Confira a internet e tente de novo.": "Couldn't save. Check your internet and try again.",
+  "Dá para mudar a divisão em Contas.": "You can change the split in Bills.",
+  "Dividido como vocês combinaram. {0} passa a ver esta conta.": "Split the way you two agreed. {0} will see this bill.",
+  "Ver no Couple": "See in Couple",
+  "Foto de {0}": "Photo of {0}",
+  "Foto no sonho": "Photo added to the dream",
+  "colocou uma foto no sonho": "added a photo to the dream",
+  "Com um prazo, mostramos quanto guardar por mês. A foto ganha cor conforme vocês guardam.": "With a deadline, we show how much to save each month. The photo gains color as you two save.",
+  "Foto do sonho": "Dream photo",
+  "Tirar foto": "Remove photo",
+  "Fatura {0}": "{0} bill",
+  "{0} passa a ver.": "{0} will see it.",
+  "Entrou na soma do patrimônio de vocês.": "It now counts toward your shared wealth.",
+  "Marcado no calendário de vocês dois.": "It's on the calendar you two share.",
+  "Vocês já tinham colocado lá.": "You two had already added it.",
+  "Adicionar no Couple": "Add to Couple",
+  "Já está no Couple": "Already in Couple",
+  "Levando para o Couple": "Taking it to Couple",
+  "Começa em {0}. Dá para mudar a divisão em Contas.": "Starts in {0}. You can change the split in Bills."
  },
  "files": {
   "src/components/admin/AddUserDialog.tsx": {
@@ -4804,7 +4830,8 @@
    "dia 1": "day 1",
    "Média no Brasil": "Average in Brazil",
    "Pix": "Pix",
-   "véspera": "day before"
+   "véspera": "day before",
+   "Guardar": "Saving"
   },
   "src/components/onboarding/data.ts": {
    "Academia": "Gym",
@@ -4879,7 +4906,8 @@
    "Vai marcando o que você paga. Eu vou somando aqui e comparando com a média do brasileiro.": "Keep picking what you pay for. I'll add it up here and compare it with the average in Brazil.",
    "Você está bem na média do brasileiro:": "You are right at the average in Brazil:",
    "Você está com a maioria:": "You're with the majority:",
-   "voce@email.com": "you@email.com"
+   "voce@email.com": "you@email.com",
+   "Guardar": "Saving"
   },
   "src/pages/Pricing.tsx": {
    "anual": "yearly",
@@ -4977,6 +5005,12 @@
   },
   "src/components/news/LaunchDeck.tsx": {
    "Depois": "Later"
+  },
+  "src/components/couple/CoupleOffer.tsx": {
+   "por mês": "a month"
+  },
+  "src/components/couple/DreamsTab.tsx": {
+   "Até {0}": "By {0}"
   }
  }
 }

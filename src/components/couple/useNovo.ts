@@ -18,3 +18,17 @@ export const useNovo = (open: Partial<Record<Novo, (params: URLSearchParams) => 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 };
+
+/** Abre a tela numa data: ?mes=2027-01-01 em Contas, ?dia=2027-01-15 no Calendário. Lê uma vez e limpa o endereço. */
+export const useDateParam = (name: "mes" | "dia", open: (date: string) => void) => {
+  const [params, setParams] = useSearchParams();
+  const date = params.get(name);
+  useEffect(() => {
+    if (!date) return;
+    if (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) open(date);
+    const next = new URLSearchParams(params);
+    next.delete(name);
+    setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
+};

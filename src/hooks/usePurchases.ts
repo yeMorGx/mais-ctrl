@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 import { deliverToken } from "@/lib/extensionLink";
 import type { Purchase } from "@/lib/purchases";
+import { fromPurchase, offerToCouple } from "@/lib/coupleOffer";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -46,12 +47,14 @@ export const usePurchases = (enabled = true) => {
 
   const add = async (p: NewPurchase) => {
     if (!user) return;
+    const id = crypto.randomUUID();
     const { error } = await db.from("web_purchases").insert({
-      user_id: user.id, store: p.store, item: p.item, amount: p.amount, purchased_on: p.purchased_on, kind: p.kind,
+      id, user_id: user.id, store: p.store, item: p.item, amount: p.amount, purchased_on: p.purchased_on, kind: p.kind,
       billing_cycle: p.billing_cycle, category: p.category, source: "manual", hash: crypto.randomUUID(),
     });
     if (error) throw error;
     qc.invalidateQueries({ queryKey: purchasesKey });
+    offerToCouple(fromPurchase({ id, ...p }));
   };
 
   const remove = async (id: string) => {

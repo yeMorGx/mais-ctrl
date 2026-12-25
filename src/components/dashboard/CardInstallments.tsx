@@ -31,6 +31,8 @@ import { format, addMonths, parseISO, isBefore, isAfter, startOfMonth, endOfMont
 import { ptBR } from "date-fns/locale";
 import { DateInput } from "@/components/hero/DateInput";
 import { CardPicker } from "@/components/cards/CardPicker";
+import { coupleCtx, fromInstallmentRow, fromInstallments, offerToCouple } from "@/lib/coupleOffer";
+import { monthOf } from "@/lib/cardMonth";
 
 interface Installment {
   id: string;
@@ -102,7 +104,9 @@ export function CardInstallments() {
       const totalInstallments = parseInt(data.total_installments);
       const installmentValue = totalValue / totalInstallments;
 
+      const id = crypto.randomUUID();
       const { error } = await supabase.from("card_installments").insert({
+        id,
         user_id: user?.id,
         name: data.name,
         total_value: totalValue,
@@ -117,12 +121,14 @@ export function CardInstallments() {
         alert_enabled: data.alert_enabled,
       });
       if (error) throw error;
+      return fromInstallments({ id, name: data.name, amount: installmentValue, due_day: parseInt(data.due_day), start_date: data.start_date, total: totalInstallments, paid: 0, category: data.category }, monthOf(new Date()));
     },
-    onSuccess: () => {
+    onSuccess: (item) => {
       queryClient.invalidateQueries({ queryKey: ["card_installments"] });
       toast({ title: "Parcela cadastrada com sucesso!" });
       resetForm();
       setIsDialogOpen(false);
+      offerToCouple(item);
     },
     onError: (error: any) => {
       toast({ title: "Erro ao cadastrar parcela", description: error.message, variant: "destructive" });
@@ -461,6 +467,7 @@ export function CardInstallments() {
                 return (
                   <div
                     key={installment.id}
+                    {...coupleCtx(fromInstallmentRow(installment))}
                     className={`p-4 rounded-2xl bg-secondary/60 ${
                       overdue ? "bg-destructive/10" : dueSoon ? "bg-warning/10" : ""
                     }`}

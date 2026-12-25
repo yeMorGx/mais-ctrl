@@ -1,3 +1,4 @@
+import { coupleCtx, fromTask } from "@/lib/coupleOffer";
 import { tv } from "@/i18n/values";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -410,6 +411,7 @@ export function TodoList() {
               {filteredTasks.map((task) => (
                 <div
                   key={task.id}
+                  {...coupleCtx(fromTask(task))}
                   className={`flex items-start gap-3 p-4 rounded-lg border transition-all hover:shadow-xs ${
                     task.completed ? "bg-muted/50 opacity-75" : "bg-card"
                   }`}

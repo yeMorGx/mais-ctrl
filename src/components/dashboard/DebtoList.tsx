@@ -1,3 +1,4 @@
+import { coupleCtx, fromDebt } from "@/lib/coupleOffer";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -380,7 +381,7 @@ export const DebtoList = () => {
                   : debt.is_paid ? 100 : 0;
 
                 return (
-                  <Card key={debt.id} className={`transition-all hover:shadow-md ${debt.is_paid ? 'opacity-60' : ''}`}>
+                  <Card key={debt.id} {...coupleCtx(fromDebt(debt))} className={`transition-all hover:shadow-md ${debt.is_paid ? 'opacity-60' : ''}`}>
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-start gap-4 flex-1">

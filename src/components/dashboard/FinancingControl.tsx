@@ -33,6 +33,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { DateInput } from "@/components/hero/DateInput";
+import { coupleCtx, fromFinancing, offerToCouple } from "@/lib/coupleOffer";
 
 type AssetType = "home" | "vehicle" | "land" | "business" | "education" | "other";
 type FinancingStatus = "active" | "paused" | "paid_off";
@@ -199,15 +200,18 @@ export function FinancingControl() {
       if (editing) {
         const { error } = await financingClient.from("financings").update(payload).eq("id", editing.id);
         if (error) throw error;
-        return;
+        return null;
       }
 
-      const { error } = await financingClient.from("financings").insert(payload);
+      const id = crypto.randomUUID();
+      const { error } = await financingClient.from("financings").insert({ ...payload, id });
       if (error) throw error;
+      return fromFinancing({ ...(payload as Required<typeof payload>), id });
     },
-    onSuccess: () => {
+    onSuccess: (item) => {
       queryClient.invalidateQueries({ queryKey: ["financings"] });
       closeDialog();
+      offerToCouple(item);
       toast({ title: editing ? "Financiamento atualizado" : "Financiamento cadastrado" });
     },
     onError: (error: Error) => {
@@ -348,7 +352,7 @@ export function FinancingControl() {
               const AssetIcon = assetOptions.find((item) => item.value === financing.asset_type)?.icon || CircleDollarSign;
 
               return (
-                <Card key={financing.id} className="overflow-hidden">
+                <Card key={financing.id} {...coupleCtx(fromFinancing(financing))} className="overflow-hidden">
                   <CardHeader className="pb-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex gap-3">

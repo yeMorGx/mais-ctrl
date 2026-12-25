@@ -1,26 +1,54 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/cards/CardFields";
 import { DateInput } from "@/components/hero/DateInput";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
+import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore } from "@/hooks/useCoupleMoney";
+import { useToast } from "@/hooks/use-toast";
 import { dreamProgress, type Dream } from "@/lib/couple";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
 import { brl, day, Face, monthName, Panel, PersonPick } from "./parts";
+import { PhotoField, type Picked } from "./PhotoField";
 import { useNovo } from "./useNovo";
 
+/** A foto começa em preto e branco e ganha cor da esquerda para a direita, na mesma medida da barra logo abaixo. */
+const DreamPhoto = ({ src, name, pct }: { src: string; name: string; pct: number }) => {
+  const reduce = useReducedMotion();
+  const clip = `inset(0 ${100 - pct}% 0 0)`;
+  return (
+    <div className="relative h-48 overflow-hidden rounded-2xl bg-secondary/60">
+      <img src={src} alt={`Foto de ${name}`} className="absolute inset-0 h-full w-full object-cover brightness-[.72] grayscale" />
+      <motion.img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" initial={{ clipPath: reduce ? clip : "inset(0 100% 0 0)" }} animate={{ clipPath: clip }} transition={reduce ? { duration: 0 } : { duration: 1.1, ease: [0.22, 1, 0.36, 1] }} />
+      <span className="absolute bottom-3 left-3 rounded-full bg-black/65 px-3 py-1.5 text-[13px] font-semibold tabular-nums text-white">{Math.floor(pct)}%</span>
+    </div>
+  );
+};
+
 /** Sonhos: quanto já foi guardado, por quem, e quanto falta por mês. */
-export const DreamsTab = ({ store, today, save }: { store: CoupleStore; today: string; save: Save }) => {
+export const DreamsTab = ({ store, life, today, save }: { store: CoupleStore; life: LifeStore; today: string; save: Save }) => {
   const [form, setForm] = useState<{ editing: Dream | null } | null>(null);
   const [saving, setSaving] = useState<Dream | null>(null);
   useNovo({ sonho: () => setForm({ editing: null }) });
   const [history, setHistory] = useState<string | null>(null);
   const confirm = useConfirm();
+  const { toast } = useToast();
+  /** Foto escolhida direto no cartão, enquanto sobe. */
+  const [sending, setSending] = useState<{ id: string; url: string } | null>(null);
+  const warn = (title: string) => toast({ title, variant: "destructive" });
+  const addPhoto = async (d: Dream, p: Picked) => {
+    setSending({ id: d.id, url: p.url });
+    try {
+      const path = await life.upload(p.blob, "sonho");
+      if (!(await save([{ op: "update", in: "dreams", id: d.id, row: { image_url: path } }], "Foto no sonho", { action: "colocou uma foto no sonho", name: d.name }))) void life.dropPhoto(path);
+    } catch { warn("Não deu para enviar a foto. Confira a internet e tente de novo."); }
+    setSending(null);
+  };
   const dreams = store.data.dreams.map((d) => ({ d, p: dreamProgress(d, store.data.contributions, store.pair, today) })).sort((a, b) => Number(a.p.done) - Number(b.p.done));
   const [a, b] = store.people;
   const list = history ? store.data.contributions.filter((c) => c.dream_id === history).sort((x, y) => y.contributed_on.localeCompare(x.contributed_on)) : [];
@@ -31,14 +59,21 @@ export const DreamsTab = ({ store, today, save }: { store: CoupleStore; today: s
         {dreams.map(({ d, p }) => {
           const pct = Math.min(100, (p.saved / Math.max(1, Number(d.target_amount))) * 100);
           const mine = p.saved > 0 ? (p.owner / p.saved) * pct : 0;
+          const photo = life.photo(d.image_url);
           return (
             <Panel key={d.id} className="flex flex-col">
+              <div className="mb-5">
+                {sending?.id === d.id ? <div className="relative h-48 overflow-hidden rounded-2xl"><img src={sending.url} alt="" className="h-full w-full object-cover opacity-50" /><Loader2 className="absolute inset-0 m-auto h-6 w-6 animate-spin" /></div>
+                  : photo ? <DreamPhoto src={photo} name={d.name} pct={pct} />
+                  : d.image_url ? <div className="h-48 rounded-2xl bg-secondary/60" />
+                  : <PhotoField shown={null} alt="" className="h-48" onPick={(x) => addPhoto(d, x)} onError={warn} />}
+              </div>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0"><h2 className="truncate text-[18px] font-semibold">{d.name}</h2>
                   <p className={p.late ? "text-[13px] text-warning" : "text-[13px] text-muted-foreground"}>{p.done ? "Conquistado" : p.late ? `O prazo passou em ${day(d.deadline!)}` : d.deadline ? `Até ${monthName(d.deadline, "MMMM 'de' yyyy")}` : "Sem prazo"}</p></div>
                 <span className="flex">
                   <Button variant="ghost" size="icon" className="h-9 w-8 text-muted-foreground" aria-label={`Editar ${d.name}`} onClick={() => setForm({ editing: d })}><Pencil className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" className="h-9 w-8 text-muted-foreground" aria-label={`Excluir ${d.name}`} onClick={async () => { if (await confirm({ title: `Excluir "${d.name}"?`, description: "Os aportes registrados também são apagados.", confirmLabel: "Excluir" })) save([{ op: "delete", in: "dreams", id: d.id }], "Sonho excluído", { action: "excluiu o sonho", name: d.name }); }}><Trash2 className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" className="h-9 w-8 text-muted-foreground" aria-label={`Excluir ${d.name}`} onClick={async () => { if (await confirm({ title: `Excluir "${d.name}"?`, description: "Os aportes registrados também são apagados.", confirmLabel: "Excluir" }) && await save([{ op: "delete", in: "dreams", id: d.id }], "Sonho excluído", { action: "excluiu o sonho", name: d.name })) void life.dropPhoto(d.image_url); }}><Trash2 className="h-4 w-4" /></Button>
                 </span>
               </div>
               <p className="mt-5 text-[1.8rem] font-semibold leading-none tracking-tight tabular-nums">{brl(p.saved)}</p>
@@ -70,7 +105,7 @@ export const DreamsTab = ({ store, today, save }: { store: CoupleStore; today: s
         </button>
       </div>
 
-      <DreamForm open={!!form} editing={form?.editing ?? null} onClose={() => setForm(null)} onSave={save} today={today} />
+      <DreamForm life={life} open={!!form} editing={form?.editing ?? null} onClose={() => setForm(null)} onSave={save} today={today} />
       <SaveForm store={store} dream={saving} today={today} onClose={() => setSaving(null)} onSave={save} />
       <Dialog open={!!history} onOpenChange={(o) => { if (!o) setHistory(null); }}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[420px]">
@@ -93,25 +128,36 @@ export const DreamsTab = ({ store, today, save }: { store: CoupleStore; today: s
   );
 };
 
-const DreamForm = ({ open, editing, onClose, onSave, today }: { open: boolean; editing: Dream | null; onClose: () => void; onSave: Save; today: string }) => {
+const DreamForm = ({ life, open, editing, onClose, onSave, today }: { life: LifeStore; open: boolean; editing: Dream | null; onClose: () => void; onSave: Save; today: string }) => {
   const [f, setF] = useState({ name: "", target: "", deadline: "" });
+  const [photo, setPhoto] = useState<Picked | null>(null);
+  const [removed, setRemoved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setError(null); setF(editing ? { name: editing.name, target: String(editing.target_amount), deadline: editing.deadline ?? "" } : { name: "", target: "", deadline: "" }); } }, [open, editing]);
+  useEffect(() => { if (open) { setError(null); setPhoto(null); setRemoved(false); setF(editing ? { name: editing.name, target: String(editing.target_amount), deadline: editing.deadline ?? "" } : { name: "", target: "", deadline: "" }); } }, [open, editing]);
   const set = (p: Partial<typeof f>) => { setF({ ...f, ...p }); setError(null); };
   const submit = async () => {
     const target = Number(f.target.replace(",", "."));
     if (!f.name.trim()) return setError("Dê um nome ao sonho.");
     if (!(target > 0)) return setError("Informe quanto custa.");
     if (f.deadline && !editing && f.deadline < today) return setError("O prazo precisa ser no futuro.");
-    const row = { name: f.name.trim().slice(0, 80), target_amount: target, deadline: f.deadline || null };
     setBusy(true);
-    const ok = await onSave([editing ? { op: "update", in: "dreams", id: editing.id, row } : { op: "insert", in: "dreams", row: { ...row, current_amount: 0, image_url: null } }], editing ? "Sonho atualizado" : "Sonho criado", { action: editing ? "editou o sonho" : "criou o sonho", name: row.name });
+    const before = editing?.image_url ?? null;
+    let path = removed ? null : before;
+    try { if (photo) path = await life.upload(photo.blob, "sonho"); } catch { setBusy(false); return setError("Não deu para enviar a foto. Confira a internet e tente de novo."); }
+    const row = { name: f.name.trim().slice(0, 80), target_amount: target, deadline: f.deadline || null, image_url: path };
+    const ok = await onSave([editing ? { op: "update", in: "dreams", id: editing.id, row } : { op: "insert", in: "dreams", row: { ...row, current_amount: 0 } }], editing ? "Sonho atualizado" : "Sonho criado", { action: editing ? "editou o sonho" : "criou o sonho", name: row.name });
+    if (path !== before) void life.dropPhoto(ok ? before : path);
     setBusy(false);
     if (ok) onClose();
   };
+  const shown = photo?.url ?? (removed ? null : life.photo(editing?.image_url ?? null));
   return (
-    <FormDialog open={open} onClose={onClose} title={editing ? "Editar sonho" : "Novo sonho"} hint="Com um prazo, mostramos quanto guardar por mês." error={error} saving={busy} submit={submit} action={editing ? "Salvar" : "Criar"}>
+    <FormDialog open={open} onClose={onClose} title={editing ? "Editar sonho" : "Novo sonho"} hint="Com um prazo, mostramos quanto guardar por mês. A foto ganha cor conforme vocês guardam." error={error} saving={busy} submit={submit} action={editing ? "Salvar" : "Criar"}>
+      <div>
+        <PhotoField shown={shown} alt="Foto do sonho" onPick={(p) => { setPhoto(p); setRemoved(false); setError(null); }} onError={setError} />
+        {shown && <Button type="button" variant="ghost" size="sm" className="mt-1.5 text-muted-foreground" onClick={() => { setPhoto(null); setRemoved(true); }}>Tirar foto</Button>}
+      </div>
       <Field label="Nome" htmlFor="cd-name"><Input id="cd-name" maxLength={80} placeholder="Ex.: Viagem para o Japão" value={f.name} onChange={(e) => set({ name: e.target.value })} /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Quanto custa (R$)" htmlFor="cd-target"><Input id="cd-target" type="number" step="0.01" min={0} placeholder="0,00" value={f.target} onChange={(e) => set({ target: e.target.value })} /></Field>

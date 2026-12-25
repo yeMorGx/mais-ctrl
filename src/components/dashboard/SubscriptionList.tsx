@@ -1,3 +1,4 @@
+import { coupleCtx, fromSubscription } from "@/lib/coupleOffer";
 import { useState } from "react";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Share2, FlaskConical, Ban, Infinity as InfinityIcon } from "lucide-react";
@@ -296,6 +297,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
             return (
               <div
                 key={sub.id}
+                {...coupleCtx(fromSubscription(sub))}
                 className={`flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl hover:bg-secondary transition-colors gap-4 ${isOnTrial ? 'bg-warning/10' : 'bg-card'}`}
               >
                 <div className="flex items-center gap-4 flex-1">

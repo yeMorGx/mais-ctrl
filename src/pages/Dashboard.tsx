@@ -52,6 +52,7 @@ import { useAffiliate } from "@/hooks/useAffiliate";
 import { useCouple } from "@/hooks/useCouple";
 import type { CoupleData } from "@/hooks/useCoupleMoney";
 import { CoupleBell } from "@/components/couple/CoupleBell";
+import { CoupleOffer } from "@/components/couple/CoupleOffer";
 import { CoupleSpace } from "@/components/couple/CoupleSpace";
 import { useUnreadLaunch } from "@/hooks/useLaunches";
 import { RecapInvite } from "@/components/recap/RecapInvite";
@@ -591,6 +592,7 @@ const Panel = ({ place }: { place: Place }) => {
       >
         {place.space === "couple" ? <CoupleSpace section={place.section} /> : renderSection()}
       </AppShell>
+      <CoupleOffer hidden={space === "couple" || !!moving} onOpen={travel} />
       <SpaceTransition to={moving?.to ?? null} onCover={applySpace} onDone={() => setMoving(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
       {isDemo && <DemoInvite waiting={demoNotice.open} />}

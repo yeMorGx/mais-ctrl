@@ -1,3 +1,4 @@
+import { coupleCtx, fromSubscription } from "@/lib/coupleOffer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bell, AlertTriangle, AlertCircle } from "lucide-react";
@@ -10,6 +11,7 @@ interface Subscription {
   name: string;
   value: number;
   renewal_date: string;
+  frequency?: string;
   plan_to_cancel?: boolean;
   next_value?: number | null;
 }
@@ -86,6 +88,7 @@ export const AlertsPanel = ({ subscriptions }: AlertsPanelProps) => {
               return (
                 <div
                   key={alert.id}
+                  {...coupleCtx(fromSubscription(alert))}
                   className={cn(
                     "flex items-center justify-between p-4 rounded-2xl transition-all",
                     getAlertColor(alert.urgency),

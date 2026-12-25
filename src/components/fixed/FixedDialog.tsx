@@ -9,6 +9,7 @@ import type { Change } from "@/hooks/useCardActivity";
 import { EMPTY_FIXED, FIXED_CATEGORIES, FIXED_IDEAS, setFixedAmount, fixedIn, type FixedDraft, type FixedMonthRow, type FixedRow } from "@/lib/fixedExpenses";
 import type { UserCard } from "@/lib/userCards";
 import { cn } from "@/lib/utils";
+import { fromFixed, offerToCouple } from "@/lib/coupleOffer";
 
 const NO_CARD = "__nenhum";
 
@@ -40,13 +41,15 @@ export const FixedDialog = ({ open, onClose, editing, idea, month, monthName, mo
     if (!Number.isInteger(day) || day < 1 || day > 31) return setError("O dia do vencimento vai de 1 a 31.");
     if (editing && d.varies && !(own > 0)) return setError(`Informe o valor de ${monthName}.`);
     const row = { name: d.name.trim(), category: d.category, amount, due_day: day, varies: d.varies, card_id: d.card_id };
+    const id = crypto.randomUUID();
     const changes: Change[] = editing ? [{ op: "update", in: "fixed", id: editing.id, row: { ...row, updated_at: new Date().toISOString() } }]
-      : [{ op: "insert", in: "fixed", row: { ...row, start_month: month, end_month: null } }];
+      : [{ op: "insert", in: "fixed", row: { id, ...row, start_month: month, end_month: null } }];
     if (editing && d.varies && own !== fixedIn(editing, months, month)?.amount) changes.push(setFixedAmount(editing, months, month, own));
     setSaving(true);
     const ok = await onSave(changes, editing ? "Gasto atualizado" : "Gasto fixo adicionado");
     setSaving(false);
     if (ok) onClose();
+    if (ok && !editing) offerToCouple(fromFixed({ id, ...row }, month));
   };
 
   return (

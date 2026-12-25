@@ -1,3 +1,4 @@
+import { coupleCtx, fromPurchase } from "@/lib/coupleOffer";
 import { tv } from "@/i18n/values";
 import { useMemo, useState } from "react";
 import { Loader2, Plug, Plus, Repeat, Sparkles, Trash2 } from "lucide-react";
@@ -138,7 +139,7 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
               <p className="px-4 pb-1 pt-4 text-sm text-muted-foreground">Compras ({rows.length})</p>
               <ul className="max-h-[520px] overflow-y-auto">
                 {rows.map((p) => (
-                  <li key={p.id} className="grid grid-cols-[2.5rem_1fr_auto_auto] items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-secondary/60">
+                  <li key={p.id} {...coupleCtx(fromPurchase(p))} className="grid grid-cols-[2.5rem_1fr_auto_auto] items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-secondary/60">
                     <span className="text-xs tabular-nums text-muted-foreground">{fmtDay(p.purchased_on)}</span>
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{p.store} · {p.item}</span>

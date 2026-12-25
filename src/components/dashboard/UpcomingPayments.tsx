@@ -1,3 +1,4 @@
+import { coupleCtx, fromSubscription } from "@/lib/coupleOffer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Calendar } from "@heroui/react";
@@ -14,6 +15,7 @@ interface Subscription {
   renewal_date: string;
   payment_method: string;
   website?: string | null;
+  frequency?: string;
 }
 
 interface UpcomingPaymentsProps {
@@ -81,6 +83,7 @@ export const UpcomingPayments = ({ subscriptions }: UpcomingPaymentsProps) => {
                 return (
                   <div
                     key={sub.id}
+                    {...coupleCtx(fromSubscription(sub))}
                     className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
                   >
                     <div className="flex items-center gap-3">

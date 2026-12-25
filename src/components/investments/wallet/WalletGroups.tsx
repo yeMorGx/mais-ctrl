@@ -1,3 +1,4 @@
+import { coupleCtx, fromInvestment } from "@/lib/coupleOffer";
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ListOrdered, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
@@ -91,7 +92,7 @@ const Row = ({ item, wallet, onAction }: { item: WalletAsset; wallet: Wallet; on
     ? { cdi: `${item.rate_value}% do CDI`, selic: `${item.rate_value}% da Selic`, pre: `${item.rate_value}% ao ano`, ipca: `IPCA + ${item.rate_value}%` }[item.rate_mode].replace(".", ",") : null;
   const small = traded ? (q > 0 ? `${qty(q)} · médio ${brl(r.cost / q)}` : "Vendido") : [rate, item.institution].filter(Boolean).join(" · ") || "Valor digitado";
   return (
-    <li className={cn("grid grid-cols-[minmax(0,1fr)_auto_2.25rem] items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-secondary/40", COLS)}>
+    <li {...coupleCtx(fromInvestment(item, item.value))} className={cn("grid grid-cols-[minmax(0,1fr)_auto_2.25rem] items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-secondary/40", COLS)}>
       <button type="button" disabled={!canOpen} onClick={() => onAction("open", item)} className="flex min-w-0 items-center gap-3 text-left disabled:cursor-default">
         <AssetLogo item={item} />
         <span className="min-w-0">

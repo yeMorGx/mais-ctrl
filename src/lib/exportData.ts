@@ -43,6 +43,7 @@ export const BLOCKS: Block[] = [
   { table: "couple_wishes", owner: "member_id", title: "Seus desejos no Couple", cols: [["title", "Nome"], ["price", "Preço"], ["details", "Observações"], ["url", "Site"], ["given_at", "Ganhou em"]] },
   { table: "couple_places", owner: "", title: "Lugares do Couple", cols: [NAME, ["address", "Endereço"], ["url", "Link"], ["instagram", "Instagram"], ["price", "Preço"], ["note", "Observações"], ["visited_on", "Visitado em"], ["rating", "Nota"]] },
   { table: "couple_outings", owner: "", title: "Encontros do Couple", cols: [["title", "Nome"], ["scheduled_on", "Data"], ["amount", "Valor"]] },
+  { table: "couple_events", owner: "", title: "Compromissos do Couple", cols: [["title", "Nome"], ["starts_on", "Data"], ["at_time", "Hora"], ["place", "Endereço"], ["note", "Observações"]] },
   { table: "couple_dates", owner: "", title: "Datas do Couple", cols: [["title", "Nome"], ["day", "Data"]] },
   { table: "couple_assets", owner: "", title: "Patrimônio do Couple", cols: [NAME, ["category", "Categoria"], ["value", "Valor"], NOTES] },
 ];

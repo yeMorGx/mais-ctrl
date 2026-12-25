@@ -10,13 +10,13 @@ import type { CoupleLife } from "@/lib/coupleLife";
 const db = supabase as any;
 type Bucket = Exclude<keyof CoupleLife, "budget">;
 const TABLE: Record<Bucket, string> = {
-  wishes: "couple_wishes", plans: "couple_gift_plans", places: "couple_places", votes: "couple_place_votes", outings: "couple_outings", dates: "couple_dates",
+  wishes: "couple_wishes", plans: "couple_gift_plans", places: "couple_places", votes: "couple_place_votes", outings: "couple_outings", dates: "couple_dates", events: "couple_events",
 };
 /** Quem registrou. Nos outros, a própria linha já diz de quem é. */
-const AUTHOR = new Set<Bucket>(["places", "outings", "dates"]);
+const AUTHOR = new Set<Bucket>(["places", "outings", "dates", "events"]);
 type Row = Record<string, unknown>;
 export type LifeChange = { op: "insert"; in: Bucket; row: Row } | { op: "update"; in: Bucket; id: string; row: Row } | { op: "delete"; in: Bucket; id: string };
-export const EMPTY_LIFE: CoupleLife = { wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], budget: null };
+export const EMPTY_LIFE: CoupleLife = { wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], events: [], budget: null };
 
 const NEW: Partial<Record<Bucket, Row>> = {
   wishes: { given_at: null, given_by: null, opened_at: null }, places: { instagram: null, lat: null, lng: null, address: null, visited_on: null, rating: null, again: null }, outings: { done_at: null },
@@ -35,7 +35,7 @@ const files = () => supabase.storage.from("couple-covers");
 /** Fotos que já vêm prontas: da demonstração ou escolhidas agora nela. */
 const ready = (path: string) => /^(\/demo\/|blob:)/.test(path);
 
-/** Desejos, lugares, encontros e datas. O que o outro fizer aparece em até 30 segundos. `local`: prévia sem banco. */
+/** Desejos, lugares, encontros, datas e compromissos. O que o outro fizer aparece em até 30 segundos. `local`: prévia sem banco. */
 export const useCoupleLife = (couple: Couple, local = false) => {
   const { user } = useAuth();
   const qc = useQueryClient();

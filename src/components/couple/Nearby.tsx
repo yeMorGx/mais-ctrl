@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Heart, LocateFixed, MapPin, Star, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { useReducedMotion } from "framer-motion";
+import { ChevronLeft, ChevronRight, Heart, LocateFixed, MapPin, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { serif } from "@/components/story/chapters";
 import { isDemo } from "@/demo/install";
 import { useNearby, type Suggestion } from "@/hooks/useNearby";
 import type { Place } from "@/lib/coupleLife";
 import { howFar, type Point } from "@/lib/places";
+import { cn } from "@/lib/utils";
+import { weekStart } from "../../../supabase/functions/_shared/calendar";
 import { CORAL } from "./CoupleLove";
 import { Scene } from "./scenes";
 import { WhereField } from "./WhereField";
@@ -16,34 +19,42 @@ const HIDDEN = "ctrl.couple.nearby.hidden";
 const read = <T,>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback; } catch { return fallback; } };
 const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* modo privado */ } };
 
-/** Perto de vocês hoje: lugares bem avaliados da região, que mudam todo dia. */
+/** Perto de vocês esta semana: lugares bem avaliados da região, que mudam toda segunda-feira. */
 export const Nearby = ({ coupleId, near, here, checking, asking: locating, onLocate, places, today, local, onWant }: { coupleId: string; near: Point | null; /** Onde a pessoa está, se ela permitiu. */ here: Point | null; checking: boolean; asking: boolean; onLocate: () => Promise<Point | null>; places: Place[]; today: string; local: boolean; onWant: (s: Suggestion) => boolean }) => {
   const still = useReducedMotion();
   const key = `ctrl.couple.home.${coupleId}`;
   const [home, setHome] = useState<Home | null>(() => read<Home | null>(key, null));
   const [asking, setAsking] = useState(false);
+  // Quem está saindo continua na lista até a animação acabar.
+  const [leaving, setLeaving] = useState<{ id: string; to: "map" | "away" } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const [hidden, setHidden] = useState<string[]>(() => read<string[]>(HIDDEN, []));
-  // Para onde a carta sai: para o mapa, em cima, ou só some.
-  const [wanted, setWanted] = useState<string | null>(null);
   // Região escolhida à mão vale mais; depois, onde a pessoa está; por fim, os lugares do casal.
   const at = home ?? here ?? (checking ? null : near);
   const locate = async () => { if (await onLocate()) { setHome(null); write(key, null); setAsking(false); } };
-  const { data, isLoading, isError, refetch } = useNearby(at, today, local);
+  const { data, isLoading, isError, refetch } = useNearby(at, weekStart(today), local);
   useEffect(() => { setHome(read<Home | null>(key, null)); }, [key]);
 
   if (local || data?.state === "off") return null;
   const known = new Set(places.map((p) => p.name.toLocaleLowerCase()));
-  const list = (data?.items ?? []).filter((s) => !hidden.includes(s.id) && !known.has(s.name.toLocaleLowerCase()));
+  const list = (data?.items ?? []).filter((s) => s.id === leaving?.id || (!hidden.includes(s.id) && !known.has(s.name.toLocaleLowerCase())));
   const searching = checking || isLoading || data?.state === "searching";
-  const hide = (id: string) => { const next = [...hidden, id].slice(-300); setWanted(null); setHidden(next); write(HIDDEN, next); };
+  const leave = (id: string, to: "map" | "away") => {
+    const next = [...hidden, id].slice(-300);
+    write(HIDDEN, next);
+    setHidden(next); setLeaving({ id, to });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setLeaving(null), still ? 0 : 420);
+  };
 
   return (
-    <section aria-label="Perto de vocês hoje" className="overflow-hidden rounded-[24px] bg-card py-5 sm:py-6">
+    <section aria-label="Perto de vocês esta semana" className="overflow-hidden rounded-[24px] bg-card py-5 sm:py-6">
       <div className="flex flex-wrap items-end justify-between gap-3 px-5 sm:px-6">
         <div>
-          <h2 className="text-[1.9rem] leading-none" style={serif}>Perto de vocês hoje</h2>
+          <h2 className="text-[1.9rem] leading-none" style={serif}>Perto de vocês esta semana</h2>
           <p role="status" className="mt-2 text-[14px] text-muted-foreground">
-            {!at && !checking ? "Usem a localização ou digam a região, e todo dia chegam lugares novos." : searching ? "Buscando os lugares de hoje. Leva um ou dois minutos." : home ? `Em ${home.name}. Amanhã tem mais.` : here ? "Perto de onde você está. Amanhã tem mais." : "Na região dos lugares de vocês. Amanhã tem mais."}
+            {!at && !checking ? "Usem a localização ou digam a região, e toda semana chegam lugares novos." : searching ? "Buscando os lugares da semana. Leva um ou dois minutos." : home ? `Em ${home.name}. Semana que vem tem mais.` : here ? "Perto de onde você está. Semana que vem tem mais." : "Na região dos lugares de vocês. Semana que vem tem mais."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -64,35 +75,83 @@ export const Nearby = ({ coupleId, near, here, checking, asking: locating, onLoc
       ) : list.length === 0 ? (searching ? (
         <div aria-hidden className="mt-5 flex gap-3 overflow-hidden px-5 sm:px-6">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[330px] w-[244px] shrink-0 animate-pulse rounded-[20px] bg-secondary" style={{ animationDelay: `${i * 160}ms` }} />)}</div>
       ) : (
-        <p className="mt-5 px-5 text-[14.5px] text-muted-foreground sm:px-6">{data?.items.length ? "Vocês já viram todas de hoje." : "Hoje não veio nada para esta região. Amanhã tem busca nova."}</p>
+        <p className="mt-5 px-5 text-[14.5px] text-muted-foreground sm:px-6">{data?.items.length ? "Vocês já viram todas desta semana." : "Ainda não veio nada para esta região. Amanhã tentamos de novo."}</p>
       )) : (
-        <ul className="mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:scroll-px-6 sm:px-6">
-          <AnimatePresence custom={wanted} initial={false} mode="popLayout">
-            {list.map((s) => <Card key={s.id} s={s} here={here} still={!!still} wanted={wanted} onHide={() => hide(s.id)} onWant={() => { if (onWant(s)) setWanted(s.id); }} />)}
-          </AnimatePresence>
-        </ul>
+        <Carousel list={list} here={here} still={!!still} leaving={leaving} onHide={(s) => leave(s.id, "away")} onWant={(s) => { if (onWant(s)) leave(s.id, "map"); }} />
       ))}
-      {list.length > 0 && !isDemo && <p className="mt-2 px-5 text-[12.5px] text-muted-foreground sm:px-6">Notas e fotos do Google Maps</p>}
+      {list.length > 0 && !isDemo && <p className="mt-3 px-5 text-center text-[12.5px] text-muted-foreground sm:px-6">Notas e fotos do Google Maps</p>}
     </section>
   );
 };
 
-const Card = ({ s, here, still, wanted, onWant, onHide, ref }: { s: Suggestion; here: Point | null; still: boolean; wanted: string | null; onWant: () => void; onHide: () => void; ref?: React.Ref<HTMLLIElement> }) => {
+/** Uma carta grande no meio e as vizinhas menores dos lados. Vai de seta, de dedo, de mouse ou pelo teclado. */
+const Carousel = ({ list, here, still, leaving, onWant, onHide }: { list: Suggestion[]; here: Point | null; still: boolean; leaving: { id: string; to: "map" | "away" } | null; onWant: (s: Suggestion) => void; onHide: (s: Suggestion) => void }) => {
+  const [view, api] = useEmblaCarousel({ loop: list.length > 5, align: "center", containScroll: false, skipSnaps: true });
+  const [at, setAt] = useState(Math.min(1, list.length - 1));
+  // Começa na segunda carta, com vizinha dos dois lados. Fora das opções, para não voltar ao começo quando uma carta sai.
+  useEffect(() => { api?.scrollTo(1, true); }, [api]);
+  // Tamanho e brilho acompanham a distância até o meio, durante o arrasto também.
+  const paint = useCallback(() => {
+    if (!api) return;
+    const box = api.rootNode().getBoundingClientRect(), middle = box.left + box.width / 2;
+    const cards = api.slideNodes().map((n) => [n.firstElementChild as HTMLElement | null, n.getBoundingClientRect()] as const);
+    for (const [card, r] of cards) {
+      if (!card) continue;
+      const off = Math.min(1, Math.abs(r.left + r.width / 2 - middle) / r.width);
+      card.style.transform = still ? "" : `scale(${1 - off * 0.14})`;
+      card.style.setProperty("--dim", String(off * 0.55));
+    }
+  }, [api, still]);
+  useEffect(() => {
+    if (!api) return;
+    const pick = () => { setAt(api.selectedScrollSnap()); paint(); };
+    pick();
+    api.on("select", pick).on("reInit", pick).on("scroll", paint).on("resize", paint);
+    return () => { api.off("select", pick).off("reInit", pick).off("scroll", paint).off("resize", paint); };
+  }, [api, paint]);
+  const go = (by: number) => { if (by < 0) api?.scrollPrev(still); else api?.scrollNext(still); };
+  const now = Math.min(at, list.length - 1), loop = list.length > 5;
+  const arrow = "grid h-12 w-12 place-items-center rounded-full bg-secondary transition hover:bg-[#FF8E78] hover:text-[#2B0B08] active:scale-90 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8E78]";
+  return (
+    <div role="group" aria-roledescription="carrossel" aria-label="Lugares da semana" className="mt-5"
+      onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); go(e.key === "ArrowLeft" ? -1 : 1); } }}>
+      <div ref={view} className="cursor-grab overflow-hidden active:cursor-grabbing">
+        <ul className="flex touch-pan-y touch-pinch-zoom">
+          {list.map((s, i) => (
+            <li key={s.id} aria-label={`${i + 1} de ${list.length}`} className="w-[272px] shrink-0 grow-0 px-1 sm:w-[318px]">
+              <Card s={s} here={here} still={still} on={i === now} leaving={leaving?.id === s.id ? leaving.to : null} onFocus={() => api?.scrollTo(i, still)} onHide={() => onHide(s)} onWant={() => onWant(s)} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-5">
+        <button type="button" className={arrow} aria-label="Lugar anterior" disabled={!loop && now <= 0} onClick={() => go(-1)}><ChevronLeft className="h-5 w-5" /></button>
+        <span aria-live="polite" className="min-w-[72px] text-center text-[15px] font-medium tabular-nums">{`${now + 1} de ${list.length}`}</span>
+        <button type="button" className={arrow} aria-label="Próximo lugar" disabled={!loop && now >= list.length - 1} onClick={() => go(1)}><ChevronRight className="h-5 w-5" /></button>
+      </div>
+    </div>
+  );
+};
+
+const Card = ({ s, here, still, on, leaving, onFocus, onWant, onHide }: { s: Suggestion; here: Point | null; still: boolean; /** No meio. */ on: boolean; leaving: "map" | "away" | null; onFocus: () => void; onWant: () => void; onHide: () => void }) => {
   const [broken, setBroken] = useState(false);
   return (
-    <motion.li ref={ref} layout={!still} custom={wanted} exit="exit" transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      variants={{ exit: (id: string | null) => (still ? { opacity: 0 } : id === s.id ? { y: -220, scale: 0.4, opacity: 0, transition: { duration: 0.5, ease: [0.5, 0, 0.8, 0.4] } } : { scale: 0.85, opacity: 0, transition: { duration: 0.2 } }) }}
-      className="group relative h-[330px] w-[244px] shrink-0 snap-start overflow-hidden rounded-[20px] bg-secondary text-white">
-      {s.photo && !broken ? <img src={s.photo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" /> : <Scene kind={s.kind} seed={s.id} className="absolute inset-0 h-full w-full" />}
+    // Fora do meio, o toque só traz a carta para a frente.
+    <div onClickCapture={(e) => { if (!on) { e.preventDefault(); e.stopPropagation(); onFocus(); } }}
+      className="origin-center will-change-transform">
+      <article inert={!!leaving} className={cn("group relative h-[380px] overflow-hidden rounded-[24px] bg-secondary text-white sm:h-[420px]", !still && "transition duration-[420ms] ease-in", leaving === "map" && "-translate-y-56 scale-[0.35] opacity-0", leaving === "away" && "scale-90 opacity-0")}>
+      {s.photo && !broken ? <img src={s.photo} alt="" draggable={false} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" /> : <Scene kind={s.kind} seed={s.id} className="absolute inset-0 h-full w-full" />}
       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#1c0806] via-[#1c0806]/45 to-transparent" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 z-10 bg-[#140504]" style={{ opacity: "var(--dim, 0)" }} />
       <button type="button" aria-label={`Não mostrar ${s.name}`} onClick={onHide} className="absolute right-2.5 top-2.5 grid h-10 w-10 place-items-center rounded-full bg-black/55 transition hover:bg-black/80 active:scale-90"><X className="h-4 w-4" /></button>
-      <div className="absolute inset-x-4 bottom-4">
+      <div className="absolute inset-x-5 bottom-5">
         <p className="flex items-center gap-1.5 text-[14px] font-semibold tabular-nums"><Star aria-hidden className="h-4 w-4" fill={CORAL} stroke={CORAL} /><span className="sr-only">Nota</span>{s.rating.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}<span className="font-normal text-white/75">{`${s.reviews.toLocaleString("pt-BR")} avaliações`}</span></p>
-        <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 line-clamp-2 text-[1.55rem] leading-[1.05] hover:underline" style={serif}>{s.name}</a>
+        <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 line-clamp-2 text-[1.95rem] leading-[1.02] hover:underline" style={serif}>{s.name}</a>
         <p className="mt-1.5 line-clamp-1 text-[13.5px] text-white/80">{[s.category, s.area].filter(Boolean).join(", ")}</p>
         {here && <p className="mt-1 flex items-center gap-1.5 text-[13.5px] font-medium tabular-nums" style={{ color: "#FFB9A8" }}><LocateFixed aria-hidden className="h-3.5 w-3.5" />{`a ${howFar(here, s)} de você`}</p>}
         <Button className="mt-3.5 h-11 w-full" style={{ background: CORAL, color: "#2B0B08" }} onClick={onWant}><Heart className="mr-2 h-4 w-4" fill="currentColor" />Quero ir</Button>
       </div>
-    </motion.li>
+      </article>
+    </div>
   );
 };

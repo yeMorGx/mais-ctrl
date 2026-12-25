@@ -66,5 +66,8 @@ verify_jwt = true
 [functions.place-suggestions]
 verify_jwt = true
 
+[functions.couple-reminders]
+verify_jwt = false
+
 [functions.expand-map-link]
 verify_jwt = true

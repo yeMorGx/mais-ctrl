@@ -156,6 +156,13 @@ const SEED: Record<string, Row[]> = {
     { ...base(440), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, place_id: uuid(423), title: "Cantina italiana", scheduled_on: addDays(4), at_time: "20:00:00", amount: 180, payer: PARTNER_ID, done_at: null },
     { ...base(441), couple_id: COUPLE_ID, created_by: PARTNER_ID, place_id: uuid(425), title: "Pizzaria da esquina", scheduled_on: addDays(-24), at_time: null, amount: 110, payer: DEMO_USER_ID, done_at: now() },
   ],
+  couple_events: [
+    { ...base(460), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, member_id: null, title: "Aula de dança", starts_on: addDays(-19), ends_on: null, at_time: "19:30:00", repeats: "weekly", place: "Estúdio da praça", note: null, remind: 1 },
+    { ...base(461), couple_id: COUPLE_ID, created_by: PARTNER_ID, member_id: PARTNER_ID, title: "Dentista", starts_on: addDays(3), ends_on: null, at_time: "10:00:00", repeats: "none", place: "Rua das Acácias, 40", note: "Levar o exame", remind: 1 },
+    { ...base(462), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, member_id: DEMO_USER_ID, title: "Entrevista", starts_on: addDays(6), ends_on: null, at_time: "14:00:00", repeats: "none", place: null, note: null, remind: 0 },
+    { ...base(463), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, member_id: null, title: "Casa dos pais", starts_on: addDays(11), ends_on: addDays(13), at_time: null, repeats: "none", place: null, note: "Levar a sobremesa", remind: 7 },
+    { ...base(464), couple_id: COUPLE_ID, created_by: PARTNER_ID, member_id: null, title: "Revisão do carro", starts_on: addDays(0), ends_on: null, at_time: "17:00:00", repeats: "none", place: null, note: null, remind: null },
+  ],
   couple_dates: [
     { ...base(450), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, member_id: PARTNER_ID, title: "Aniversário do Rafael", day: `1995${addDays(19).slice(4)}`, yearly: true },
     { ...base(451), couple_id: COUPLE_ID, created_by: PARTNER_ID, member_id: DEMO_USER_ID, title: "Aniversário da Marina", day: `1996${addDays(131).slice(4)}`, yearly: true },

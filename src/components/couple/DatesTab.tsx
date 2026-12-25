@@ -23,7 +23,7 @@ import type { SaveLife } from "./life";
 import { day, monthName, Panel, PersonPick } from "./parts";
 import { useNovo } from "./useNovo";
 
-const HOLIDAYS = [{ id: "lovers", title: "Dia dos Namorados", day: isEn ? "02-14" : "06-12" }, { id: "xmas", title: "Natal", day: "12-25" }];
+export const HOLIDAYS = [{ id: "lovers", title: "Dia dos Namorados", day: isEn ? "02-14" : "06-12" }, { id: "xmas", title: "Natal", day: "12-25" }];
 const ICON: Record<Moment["kind"], LucideIcon> = { together: Heart, birthday: Cake, holiday: Gift, own: Star };
 
 /** Datas do casal, com o aniversário de namoro só quando o dia foi informado. */

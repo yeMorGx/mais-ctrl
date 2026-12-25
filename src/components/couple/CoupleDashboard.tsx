@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { monthOf } from "@/lib/cardMonth";
 import { coupleMonth, type CoupleItem } from "@/lib/couple";
 import { BillsTab } from "./BillsTab";
+import { CalendarTab } from "./CalendarTab";
 import { CoupleBanner } from "./CoupleBanner";
 import type { Save } from "./CoupleDialogs";
 import { CoupleSettings } from "./CoupleSettings";
@@ -25,7 +26,7 @@ import { WishesTab } from "./WishesTab";
 
 /** O banco recusou por limite do grátis (ver couple_life_limits). */
 const LIMIT = /premium_(wishes|places|outings|vault)/;
-const LIFE = new Set<CoupleSectionKey>(["wishes", "places", "outings", "dates"]);
+const LIFE = new Set<CoupleSectionKey>(["wishes", "places", "outings", "dates", "calendar"]);
 
 /** Espaço Couple: cada tela tem o seu endereço e o seu item no menu. O mês escolhido vale para Nosso mês e Contas. */
 export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; section: CoupleSectionKey; demo?: CoupleDemo }) => {
@@ -81,6 +82,7 @@ export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; sec
       {section === "places" && <PlacesTab store={store} life={life} today={today} save={saveLife} saveMoney={save} />}
       {section === "outings" && <OutingsTab store={store} life={life} today={today} save={saveLife} saveMoney={save} />}
       {section === "dates" && <DatesTab couple={couple} store={store} life={life} today={today} save={saveLife} />}
+      {section === "calendar" && <CalendarTab couple={couple} store={store} life={life} today={today} save={saveLife} />}
       {section === "settings" && <CoupleSettings couple={couple} />}
     </div>
   );

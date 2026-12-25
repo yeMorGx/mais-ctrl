@@ -28,7 +28,7 @@ const sections: LegalSection[] = [
         </UL>
         <p><B>Se você conectar um banco pelo Open Finance:</B> nome da instituição, contas, saldos e transações que o banco enviar. A conexão só acontece se você autorizar, e você pode desconectar quando quiser.</p>
         <p><B>Pagamentos:</B> o Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
-        <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho: não guardamos e o seu par não vê. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, apagada depois de cerca de 7 dias.</p>
+        <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho: não guardamos e o seu par não vê. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, apagada depois de cerca de duas semanas.</p>
         <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura, e a página em que você estava ao enviar um feedback.</p>
       </>
     ),
@@ -42,7 +42,7 @@ const sections: LegalSection[] = [
         <li><B>Ctrl AI:</B> quando você faz uma pergunta, enviamos ao provedor de IA o necessário para responder, como saldos, até 50 transações recentes, assinaturas e financiamentos (execução do contrato).</li>
         <li><B>Cobrança do Premium</B> e cumprimento de obrigações legais e fiscais.</li>
         <li><B>Segurança:</B> evitar fraude e acesso indevido (legítimo interesse).</li>
-        <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha e avisos de cobrança. E-mails de novidades só com a sua permissão, e você pode sair quando quiser.</li>
+        <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha, avisos de cobrança e lembretes do calendário do Couple. E-mails de novidades só com a sua permissão, e você pode sair quando quiser.</li>
         <li><B>Melhorar o produto</B> com base em feedback e em erros reportados (legítimo interesse).</li>
       </UL>
     ),

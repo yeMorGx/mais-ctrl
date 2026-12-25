@@ -16,7 +16,7 @@ import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
 import { PremiumAsk } from "./gift";
 import type { SaveLife } from "./life";
-import { brl, day, Face, monthName, Panel, PersonPick } from "./parts";
+import { brl, day, Face, monthName, Panel, PersonPick, timeMask, timeOk } from "./parts";
 import { Scene } from "./scenes";
 import { ScratchCard } from "./ScratchCard";
 import { useNovo } from "./useNovo";
@@ -179,7 +179,7 @@ const OutingForm = ({ draft, store, today, left, save, onClose }: { draft: Draft
     if (!f.title.trim()) return setError("Diga o que vocês vão fazer.");
     if (!f.on) return setError("Escolha o dia.");
     if (!draft?.editing && f.on < today) return setError("Escolha um dia de hoje em diante.");
-    if (f.time && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(f.time)) return setError("A hora vai de 00:00 a 23:59.");
+    if (!timeOk(f.time)) return setError("A hora vai de 00:00 a 23:59.");
     if (amount !== null && !(amount >= 0)) return setError("O valor precisa ser um número.");
     const row = { title: f.title.trim(), scheduled_on: f.on, at_time: f.time || null, amount, payer: f.payer, place_id: draft?.place?.id ?? null };
     setBusy(true);
@@ -192,7 +192,7 @@ const OutingForm = ({ draft, store, today, left, save, onClose }: { draft: Draft
       <Field label="O que vão fazer" htmlFor="co-title"><Input id="co-title" maxLength={80} placeholder="Ex.: Jantar na cantina" value={f.title} onChange={(e) => set({ title: e.target.value })} /></Field>
       <div className="grid grid-cols-[1fr_120px] gap-3">
         <Field label="Dia" htmlFor="co-on"><DateInput id="co-on" aria-label="Dia" min={draft?.editing ? undefined : today} value={f.on} onChange={(e) => set({ on: e.target.value })} /></Field>
-        <Field label="Hora" htmlFor="co-time"><Input id="co-time" inputMode="numeric" maxLength={5} placeholder="20:00" value={f.time} onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); set({ time: d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d }); }} /></Field>
+        <Field label="Hora" htmlFor="co-time"><Input id="co-time" inputMode="numeric" maxLength={5} placeholder="20:00" value={f.time} onChange={(e) => set({ time: timeMask(e.target.value) })} /></Field>
       </div>
       <Field label="Quanto deve dar (R$)" htmlFor="co-amount" hint={after === null ? undefined : after >= 0 ? `Ainda sobram ${brl(after)} para encontros neste mês.` : `Passa ${brl(-after)} do que vocês combinaram.`}><Input id="co-amount" type="number" step="0.01" min={0} placeholder="0,00" value={f.amount} onChange={(e) => set({ amount: e.target.value })} /></Field>
       <Field label="Quem paga"><PersonPick label="Quem paga" people={store.people} value={f.payer} onChange={(payer) => set({ payer })} none="Os dois" /></Field>

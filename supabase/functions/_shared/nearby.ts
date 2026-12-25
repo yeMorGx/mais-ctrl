@@ -5,16 +5,18 @@ export type Suggestion = {
   lat: number; lng: number; rating: number; reviews: number; price: string | null; photo: string | null; url: string;
 };
 
-/** Um tema para comer e um para passear por dia da semana, para a lista mudar. Domingo é 0. */
+/** Um tema para comer e um para passear por semana, para a lista mudar. Voltam depois de sete semanas. */
 const THEMES: [string, string][] = [
   ["brunch", "parque"], ["cafeteria", "museu"], ["restaurante italiano", "mirante"], ["restaurante japonês", "centro cultural"],
   ["bar com música ao vivo", "teatro"], ["restaurante romântico", "ponto turístico"], ["restaurante com vista", "jardim botânico"],
 ];
 export const PER_THEME = 10;
-export const themesOf = (weekday: number) => THEMES[((weekday % 7) + 7) % 7];
+export const themesOf = (week: number) => THEMES[((week % 7) + 7) % 7];
+/** Número da semana, virando na segunda-feira. `iso`: AAAA-MM-DD. */
+export const weekOf = (iso: string) => Math.floor((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) / 864e5 + 3) / 7);
 
-export const searchInput = (lat: number, lng: number, weekday: number) => ({
-  searchStringsArray: themesOf(weekday),
+export const searchInput = (lat: number, lng: number, week: number) => ({
+  searchStringsArray: themesOf(week),
   customGeolocation: { type: "Point", coordinates: [lng, lat], radiusKm: 12 },
   maxCrawledPlacesPerSearch: PER_THEME,
   language: "pt-BR",
@@ -26,8 +28,8 @@ const link = (v: unknown, host: RegExp) => {
 };
 
 /** Só o que é bem avaliado, está aberto e não é anúncio. Comer e passear se alternam. */
-export const toSuggestions = (rows: unknown, weekday: number): Suggestion[] => {
-  const [eat] = themesOf(weekday), seen = new Set<string>();
+export const toSuggestions = (rows: unknown, week: number): Suggestion[] => {
+  const [eat] = themesOf(week), seen = new Set<string>();
   const good = (Array.isArray(rows) ? rows : []).flatMap((r: Record<string, unknown>): Suggestion[] => {
     if (!r || typeof r !== "object") return [];
     const at = r.location as { lat?: unknown; lng?: unknown } | null, id = text(r.placeId, 200), name = text(r.title, 80), url = link(r.url, /(^|\.)google\.com$/);

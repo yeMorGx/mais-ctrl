@@ -101,7 +101,7 @@ const COUPLE_TABS: CoupleSectionKey[] = ["month", "bills", "wishes", "places"];
 const coupleGroups = (ready: boolean): Group[] => {
   const item = (key: CoupleSectionKey): Item => ({ ...COUPLE_SECTIONS[key], to: couplePath(key) });
   if (!ready) return [{ items: [{ ...item("month"), label: "Criar o Couple" }] }];
-  return [{ title: "Dinheiro", items: (["month", "bills", "dreams", "wealth"] as const).map(item) }, { title: "A dois", items: (["wishes", "places", "outings", "dates"] as const).map(item) }, { title: "Ajustes", items: [item("settings")] }];
+  return [{ title: "Dinheiro", items: (["month", "bills", "dreams", "wealth"] as const).map(item) }, { title: "A dois", items: (["calendar", "wishes", "places", "outings", "dates"] as const).map(item) }, { title: "Ajustes", items: [item("settings")] }];
 };
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -560,7 +560,7 @@ const SOLO_NEW: [NewAction, string][] = [
 /** Tela do Couple e o que abrir nela (ver useNovo). */
 const COUPLE_NEW: [[CoupleSectionKey, Novo], string][] = [
   [["bills", "conta"], "Conta de todo mês"], [["bills", "gasto"], "Gasto avulso"], [["dreams", "sonho"], "Sonho"], [["wealth", "bem"], "Bem"],
-  [["wishes", "desejo"], "Desejo"], [["places", "lugar"], "Lugar"], [["outings", "encontro"], "Encontro"], [["dates", "data"], "Data"],
+  [["calendar", "compromisso"], "Compromisso"], [["wishes", "desejo"], "Desejo"], [["places", "lugar"], "Lugar"], [["outings", "encontro"], "Encontro"], [["dates", "data"], "Data"],
 ];
 
 const NewMenu = <T,>({ options, onNew }: { options: [T, string][]; onNew: (what: T) => void }) => (

@@ -12,6 +12,10 @@ export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency",
 export const day = (iso: string) => format(parseISO(iso), "d 'de' MMM", { locale: ptBR });
 export const monthName = (month: string, pattern = "MMMM") => format(parseISO(month), pattern, { locale: ptBR });
 
+/** Hora digitada só com números: 2030 vira 20:30. */
+export const timeMask = (v: string) => { const d = v.replace(/\D/g, "").slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d; };
+export const timeOk = (v: string) => !v || /^([01]?\d|2[0-3]):[0-5]\d$/.test(v);
+
 export const Face = ({ person, size = 32, className }: { person: Person | null; size?: number; className?: string }) => (
   <span aria-hidden className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold", className)}
     style={{ width: size, height: size, fontSize: size * 0.4, background: `${CORAL}26`, color: CORAL }}>

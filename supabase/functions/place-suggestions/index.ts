@@ -1,7 +1,7 @@
 // Sugestões de lugares perto do casal, com dados do Google Maps pelo Apify (segredo APIFY_TOKEN).
-// Uma busca por dia por região, guardada em public.place_suggestions. PLACE_SEARCHES_PER_DAY limita o gasto do site inteiro (padrão 2). Cada uma traz até 20 lugares, cerca de US$ 0,08.
+// Uma busca por semana por região, guardada em public.place_suggestions. PLACE_SEARCHES_PER_DAY limita o gasto do site inteiro (padrão 2). Cada uma traz até 20 lugares, cerca de US$ 0,08.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { searchInput, toSuggestions } from "../_shared/nearby.ts";
+import { searchInput, toSuggestions, weekOf } from "../_shared/nearby.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,7 +11,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 const API = "https://api.apify.com/v2";
 const FIELDS = "placeId,title,url,location,totalScore,reviewsCount,permanentlyClosed,temporarilyClosed,isAdvertisement,searchString,categoryName,neighborhood,city,address,price,imageUrl";
-const weekday = () => new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })).getDay();
+const week = (at: Date) => weekOf(at.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
 
 const apify = async (token: string, path: string, init?: RequestInit) => {
   const res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, signal: AbortSignal.timeout(15_000) });
@@ -55,13 +55,13 @@ Deno.serve(async (req) => {
     if (got.created) {
       try {
         // US$ 0,50 é o menor teto que este buscador aceita; quem limita o gasto de fato são os 20 lugares.
-        const run = await apify(token, "/acts/compass~crawler-google-places/runs?timeout=180&maxTotalChargeUsd=0.50", { method: "POST", body: JSON.stringify(searchInput(lat, lng, weekday())) });
+        const run = await apify(token, "/acts/compass~crawler-google-places/runs?timeout=180&maxTotalChargeUsd=0.50", { method: "POST", body: JSON.stringify(searchInput(lat, lng, week(new Date()))) });
         await mark({ run_id: run.data.id });
         return last("searching");
       } catch (e) {
         const why = e instanceof Error ? e.message : "error";
         console.error("place-suggestions start", why);
-        // Recusada (4xx): nada foi cobrado, então não gasta a busca do dia. Em outra falha ela pode ter começado, e repetir cobraria de novo.
+        // Recusada (4xx): nada foi cobrado, então não gasta a vez do casal. Em outra falha ela pode ter começado, e repetir cobraria de novo.
         if (why.startsWith("apify 4")) await admin.from("place_suggestions").delete().eq("id", got.id);
         else await mark({ status: "failed" });
         return last("ready");
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     if (["READY", "RUNNING", "TIMING-OUT", "ABORTING"].includes(run.status)) return last("searching");
     // Parou no tempo ou no teto de gasto: o que já veio vale.
     const rows = await apify(token, `/datasets/${encodeURIComponent(run.defaultDatasetId)}/items?clean=true&limit=40&fields=${FIELDS}`);
-    const items = toSuggestions(rows, new Date(new Date(run.startedAt).toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })).getDay());
+    const items = toSuggestions(rows, week(new Date(run.startedAt)));
     if (!items.length) { await mark({ status: "failed" }); return last("ready"); }
     await mark({ status: "ready", items });
     return json({ state: "ready", day: new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }), items });

@@ -82,8 +82,8 @@ export const CoupleSettings = ({ couple }: Props) => {
       <Panel title={isOwner ? "Desfazer o par" : "Sair do espaço"}>
         <p className="mb-5 text-[14px] text-muted-foreground">
           {isOwner
-            ? "Isso vai apagar o espaço Couple e todos os dados compartilhados (contas, acertos, sonhos, patrimônio, desejos, lugares, encontros e datas). Não dá para desfazer."
-            : "Você vai deixar de fazer parte deste espaço. Seus desejos, votos e planos de presente são apagados. O criador poderá convidar outra pessoa depois."}
+            ? "Isso vai apagar o espaço Couple e todos os dados compartilhados (contas, acertos, sonhos, patrimônio, desejos, lugares, encontros, datas e compromissos). Não dá para desfazer."
+            : "Você vai deixar de fazer parte deste espaço. Seus desejos, votos, planos de presente e compromissos só seus são apagados. O criador poderá convidar outra pessoa depois."}
         </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>

@@ -70,7 +70,7 @@ const Field = ({ id, label, value, onChange, prefix, suffix, placeholder, income
     <Label htmlFor={id}>{label}</Label>
     <div className="relative flex items-center">
       {prefix && <span className="pointer-events-none absolute left-3 text-sm text-muted-foreground">{prefix}</span>}
-      <Input id={id} data-income={income ? "" : undefined} inputMode="decimal" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)}
+      <Input id={id} data-income={income ? "" : undefined} type="number" min={0} step={prefix ? "0.01" : "any"} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)}
         className={cn(prefix && "pl-9", suffix && "pr-28")} />
       {suffix && <div className="absolute right-1.5">{suffix}</div>}
     </div>

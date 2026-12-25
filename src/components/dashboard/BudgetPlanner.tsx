@@ -127,7 +127,8 @@ export function BudgetPlanner({ subscriptions }: BudgetPlannerProps) {
               id="income"
               data-income=""
               type="number"
-              inputMode="decimal"
+              step="0.01"
+              min="0"
               placeholder="Ex: 5000"
               value={income || ""}
               onChange={(e) => setIncome(Number(e.target.value) || 0)}

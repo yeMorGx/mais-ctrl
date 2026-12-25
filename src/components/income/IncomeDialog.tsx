@@ -49,9 +49,9 @@ export const IncomeDialog = ({ open, onClose, setup, suggested, spent, onSave }:
     setStep(setup ? 1 : 0);
     const own = setup?.months[incomeKey(new Date())];
     setD(setup ? {
-      work: setup.work, varies: setup.varies, month: own == null ? "" : typed(own),
-      rows: setup.pays.map((p) => ({ amount: typed(p.amount), on: p.when.on, day: p.when.on === "day" ? String(p.when.day) : "" })),
-    } : { work: null, varies: false, month: "", rows: [{ ...row("fifth"), amount: suggested ? typed(suggested) : "" }] });
+      work: setup.work, varies: setup.varies, month: own == null ? "" : String(own),
+      rows: setup.pays.map((p) => ({ amount: String(p.amount), on: p.when.on, day: p.when.on === "day" ? String(p.when.day) : "" })),
+    } : { work: null, varies: false, month: "", rows: [{ ...row("fifth"), amount: suggested ? String(suggested) : "" }] });
     // Preenche só quando a janela abre.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -135,7 +135,7 @@ export const IncomeDialog = ({ open, onClose, setup, suggested, spent, onSave }:
               <div key={i} className="space-y-3 rounded-2xl bg-secondary/40 p-4">
                 {d.rows.length > 1 && <p className="text-[13px] font-medium text-muted-foreground">{i === 0 ? "Primeiro pagamento" : "Segundo pagamento"}</p>}
                 <Field label={d.varies ? "Valor médio (R$)" : "Valor que cai (R$)"} htmlFor={`income-${i}`}>
-                  <Input id={`income-${i}`} inputMode="decimal" autoComplete="off" autoFocus={i === 0} placeholder="0,00" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })} />
+                  <Input id={`income-${i}`} type="number" step="0.01" min={0} autoFocus={i === 0} placeholder="0,00" value={r.amount} onChange={(e) => setRow(i, { amount: e.target.value })} />
                 </Field>
                 <div className={cn("grid items-end gap-3", r.on === "day" && "grid-cols-[minmax(0,1fr)_88px]")}>
                   <Field label="Quando cai"><Segment label={`Quando cai ${i + 1}`} value={r.on} options={[["fifth", "5º dia útil"], ["day", "Dia fixo"]]} onChange={(on) => setRow(i, { on })} /></Field>
@@ -150,7 +150,7 @@ export const IncomeDialog = ({ open, onClose, setup, suggested, spent, onSave }:
             </label>
             {(setup || d.varies) && (
               <Field label={`Total só de ${monthName} (R$)`} htmlFor="income-month" hint="Opcional. Use se este mês foi diferente, como 13º, férias ou hora extra.">
-                <Input id="income-month" inputMode="decimal" autoComplete="off" placeholder={ready ? typed(usualTotal(ready)) : "0,00"} value={d.month} onChange={(e) => change({ month: e.target.value })} />
+                <Input id="income-month" type="number" step="0.01" min={0} placeholder={ready ? typed(usualTotal(ready)) : "0,00"} value={d.month} onChange={(e) => change({ month: e.target.value })} />
               </Field>
             )}
             {error && <p role="alert" className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[13.5px]">{error}</p>}

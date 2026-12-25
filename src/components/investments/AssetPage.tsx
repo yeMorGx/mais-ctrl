@@ -161,7 +161,7 @@ const TargetDialog = ({ open, onOpenChange, a, wl }: {
         </DialogHeader>
         <div className="space-y-2">
           <Label htmlFor="target">Preço-alvo (R$)</Label>
-          <Input id="target" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} placeholder="ex.: 18,50" />
+          <Input id="target" type="number" step="0.01" min={0} value={value} onChange={(e) => setValue(e.target.value)} placeholder="ex.: 18,50" />
           {dist != null && (
             <p className="text-sm text-muted-foreground">
               {dist >= 0 ? "Precisa subir" : "Precisa cair"} {fmtPct(Math.abs(dist))} para chegar lá.

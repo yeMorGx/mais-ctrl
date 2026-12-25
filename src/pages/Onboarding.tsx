@@ -10,10 +10,11 @@ import { BrandBadge } from "@/components/story/brands";
 import { resendConfirmation } from "@/components/auth/resendConfirmation";
 import { CORAL, DEEP, INK, MINT, PAPER, brl, sans, serif } from "@/components/story/chapters";
 import { Field, PasswordInput, PrimaryButton, TextInput, safeRedirect } from "@/components/auth/AuthShell";
+import { AmountInput } from "@/components/ui/amount-input";
 import { StrengthHint } from "@/components/auth/ResetPasswordDialog";
 import { passwordStrength } from "@/components/auth/password";
 import {
-  AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, PENDING_KEY, UNUSED_PCT, nextDate, parseBRL,
+  AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, PENDING_KEY, UNUSED_PCT, nextDate,
   INCOME, incomeMid,
   type Focus, type Income, type Invest, type OnboardingAnswers, type Payment, type PickedSub, type Sharing,
 } from "@/components/onboarding/data";
@@ -304,12 +305,13 @@ const AdjustStep = ({ subs, onChange }: { subs: PickedSub[]; onChange: (s: Picke
             <span className="min-w-0 flex-1 truncate font-semibold">{s.name}</span>
             <label className="flex items-center gap-2 rounded-xl border px-3 focus-within:border-[#1FD18A]/60" style={{ borderColor: "rgba(244,241,234,.12)" }}>
               <span className="text-sm" style={{ color: "rgba(244,241,234,.5)" }}>R$</span>
-              <input
-                inputMode="decimal"
+              <AmountInput
+                step="0.01"
+                min={0}
                 aria-label={`Valor de ${s.name}`}
-                defaultValue={s.value.toFixed(2).replace(".", ",")}
-                onChange={(e) => set(s.name, { value: parseBRL(e.target.value) })}
-                className="h-11 w-20 bg-transparent text-base tabular-nums outline-hidden"
+                defaultValue={s.value}
+                onChange={(e) => set(s.name, { value: Number(e.target.value) || 0 })}
+                className="h-11 w-24 bg-transparent text-base tabular-nums outline-hidden"
               />
             </label>
             <div className="flex items-center rounded-xl border" style={{ borderColor: "rgba(244,241,234,.12)" }}>

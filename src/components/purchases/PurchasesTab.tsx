@@ -179,7 +179,7 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
               <Field id="pu-store" label="Loja"><Input id="pu-store" value={draft.store} onChange={(e) => setDraft({ ...draft, store: e.target.value })} placeholder="Ex.: Mercado Livre" /></Field>
               <Field id="pu-item" label="Item"><Input id="pu-item" value={draft.item} onChange={(e) => setDraft({ ...draft, item: e.target.value })} placeholder="Ex.: Fone Bluetooth" /></Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field id="pu-amount" label="Valor (R$)"><Input id="pu-amount" inputMode="decimal" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} placeholder="129,90" /></Field>
+                <Field id="pu-amount" label="Valor (R$)"><Input id="pu-amount" type="number" step="0.01" min={0} value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} placeholder="129,90" /></Field>
                 <Field id="pu-date" label="Data"><DateInput id="pu-date" aria-label="Data da compra" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></Field>
               </div>
               <Field id="pu-cat" label="Categoria">

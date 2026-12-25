@@ -28,7 +28,7 @@ export const FormDialog = ({ open, onClose, title, hint, error, saving, submit, 
   <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
     <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[460px]">
       <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{hint}</DialogDescription></DialogHeader>
-      <form noValidate className="space-y-4 pt-1" onSubmit={(e: FormEvent) => { e.preventDefault(); submit(); }}>
+      <form noValidate className="min-w-0 space-y-4 pt-1" onSubmit={(e: FormEvent) => { e.preventDefault(); submit(); }}>
         {children}
         <FormError>{error}</FormError>
         <div className="flex justify-end gap-2">

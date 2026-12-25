@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useTransform, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { CalendarPlus, Check, ExternalLink, Heart, MapPin, Pencil, Plus, RotateCcw, Star, Trash2, X } from "lucide-react";
@@ -12,15 +12,21 @@ import { serif } from "@/components/story/chapters";
 import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_PLACES, IDEAS, placeState, siteOf, type Place, type PlaceKind } from "@/lib/coupleLife";
+import { homeArea, placeAt, type Point } from "@/lib/places";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
 import { Hearts, HeartsBurst, Moment, PremiumAsk } from "./gift";
+import type { Pin } from "./PlacesMap";
 import type { SaveLife } from "./life";
 import { brl, Face, monthName, Panel } from "./parts";
 import { Scene } from "./scenes";
 import { useNovo } from "./useNovo";
 import { VisitDialog } from "./VisitDialog";
+import { WhereField, type Where } from "./WhereField";
+
+// O mapa é pesado: só baixa quando a pessoa abre Lugares.
+const PlacesMap = lazy(() => import("./PlacesMap").catch(() => ({ default: () => <p role="alert" className="rounded-[24px] bg-card p-6 text-[14.5px] text-muted-foreground">O mapa não carregou. Abra Lugares de novo com internet.</p> })));
 
 export const PLACE_KIND: Record<PlaceKind, string> = { eat: "Para comer", visit: "Para visitar", trip: "Para viajar" };
 const PASSED = "ctrl.couple.ideas";
@@ -32,7 +38,8 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   const navigate = useNavigate();
   const me = store.me!, other = store.people.find((p) => p.id !== me?.id) ?? null;
   const { places, votes } = life.data;
-  const [form, setForm] = useState<{ editing: Place | null } | null>(null);
+  const [form, setForm] = useState<{ editing: Place | null; at?: Point } | null>(null);
+  const [placed, setPlaced] = useState<string | null>(null);
   const [match, setMatch] = useState<Place | null>(null);
   const [seen, setSeen] = useState<string | null>(null);
   const [visit, setVisit] = useState<Place | null>(null);
@@ -50,8 +57,19 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   ];
   const full = !life.premium && open.length >= FREE_PLACES;
   const limit = `No grátis cabem ${FREE_PLACES} lugares. No Premium, quantos vocês quiserem.`;
-  const add = () => (full ? setAsk(limit) : setForm({ editing: null }));
-  useNovo({ lugar: add });
+  const add = (at?: Point) => (full ? setAsk(limit) : setForm({ editing: null, at }));
+  const pins = useMemo(() => places.flatMap((p): Pin[] => {
+    if (p.lat === null || p.lng === null) return [];
+    const place = { ...p, lat: p.lat, lng: p.lng };
+    if (p.visited_on) return [{ place, state: "been", label: `Vocês foram em ${stampDay(p.visited_on)}` }];
+    const s = placeState(p, votes, me?.id);
+    if (s.mine === false) return [];
+    if (s.match) return [{ place, state: "both", label: "Os dois querem" }];
+    return [{ place, state: "one", label: s.mine ? `Esperando ${other?.name ?? "seu par"}` : `${other?.name ?? "Seu par"} quer ir` }];
+  }), [places, votes, me?.id, other?.name]);
+  const near = useMemo(() => homeArea(pins.map((x) => x.place))[0] ?? null, [pins]);
+  const loose = open.filter((x) => x.p.lat === null && x.s.mine !== false).map((x) => x.p);
+  useNovo({ lugar: () => add() });
 
   const swipe = (c: Card, want: boolean) => {
     if (c.place) {
@@ -76,14 +94,26 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
 
   return (
     <div className="space-y-5">
+      <div>
+        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
+          {loose.length > 0 && (
+            <p className="flex flex-wrap items-center gap-2 text-[13.5px]">Fora do mapa:
+              {loose.slice(0, 3).map((p) => <button key={p.id} type="button" onClick={() => setForm({ editing: p })} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3 font-medium text-foreground hover:bg-foreground/15"><MapPin className="h-3.5 w-3.5" style={{ color: CORAL }} />{p.name}</button>)}
+              {loose.length > 3 && <span>{`e mais ${loose.length - 3}`}</span>}
+            </p>
+          )}
+          <p className="ml-auto"><a className="hover:underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a className="hover:underline" href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a className="hover:underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
+        </div>
+      </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
         <section aria-label="Cartas para escolher">
-          <Deck cards={deck} other={other} onSwipe={swipe} onAdd={add} />
+          <Deck cards={deck} other={other} onSwipe={swipe} onAdd={() => add()} />
           {skipped.length > 0 && <Button variant="ghost" size="sm" className="mx-auto mt-2 flex text-muted-foreground" onClick={() => save(skipped.map((v) => ({ op: "delete" as const, in: "votes" as const, id: v.id })), "")}><RotateCcw className="mr-2 h-3.5 w-3.5" />Rever os que você passou</Button>}
         </section>
 
         <div className="min-w-0 space-y-3">
-          <Panel title="Os dois querem" action={<Button size="sm" onClick={add}><Plus className="mr-1.5 h-4 w-4" />Novo lugar</Button>}>
+          <Panel title="Os dois querem" action={<Button size="sm" onClick={() => add()}><Plus className="mr-1.5 h-4 w-4" />Novo lugar</Button>}>
             {both.length === 0 ? <p className="text-[14.5px] text-muted-foreground">Quando vocês dois quiserem o mesmo lugar, ele aparece aqui.</p> : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {both.map((p) => (
@@ -122,7 +152,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
 
       <PlaceSheet place={detail} mine={!!detail && placeState(detail, votes, me?.id).mine === true} onClose={() => setSeen(null)} save={save} saveMoney={saveMoney}
         onSchedule={schedule} onVisit={(p) => { setSeen(null); setVisit(p); }} onEdit={(p) => { setSeen(null); setForm({ editing: p }); }} />
-      <PlaceForm open={!!form} editing={form?.editing ?? null} me={me} save={save} onClose={() => setForm(null)} />
+      <PlaceForm open={!!form} editing={form?.editing ?? null} at={form?.at ?? null} near={near} me={me} save={save} onClose={() => setForm(null)} onPlaced={setPlaced} />
       <VisitDialog what={visit ? { outing: null, place: visit } : null} store={store} today={today} save={save} saveMoney={saveMoney} onClose={() => setVisit(null)} onDone={(p) => setStamped(p?.id ?? null)} />
       <Match place={match} people={store.people} onClose={() => setMatch(null)} onSchedule={schedule} />
       <PremiumAsk what={ask} onClose={() => setAsk(null)} />
@@ -175,7 +205,7 @@ const Postcard = ({ card, depth, other, out, onSwipe }: { card: Card; depth: num
       transition={{ type: "spring", stiffness: 260, damping: 24 }}>
       <div className="relative h-[62%] overflow-hidden rounded-[18px]">
         <Scene kind={card.kind} seed={card.id} className="absolute inset-0 h-full w-full" />
-        <motion.span aria-hidden className="absolute left-4 top-4 -rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#1D4B3A] px-4 py-1.5 text-[1.3rem] font-bold text-[#FBF0E1]" style={{ opacity: yes }}>Quero</motion.span>
+        <motion.span aria-hidden className="absolute left-4 top-4 -rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#FF8E78] px-4 py-1.5 text-[1.3rem] font-bold text-[#2B0B08]" style={{ opacity: yes }}>Quero</motion.span>
         <motion.span aria-hidden className="absolute right-4 top-4 rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#2B0B08] px-4 py-1.5 text-[1.3rem] font-bold text-[#FBF0E1]" style={{ opacity: no }}>Agora não</motion.span>
       </div>
       <div className="flex h-[38%] flex-col px-2.5 pt-4">
@@ -216,7 +246,7 @@ const Match = ({ place, people, onClose, onSchedule }: { place: Place | null; pe
 
 /* ---------- passaporte ---------- */
 
-const INKS = ["#A83226", "#1D4B3A", "#8A4B1E"];
+const INKS = ["#A83226", "#6B1F1A", "#C2523C"];
 /** O dia no carimbo: 25 dez 2026. */
 const stampDay = (iso: string) => `${Number(iso.slice(8, 10))} ${monthName(iso, "MMM")} ${iso.slice(0, 4)}`;
 const Passport = ({ been, stamped, onOpen }: { been: Place[]; stamped: string | null; onOpen: (id: string) => void }) => {
@@ -253,7 +283,8 @@ const Passport = ({ been, stamped, onOpen }: { been: Place[]; stamped: string | 
 const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit, onEdit }: { place: Place | null; mine: boolean; save: SaveLife; saveMoney: Save; onClose: () => void; onSchedule: (p: Place) => void; onVisit: (p: Place) => void; onEdit: (p: Place) => void }) => {
   const confirm = useConfirm();
   if (!place) return null;
-  const map = place.url ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`;
+  const pinned = place.lat !== null && place.lng !== null;
+  const map = pinned ? `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`;
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[440px]">
@@ -262,7 +293,11 @@ const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit
         <div>
           <p className="text-[1.9rem] leading-tight" style={serif}>{place.name}</p>
           <p className="mt-1 text-[14.5px] text-muted-foreground">{[PLACE_KIND[place.kind], place.price === null ? null : Number(place.price) === 0 ? "de graça" : brl(Number(place.price)), place.note].filter(Boolean).join(", ")}</p>
-          <a href={map} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-medium text-primary hover:underline">{place.url ? <>Abrir {siteOf(place.url)}<ExternalLink className="h-3.5 w-3.5" /></> : <><MapPin className="h-3.5 w-3.5" />Procurar no mapa</>}</a>
+          {place.address && <p className="mt-1 text-[14px] text-muted-foreground">{place.address}</p>}
+          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-medium text-primary">
+            <a href={map} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><MapPin className="h-3.5 w-3.5" />{pinned ? "Como chegar" : "Procurar no mapa"}</a>
+            {place.url && <a href={place.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline">Abrir {siteOf(place.url)}<ExternalLink className="h-3.5 w-3.5" /></a>}
+          </p>
           {place.visited_on && <p className="mt-3 flex flex-wrap items-center gap-3 text-[14px]" style={{ color: CORAL }}><Hearts value={place.rating ?? 0} />{place.again ? "Vocês voltariam" : "Uma vez bastou"}</p>}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -277,11 +312,22 @@ const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit
   );
 };
 
-const PlaceForm = ({ open, editing, me, save, onClose }: { open: boolean; editing: Place | null; me: Person; save: SaveLife; onClose: () => void }) => {
+const PlaceForm = ({ open, editing, at, near, me, save, onClose, onPlaced }: { open: boolean; editing: Place | null; at: Point | null; near: Point | null; me: Person; save: SaveLife; onClose: () => void; onPlaced: (id: string) => void }) => {
+  const [where, setWhere] = useState<Where | null>(null);
   const [f, setF] = useState({ name: "", kind: "eat" as PlaceKind, url: "", price: "", note: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) { setError(null); setF(editing ? { name: editing.name, kind: editing.kind, url: editing.url ?? "", price: editing.price === null ? "" : String(editing.price), note: editing.note ?? "" } : { name: "", kind: "eat", url: "", price: "", note: "" }); } }, [open, editing]);
+  useEffect(() => {
+    if (!open) return;
+    if (editing) { setWhere(editing.lat !== null && editing.lng !== null ? { lat: editing.lat, lng: editing.lng, address: editing.address ?? "" } : null); return; }
+    setWhere(at && { ...at, address: "" });
+    if (!at) return;
+    // Ponto tocado no mapa: descobre o endereço. O ponto fica onde a pessoa tocou.
+    const stop = new AbortController();
+    placeAt(at, stop.signal).then((f) => { if (f) setWhere((w) => w && { ...w, address: f.address || f.name }); }).catch(() => { /* fica só o ponto */ });
+    return () => stop.abort();
+  }, [open, editing, at]);
   const set = (p: Partial<typeof f>) => { setF((x) => ({ ...x, ...p })); setError(null); };
   const submit = async () => {
     const url = cleanUrl(f.url), price = f.price === "" ? null : Number(f.price.replace(",", "."));
@@ -289,20 +335,21 @@ const PlaceForm = ({ open, editing, me, save, onClose }: { open: boolean; editin
     if (f.url.trim() && !url) return setError("Esse link não parece um site. Copie o endereço inteiro.");
     if (price !== null && !(price >= 0)) return setError("O valor precisa ser um número.");
     const id = editing?.id ?? crypto.randomUUID();
-    const row = { name: f.name.trim(), kind: f.kind, url, price, note: f.note.trim() || null };
+    const row = { name: f.name.trim(), kind: f.kind, url, price, note: f.note.trim() || null, lat: where?.lat ?? null, lng: where?.lng ?? null, address: where?.address || null };
     setBusy(true);
     // Quem coloca o lugar já quer ir.
     const ok = await save(editing ? [{ op: "update", in: "places", id, row }] : [{ op: "insert", in: "places", row: { id, ...row } }, { op: "insert", in: "votes", row: { place_id: id, member_id: me.id, want: true } }], editing ? "Lugar atualizado" : "Lugar na pilha do seu par");
     setBusy(false);
-    if (ok) onClose();
+    if (ok) { if (where) onPlaced(id); onClose(); }
   };
   return (
     <FormDialog open={open} onClose={onClose} title={editing ? "Editar lugar" : "Novo lugar"} hint={editing ? undefined : "Vira uma carta para o seu par. Se os dois quiserem, dá match."} error={error} saving={busy} submit={submit} action={editing ? "Salvar" : "Colocar"}>
       <Segment label="Tipo de lugar" value={f.kind} onChange={(kind) => set({ kind })} options={[["eat", "Comer"], ["visit", "Visitar"], ["trip", "Viajar"]]} />
+      <WhereField value={where} near={near} onClear={() => setWhere(null)} onPick={(x) => { const own = f.name.trim() && f.name.trim() !== x.name; setWhere({ lat: x.lat, lng: x.lng, address: (own ? [x.name, x.address].filter(Boolean).join(", ") : x.address || x.name).slice(0, 200) }); set({ ...(f.name.trim() ? {} : { name: x.name }), ...(x.kind ? { kind: x.kind } : {}) }); }} />
       <Field label="Nome" htmlFor="cp-name"><Input id="cp-name" maxLength={80} placeholder="Ex.: Aquele japonês novo" value={f.name} onChange={(e) => set({ name: e.target.value })} /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Quanto deve dar (R$)" htmlFor="cp-price"><Input id="cp-price" type="number" step="0.01" min={0} placeholder="0,00" value={f.price} onChange={(e) => set({ price: e.target.value })} /></Field>
-        <Field label="Link do mapa ou site" htmlFor="cp-url"><Input id="cp-url" inputMode="url" maxLength={2000} value={f.url} onChange={(e) => set({ url: e.target.value })} /></Field>
+        <Field label="Link do site" htmlFor="cp-url"><Input id="cp-url" inputMode="url" maxLength={2000} value={f.url} onChange={(e) => set({ url: e.target.value })} /></Field>
       </div>
       <Field label="Recado" htmlFor="cp-note"><Input id="cp-note" maxLength={200} placeholder="Ex.: dizem que a sobremesa é ótima" value={f.note} onChange={(e) => set({ note: e.target.value })} /></Field>
     </FormDialog>

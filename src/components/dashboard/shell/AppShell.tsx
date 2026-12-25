@@ -1,6 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { usePrivacy, usePrivacyMode } from "@/hooks/usePrivacy";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   Bell, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, User, Wallet,
@@ -129,6 +129,13 @@ export const AppShell = (p: Props) => {
   const accent = love ? CORAL : undefined;
   const home = love ? couplePath("month") : pathTo("overview");
   const menuName = love ? "Couple" : "Painel";
+
+  // A cor do espaço fica no <html>: janelas e menus abrem fora daqui e também precisam dela.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.space = space;
+    return () => { delete root.dataset.space; };
+  }, [space]);
 
   useEffect(() => {
     try { localStorage.setItem("ctrl.sidebar", collapsed ? "min" : "full"); } catch { /* modo privado */ }

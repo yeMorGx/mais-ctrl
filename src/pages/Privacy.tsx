@@ -57,6 +57,7 @@ const sections: LegalSection[] = [
           <li><B>Vercel:</B> hospedagem do site;</li>
           <li><B>Stripe:</B> pagamentos do Premium;</li>
           <li><B>Pluggy:</B> conexão com bancos pelo Open Finance, se você usar;</li>
+          <li><B>Komoot (Photon) e OpenFreeMap:</B> busca de endereços e mapa dos Lugares do Couple, só quando você usa essa parte;</li>
           <li><B>Resend:</B> envio de e-mails;</li>
           <li><B>Twilio:</B> envio de notificações por mensagem;</li>
           <li><B>Provedor de IA da Ctrl AI:</B> <Pending>nome da empresa de IA</Pending>;</li>

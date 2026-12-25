@@ -106,11 +106,11 @@ export const FeedbackWidget = () => {
           <button
             type="button"
             aria-label="Dar feedback"
-            className="group flex h-11 items-center gap-0 rounded-full border border-white/10 bg-[#0B100E]/85 pl-3 pr-3 text-[#F4F1EA] shadow-[0_10px_30px_-10px_rgba(0,0,0,.6)] backdrop-blur-md transition-all duration-300 hover:gap-2 hover:border-[#1FD18A]/40 hover:pr-4 data-[state=open]:gap-2 data-[state=open]:pr-4"
+            className="group flex h-11 items-center gap-0 rounded-full border border-white/10 bg-[#0B100E]/85 pl-3 pr-3 text-[#F4F1EA] shadow-[0_10px_30px_-10px_rgba(0,0,0,.6)] backdrop-blur-md transition-all duration-300 hover:gap-2 hover:border-[var(--mark,#1FD18A)]/40 hover:pr-4 data-[state=open]:gap-2 data-[state=open]:pr-4"
           >
             <span className="relative grid h-5 w-5 place-items-center">
-              <MessageCircleHeart className="h-[18px] w-[18px] text-[#1FD18A]" />
-              <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#1FD18A] ring-2 ring-[#0B100E]" />
+              <MessageCircleHeart className="h-[18px] w-[18px] text-[var(--mark,#1FD18A)]" />
+              <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[var(--mark,#1FD18A)] ring-2 ring-[#0B100E]" />
             </span>
             <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium opacity-0 transition-all duration-300 group-hover:max-w-[90px] group-hover:opacity-100 group-data-[state=open]:max-w-[90px] group-data-[state=open]:opacity-100">
               Feedback
@@ -162,7 +162,7 @@ export const FeedbackWidget = () => {
                       aria-label={label}
                       className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border px-1 py-2 transition-all hover:-translate-y-0.5 ${
                         selectedEmoji === value
-                          ? "border-[#1FD18A]/60 bg-[#1FD18A]/10"
+                          ? "border-[var(--mark,#1FD18A)]/60 bg-[var(--mark,#1FD18A)]/10"
                           : "border-white/5 bg-white/3 hover:bg-white/[.07]"
                       }`}
                     >
@@ -180,13 +180,13 @@ export const FeedbackWidget = () => {
                       placeholder="Quer adicionar mais detalhes? (opcional)"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      className="resize-none border-white/10 bg-white/4 text-[#F4F1EA] placeholder:text-white/35 focus-visible:ring-[#1FD18A]/50"
+                      className="resize-none border-white/10 bg-white/4 text-[#F4F1EA] placeholder:text-white/35 focus-visible:ring-[var(--mark,#1FD18A)]/50"
                       rows={3}
                     />
                     <Button
                       onClick={handleSubmit}
                       disabled={isSubmitting}
-                      className="w-full rounded-full bg-[#1FD18A] font-medium text-[#0B100E] hover:bg-[#1FD18A]/90"
+                      className="w-full rounded-full bg-[var(--mark,#1FD18A)] font-medium text-[#0B100E] hover:bg-[var(--mark,#1FD18A)]/90"
                     >
                       {isSubmitting ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />

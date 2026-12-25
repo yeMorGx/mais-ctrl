@@ -138,7 +138,7 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
         <div className="rounded-[20px] bg-card p-8 text-center">
           <p className="font-medium">Nenhum investimento ainda</p>
           <p className="mt-1 text-sm text-muted-foreground">Cadastre ações, FIIs, cripto, CDB, Tesouro ou o que tiver guardado.</p>
-          <Button className="mt-5 h-10 rounded-full px-5 font-semibold" style={{ background: "#1FD18A", color: "#0B100E" }} onClick={add}>
+          <Button className="mt-5 h-10 rounded-full px-5 font-semibold" style={{ background: "var(--mark,#1FD18A)", color: "#0B100E" }} onClick={add}>
             <Plus className="mr-2 h-4 w-4" />Novo investimento
           </Button>
         </div>

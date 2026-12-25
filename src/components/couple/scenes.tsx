@@ -3,8 +3,8 @@ import type { PlaceKind } from "@/lib/coupleLife";
 /** Três cenas de cartão-postal, desenhadas: mesa posta, parque e serra. Cada lugar cai numa hora do dia. */
 const SKIES = [
   { top: "#FF8E78", low: "#FBD9A5", sun: "#FFF3E6", far: "#C65A48", near: "#8E2A2A", front: "#4A1414" },
-  { top: "#E9B44C", low: "#FBE6BE", sun: "#FF8E78", far: "#C98A3A", near: "#8A4B1E", front: "#472208" },
-  { top: "#1D4B3A", low: "#7FAE8C", sun: "#F6E3CC", far: "#2F6B52", near: "#173D2F", front: "#0B241B" },
+  { top: "#FFB59A", low: "#FFE3D3", sun: "#FFF6EF", far: "#E9826B", near: "#A8402F", front: "#5C1C16" },
+  { top: "#6B221C", low: "#D9705C", sun: "#FFD9CC", far: "#8E2A2A", near: "#4A1613", front: "#260A08" },
 ] as const;
 
 export const Scene = ({ kind, seed, className }: { kind: PlaceKind; seed: string; className?: string }) => {

@@ -272,7 +272,7 @@ export const InvestmentDialog = ({ open, onOpenChange, initial, preset, withTrad
 
         <div className="flex gap-3 pt-2">
           <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)} disabled={saving}>Cancelar</Button>
-          <Button type="button" className="flex-1 font-semibold" style={{ background: "#1FD18A", color: "#0B100E" }} onClick={submit} disabled={!valid || saving}>
+          <Button type="button" className="flex-1 font-semibold" style={{ background: "var(--mark,#1FD18A)", color: "#0B100E" }} onClick={submit} disabled={!valid || saving}>
             {saving ? "Salvando..." : "Salvar"}
           </Button>
         </div>

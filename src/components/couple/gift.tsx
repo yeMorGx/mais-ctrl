@@ -15,8 +15,8 @@ export const PAPERS = [
   { paper: "#FF8E78", ink: "#7A1F1A", text: "#2B0B08" },
   { paper: "#F6E3CC", ink: "#D9553F", text: "#2B130B" },
   { paper: "#8E2A2A", ink: "#FFB29F", text: "#FFE9E2" },
-  { paper: "#E9B44C", ink: "#7A3B12", text: "#2B1604" },
-  { paper: "#1D4B3A", ink: "#F3D9A8", text: "#F8EEDB" },
+  { paper: "#FFC9AE", ink: "#B5402C", text: "#2B0F08" },
+  { paper: "#3A1712", ink: "#FF8E78", text: "#FFE9E2" },
   { paper: "#F7B5A6", ink: "#8E2A2A", text: "#350F0C" },
 ] as const;
 type Paper = (typeof PAPERS)[number];

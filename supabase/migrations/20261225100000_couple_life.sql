@@ -58,10 +58,15 @@ create table if not exists public.couple_places (
   url text check (url ~* '^https?://' and char_length(url) <= 2000),
   price numeric(14,2) check (price >= 0),
   note text check (char_length(note) <= 200),
+  -- Ponto no mapa, quando o casal marca.
+  lat double precision check (lat between -90 and 90),
+  lng double precision check (lng between -180 and 180),
+  address text check (char_length(address) <= 200),
   visited_on date,
   rating smallint check (rating between 1 and 5),
   again boolean,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  check ((lat is null) = (lng is null))
 );
 create index if not exists couple_places_couple_idx on public.couple_places (couple_id);
 

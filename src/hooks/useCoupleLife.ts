@@ -19,7 +19,7 @@ export type LifeChange = { op: "insert"; in: Bucket; row: Row } | { op: "update"
 export const EMPTY_LIFE: CoupleLife = { wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], budget: null };
 
 const NEW: Partial<Record<Bucket, Row>> = {
-  wishes: { given_at: null, given_by: null, opened_at: null }, places: { visited_on: null, rating: null, again: null }, outings: { done_at: null },
+  wishes: { given_at: null, given_by: null, opened_at: null }, places: { lat: null, lng: null, address: null, visited_on: null, rating: null, again: null }, outings: { done_at: null },
 };
 const apply = (data: CoupleLife, changes: LifeChange[]): CoupleLife => {
   const next = { ...data } as unknown as Record<Bucket, Row[]>;

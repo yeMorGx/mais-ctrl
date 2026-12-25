@@ -18,13 +18,14 @@ import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_PLACES, IDEAS, placeState, siteOf, type Place, type PlaceKind } from "@/lib/coupleLife";
 import { homeArea, placeAt, type Point } from "@/lib/places";
 import { instagramHandle, instagramOf, mapLinkIn, placeFromLink, readShared, type Shared } from "@/lib/shareLink";
-import { minutesAgo, seenText, STALE } from "@/lib/where";
+import { isTogether, minutesAgo, myStay, ourStay, seenText, STALE, stayOf, theirStay, type Home } from "@/lib/where";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
 import { Nearby } from "./Nearby";
 import { Hearts, HeartsBurst, Moment, PremiumAsk } from "./gift";
-import type { Pin } from "./PlacesMap";
+import { HomeDialog } from "./HomeDialog";
+import type { House, Pin } from "./PlacesMap";
 import type { SaveLife } from "./life";
 import { brl, Face, monthName, Panel } from "./parts";
 import { PhotoField, type Picked } from "./PhotoField";
@@ -47,7 +48,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   const navigate = useNavigate();
   const { toast } = useToast();
   const me = store.me!, other = store.people.find((p) => p.id !== me?.id) ?? null;
-  const { places, votes } = life.data;
+  const { places, votes, homes } = life.data;
   const [form, setForm] = useState<{ editing: Place | null; at?: Point; shared?: Shared } | null>(null);
   const [placed, setPlaced] = useState<string | null>(null);
   const [match, setMatch] = useState<Place | null>(null);
@@ -90,11 +91,27 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   const { mine, theirs } = where;
   const now = useNow();
   const [look, setLook] = useState(0);
-  const pair = where.state === "both" && mine && theirs && me && other ? { me, other, mine, theirs, ago: seenText(theirs.seen_at, now), old: minutesAgo(theirs.seen_at, now) >= STALE } : null;
   // Ligada, a pessoa vê no mapa a mesma posição que o par vê.
   const at = where.state === "none" || where.state === "asked" ? here : mine ?? here;
   const locateMe = async () => { const got = await findMe(); if (got && (where.state === "both" || where.state === "waiting")) void where.found(got); return got; };
-  const move = (p: Point) => { correct(p); if (at === mine && mine) void where.fix(p); };
+  const move = (p: Point) => { correct(p); if (at === mine && mine) void where.fix(p); toast({ title: "Ponto salvo", description: "Ele vale sempre que você estiver neste lugar." }); };
+
+  // Em casa, ou num lugar que o casal marcou.
+  const known = useMemo(() => pins.map(({ place }) => ({ name: place.name, trip: place.kind === "trip", lat: place.lat, lng: place.lng })), [pins]);
+  const myHome = homes.find((h) => h.member_id === me?.id) ?? homes.find((h) => !h.member_id) ?? null;
+  const mineStay = at && stayOf(at, homes, known), theirsStay = where.state === "both" && theirs ? stayOf(theirs, homes, known) : null;
+  const old = !!theirs && minutesAgo(theirs.seen_at, now) >= STALE;
+  const theirLine = theirsStay && other ? theirStay(theirsStay, me.id, other.name, old) : null;
+  const together = other ? ourStay(mineStay ?? theirsStay, me.id, other.name) : "";
+  const pair = where.state === "both" && mine && theirs && me && other ? { me, other, mine, theirs, tag: theirLine && !old ? theirLine : `${other.name}, ${seenText(theirs.seen_at, now)}`, together, old } : null;
+  const houses = homes.map((h): House => ({
+    home: h, mine: h.member_id === null || h.member_id === me?.id,
+    label: h.member_id === null ? "Nossa casa" : h.member_id === me?.id ? "Minha casa" : `Casa de ${other?.name ?? "seu par"}`,
+    lit: [mineStay, old ? null : theirsStay].some((s) => !!s && "home" in s && s.home.id === h.id),
+  }));
+  const [homeForm, setHomeForm] = useState<{ home: Home | null } | null>(null);
+  const [adjusting, setAdjusting] = useState<string | null>(null);
+  const adjust = (id: string) => { setHomeForm(null); setAdjusting(id); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
   const loose = open.filter((x) => x.p.lat === null && x.s.mine !== false).map((x) => x.p);
   useNovo({ lugar: (params) => { const text = params.get("compartilhado"); add(undefined, text ? readShared(text) : undefined); } });
 
@@ -129,8 +146,9 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   return (
     <div className="space-y-5">
       <div>
-        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={at} pair={pair} look={look} asking={asking} onLocate={locateMe} onCorrect={move} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
-        {me && other && <TogetherBar where={where} me={me} other={other} onLocate={findMe} onSee={() => { setLook((n) => n + 1); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />}
+        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={at} hereTag={mineStay && myStay(mineStay, me.id, other?.name ?? "seu par")} houses={houses} adjusting={adjusting} onAdjust={(p) => { if (adjusting) void save([{ op: "update", in: "homes", id: adjusting, row: p }], ""); }} onAdjusted={() => setAdjusting(null)} onHome={(home) => setHomeForm({ home })} pair={pair} look={look} asking={asking} onLocate={locateMe} onCorrect={move} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
+        {me && other && <TogetherBar where={where} me={me} other={other} stay={mine && theirs && isTogether(mine, theirs) ? together : theirLine} onLocate={findMe} onSee={() => { setLook((n) => n + 1); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />}
+        {homeForm && me && <HomeDialog homes={homes} home={homeForm.home} me={me} other={other} near={here ?? near} save={save} onLocate={findMe} onAdjust={adjust} onClose={() => setHomeForm(null)} />}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
           {loose.length > 0 && (
             <p className="flex flex-wrap items-center gap-2 text-[13.5px]">Fora do mapa:
@@ -141,7 +159,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
           <p className="ml-auto"><a className="hover:underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a className="hover:underline" href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a className="hover:underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
         </div>
       </div>
-      <Nearby coupleId={store.couple.id} near={near} here={here} checking={checking} asking={asking} onLocate={findMe} places={places} today={today} local={life.local} onWant={want} />
+      <Nearby coupleId={store.couple.id} near={myHome ?? near} atHome={!!myHome} here={here} checking={checking} asking={asking} onLocate={findMe} places={places} today={today} local={life.local} onWant={want} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
         <section aria-label="Cartas para escolher">
           <Deck cards={deck} photo={life.photo} other={other} onSwipe={swipe} onAdd={() => add()} />

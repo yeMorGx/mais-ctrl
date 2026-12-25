@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTogether, seenText, shouldSend, spotOf, togetherOf, type Where } from "./where";
+import { isTogether, myStay, ourStay, seenText, stayOf, theirStay, shouldSend, spotOf, togetherOf, type Where } from "./where";
 
 const row = (user_id: string, lat: number | null = null): Where => ({ user_id, lat, lng: lat, accuracy: lat === null ? null : 10, seen_at: lat === null ? null : "2026-12-25T12:00:00Z" });
 const at = Date.parse("2026-12-25T12:00:00Z");
@@ -37,5 +37,24 @@ describe("localização do casal", () => {
     expect(shouldSend(last, { ...praca, lat: -23.551 }, at + 30_000)).toBe(true);
     expect(shouldSend(last, praca, at + 121_000)).toBe(true);
     expect(shouldSend(last, { ...praca, lat: -23.7, accuracy: 3000 }, at + 130_000)).toBe(false);
+  });
+  it("sabe quem está em casa e quem está num lugar marcado", () => {
+    const nossa = { id: "n", member_id: null, address: null, lat: -23.55, lng: -46.65 }, dela = { ...nossa, id: "d", member_id: "par", lat: -23.6 };
+    const cantina = { name: "Cantina", trip: false, lat: -23.57, lng: -46.65 }, serra = { name: "Serra", trip: true, lat: -23.59, lng: -46.65 };
+    const em = (lat: number, accuracy = 10) => stayOf({ lat, lng: -46.65, accuracy }, [nossa, dela], [cantina, serra]);
+    expect(em(-23.5505)).toEqual({ home: nossa });
+    expect(em(-23.6)).toEqual({ home: dela });
+    expect(em(-23.5702)).toEqual({ place: "Cantina" });
+    expect(em(-23.58)).toEqual({ place: "Serra" });
+    expect(em(-23.52)).toBeNull();
+    // Sinal ruim não põe ninguém dentro de casa.
+    expect(em(-23.55, 900)).toBeNull();
+    expect(myStay({ home: nossa }, "eu", "Rafa")).toBe("Você está em casa");
+    expect(myStay({ home: dela }, "eu", "Rafa")).toBe("Você está na casa de Rafa");
+    expect(theirStay({ home: dela }, "eu", "Rafa", false)).toBe("Rafa está em casa");
+    expect(theirStay({ home: { ...dela, member_id: "eu" } }, "eu", "Rafa", true)).toBe("Rafa estava na sua casa");
+    expect(theirStay({ place: "Cantina" }, "eu", "Rafa", false)).toBe("Rafa está em Cantina");
+    expect(ourStay({ home: nossa }, "eu", "Rafa")).toBe("Vocês estão em casa");
+    expect(ourStay(null, "eu", "Rafa")).toBe("Vocês estão juntos");
   });
 });

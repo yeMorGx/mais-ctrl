@@ -4,7 +4,8 @@ import { isDemo } from "@/demo/install";
 import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
 import { supabase } from "@/integrations/supabase/client";
-import { km, round, type Point } from "@/lib/places";
+import { settle } from "@/lib/fixedPoint";
+import { round, type Point } from "@/lib/places";
 import { shouldSend, spotOf, togetherOf, type Where } from "@/lib/where";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -12,8 +13,8 @@ const db = supabase as any;
 type At = Point & { accuracy: number };
 const clean = (p: At) => ({ lat: round(p.lat), lng: round(p.lng), accuracy: Math.round(p.accuracy) });
 
-/** Último sinal do aparelho, e o ponto que a pessoa arrastou por cima dele, que vale até ela sair dali. `permitted`: respondeu que sim nesta visita (o Safari não conta depois). */
-let raw: At | null = null, permitted = false, fixed: { point: At; from: At | null } | null = null;
+/** Respondeu que sim nesta visita. O Safari não conta depois. */
+let permitted = false;
 
 /** Localização do casal. O servidor só entrega a posição do par quando os dois ligaram. `every`: de quanto em quanto tempo confere. */
 export const useWhere = (couple: Couple | null | undefined, every = 60_000) => {
@@ -31,7 +32,6 @@ export const useWhere = (couple: Couple | null | undefined, every = 60_000) => {
   });
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: ["couple-where", id] }), [qc, id]);
   const start = async (at: At) => {
-    fixed = null;
     permitted = true;
     const { error } = await db.from("couple_where").upsert({ user_id: me, couple_id: id, with_id: other, ...clean(at) }, { onConflict: "user_id" });
     if (error) throw error;
@@ -50,9 +50,13 @@ export const useWhere = (couple: Couple | null | undefined, every = 60_000) => {
     if (!error) await refresh();
     return !error;
   }, [me, refresh]);
-  const fix = (p: Point) => { fixed = { point: { ...p, accuracy: 0 }, from: raw }; return send(fixed.point); };
-  /** A pessoa tocou em "Onde estou": vale o ponto novo, e não mais o que ela arrastou. */
-  const found = (at: At) => { fixed = null; permitted = true; return send(at); };
+  /** A pessoa arrastou o ponto. Vale na tela na hora, sem esperar o banco. */
+  const fix = (p: Point) => {
+    qc.setQueryData<Where[]>(["couple-where", id], (all) => all?.map((r) => (r.user_id === me && r.lat !== null ? { ...r, ...p, accuracy: 0 } : r)));
+    return send({ ...p, accuracy: 0 });
+  };
+  /** A pessoa tocou em "Onde estou". */
+  const found = (at: At) => { permitted = true; return send(at); };
   return { ready: isSuccess, state: togetherOf(rows, me), mine: spotOf(rows.find((r) => r.user_id === me)), theirs: spotOf(rows.find((r) => r.user_id !== me)), start, stop, send, fix, found };
 };
 export type WhereStore = ReturnType<typeof useWhere>;
@@ -64,12 +68,10 @@ export const useWhereSender = (couple: Couple | null | undefined) => {
   const last = useRef<(At & { at: number }) | null>(null);
   useEffect(() => {
     if (!on || isDemo || !("geolocation" in navigator)) return;
-    let live = true, id: number | undefined;
+    let live = true, id: number | undefined, raw: At | null = null;
     const offer = () => {
       if (!raw) return;
-      if (fixed && !fixed.from) fixed.from = raw;
-      if (fixed?.from && km(fixed.from, raw) * 1000 > Math.max(150, raw.accuracy + fixed.from.accuracy)) fixed = null;
-      const next = fixed?.point ?? raw, now = Date.now();
+      const next = settle(raw), now = Date.now();
       if (!shouldSend(last.current, next, now)) return;
       const before = last.current;
       last.current = { ...next, at: now };
@@ -84,6 +86,6 @@ export const useWhereSender = (couple: Couple | null | undefined) => {
       if (!live || (allowed?.state !== "granted" && !permitted)) return;
       id = navigator.geolocation.watchPosition(got, () => undefined, { enableHighAccuracy: true, maximumAge: 15_000, timeout: 30_000 });
     })();
-    return () => { live = false; raw = null; last.current = null; window.clearInterval(beat); if (id !== undefined) navigator.geolocation.clearWatch(id); };
+    return () => { live = false; last.current = null; window.clearInterval(beat); if (id !== undefined) navigator.geolocation.clearWatch(id); };
   }, [on, send]);
 };

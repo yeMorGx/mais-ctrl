@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isDemo } from "@/demo/install";
+import { dragTo, settle, type Signal } from "@/lib/fixedPoint";
 import type { Point } from "@/lib/places";
 
-export type Me = Point & { /** Raio de erro, em metros. */ accuracy: number };
+export type Me = Signal;
 export type LocateResult = Me | "denied" | "error";
 
 /** Na demonstração a pessoa é fictícia, e o ponto também. */
@@ -42,7 +43,7 @@ const track = (maxAge: number, onBetter: (me: Me) => void) => {
 
 /**
  * Onde a pessoa está. O navegador só pergunta quando ela toca no botão; quem já permitiu é achado ao abrir.
- * O ponto exato fica só na memória da página: não vai para o banco nem para o par.
+ * O ponto exato não sai do aparelho por aqui. Para o par, só vai se a pessoa ligar (ver useWhere).
  */
 export const useMyPlace = () => {
   const [me, setMe] = useState<Me | null>(null);
@@ -51,9 +52,9 @@ export const useMyPlace = () => {
   const live = useRef(true), halt = useRef<() => void>(() => undefined);
   const search = useCallback((maxAge: number) => {
     halt.current();
-    const run = track(maxAge, (at) => { if (live.current) setMe(at); });
+    const run = track(maxAge, (at) => { if (live.current) setMe(settle(at)); });
     halt.current = run.stop;
-    return run.first;
+    return run.first.then((got) => (typeof got === "object" ? settle(got) : got));
   }, []);
   const locate = useCallback(async (): Promise<LocateResult> => {
     setState("asking");
@@ -61,8 +62,8 @@ export const useMyPlace = () => {
     if (live.current) setState("idle");
     return got;
   }, [search]);
-  /** A pessoa arrastou o ponto: vale o que ela disse, e a busca para. */
-  const correct = useCallback((p: Point) => { halt.current(); setMe({ lat: p.lat, lng: p.lng, accuracy: 0 }); }, []);
+  /** A pessoa arrastou o ponto: vale o que ela disse, agora e nas próximas vezes, e a busca para. */
+  const correct = useCallback((p: Point) => { halt.current(); dragTo(p); setMe({ lat: p.lat, lng: p.lng, accuracy: 0 }); }, []);
   useEffect(() => {
     live.current = true;
     (async () => {

@@ -1,3 +1,4 @@
+import { fits } from "../../supabase/functions/_shared/nearby";
 /**
  * Backend falso do /demo: responde ao Supabase em memória, com dados totalmente fictícios.
  * Nada sai do navegador e nada é gravado no banco. Recarregar a página volta ao começo.
@@ -156,6 +157,7 @@ const SEED: Record<string, Row[]> = {
     { ...base(440), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, place_id: uuid(423), title: "Cantina italiana", scheduled_on: addDays(4), at_time: "20:00:00", amount: 180, payer: PARTNER_ID, done_at: null },
     { ...base(441), couple_id: COUPLE_ID, created_by: PARTNER_ID, place_id: uuid(425), title: "Pizzaria da esquina", scheduled_on: addDays(-24), at_time: null, amount: 110, payer: DEMO_USER_ID, done_at: now() },
   ],
+  couple_homes: [{ ...base(470), couple_id: COUPLE_ID, member_id: null, created_by: DEMO_USER_ID, lat: -23.5872, lng: -46.6821, address: "Itaim Bibi, São Paulo" }],
   // O par já ligou a dele: falta a visita aceitar.
   couple_where: [{ user_id: PARTNER_ID, couple_id: COUPLE_ID, with_id: DEMO_USER_ID, lat: -23.5874, lng: -46.6824, accuracy: 15 }],
   couple_events: [
@@ -205,12 +207,13 @@ const FUNCTIONS: Record<string, (body: any) => unknown> = {
     };
   },
   "expand-map-link": () => ({ url: "https://www.google.com/maps/place/Bistr%C3%B4+da+Pra%C3%A7a/@-23.5892,-46.6344,17z/data=!8m2!3d-23.5892!4d-46.6344" }),
-  "place-suggestions": () => ({
-    state: "ready", day: new Date().toISOString().slice(0, 10),
-    items: ([["Bistrô da Praça", "eat", "Restaurante", "Vila Mariana", 4.8, 1240, -23.5892, -46.6344], ["Mirante das Luzes", "visit", "Mirante", "Sumaré", 4.7, 3180, -23.5462, -46.6788], ["Café Jardim", "eat", "Cafeteria", "Pinheiros", 4.6, 870, -23.5663, -46.6905],
-      ["Casa das Artes", "visit", "Centro cultural", "Consolação", 4.8, 2050, -23.5537, -46.6602], ["Forno do Bairro", "eat", "Pizzaria", "Perdizes", 4.7, 1530, -23.5361, -46.6759], ["Parque das Figueiras", "visit", "Parque", "Moema", 4.9, 6400, -23.6012, -46.6655]] as const)
-      .map(([name, kind, category, area, rating, reviews, lat, lng], i) => ({ id: `demo-${i}`, name, kind, category, area, address: `${area}, São Paulo`, rating, reviews, lat, lng, price: null, photo: null, url: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` })),
-  }),
+  "place-suggestions": (body) => {
+    const all = ([["Bistrô da Praça", "eat", "Restaurante", "Vila Mariana", 4.8, 1240, -23.5892, -46.6344], ["Mirante das Luzes", "visit", "Mirante", "Sumaré", 4.7, 3180, -23.5462, -46.6788], ["Café Jardim", "eat", "Cafeteria", "Pinheiros", 4.6, 870, -23.5663, -46.6905],
+      ["Casa das Artes", "visit", "Centro cultural", "Consolação", 4.8, 2050, -23.5537, -46.6602], ["Forno do Bairro", "eat", "Pizzaria", "Perdizes", 4.7, 1530, -23.5361, -46.6759], ["Parque das Figueiras", "visit", "Parque", "Moema", 4.9, 6400, -23.6012, -46.6655], ["Bar do Violão", "eat", "Bar", "Vila Madalena", 4.7, 960, -23.5546, -46.6912], ["Doceria da Esquina", "eat", "Confeitaria", "Jardins", 4.8, 720, -23.5667, -46.6622]] as const)
+      .map(([name, kind, category, area, rating, reviews, lat, lng], i) => ({ id: `demo-${i}`, name, kind, category, area, address: `${area}, São Paulo`, rating, reviews, lat, lng, price: null, photo: null, url: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` }));
+    const mine = all.filter((s) => fits(s, body?.want ?? "all"));
+    return { state: "ready", day: new Date().toISOString().slice(0, 10), items: mine, spare: all.filter((s) => !mine.includes(s)), limited: false };
+  },
   "asset-detail": () => ({ error: "Dados de mercado indisponíveis no demo." }),
   "ctrl-ai-chat": () => ({ content: "## Resumo do seu mês\n\n- A maior saída é o **aluguel**, com **R$ 1.850,00**.\n- As duas faturas de cartão somam **R$ 2.927,27**.\n- O **Duolingo Super** está marcado para cancelar antes da renovação de **R$ 359,90**.\n\nQuer ver o que vence nos próximos dias?\n\n*Resposta de exemplo da demonstração.*" }),
 };

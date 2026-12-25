@@ -691,6 +691,21 @@ html.app-theme[data-space="couple"], html.app-theme.dark[data-space="couple"] {
 .couple-me[data-face][data-up] .couple-me-tag { top: auto; bottom: 56px; }
 .couple-me[data-old] .couple-me-face { filter: grayscale(0.85); }
 .couple-me[data-old]::before, .couple-me[data-old]::after { display: none; }
+.couple-home { position: relative; display: block; width: 60px; height: 56px; transition: scale 0.25s; filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.5)); }
+.couple-home:hover { scale: 1.08; }
+.couple-home:focus-visible { outline: 3px solid #ffe9e2; outline-offset: 3px; border-radius: 14px; }
+.couple-map[data-far] .couple-home { scale: 0.62; }
+.couple-home[data-moving] { cursor: grab; touch-action: none; scale: 1.25; }
+.couple-home[data-moving]:active { cursor: grabbing; }
+.couple-home-tag { top: auto; bottom: -26px; }
+.couple-home-window { fill: #4a1b15; transition: fill 0.6s; }
+.couple-home[data-lit] .couple-home-window { fill: #ffc94d; }
+.couple-home-glow { position: absolute; inset: -22px; border-radius: 999px; background: radial-gradient(circle, rgb(255 201 77 / 0.5), transparent 68%); opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.couple-home[data-lit] .couple-home-glow { opacity: 1; }
+.couple-home-smoke { position: absolute; left: 39px; top: -6px; width: 12px; height: 12px; color: #ff8e78; animation: couple-home-smoke 3.6s ease-out infinite; }
+.couple-home-smoke + .couple-home-smoke { animation-delay: 1.8s; }
+@keyframes couple-home-smoke { from { transform: translateY(6px) scale(0.4); opacity: 0; } 25% { opacity: 1; } to { transform: translate(9px, -30px) scale(1.15); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .couple-home-smoke { animation: none; } .couple-home-smoke + .couple-home-smoke { display: none; } }
 .couple-between { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 999px; background: #ff8e78; color: #2b0b08; padding: 4px 11px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 @keyframes couple-me-wave { from { transform: scale(1); opacity: 0.9; } to { transform: scale(4.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .couple-pin { animation: none; transition: none; } .couple-me::before, .couple-me::after { animation: none; opacity: 0; } }

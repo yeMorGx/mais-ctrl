@@ -1,26 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Heart, LocateFixed, MapPin, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Coffee, Heart, Landmark, LocateFixed, MapPin, Palette, Search, Sparkles, Star, Trees, Utensils, Wine, X, type LucideIcon } from "lucide-react";
+import { Segment } from "@/components/cards/CardFields";
 import { Button } from "@/components/ui/button";
 import { serif } from "@/components/story/chapters";
 import { isDemo } from "@/demo/install";
-import { useNearby, type Suggestion } from "@/hooks/useNearby";
+import { useNearby, type Choice, type Suggestion } from "@/hooks/useNearby";
 import type { Place } from "@/lib/coupleLife";
-import { howFar, type Point } from "@/lib/places";
+import { howFar, km, type Point } from "@/lib/places";
 import { cn } from "@/lib/utils";
 import { weekStart } from "../../../supabase/functions/_shared/calendar";
+import { DEFAULT_REACH, fits, REACH, WANTS, type Want } from "../../../supabase/functions/_shared/nearby";
 import { CORAL } from "./CoupleLove";
 import { Scene } from "./scenes";
 import { WhereField } from "./WhereField";
 
 type Home = Point & { name: string };
+const KINDS: Record<Want, [string, LucideIcon]> = {
+  all: ["Tudo", Sparkles], restaurant: ["Restaurantes", Utensils], cafe: ["Cafés e doces", Coffee], bar: ["Bares", Wine], sight: ["Pontos turísticos", Landmark], nature: ["Natureza", Trees], culture: ["Cultura", Palette],
+};
+const ANY: Choice = { want: "all", reach: DEFAULT_REACH };
+const readChoice = (key: string): Choice => { const c = read<Partial<Choice>>(key, ANY); return { want: WANTS.includes(c.want as Want) ? c.want! : "all", reach: REACH.includes(c.reach as number) ? c.reach! : DEFAULT_REACH }; };
 const HIDDEN = "ctrl.couple.nearby.hidden";
 const read = <T,>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback; } catch { return fallback; } };
 const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* modo privado */ } };
 
 /** Perto de vocês esta semana: lugares bem avaliados da região, que mudam toda segunda-feira. */
-export const Nearby = ({ coupleId, near, here, checking, asking: locating, onLocate, places, today, local, onWant }: { coupleId: string; near: Point | null; /** Onde a pessoa está, se ela permitiu. */ here: Point | null; checking: boolean; asking: boolean; onLocate: () => Promise<Point | null>; places: Place[]; today: string; local: boolean; onWant: (s: Suggestion) => boolean }) => {
+export const Nearby = ({ coupleId, near, atHome, here, checking, asking: locating, onLocate, places, today, local, onWant }: { coupleId: string; near: Point | null; /** `near` é a casa. */ atHome: boolean; /** Onde a pessoa está, se ela permitiu. */ here: Point | null; checking: boolean; asking: boolean; onLocate: () => Promise<Point | null>; places: Place[]; today: string; local: boolean; onWant: (s: Suggestion) => boolean }) => {
   const still = useReducedMotion();
   const key = `ctrl.couple.home.${coupleId}`;
   const [home, setHome] = useState<Home | null>(() => read<Home | null>(key, null));
@@ -33,12 +40,26 @@ export const Nearby = ({ coupleId, near, here, checking, asking: locating, onLoc
   // Região escolhida à mão vale mais; depois, onde a pessoa está; por fim, os lugares do casal.
   const at = home ?? here ?? (checking ? null : near);
   const locate = async () => { if (await onLocate()) { setHome(null); write(key, null); setAsking(false); } };
-  const { data, isLoading, isError, refetch } = useNearby(at, weekStart(today), local);
+  // `choice`: o que é buscado, toda semana. `draft`: o que está marcado agora, que antes de buscar só filtra o que já veio.
+  const choiceKey = `ctrl.couple.nearby.choice.${coupleId}`;
+  const [choice, setChoice] = useState<Choice>(() => readChoice(choiceKey));
+  const [draft, setDraft] = useState(choice);
+  // No celular a lista de tipos rola: o escolhido fica à vista.
+  const kinds = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = kinds.current, on = box?.querySelector<HTMLElement>("[aria-checked=true]");
+    if (box && on) box.scrollTo({ left: on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
+  }, [draft.want, still, at]);
+  const asked = draft.want === choice.want && draft.reach === choice.reach;
+  const { data, isLoading, isError, refetch } = useNearby(at, weekStart(today), local, choice);
+  useEffect(() => { const c = readChoice(choiceKey); setChoice(c); setDraft(c); }, [choiceKey]);
   useEffect(() => { setHome(read<Home | null>(key, null)); }, [key]);
 
   if (local || data?.state === "off") return null;
   const known = new Set(places.map((p) => p.name.toLocaleLowerCase()));
-  const list = (data?.items ?? []).filter((s) => s.id === leaving?.id || (!hidden.includes(s.id) && !known.has(s.name.toLocaleLowerCase())));
+  const items = data?.items ?? [], spare = data?.spare ?? [];
+  const pool = (asked && items.length ? items : [...items, ...spare.filter((s) => !items.some((x) => x.id === s.id))].filter((s) => fits(s, draft.want))).filter((s) => !at || km(at, s) <= draft.reach);
+  const list = pool.filter((s) => s.id === leaving?.id || (!hidden.includes(s.id) && !known.has(s.name.toLocaleLowerCase())));
   const searching = checking || isLoading || data?.state === "searching";
   const leave = (id: string, to: "map" | "away") => {
     const next = [...hidden, id].slice(-300);
@@ -54,7 +75,7 @@ export const Nearby = ({ coupleId, near, here, checking, asking: locating, onLoc
         <div>
           <h2 className="text-[1.9rem] leading-none" style={serif}>Perto de vocês esta semana</h2>
           <p role="status" className="mt-2 text-[14px] text-muted-foreground">
-            {!at && !checking ? "Usem a localização ou digam a região, e toda semana chegam lugares novos." : searching ? "Buscando os lugares da semana. Leva um ou dois minutos." : home ? `Em ${home.name}. Semana que vem tem mais.` : here ? "Perto de onde você está. Semana que vem tem mais." : "Na região dos lugares de vocês. Semana que vem tem mais."}
+            {!at && !checking ? "Usem a localização ou digam a região, e toda semana chegam lugares novos." : searching ? "Buscando os lugares da semana. Leva um ou dois minutos." : data?.limited ? "As buscas de hoje acabaram. Amanhã chegam lugares novos com essa escolha." : home ? `Em ${home.name}. Semana que vem tem mais.` : here ? "Perto de onde você está. Semana que vem tem mais." : atHome ? "Perto de casa. Semana que vem tem mais." : "Na região dos lugares de vocês. Semana que vem tem mais."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -65,19 +86,45 @@ export const Nearby = ({ coupleId, near, here, checking, asking: locating, onLoc
 
       {((!at && !checking) || asking) && (
         <div className="mt-5 max-w-[460px] space-y-2 px-5 sm:px-6">
-          <WhereField region value={null} near={at} onClear={() => undefined} onPick={(f) => { const next = { lat: Math.round(f.lat * 10) / 10, lng: Math.round(f.lng * 10) / 10, name: f.name }; setHome(next); write(key, next); setAsking(false); }} />
+          <WhereField region value={null} near={at} onClear={() => undefined} onPick={(f) => { const next = { lat: Math.round(f.lat * 100) / 100, lng: Math.round(f.lng * 100) / 100, name: f.name }; setHome(next); write(key, next); setAsking(false); }} />
           {asking && <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setAsking(false)}>Cancelar</Button>}
+        </div>
+      )}
+
+      {at && (
+        <div className="mt-5 space-y-3">
+          <div ref={kinds} role="radiogroup" aria-label="O que procurar" className="flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:flex-wrap sm:px-6">
+            {WANTS.map((w) => {
+              const [name, Icon] = KINDS[w], on = draft.want === w;
+              return (
+                <button key={w} type="button" role="radio" aria-checked={on} onClick={() => setDraft((d) => ({ ...d, want: w }))}
+                  className={cn("flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8E78]", on ? "bg-[#FF8E78] text-[#2B0B08]" : "bg-secondary hover:bg-foreground/15")}>
+                  <Icon aria-hidden className="h-4 w-4" />{name}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 sm:px-6">
+            <span className="text-[14px] text-muted-foreground">Até onde vocês vão</span>
+            <div className="w-full sm:w-[360px]"><Segment label="Até onde vocês vão" value={String(draft.reach)} options={REACH.map((r) => [String(r), `${r} km`])} onChange={(v) => setDraft((d) => ({ ...d, reach: Number(v) }))} /></div>
+          </div>
+          {!asked && (
+            <div className="mx-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] p-3 pl-4 sm:mx-6" style={{ background: CORAL, color: "#2B0B08" }}>
+              <p aria-live="polite" className="text-[14.5px] font-medium">{list.length === 0 ? "Nada do que já veio combina com essa escolha." : list.length === 1 ? "1 lugar que já veio combina com essa escolha." : `${list.length} lugares que já vieram combinam com essa escolha.`}</p>
+              <button type="button" onClick={() => { setChoice(draft); write(choiceKey, draft); }} className="flex h-10 items-center gap-2 rounded-full bg-[#2B0B08] px-5 text-[14px] font-semibold text-[#FBF0E1] transition hover:bg-[#3d130e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B0B08]"><Search aria-hidden className="h-4 w-4" />Buscar novos</button>
+            </div>
+          )}
         </div>
       )}
 
       {(at || checking) && (isError ? (
         <p role="alert" className="mt-5 flex flex-wrap items-center gap-3 px-5 text-[14.5px] text-muted-foreground sm:px-6">As sugestões não responderam. <Button variant="outline" size="sm" onClick={() => refetch()}>Tentar de novo</Button></p>
-      ) : list.length === 0 ? (searching ? (
+      ) : list.length === 0 ? (!asked ? null : searching ? (
         <div aria-hidden className="mt-5 flex gap-3 overflow-hidden px-5 sm:px-6">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[330px] w-[244px] shrink-0 animate-pulse rounded-[20px] bg-secondary" style={{ animationDelay: `${i * 160}ms` }} />)}</div>
       ) : (
-        <p className="mt-5 px-5 text-[14.5px] text-muted-foreground sm:px-6">{data?.items.length ? "Vocês já viram todas desta semana." : "Ainda não veio nada para esta região. Amanhã tentamos de novo."}</p>
+        <p className="mt-5 px-5 text-[14.5px] text-muted-foreground sm:px-6">{pool.length ? "Vocês já viram todas desta semana." : data?.limited ? "Nada do que já veio combina com essa escolha." : items.length ? "Nada a essa distância. Escolham um raio maior." : "Ainda não veio nada para esta região. Amanhã tentamos de novo."}</p>
       )) : (
-        <Carousel list={list} here={here} still={!!still} leaving={leaving} onHide={(s) => leave(s.id, "away")} onWant={(s) => { if (onWant(s)) leave(s.id, "map"); }} />
+        <Carousel key={`${draft.want}${draft.reach}`} list={list} here={here} still={!!still} leaving={leaving} onHide={(s) => leave(s.id, "away")} onWant={(s) => { if (onWant(s)) leave(s.id, "map"); }} />
       ))}
       {list.length > 0 && !isDemo && <p className="mt-3 px-5 text-center text-[12.5px] text-muted-foreground sm:px-6">Notas e fotos do Google Maps</p>}
     </section>
@@ -87,9 +134,10 @@ export const Nearby = ({ coupleId, near, here, checking, asking: locating, onLoc
 /** Uma carta grande no meio e as vizinhas menores dos lados. Vai de seta, de dedo, de mouse ou pelo teclado. */
 const Carousel = ({ list, here, still, leaving, onWant, onHide }: { list: Suggestion[]; here: Point | null; still: boolean; leaving: { id: string; to: "map" | "away" } | null; onWant: (s: Suggestion) => void; onHide: (s: Suggestion) => void }) => {
   const [view, api] = useEmblaCarousel({ loop: list.length > 5, align: "center", containScroll: false, skipSnaps: true });
-  const [at, setAt] = useState(Math.min(1, list.length - 1));
-  // Começa na segunda carta, com vizinha dos dois lados. Fora das opções, para não voltar ao começo quando uma carta sai.
-  useEffect(() => { api?.scrollTo(1, true); }, [api]);
+  const [first] = useState(list.length > 2 ? 1 : 0);
+  const [at, setAt] = useState(first);
+  // Começa na segunda carta, com vizinha dos dois lados, quando há três ou mais. Fora das opções, para não voltar ao começo quando uma carta sai.
+  useEffect(() => { api?.scrollTo(first, true); }, [api, first]);
   // Tamanho e brilho acompanham a distância até o meio, durante o arrasto também.
   const paint = useCallback(() => {
     if (!api) return;

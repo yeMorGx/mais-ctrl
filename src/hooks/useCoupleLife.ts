@@ -11,16 +11,16 @@ import { shrink } from "@/hooks/useCoupleCover";
 const db = supabase as any;
 type Bucket = Exclude<keyof CoupleLife, "budget">;
 const TABLE: Record<Bucket, string> = {
-  wishes: "couple_wishes", plans: "couple_gift_plans", places: "couple_places", votes: "couple_place_votes", outings: "couple_outings", dates: "couple_dates", events: "couple_events",
+  wishes: "couple_wishes", plans: "couple_gift_plans", places: "couple_places", votes: "couple_place_votes", outings: "couple_outings", dates: "couple_dates", events: "couple_events", homes: "couple_homes",
 };
 /** Quem registrou. Nos outros, a própria linha já diz de quem é. */
-const AUTHOR = new Set<Bucket>(["places", "outings", "dates", "events"]);
+const AUTHOR = new Set<Bucket>(["places", "outings", "dates", "events", "homes"]);
 type Row = Record<string, unknown>;
 export type LifeChange = { op: "insert"; in: Bucket; row: Row } | { op: "update"; in: Bucket; id: string; row: Row } | { op: "delete"; in: Bucket; id: string };
-export const EMPTY_LIFE: CoupleLife = { wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], events: [], budget: null };
+export const EMPTY_LIFE: CoupleLife = { wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], events: [], homes: [], budget: null };
 
 const NEW: Partial<Record<Bucket, Row>> = {
-  wishes: { given_at: null, given_by: null, opened_at: null }, places: { instagram: null, lat: null, lng: null, address: null, image_path: null, visited_on: null, rating: null, again: null }, outings: { done_at: null },
+  wishes: { given_at: null, given_by: null, opened_at: null }, places: { instagram: null, lat: null, lng: null, address: null, image_path: null, visited_on: null, rating: null, again: null }, outings: { done_at: null }, homes: { member_id: null, address: null },
 };
 const apply = (data: CoupleLife, changes: LifeChange[]): CoupleLife => {
   const next = { ...data } as unknown as Record<Bucket, Row[]>;

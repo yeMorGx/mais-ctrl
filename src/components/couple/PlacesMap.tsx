@@ -4,7 +4,7 @@ import { LngLatBounds, Map as MapLibre, Marker, setWorkerUrl } from "maplibre-gl
 // Só `?url`: o arquivo já vem pronto, e o esbuild do Vite 5 o quebra ao compactar ("e is not defined"), deixando o mapa vazio.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Heart, Landmark, LocateFixed, Maximize2, UsersRound, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
+import { Heart, House as HouseIcon, Landmark, LocateFixed, Maximize2, UsersRound, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
 import { serif } from "@/components/story/chapters";
 import { Button } from "@/components/ui/button";
 import type { Place, PlaceKind } from "@/lib/coupleLife";
@@ -12,7 +12,7 @@ import { homeArea, howFar, km, round, type Point } from "@/lib/places";
 import type { Me } from "@/hooks/useMyPlace";
 import { cn } from "@/lib/utils";
 import type { Person } from "@/hooks/useCoupleMoney";
-import { isTogether, type Spot } from "@/lib/where";
+import { isTogether, type Home, type Spot } from "@/lib/where";
 import { CORAL } from "./CoupleLove";
 import { loadStyle } from "./mapStyle";
 import { Face } from "./parts";
@@ -20,8 +20,10 @@ import { Picture } from "./scenes";
 
 setWorkerUrl(workerUrl);
 
-/** Os dois com a localização ligada. `ago`: há quanto tempo é a posição do par. */
-export type Pair = { me: Person; other: Person; mine: Spot; theirs: Spot; ago: string; old: boolean };
+/** Os dois com a localização ligada. */
+export type Pair = { me: Person; other: Person; mine: Spot; theirs: Spot; /** O que vai escrito embaixo do rosto do par, e dos dois quando estão juntos. */ tag: string; together: string; old: boolean };
+/** Uma casa no mapa. `lit`: tem alguém lá agora. `mine`: a pessoa pode mudar. */
+export type House = { home: Home; label: string; lit: boolean; mine: boolean };
 export type PinState = "both" | "one" | "been";
 export type Pin = { place: Place & Point; state: PinState; label: string };
 const ICON: Record<PlaceKind, LucideIcon> = { eat: Utensils, visit: Landmark, trip: Plane };
@@ -33,7 +35,7 @@ const BRAZIL: [number, number] = [-52, -15];
 const language = () => (document.documentElement.lang.toLowerCase().startsWith("en") ? "en" : "pt");
 
 /** O mapa do casal: o que os dois querem, o que falta decidir e onde já foram. `focus`: lugar que acabou de entrar. */
-const PlacesMap = ({ pins, photo, here, pair, look, asking, focus, onLocate, onCorrect, onOpen, onMark }: { pins: Pin[]; /** A foto do lugar, se houver. */ photo: (path: string | null) => string | null; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; /** Os dois, quando os dois ligaram. */ pair: Pair | null; /** Muda quando a pessoa pede para ver os dois. */ look: number; asking: boolean; onLocate: () => Promise<Me | null>; /** A pessoa arrastou o próprio ponto. */ onCorrect: (p: Point) => void; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
+const PlacesMap = ({ pins, photo, here, hereTag, pair, look, houses, adjusting, onAdjust, onAdjusted, onHome, asking, focus, onLocate, onCorrect, onOpen, onMark }: { pins: Pin[]; /** A foto do lugar, se houver. */ photo: (path: string | null) => string | null; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; /** Em casa ou num lugar marcado. */ hereTag: string | null; houses: House[]; /** A casa que a pessoa está arrastando para o ponto certo. */ adjusting: string | null; onAdjust: (p: Point) => void; onAdjusted: () => void; /** Abre a casa, ou a pergunta de onde ela fica. */ onHome: (h: Home | null) => void; /** Os dois, quando os dois ligaram. */ pair: Pair | null; /** Muda quando a pessoa pede para ver os dois. */ look: number; asking: boolean; onLocate: () => Promise<Me | null>; /** A pessoa arrastou o próprio ponto. */ onCorrect: (p: Point) => void; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
   const box = useRef<HTMLDivElement>(null), rail = useRef<HTMLUListElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [ready, setReady] = useState(false);
@@ -125,6 +127,19 @@ const PlacesMap = ({ pins, photo, here, pair, look, asking, focus, onLocate, onC
   };
   const goRef = useRef(go);
   goRef.current = go;
+  const house = houses.find((h) => h.home.id === adjusting)?.home ?? null, mine = houses.find((h) => h.mine);
+  const goHome = (h: Home) => { follow.current = false; setChosen(null); map?.flyTo({ center: [h.lng, h.lat], zoom: 16, offset: [0, 20], duration: 1600 }); };
+  // Para acertar a casa, o mapa chega bem perto dela. Depois não se mexe mais.
+  const found = useRef(house);
+  found.current = house;
+  useEffect(() => {
+    const h = found.current;
+    if (!map || !adjusting || !h) return;
+    follow.current = false;
+    setMarking(false); setChosen(null);
+    map.flyTo({ center: [h.lng, h.lat], zoom: 17, duration: 1600 });
+  }, [map, adjusting]);
+  const busy = marking || !!house;
   const known = pins.some((p) => p.place.id === focus);
   useEffect(() => { if (focus && known && map) { setOnly(null); goRef.current(focus); } }, [focus, known, map]);
 
@@ -145,18 +160,19 @@ const PlacesMap = ({ pins, photo, here, pair, look, asking, focus, onLocate, onC
   return (
     <section aria-label="Nosso mapa" className="couple-map relative h-[470px] overflow-hidden rounded-[24px] bg-[#1C1210] sm:h-[520px]" data-far={far || undefined}>
       <div ref={box} className="isolate h-full w-full" />
-      {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} photo={photo(p.place.image_path)} order={i} on={chosen === p.place.id} quiet={marking} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
-      {map && pair && close && middle && <BothOnMap map={map} at={middle} pair={pair} />}
-      {map && ready && pair && !close && <Between map={map} a={pair.mine} b={pair.theirs} />}
-      {map && pair && !close && <PersonOnMap map={map} at={pair.theirs} face={pair.other} up={pair.theirs.lat > pair.mine.lat} old={pair.old} tag={`${pair.other.name}, ${pair.ago}`} />}
-      {map && here && !close && <PersonOnMap map={map} at={here} face={pair?.me} up={!!pair && pair.mine.lat >= pair.theirs.lat} tag={here.accuracy > 150 ? "Você está por aqui. Arraste para acertar" : "Você está aqui"} onMove={(p) => { follow.current = false; onCorrect(p); }} />}
+      {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} photo={photo(p.place.image_path)} order={i} on={chosen === p.place.id} quiet={busy} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
+      {map && houses.map((h) => <HouseOnMap key={h.home.id} map={map} house={h} moving={h.home.id === adjusting} quiet={busy} onMove={onAdjust} onClick={() => (h.mine ? onHome(h.home) : goHome(h.home))} />)}
+      {map && !house && pair && close && middle && <BothOnMap map={map} at={middle} pair={pair} />}
+      {map && !house && ready && pair && !close && <Between map={map} a={pair.mine} b={pair.theirs} />}
+      {map && !house && pair && !close && <PersonOnMap map={map} at={pair.theirs} face={pair.other} up={pair.theirs.lat > pair.mine.lat} old={pair.old} tag={pair.tag} />}
+      {map && !house && here && !close && <PersonOnMap map={map} at={here} face={pair?.me} up={!!pair && pair.mine.lat >= pair.theirs.lat} tag={here.accuracy > 150 ? "Você está por aqui. Arraste para acertar" : hereTag ?? "Você está aqui"} onMove={(p) => { follow.current = false; onCorrect(p); }} />}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#1C1210] to-transparent" />
       <div className="pointer-events-none absolute inset-x-4 top-4 sm:inset-x-6 sm:top-5">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-[2rem] leading-none text-[#FFE9E2] sm:text-[2.4rem]" style={serif}>Nosso mapa</h2>
-          {map && !marking && <Button size="sm" className="pointer-events-auto" onClick={() => setMarking(true)}><MapPinPlus className="mr-1.5 h-4 w-4" />Marcar no mapa</Button>}
+          {map && !busy && <Button size="sm" className="pointer-events-auto" onClick={() => setMarking(true)}><MapPinPlus className="mr-1.5 h-4 w-4" />Marcar no mapa</Button>}
         </div>
-        {pins.length > 0 && !marking && (
+        {pins.length > 0 && !busy && (
           <div className="pointer-events-auto mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
             {filters.filter(([s]) => count(s) > 0).map(([s, text]) => (
               <button key={s} type="button" aria-pressed={only === s} onClick={() => { const next = only === s ? null : s; setOnly(next); follow.current = false; if (map) fit(map, next ? pins.filter((p) => p.state === next).map((p) => p.place) : homeArea(pins.map((p) => p.place))); }}
@@ -174,16 +190,23 @@ const PlacesMap = ({ pins, photo, here, pair, look, asking, focus, onLocate, onC
           <button type="button" onClick={() => setMarking(false)} className="h-10 rounded-xl px-3.5 text-[14px] font-semibold hover:bg-[#2B0B08]/10">Cancelar</button>
         </div>
       )}
-      {map && !marking && (
+      {house && (
+        <div role="status" className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-[18px] bg-[#FBF0E1] py-2 pl-4 pr-2 text-[#2B0B08] sm:left-1/2 sm:right-auto sm:w-[400px] sm:-translate-x-1/2">
+          <span className="text-[14.5px] font-medium">Arraste a casa até o ponto certo</span>
+          <button type="button" onClick={onAdjusted} className="h-10 rounded-xl bg-[#2B0B08] px-5 text-[14px] font-semibold text-[#FBF0E1] hover:bg-[#3d130e]">Pronto</button>
+        </div>
+      )}
+      {map && !busy && (
         <div className="absolute right-3 top-[112px] flex flex-col overflow-hidden rounded-2xl bg-[#2E1A16]/90 text-[#FFE9E2] sm:right-6">
           <Tool label="Onde estou" busy={asking} onClick={locate}><LocateFixed className={cn("h-4 w-4", here && "text-[#FF8E78]", asking && "animate-pulse")} /></Tool>
           {pair && <Tool label="Ver nós dois" onClick={seeTwo}><UsersRound className="h-4 w-4 text-[#FF8E78]" /></Tool>}
+          <Tool label={mine ? "Ver a casa" : "Pôr a casa no mapa"} onClick={() => (mine ? goHome(mine.home) : onHome(null))}><HouseIcon className={cn("h-4 w-4", mine && "text-[#FF8E78]")} /></Tool>
           <Tool label="Aproximar" onClick={() => map.zoomIn()}><Plus className="h-4 w-4" /></Tool>
           <Tool label="Afastar" onClick={() => map.zoomOut()}><Minus className="h-4 w-4" /></Tool>
           {shown.length > 1 && <Tool label="Ver todos os pontos" onClick={() => { follow.current = false; setChosen(null); fit(map, shown.map((p) => p.place)); }}><Maximize2 className="h-4 w-4" /></Tool>}
         </div>
       )}
-      {map && !marking && shown.length > 0 && (
+      {map && !busy && shown.length > 0 && (
         <ul ref={rail} aria-label="Lugares no mapa" className="absolute inset-x-0 bottom-0 flex snap-x gap-3 overflow-x-auto px-3 pb-3 pt-8 [scrollbar-width:none] sm:px-6 sm:pb-5">
           {!here && (
             <li className="shrink-0 snap-start scroll-ml-3">
@@ -192,6 +215,17 @@ const PlacesMap = ({ pins, photo, here, pair, look, asking, focus, onLocate, onC
                 <span className="min-w-0 flex-1 pr-1">
                   <span className="block truncate text-[1.15rem] leading-tight" style={serif}>{asking ? "Achando você..." : "Onde você está?"}</span>
                   <span className="mt-0.5 block truncate text-[12.5px] font-medium opacity-80">Veja o que fica mais perto</span>
+                </span>
+              </button>
+            </li>
+          )}
+          {!mine && (
+            <li className="shrink-0 snap-start scroll-ml-3">
+              <button type="button" onClick={() => onHome(null)} className="flex w-[250px] items-center gap-3 rounded-[18px] bg-[#FBF0E1] p-2 text-left text-[#2B0B08] transition-colors hover:bg-white">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[12px] bg-[#FF8E78]"><HouseIcon className="h-6 w-6" /></span>
+                <span className="min-w-0 flex-1 pr-1">
+                  <span className="block truncate text-[1.15rem] leading-tight" style={serif}>Onde fica a casa?</span>
+                  <span className="mt-0.5 block truncate text-[12.5px] font-medium opacity-80">Veja quem já chegou nela</span>
                 </span>
               </button>
             </li>
@@ -213,7 +247,7 @@ const PlacesMap = ({ pins, photo, here, pair, look, asking, focus, onLocate, onC
           })}
         </ul>
       )}
-      {map && !marking && pins.length === 0 && (
+      {map && !busy && pins.length === 0 && (
         <div className="absolute inset-x-4 bottom-4 rounded-[18px] bg-[#FBF0E1] p-4 text-[#2B0B08] sm:inset-x-6 sm:max-w-[380px]">
           <p className="text-[1.4rem] leading-tight" style={serif}>Marquem o primeiro ponto</p>
           <p className="mt-1 text-[14px] opacity-80">Vale o restaurante do primeiro encontro ou aquele lugar que vocês vivem adiando.</p>
@@ -274,8 +308,38 @@ const BothOnMap = ({ map, at, pair }: { map: MapLibre; at: Point; pair: Pair }) 
   return createPortal(
     <span className="couple-me" data-face data-both data-still>
       <span className="relative flex"><Face person={pair.me} size={48} className="couple-me-face" /><Face person={pair.other} size={48} className="couple-me-face -ml-3" /></span>
-      <span className="couple-me-tag"><Heart aria-hidden className="mr-1 inline h-3 w-3 align-[-1px]" fill="currentColor" />Vocês estão juntos</span>
+      <span className="couple-me-tag"><Heart aria-hidden className="mr-1 inline h-3 w-3 align-[-1px]" fill="currentColor" />{pair.together}</span>
     </span>, el);
+};
+
+/** A casa. Com alguém dentro, as janelas acendem e sobe um coração da chaminé. */
+const HouseOnMap = ({ map, house, moving, quiet, onMove, onClick }: { map: MapLibre; house: House; moving: boolean; quiet: boolean; onMove: (p: Point) => void; onClick: () => void }) => {
+  const [el] = useState(() => document.createElement("div"));
+  const { lat, lng } = house.home, lit = house.lit && !moving;
+  const move = useRef(onMove);
+  move.current = onMove;
+  useEffect(() => {
+    // Com gente em casa, ela fica logo atrás do rosto.
+    const marker = new Marker({ element: el, anchor: "bottom", draggable: moving, offset: lit ? [0, -14] : [0, 0] }).setLngLat([lng, lat]).addTo(map);
+    for (const a of ["role", "tabindex", "aria-label"]) el.removeAttribute(a);
+    marker.on("dragend", () => { const p = marker.getLngLat(); move.current({ lat: round(p.lat), lng: round(p.lng) }); });
+    return () => { marker.remove(); };
+  }, [map, el, lat, lng, moving, lit]);
+  useEffect(() => { el.style.zIndex = moving ? "5" : "2"; el.style.pointerEvents = quiet && !moving ? "none" : ""; }, [el, moving, quiet]);
+  return createPortal(
+    <button type="button" aria-label={house.label} onClick={(e) => { e.stopPropagation(); if (!moving) onClick(); }} className="couple-home" data-lit={lit || undefined} data-moving={moving || undefined}>
+      <span aria-hidden className="couple-home-glow" />
+      {lit && <><Heart aria-hidden className="couple-home-smoke" fill="currentColor" /><Heart aria-hidden className="couple-home-smoke" fill="currentColor" /></>}
+      <svg viewBox="0 0 64 60" className="relative h-full w-full" aria-hidden>
+        <path d="M43 8h8v16h-8z" fill="#C9543F" />
+        <path d="M12 28h40v27a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#FBF0E1" />
+        <path d="M29.4 5.2 4.9 27.4c-2.6 2.4-.9 6.6 2.6 6.6h49c3.5 0 5.200-4.200 2.600-6.600L34.600 5.200a3.900 3.900 0 0 0-5.200 0z" fill="#FF8E78" stroke="#2B0B08" strokeOpacity=".18" />
+        <path d="M27 59V47a5 5 0 0 1 10 0v12z" fill="#8E2A2A" />
+        <rect x="16.500" y="38.500" width="7.500" height="9" rx="1.800" className="couple-home-window" /><rect x="40" y="38.500" width="7.500" height="9" rx="1.800" className="couple-home-window" />
+        <path d="M32 26.500c-3-2.300-5-4-5-6.200a2.700 2.700 0 0 1 5-1.400 2.700 2.700 0 0 1 5 1.400c0 2.200-2 3.900-5 6.200z" fill="#2B0B08" />
+      </svg>
+      {!lit && !moving && <span className="couple-me-tag couple-home-tag">{house.label}</span>}
+    </button>, el);
 };
 
 /** A linha entre os dois, em arco, com a distância no meio. */

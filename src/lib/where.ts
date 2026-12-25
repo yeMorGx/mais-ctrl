@@ -34,3 +34,30 @@ export const shouldSend = (last: Sent | null, next: Point & { accuracy: number }
   if (next.accuracy > 200 && next.accuracy > last.accuracy * 3 && age < 5 * MINUTE) return false;
   return age >= 2 * MINUTE || km(last, next) * 1000 > Math.max(30, next.accuracy / 2) || next.accuracy < last.accuracy / 2;
 };
+
+/** A casa de um dos dois, ou dos dois quando `member_id` é vazio. */
+export type Home = Point & { id: string; member_id: string | null; address: string | null };
+type Known = Point & { name: string; trip: boolean };
+export type Stay = { home: Home } | { place: string } | null;
+const nearest = <T extends Point>(p: Point, all: T[], reach: (x: T) => number) =>
+  all.map((x) => ({ x, m: km(p, x) * 1000 })).filter(({ x, m }) => m <= reach(x)).sort((a, b) => a.m - b.m)[0]?.x;
+/** Em casa ou num lugar que o casal marcou. Com sinal ruim, não arrisca. */
+export const stayOf = (p: Point & { accuracy: number }, homes: Home[], places: Known[]): Stay => {
+  if (p.accuracy > 300) return null;
+  const home = nearest(p, homes, () => 100 + p.accuracy / 3);
+  if (home) return { home };
+  // Viagem é uma cidade ou uma região: basta estar por lá. Um lugar de verdade vale mais que ela.
+  const spot = p.accuracy <= 150 && nearest(p, places.filter((x) => !x.trip), () => 60 + p.accuracy / 3);
+  const place = spot || nearest(p, places.filter((x) => x.trip), () => 3000);
+  return place ? { place: place.name } : null;
+};
+/** Eu, em uma frase. */
+export const myStay = (s: NonNullable<Stay>, me: string, other: string) =>
+  "place" in s ? `Você está em ${s.place}` : s.home.member_id && s.home.member_id !== me ? `Você está na casa de ${other}` : "Você está em casa";
+/** `old`: a posição já tem um tempo. */
+export const theirStay = (s: NonNullable<Stay>, me: string, other: string, old: boolean) =>
+  "place" in s ? (old ? `${other} estava em ${s.place}` : `${other} está em ${s.place}`)
+    : s.home.member_id === me ? (old ? `${other} estava na sua casa` : `${other} está na sua casa`)
+    : old ? `${other} estava em casa` : `${other} está em casa`;
+export const ourStay = (s: Stay, me: string, other: string) =>
+  !s ? "Vocês estão juntos" : "place" in s ? `Vocês estão em ${s.place}` : !s.home.member_id ? "Vocês estão em casa" : s.home.member_id === me ? "Vocês estão na sua casa" : `Vocês estão na casa de ${other}`;

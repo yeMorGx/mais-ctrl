@@ -10,7 +10,7 @@ import { CORAL } from "./CoupleLove";
 export type Where = Point & { address: string };
 
 /** Busca no mapa: escreve, escolhe e o ponto fica marcado. */
-export const WhereField = ({ value, near, region = false, start = "", onPick, onClear }: { value: Where | null; /** Escolhe a cidade ou o bairro, e não um lugar. */ region?: boolean; /** O que já vem escrito na busca. */ start?: string; near: Point | null; /** `link`: endereço do Google Maps colado aqui. */ onPick: (f: Found, link?: string) => void; onClear: () => void }) => {
+export const WhereField = ({ value, near, region = false, home = false, start = "", onPick, onClear }: { value: Where | null; /** Escolhe a cidade ou o bairro, e não um lugar. */ region?: boolean; /** Endereço de casa. */ home?: boolean; /** O que já vem escrito na busca. */ start?: string; near: Point | null; /** `link`: endereço do Google Maps colado aqui. */ onPick: (f: Found, link?: string) => void; onClear: () => void }) => {
   const id = useId();
   const [text, setText] = useState(start);
   const [state, setState] = useState<"idle" | "wait" | "done" | "error" | "nolink">("idle");
@@ -44,7 +44,7 @@ export const WhereField = ({ value, near, region = false, start = "", onPick, on
   const choose = (f: Found, from?: string) => { onPick(f, from); setText(""); };
 
   if (value) return (
-    <Field label="Onde fica">
+    <Field label={home ? "Endereço" : "Onde fica"}>
       <div className="flex items-center gap-3 rounded-xl bg-secondary/60 py-1.5 pl-3.5 pr-1.5">
         <MapPin className="h-4 w-4 shrink-0" style={{ color: CORAL }} />
         <span className="min-w-0 flex-1 truncate text-[14px]">{value.address || "Ponto marcado no mapa"}</span>
@@ -53,9 +53,9 @@ export const WhereField = ({ value, near, region = false, start = "", onPick, on
     </Field>
   );
   return (
-    <Field label={region ? "Região de vocês" : "Onde fica"} htmlFor={id}>
+    <Field label={region ? "Região de vocês" : home ? "Endereço" : "Onde fica"} htmlFor={id}>
       <Input id={id} role="combobox" aria-expanded={list.length > 0} aria-controls={`${id}-list`} aria-activedescendant={list[at] ? `${id}-${at}` : undefined} aria-autocomplete="list" autoComplete="off" maxLength={2000}
-        placeholder={region ? "Cidade ou bairro" : "Nome, rua ou link do Google Maps"} value={text} onChange={(e) => setText(e.target.value)}
+        placeholder={region ? "Cidade ou bairro" : home ? "Rua, número e cidade" : "Nome, rua ou link do Google Maps"} value={text} onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && q) { e.preventDefault(); if (list[at]) choose(list[at]); }
           if (list.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setAt((i) => (i + (e.key === "ArrowDown" ? 1 : list.length - 1)) % list.length); }
@@ -70,7 +70,7 @@ export const WhereField = ({ value, near, region = false, start = "", onPick, on
         ))}
       </ul>
       <p role="status" className="text-[12.5px] text-muted-foreground empty:hidden">
-        {state === "wait" ? "Procurando..." : state === "nolink" ? "Esse link não mostrou o lugar. Escreva o nome para procurar." : state === "error" ? region ? "A busca do mapa não respondeu. Tente de novo." : "A busca do mapa não respondeu. Dá para salvar assim mesmo." : state === "done" && !list.length ? region ? "Nada com esse nome. Tente a cidade." : "Nada com esse nome. Tente a rua, ou use Marcar no mapa." : null}
+        {state === "wait" ? "Procurando..." : state === "nolink" ? "Esse link não mostrou o lugar. Escreva o nome para procurar." : state === "error" ? region || home ? "A busca do mapa não respondeu. Tente de novo." : "A busca do mapa não respondeu. Dá para salvar assim mesmo." : state === "done" && !list.length ? region ? "Nada com esse nome. Tente a cidade." : home ? "Nada com esse endereço. Tente só a rua e a cidade: depois você acerta o ponto no mapa." : "Nada com esse nome. Tente a rua, ou use Marcar no mapa." : null}
       </p>
     </Field>
   );

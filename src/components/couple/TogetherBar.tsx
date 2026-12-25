@@ -23,7 +23,7 @@ export const useNow = (every = 30_000) => {
 };
 
 /** Os dois no mapa: cada um liga a sua, e só aparece quando os dois ligaram. */
-export const TogetherBar = ({ where, me, other, onLocate, onSee }: { where: WhereStore; me: Person; other: Person; /** Pede a localização ao navegador. Null se não veio. */ onLocate: () => Promise<Me | null>; onSee: () => void }) => {
+export const TogetherBar = ({ where, me, other, stay, onLocate, onSee }: { where: WhereStore; me: Person; other: Person; /** Onde o par está, ou os dois quando estão juntos: em casa, ou num lugar marcado. */ stay: string | null; /** Pede a localização ao navegador. Null se não veio. */ onLocate: () => Promise<Me | null>; onSee: () => void }) => {
   const { toast } = useToast();
   const now = useNow();
   const [asking, setAsking] = useState(false);
@@ -46,10 +46,11 @@ export const TogetherBar = ({ where, me, other, onLocate, onSee }: { where: Wher
   const title = state === "none" ? "Apareçam juntos no mapa"
     : state === "asked" ? `${other.name} quer aparecer no mapa com você`
     : state === "waiting" ? `Esperando ${other.name}`
-    : near ? "Vocês estão juntos" : mine && theirs ? `${other.name} está a ${howFar(mine, theirs)} de você` : `Falta a posição de ${theirs ? me.name : other.name}`;
+    : stay ? stay : near ? "Vocês estão juntos" : mine && theirs ? `${other.name} está a ${howFar(mine, theirs)} de você` : `Falta a posição de ${theirs ? me.name : other.name}`;
   const line = state === "none" ? "Cada um liga a sua localização. Só aparece quando os dois ligarem."
     : state === "asked" ? "Ligue a sua localização para vocês se verem."
     : state === "waiting" ? `Sua localização só aparece quando ${other.name} ligar também.`
+    : mine && theirs && stay && !near ? `A ${howFar(mine, theirs)} de você. Posição: ${seenText(theirs.seen_at, now)}`
     : theirs ? `Posição de ${other.name}: ${seenText(theirs.seen_at, now)}` : `Chega quando ${other.name} abrir o +Ctrl.`;
   return (
     <section aria-label="Vocês dois no mapa" className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-[24px] p-4 sm:flex-nowrap sm:px-6" style={{ background: CORAL, color: "#2B0B08" }}>

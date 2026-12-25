@@ -1,4 +1,5 @@
 /** Couple a dois: desejos, lugares, encontros e datas. Só contas, sem tela. */
+import type { Home } from "./where";
 import type { CoupleEvent } from "./coupleCalendar";
 
 export type WishKind = "style" | "beauty" | "tech" | "home" | "book" | "sport" | "outing" | "other";
@@ -17,7 +18,7 @@ export type Place = {
 export type PlaceVote = { id: string; place_id: string; member_id: string; want: boolean };
 export type Outing = { id: string; place_id: string | null; title: string; scheduled_on: string; at_time: string | null; amount: number | null; payer: string | null; done_at: string | null };
 export type CoupleDate = { id: string; member_id: string | null; title: string; day: string; yearly: boolean };
-export type CoupleLife = { wishes: Wish[]; plans: GiftPlan[]; places: Place[]; votes: PlaceVote[]; outings: Outing[]; dates: CoupleDate[]; events: CoupleEvent[]; budget: number | null };
+export type CoupleLife = { wishes: Wish[]; plans: GiftPlan[]; places: Place[]; votes: PlaceVote[]; outings: Outing[]; dates: CoupleDate[]; events: CoupleEvent[]; homes: Home[]; budget: number | null };
 
 export const FREE_WISHES = 5;
 export const FREE_PLACES = 5;

@@ -3,7 +3,7 @@ import { cleanUrl, drawPool, moments, nextTime, outingsIn, pick, placeState, rem
 
 const place = (p: Partial<Place> = {}): Place => ({ id: "p", created_by: "ana", name: "Cantina", kind: "eat", url: null, instagram: null, price: 120, note: null, image_path: null, lat: null, lng: null, address: null, visited_on: null, rating: null, again: null, created_at: "", ...p });
 const vote = (member_id: string, want: boolean, place_id = "p"): PlaceVote => ({ id: member_id + place_id, place_id, member_id, want });
-const life = (p: Partial<CoupleLife> = {}): CoupleLife => ({ wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], events: [], budget: null, ...p });
+const life = (p: Partial<CoupleLife> = {}): CoupleLife => ({ wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], events: [], homes: [], budget: null, ...p });
 const outing = (scheduled_on: string, amount: number | null): Outing => ({ id: scheduled_on, place_id: null, title: "x", scheduled_on, at_time: null, amount, payer: null, done_at: null });
 
 describe("datas", () => {

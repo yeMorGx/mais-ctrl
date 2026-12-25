@@ -1,5 +1,5 @@
 /**
- * Formas da passagem entre Meu espaço e +2: as 4 pétalas da logo (public/assets/logo.svg) e o coração cortado
+ * Formas da passagem entre Meu espaço e Couple: as 4 pétalas da logo (public/assets/logo.svg) e o coração cortado
  * nos mesmos 4 pedaços. Os dois têm a mesma sequência de curvas, então dá para ir de um ao outro ponto a ponto.
  * Coordenadas a partir do centro da marca, em unidades da logo (metade = 26,5).
  */

@@ -1,7 +1,7 @@
 import { isEn } from "./lang";
 
 /**
- * Textos gravados no banco em português (categorias e registro de atividades do +2).
+ * Textos gravados no banco em português (categorias e registro de atividades do Couple).
  * O valor salvo não muda com o idioma; só o que aparece na tela.
  */
 const EN: Record<string, string> = {

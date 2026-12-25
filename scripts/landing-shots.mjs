@@ -15,12 +15,12 @@ const BROWSER = [process.env.BROWSER_PATH, "C:/Program Files (x86)/Microsoft/Edg
 const DESK = { w: 1440, h: 810, scale: 1600 / 1440 };
 const PHONE = { w: 390, h: 844, scale: 600 / 390, mobile: true };
 const SHOTS = [
-  ["d-overview", "", DESK], ["d-cards", "?tab=cards&sub=mine", DESK], ["d-fixed", "?tab=fixed", DESK], ["d-analysis", "?tab=analysis", DESK], 
+  ["d-overview", "/dashboard", DESK], ["d-cards", "/cartoes/meus", DESK], ["d-fixed", "/gastos-fixos", DESK], ["d-analysis", "/analise", DESK], 
   // recortes usados na seção dos cursores
-  ["c-analysis", "?tab=analysis", DESK, [262, 66, 1166, 402]], ["c-cards", "?tab=cards&sub=mine", DESK, [262, 78, 1166, 376]], ["c-fixed", "?tab=fixed", DESK, [262, 66, 1166, 402]],
+  ["c-analysis", "/analise", DESK, [262, 66, 1166, 402]], ["c-cards", "/cartoes/meus", DESK, [262, 78, 1166, 376]], ["c-fixed", "/gastos-fixos", DESK, [262, 66, 1166, 402]],
   // topo do e-mail do 1 ano grátis: o próprio modal, sem texto nem botões (vai para public/email)
-  ["free-year", "?novidades=1", { w: 1000, h: 760, scale: 1120 / 640 }, "modal"],
-  ["m-overview", "", PHONE], ["m-cards", "?tab=cards&sub=mine", PHONE], ["m-fixed", "?tab=fixed", PHONE], ["m-analysis", "?tab=analysis", PHONE], 
+  ["free-year", "/dashboard?novidades=1", { w: 1000, h: 760, scale: 1120 / 640 }, "modal"],
+  ["m-overview", "/dashboard", PHONE], ["m-cards", "/cartoes/meus", PHONE], ["m-fixed", "/gastos-fixos", PHONE], ["m-analysis", "/analise", PHONE], 
 ];
 
 /** Roda dentro da página, antes do app. */
@@ -103,21 +103,21 @@ try {
     await c.send("Emulation.setFocusEmulationEnabled", { enabled: true });
     await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     await c.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${mock})(${en})` });
-    await c.send("Page.navigate", { url: `${BASE}/dashboard${query}` });
+    await c.send("Page.navigate", { url: `${BASE}${query}` });
     for (let i = 0; i < 60; i++) {
       await sleep(500);
       const r = await c.send("Runtime.evaluate", { expression: "document.querySelector('main')&&!document.querySelector('.animate-pulse')&&document.fonts.status==='loaded'", returnByValue: true });
       if (r.result.value) break;
     }
     // Espera a tela certa ficar pronta (três conferências seguidas).
-    const want = JSON.stringify("/dashboard" + query);
+    const want = JSON.stringify(query);
     let ok = 0;
     for (let i = 0; i < 40 && ok < 3; i++) {
       const r = await c.send("Runtime.evaluate", { returnByValue: true, expression: `(() => {
-        if (location.pathname !== "/dashboard") return false;
+        if (location.pathname === "/auth") return false;
         if (location.pathname + location.search !== ${want}) { history.pushState({}, "", ${want}); dispatchEvent(new PopStateEvent("popstate")); return false; }
         const t = document.body.innerText;
-        return t.length > 250 && /R\\$/.test(t + (${want}.includes("cards") ? "R$" : "")) && !/Loading\\.|Carregando|Somando|Adding up/.test(t) && !document.querySelector(".animate-pulse");
+        return t.length > 250 && /R\\$/.test(t + (${want}.includes("cartoes") ? "R$" : "")) && !/Loading\\.|Carregando|Somando|Adding up/.test(t) && !document.querySelector(".animate-pulse");
       })()` });
       ok = r.result.value ? ok + 1 : 0;
       await sleep(600);

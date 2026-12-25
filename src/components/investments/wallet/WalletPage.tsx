@@ -13,7 +13,7 @@ import { TradesDialog } from "./TradesDialog";
 import { WalletGroups, type AssetAction } from "./WalletGroups";
 import { WalletSummary } from "./WalletSummary";
 
-/** Carteira pessoal do +Invest, montada a partir das compras e vendas. O +2 usa a InvestmentsBoard. */
+/** Carteira pessoal do +Invest, montada a partir das compras e vendas. O Couple usa a InvestmentsBoard. */
 export const WalletPage = ({ userId, onOpenAsset, demo }: { userId: string; onOpenAsset?: (symbol: string) => void; demo?: WalletDemo }) => {
   const wallet = useWallet(userId, demo);
   const { toast } = useToast();

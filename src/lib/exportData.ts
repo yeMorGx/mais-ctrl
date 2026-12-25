@@ -4,7 +4,7 @@ import { readSetup, usualTotal, WORK_LABEL } from "@/lib/income";
 import { INVESTMENT_TYPES } from "@/lib/investments";
 
 type Row = Record<string, unknown>;
-/** Um bloco da planilha: tabela, título e colunas [campo, nome]. `owner`: campo com o dono ("" nas tabelas do +2, que o banco já limita ao casal). */
+/** Um bloco da planilha: tabela, título e colunas [campo, nome]. `owner`: campo com o dono ("" nas tabelas do Couple, que o banco já limita ao casal). */
 type Block = { table: string; title: string; cols: [string, string][]; owner?: string };
 
 const NAME: [string, string] = ["name", "Nome"];
@@ -34,13 +34,13 @@ export const BLOCKS: Block[] = [
   { table: "asset_watchlist", title: "Ativos favoritos", cols: [["symbol", "Código"]] },
   { table: "price_targets", title: "Alertas de preço", cols: [["symbol", "Código"], ["target_price", "Preço"], ["direction", "Direção"]] },
   { table: "tasks", title: "Tarefas", cols: [["title", "Nome"], ["description", "Descrição"], ["due_date", "Data"], ["completed", "Feita"]] },
-  { table: "couple_bills", owner: "", title: "Contas do +2", cols: [NAME, ["category", "Categoria"], ["amount", "Valor"], ["due_day", "Dia do vencimento"], ["start_month", "Começa em"], ["end_month", "Termina em"]] },
-  { table: "couple_bill_months", owner: "", title: "Contas do +2 pagas", cols: [["bill_id", "Conta"], ["month", "Mês"], ["amount", "Valor"], ["paid_at", "Pago em"]] },
-  { table: "couple_settlements", owner: "", title: "Acertos do +2", cols: [["month", "Mês"], ["amount", "Valor"], ["created_at", "Data"]] },
-  { table: "couple_incomes", owner: "member_id", title: "Sua renda no +2", cols: [NAME, ["amount", "Valor"], ["recurrence", "Frequência"], ["received_on", "Data"]] },
-  { table: "couple_dreams", owner: "", title: "Sonhos do +2", cols: [NAME, ["target_amount", "Meta"], ["current_amount", "Guardado"], ["deadline", "Data"]] },
+  { table: "couple_bills", owner: "", title: "Contas do Couple", cols: [NAME, ["category", "Categoria"], ["amount", "Valor"], ["due_day", "Dia do vencimento"], ["start_month", "Começa em"], ["end_month", "Termina em"]] },
+  { table: "couple_bill_months", owner: "", title: "Contas do Couple pagas", cols: [["bill_id", "Conta"], ["month", "Mês"], ["amount", "Valor"], ["paid_at", "Pago em"]] },
+  { table: "couple_settlements", owner: "", title: "Acertos do Couple", cols: [["month", "Mês"], ["amount", "Valor"], ["created_at", "Data"]] },
+  { table: "couple_incomes", owner: "member_id", title: "Sua renda no Couple", cols: [NAME, ["amount", "Valor"], ["recurrence", "Frequência"], ["received_on", "Data"]] },
+  { table: "couple_dreams", owner: "", title: "Sonhos do Couple", cols: [NAME, ["target_amount", "Meta"], ["current_amount", "Guardado"], ["deadline", "Data"]] },
   { table: "couple_dream_contributions", owner: "member_id", title: "O que você guardou nos sonhos", cols: [["dream_id", "Sonho"], ["amount", "Valor"], ["contributed_on", "Data"], NOTES] },
-  { table: "couple_assets", owner: "", title: "Patrimônio do +2", cols: [NAME, ["category", "Categoria"], ["value", "Valor"], NOTES] },
+  { table: "couple_assets", owner: "", title: "Patrimônio do Couple", cols: [NAME, ["category", "Categoria"], ["value", "Valor"], NOTES] },
 ];
 
 /** Campos que guardam um código interno. Só neles o código vira palavra: nome escrito pela pessoa não muda. */

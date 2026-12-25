@@ -54,7 +54,7 @@ const date = (ms: number | null) =>
 
 const FEATURES: Record<Tier, string[]> = {
   basic: ["Até 15 assinaturas", "Calendário de vencimentos e alertas", "Cartões e parcelas", "Dívidas e empréstimos"],
-  premium: ["Assinaturas ilimitadas", "+Share: divida assinaturas", "+Invest: carteira e proventos", "Ctrl AI", "+2: as contas do casal", "Relatórios"],
+  premium: ["Assinaturas ilimitadas", "+Share: divida assinaturas", "+Invest: carteira e proventos", "Ctrl AI", "Couple: as contas do casal", "Relatórios"],
 };
 
 export type Email = { subject: string; html: string };

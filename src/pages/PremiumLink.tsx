@@ -20,7 +20,7 @@ const FEATURES: FlexCarouselItem[] = [
   { src: card("invest"), title: "+Invest: sua carteira num lugar só" },
   { src: card("ai"), title: "Ctrl AI: pergunte sobre o seu dinheiro" },
   { src: card("analysis"), title: "Relatórios: para onde foi cada real" },
-  { src: card("couple"), title: "+2: as contas do casal juntas" },
+  { src: card("couple"), title: "Couple: as contas do casal juntas" },
   { src: card("cards"), title: "Cartões: fechamento, vencimento e limite" },
   { src: card("overview"), title: "Seu mês: quanto caiu, saiu e sobra" },
 ];

@@ -5,7 +5,7 @@ import { ptBR } from "date-fns/locale";
 import type { ChargeKind } from "@/lib/monthTotal";
 import { HALF, PIECES, piecePath } from "@/lib/spaceMorph";
 
-/** Cores do recap: chapadas, só as da marca. O coral aparece apenas na tela do +2. */
+/** Cores do recap: chapadas, só as da marca. O coral aparece apenas na tela do Couple. */
 export const INK = "#0A0A0A";
 export const BONE = "#F5F3EF";
 export const GREEN = "#1FD18A";

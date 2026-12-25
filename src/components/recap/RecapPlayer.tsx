@@ -84,7 +84,7 @@ export const RecapPlayer = ({ recap, name, sample, onClose }: { recap: Recap; na
   );
 };
 
-/** Uma tela. Entra crescendo de dentro da estrela da logo (ou do coração, no +2). */
+/** Uma tela. Entra crescendo de dentro da estrela da logo (ou do coração, no Couple). */
 const Layer = ({ slide, still, onIn }: { slide: SlideDef; still: boolean; onIn?: () => void }) => {
   const ref = useRef<HTMLDivElement>(null);
   const done = useRef(onIn);

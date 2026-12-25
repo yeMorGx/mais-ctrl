@@ -265,7 +265,7 @@ const Invested = ({ r }: { r: Recap }) => {
   );
 };
 
-/* 9. +2: o coração da passagem entre os espaços, do tamanho da tela. */
+/* 9. Couple: o coração da passagem entre os espaços, do tamanho da tela. */
 const Dreams = ({ r }: { r: Recap }) => {
   const d = r.dreams!;
   const still = useReducedMotion();
@@ -274,7 +274,7 @@ const Dreams = ({ r }: { r: Recap }) => {
       <motion.div className="pointer-events-none absolute left-1/2 top-[47%] h-[min(120cqw,86cqh)] w-[min(120cqw,86cqh)]" style={{ x: "-50%", y: "-50%" }} initial={{ scale: 0 }} animate={still ? { scale: 1 } : { scale: [0, 1.06, 1, 1.05, 1] }}
         transition={{ delay: 0.2, duration: 2.2, times: [0, 0.4, 0.55, 0.75, 1], ease: "easeInOut" }}><Mark p={1} color="#FF7A61" className="h-full w-full" /></motion.div>
       <div className="relative">
-        <Lead>Nos sonhos do +2 você guardou</Lead>
+        <Lead>Nos sonhos do Couple você guardou</Lead>
         <Big value={d.total} vh={20} />
       </div>
       <ul className="relative space-y-[1.2cqh]">
@@ -299,6 +299,6 @@ export const slidesOf = (r: Recap, name: string, share: ReactNode): SlideDef[] =
   ...(r.purchases ? [{ key: "compras", bg: MINT, fg: INK, label: "Compras online", view: <Receipt r={r} /> }] : []),
   ...(r.saved ? [{ key: "sobrou", bg: INK, fg: BONE, label: "O que sobrou", view: <Saved r={r} /> }] : []),
   ...(r.invested && r.invested.total !== 0 ? [{ key: "investiu", bg: GREEN, fg: INK, label: "Investimentos", view: <Invested r={r} /> }] : []),
-  ...(r.dreams ? [{ key: "sonhos", bg: CORAL, fg: INK, label: "Sonhos do +2", shape: "heart" as const, view: <Dreams r={r} /> }] : []),
+  ...(r.dreams ? [{ key: "sonhos", bg: CORAL, fg: INK, label: "Sonhos do Couple", shape: "heart" as const, view: <Dreams r={r} /> }] : []),
   { key: "imagem", bg: INK, fg: BONE, label: "Imagem para postar", view: share },
 ];

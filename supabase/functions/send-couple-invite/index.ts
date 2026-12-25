@@ -34,10 +34,10 @@ Deno.serve(async (req) => {
     const safeLink = esc(link);
 
     const html = shell({
-      title: "Convite para o +2",
+      title: "Convite para o Couple",
       preheader: "Aceite o convite para entrar no espaço do casal.",
       content: `
-        <h1 style="margin:0 0 14px 0;font-size:24px;line-height:1.3;font-weight:700;color:#141414;">Você foi convidado(a) para o +2</h1>
+        <h1 style="margin:0 0 14px 0;font-size:24px;line-height:1.3;font-weight:700;color:#141414;">Você foi convidado(a) para o Couple</h1>
         ${p(`${who} está criando um espaço compartilhado${name} no MaisCtrl para organizar as finanças do casal: contas, sonhos, investimentos e patrimônio, tudo em um lugar.`)}
         ${p("Aceite o convite para entrar no espaço:")}
         ${button("Aceitar convite", link)}
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: FROM,
         to: [email],
-        subject: "Você foi convidado(a) para o +2 no MaisCtrl",
+        subject: "Você foi convidado(a) para o Couple no MaisCtrl",
         html,
       }),
     });

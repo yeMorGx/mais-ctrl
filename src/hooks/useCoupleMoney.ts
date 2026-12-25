@@ -36,7 +36,7 @@ export const applyCouple = (data: CoupleData, changes: CoupleChange[]): CoupleDa
 export type Person = { id: string; name: string; avatar: string | null; me: boolean };
 export type CoupleDemo = { data: CoupleData; people: Person[]; activities: CoupleActivity[]; change: (c: CoupleChange[]) => void; setSplit: (s: CoupleSplit) => void };
 
-/** Dados do +2 em um lugar só. O que o outro fizer aparece em até 30 segundos. */
+/** Dados do Couple em um lugar só. O que o outro fizer aparece em até 30 segundos. */
 export const useCoupleMoney = (couple: Couple, demo?: CoupleDemo) => {
   const { user } = useAuth();
   const qc = useQueryClient();

@@ -18,7 +18,7 @@ const db = supabase as any;
 
 interface Props { couple: Couple; }
 
-/** Configurações do +2: nome, data e desfazer o par. */
+/** Configurações do Couple: nome, data e desfazer o par. */
 export const CoupleSettings = ({ couple }: Props) => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -51,11 +51,11 @@ export const CoupleSettings = ({ couple }: Props) => {
         await clearCovers(couple.id);
         const { error } = await db.from("couples").delete().eq("id", couple.id);
         if (error) throw error;
-        toast({ title: "Espaço +2 desfeito" });
+        toast({ title: "Espaço Couple desfeito" });
       } else {
         const { error } = await db.rpc("leave_couple", { _couple_id: couple.id });
         if (error) throw error;
-        toast({ title: "Você saiu do espaço +2" });
+        toast({ title: "Você saiu do espaço Couple" });
       }
       qc.invalidateQueries({ queryKey: ["couple"] });
     } catch (e) {
@@ -81,13 +81,13 @@ export const CoupleSettings = ({ couple }: Props) => {
       <Panel title={isOwner ? "Desfazer o par" : "Sair do espaço"}>
         <p className="mb-5 text-[14px] text-muted-foreground">
           {isOwner
-            ? "Isso vai apagar o espaço +2 e todos os dados compartilhados (contas, acertos, sonhos e patrimônio). Não dá para desfazer."
+            ? "Isso vai apagar o espaço Couple e todos os dados compartilhados (contas, acertos, sonhos e patrimônio). Não dá para desfazer."
             : "Você vai deixar de fazer parte deste espaço. O criador poderá convidar outra pessoa depois."}
         </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="sm">
-              {isOwner ? <><Trash2 className="mr-1 h-4 w-4" /> Desfazer par</> : <><LogOut className="mr-1 h-4 w-4" /> Sair do +2</>}
+              {isOwner ? <><Trash2 className="mr-1 h-4 w-4" /> Desfazer par</> : <><LogOut className="mr-1 h-4 w-4" /> Sair do Couple</>}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -95,8 +95,8 @@ export const CoupleSettings = ({ couple }: Props) => {
               <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
               <AlertDialogDescription>
                 {isOwner
-                  ? "Todos os dados do espaço +2 serão apagados permanentemente."
-                  : "Você sairá deste espaço +2. Poderá ser convidado(a) novamente pelo criador."}
+                  ? "Todos os dados do espaço Couple serão apagados permanentemente."
+                  : "Você sairá deste espaço Couple. Poderá ser convidado(a) novamente pelo criador."}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

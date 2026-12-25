@@ -16,7 +16,7 @@ import { Face, FormError } from "./parts";
 /** Mesma proporção da janela de ajuste (aspect-[2.64]): o que foi enquadrado lá é o que aparece aqui. */
 const SHAPE = "sm:aspect-[2.64]";
 
-/** Topo do +2: foto do casal, nomes e há quanto tempo estão juntos. Sem foto, fica o fundo coral. */
+/** Topo do Couple: foto do casal, nomes e há quanto tempo estão juntos. Sem foto, fica o fundo coral. */
 export const CoupleBanner = ({ couple, people, demo }: { couple: Couple; people: Person[]; demo?: boolean }) => {
   const cover = useCoupleCover(couple, !demo);
   const [open, setOpen] = useState(false);

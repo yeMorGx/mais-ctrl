@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { serif } from "@/components/story/chapters";
 
-/** Cor de destaque do espaço +2 (coral quente). Só aqui; o resto do painel segue verde. */
+/** Cor de destaque do espaço Couple (coral quente). Só aqui; o resto do painel segue verde. */
 export const CORAL = "#FF8E78";
 
 /** Corações bem suaves subindo devagar ao fundo do cartão. */
@@ -91,7 +91,7 @@ const Person = ({ name, avatarUrl }: { name: string; avatarUrl?: string | null }
 /** Cartão no estilo convite: nome do casal em serifa, linha fina e data. */
 export const InviteCard = ({ title, placeholder, footer }: { title: string; placeholder: string; footer: ReactNode }) => (
   <div className="relative rounded-[20px] px-6 py-6 text-center" style={{ background: `linear-gradient(180deg, ${CORAL}14, transparent)` }}>
-    <p className="text-[10px] font-semibold uppercase tracking-[.3em]" style={{ color: `${CORAL}cc` }}>Espaço +2</p>
+    <p className="text-[10px] font-semibold uppercase tracking-[.3em]" style={{ color: `${CORAL}cc` }}>Espaço Couple</p>
     <p
       className="mt-2 min-h-[2.75rem] break-words text-[2.4rem] leading-[1.05] tracking-[-0.01em]"
       style={{ ...serif, color: title ? "hsl(40 20% 95%)" : "hsl(0 0% 40%)", fontStyle: title ? "normal" : "italic" }}

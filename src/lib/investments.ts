@@ -1,4 +1,4 @@
-// Tipos e contas da carteira de investimentos (painel e +2 usam o mesmo formato).
+// Tipos e contas da carteira de investimentos (painel e Couple usam o mesmo formato).
 
 export type RateMode = "cdi" | "selic" | "pre" | "ipca";
 
@@ -130,7 +130,7 @@ export const summarize = (items: Valued[]) => {
   };
 };
 
-/** Tipos antigos do +2 (antes desta tela) → tipos novos. */
+/** Tipos antigos do Couple (antes desta tela) → tipos novos. */
 export const LEGACY_TYPE: Record<string, string> = { reserva: "reserva", tesouro: "tesouro", cdb: "cdb", etf: "etf", fundos: "fundos", caixinha: "caixinha", cripto: "cripto", outro: "outro" };
 
 export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

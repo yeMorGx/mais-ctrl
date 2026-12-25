@@ -14,7 +14,7 @@ const MAX_WAIT_MS = 3000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Tela de passagem entre Meu espaço e +2. Na ida a logo vira coração; na volta o coração vira logo.
+ * Tela de passagem entre Meu espaço e Couple. Na ida a logo vira coração; na volta o coração vira logo.
  * `onCover` troca o conteúdo com a tela já coberta; `onDone` avisa que terminou.
  */
 export const SpaceTransition = ({ to, onCover, onDone }: { to: Space | null; onCover: (s: Space) => void; onDone: () => void }) => {
@@ -118,7 +118,7 @@ const Curtain = ({ to, from, onCover, onDone }: { to: Space; from: { x: number; 
         </motion.svg>
       </motion.div>
       <motion.p className="absolute left-0 right-0 top-[calc(50%+92px)] text-center text-[15px] font-medium text-white/75" style={{ opacity: seen }}>
-        {love ? "Abrindo o +2" : "Voltando ao Meu espaço"}
+        {love ? "Abrindo o Couple" : "Voltando ao Meu espaço"}
       </motion.p>
     </div>
   );

@@ -100,7 +100,7 @@ const DeleteDialog = ({ open, onClose }: { open: boolean; onClose: () => void })
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Seu login e tudo que você cadastrou são apagados.</li>
           <li>Se você tem plano pago, ele é cancelado na hora, e o tempo que falta se perde.</li>
-          <li>Se você criou o +2, ele acaba para os dois. Se foi convidado, as contas do casal ficam com a outra pessoa.</li>
+          <li>Se você criou o Couple, ele acaba para os dois. Se foi convidado, as contas do casal ficam com a outra pessoa.</li>
           <li>As assinaturas que você divide no +Share deixam de aparecer para as outras pessoas.</li>
         </ul>
         <form noValidate onSubmit={submit} className="space-y-4">

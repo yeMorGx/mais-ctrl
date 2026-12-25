@@ -16,7 +16,7 @@ import { MonthTab } from "./MonthTab";
 import { MonthNav } from "./parts";
 import { WealthTab } from "./WealthTab";
 
-/** Espaço +2: cada tela tem o seu endereço e o seu item no menu. O mês escolhido vale para Nosso mês e Contas. */
+/** Espaço Couple: cada tela tem o seu endereço e o seu item no menu. O mês escolhido vale para Nosso mês e Contas. */
 export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; section: CoupleSectionKey; demo?: CoupleDemo }) => {
   const store = useCoupleMoney(couple, demo);
   const { toast } = useToast();

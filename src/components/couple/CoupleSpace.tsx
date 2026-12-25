@@ -28,7 +28,7 @@ export const CoupleSpace = ({ section }: { section: CoupleSectionKey }) => {
       try {
         const { error } = await db.rpc("accept_couple_invite", { _token: token });
         if (error) throw error;
-        toast({ title: "Você entrou no espaço +2 ❤️" });
+        toast({ title: "Você entrou no espaço Couple ❤️" });
         params.delete("couple_token"); setParams(params, { replace: true });
         qc.invalidateQueries({ queryKey: ["couple"] });
       } catch (e) {
@@ -42,7 +42,7 @@ export const CoupleSpace = ({ section }: { section: CoupleSectionKey }) => {
     return <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }
   if (!couple || couple.status !== "active") {
-    // Sem um +2 ativo só existe a tela de criar e convidar.
+    // Sem um Couple ativo só existe a tela de criar e convidar.
     return section === "month" ? <CoupleOnboarding couple={couple ?? null} /> : <Navigate to={couplePath("month")} replace />;
   }
   return <CoupleDashboard couple={couple} section={section} />;

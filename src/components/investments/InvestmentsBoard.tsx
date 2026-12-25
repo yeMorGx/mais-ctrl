@@ -28,7 +28,7 @@ type Props = {
   scope: Scope | null;
   /** Cotações automáticas (Premium). Sem isso, vale o valor digitado. */
   live: boolean;
-  /** Avisado depois de criar/editar/excluir (o +2 registra na atividade do casal). */
+  /** Avisado depois de criar/editar/excluir (o Couple registra na atividade do casal). */
   onChanged?: (action: "adicionou" | "editou" | "removeu", name: string) => void;
   /** Prévia local com dados fictícios. */
   demo?: { items: Investment[]; market?: MarketData; history?: { t: number; v: number }[] };
@@ -71,7 +71,7 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
 
   const sum = useMemo(() => summarize(valued), [valued]);
 
-  // Guarda o último valor calculado em current_amount, para os totais de outras telas (ex.: resumo do +2) baterem.
+  // Guarda o último valor calculado em current_amount, para os totais de outras telas (ex.: resumo do Couple) baterem.
   const synced = useRef(new Map<string, number>());
   useEffect(() => {
     if (demo || !scope) return;

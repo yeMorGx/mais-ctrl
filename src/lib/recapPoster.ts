@@ -17,7 +17,7 @@ const tilesOf = (r: Recap, values: boolean): Tile[] => {
     if (values) t.push({ bg: MINT, fg: INK, label: "Investiu", big: money(r.invested.total), note: grew && grew > 0 ? `Carteira ${grew}% maior` : undefined });
     else if (grew && grew > 0) t.push({ bg: MINT, fg: INK, label: "Carteira", big: `+${grew}%`, note: "no ano" });
   }
-  if (r.dreams) t.push({ bg: CORAL, fg: INK, label: "Sonhos do +2", big: values ? money(r.dreams.total) : String(r.dreams.list.length), note: values ? "guardados a dois" : r.dreams.list.length === 1 ? "sonho com dinheiro guardado" : "sonhos com dinheiro guardado", draw: "heart" });
+  if (r.dreams) t.push({ bg: CORAL, fg: INK, label: "Sonhos do Couple", big: values ? money(r.dreams.total) : String(r.dreams.list.length), note: values ? "guardados a dois" : r.dreams.list.length === 1 ? "sonho com dinheiro guardado" : "sonhos com dinheiro guardado", draw: "heart" });
   else if (r.purchases) t.push({ bg: BONE, fg: INK, label: "Compras online", big: values ? money(r.purchases.total) : String(r.purchases.count), note: `Mais em ${r.purchases.stores[0].store}` });
   return t.slice(0, 5);
 };

@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import { isDemo } from "@/demo/install";
 
-/** Uma tela do painel (Meu espaço ou +2). `subs` são as divisões internas (ex.: Cartões → Faturas | Parcelas). */
+/** Uma tela do painel (Meu espaço ou Couple). `subs` são as divisões internas (ex.: Cartões → Faturas | Parcelas). */
 export type Section = {
   key: string;
   /** Endereço da tela no site. */
@@ -65,13 +65,13 @@ export const SECTIONS = {
 
 export type SectionKey = keyof typeof SECTIONS;
 
-/** Telas do +2. É outro espaço, com menu próprio. */
+/** Telas do Couple. É outro espaço, com menu próprio. */
 export const COUPLE_SECTIONS = {
   month: { key: "month", path: "/mais2", label: "Nosso mês", icon: Heart },
   bills: { key: "bills", path: "/mais2/contas", label: "Contas", icon: Receipt },
   dreams: { key: "dreams", path: "/mais2/sonhos", label: "Sonhos", icon: Star },
   wealth: { key: "wealth", path: "/mais2/patrimonio", label: "Patrimônio", icon: Gem },
-  settings: { key: "settings", path: "/mais2/configuracoes", label: "Configurações do +2", icon: Settings },
+  settings: { key: "settings", path: "/mais2/configuracoes", label: "Configurações do Couple", icon: Settings },
 } satisfies Record<string, Section>;
 
 export type CoupleSectionKey = keyof typeof COUPLE_SECTIONS;

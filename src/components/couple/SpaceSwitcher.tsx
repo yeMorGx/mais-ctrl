@@ -33,7 +33,7 @@ export const SpaceSwitcher = ({ space, onChange }: Props) => {
         )}
       >
         <Heart className="h-4 w-4 fill-current" />
-        +2
+        Couple
       </button>
     </div>
   );

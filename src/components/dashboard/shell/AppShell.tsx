@@ -57,7 +57,7 @@ type Group = { title?: string; items: Item[] };
 
 type Props = {
   place: Place;
-  /** Há um +2 ativo. Sem ele, o menu do +2 mostra só a tela de criar. */
+  /** Há um Couple ativo. Sem ele, o menu do Couple mostra só a tela de criar. */
   coupleReady: boolean;
   user: ShellUser;
   access: ShellAccess;
@@ -67,7 +67,7 @@ type Props = {
   dueSoon: ShellDue[];
   /** Nomes de assinaturas, para a busca. */
   searchItems: { id: string; name: string; website?: string | null }[];
-  /** Contas e sonhos do casal, para a busca do +2. */
+  /** Contas e sonhos do casal, para a busca do Couple. */
   coupleItems: () => { id: string; name: string; section: CoupleSectionKey }[];
   /** Vai para um endereço do painel, mesmo que seja do outro espaço. */
   onNavigate: (path: string) => void;
@@ -99,7 +99,7 @@ const soloGroups = (access: ShellAccess, isPremium: boolean, counts: Props["coun
 const COUPLE_TABS: CoupleSectionKey[] = ["month", "bills", "dreams", "wealth"];
 const coupleGroups = (ready: boolean): Group[] => {
   const item = (key: CoupleSectionKey): Item => ({ ...COUPLE_SECTIONS[key], to: couplePath(key) });
-  if (!ready) return [{ items: [{ ...item("month"), label: "Criar o +2" }] }];
+  if (!ready) return [{ items: [{ ...item("month"), label: "Criar o Couple" }] }];
   return [{ title: "Do casal", items: COUPLE_TABS.map(item) }, { title: "Ajustes", items: [item("settings")] }];
 };
 
@@ -110,7 +110,7 @@ const whenLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" 
 
 /**
  * Moldura do painel: menu lateral + topo no computador; topo + barra embaixo no celular.
- * Meu espaço e +2 são dois espaços: cada um com o seu menu, a sua barra, a sua busca e o seu "Novo".
+ * Meu espaço e Couple são dois espaços: cada um com o seu menu, a sua barra, a sua busca e o seu "Novo".
  */
 export const AppShell = (p: Props) => {
   const { place, user, access, onNavigate, onSpaceChange, onSignOut, children } = p;
@@ -127,7 +127,7 @@ export const AppShell = (p: Props) => {
   const tabItems = groups.flatMap((g) => g.items).filter((i) => tabs.includes(i.key));
   const accent = love ? CORAL : undefined;
   const home = love ? couplePath("month") : pathTo("overview");
-  const menuName = love ? "+2" : "Painel";
+  const menuName = love ? "Couple" : "Painel";
 
   useEffect(() => {
     try { localStorage.setItem("ctrl.sidebar", collapsed ? "min" : "full"); } catch { /* modo privado */ }
@@ -161,9 +161,9 @@ export const AppShell = (p: Props) => {
           )}
         >
           <div className={cn("flex h-16 items-center", collapsed ? "justify-center" : "justify-between px-5")}>
-            <Link to={home} className="flex items-center gap-2.5" aria-label={love ? "MaisCtrl +2" : "MaisCtrl"}>
+            <Link to={home} className="flex items-center gap-2.5" aria-label={love ? "MaisCtrl Couple" : "MaisCtrl"}>
               <LogoMark className="h-7 w-7" />
-              {!collapsed && <span className="text-[17px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> +2</span>}</span>}
+              {!collapsed && <span className="text-[17px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> Couple</span>}</span>}
             </Link>
             {!collapsed && (
               <button type="button" onClick={() => setCollapsed(true)} aria-label="Recolher menu"
@@ -211,9 +211,9 @@ export const AppShell = (p: Props) => {
           <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
             {!love && !tickerHidden && <GlobalTicker premium={user.isPremium} />}
             <div className="mx-auto flex h-16 w-full max-w-[1560px] items-center gap-3 px-3 sm:px-4 lg:px-6">
-              <Link to={home} className="flex items-center gap-2 lg:hidden" aria-label={love ? "MaisCtrl +2" : "MaisCtrl"}>
+              <Link to={home} className="flex items-center gap-2 lg:hidden" aria-label={love ? "MaisCtrl Couple" : "MaisCtrl"}>
                 <LogoMark className="h-6 w-6" />
-                <span className="text-[15px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> +2</span>}</span>
+                <span className="text-[15px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> Couple</span>}</span>
               </Link>
 
               <button type="button" onClick={() => setSearchOpen(true)}
@@ -396,7 +396,7 @@ const NavItem = ({ item, active, accent, collapsed, onClick, large }: {
 };
 
 const SpaceToggle = ({ space, onChange, vertical }: { space: Space; onChange: (s: Space) => void; vertical?: boolean }) => {
-  const opts = [["solo", "Meu espaço", User], ["couple", "+2 casal", Heart]] as const;
+  const opts = [["solo", "Meu espaço", User], ["couple", "Couple", Heart]] as const;
   if (vertical) {
     return (
       <div className="flex flex-col gap-1 rounded-xl bg-secondary p-1" role="group" aria-label="Espaço">
@@ -549,7 +549,7 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
 const SOLO_NEW: [NewAction, string][] = [
   ["subscription", "Assinatura"], ["fixed", "Gasto fixo"], ["installment", "Compra parcelada"], ["debt", "Dívida ou empréstimo"], ["task", "Tarefa"],
 ];
-/** Tela do +2 e o que abrir nela (ver useNovo). */
+/** Tela do Couple e o que abrir nela (ver useNovo). */
 const COUPLE_NEW: [[CoupleSectionKey, Novo], string][] = [
   [["bills", "conta"], "Conta de todo mês"], [["bills", "gasto"], "Gasto avulso"], [["dreams", "sonho"], "Sonho"], [["wealth", "bem"], "Bem"],
 ];

@@ -2,7 +2,7 @@ import { Bus, GraduationCap, HeartPulse, House, Lightbulb, PartyPopper, PawPrint
 
 const ICONS: Record<string, LucideIcon> = {
   Moradia: House, "Contas da casa": Lightbulb, "Internet e celular": Wifi, Transporte: Bus, Saúde: HeartPulse, Educação: GraduationCap,
-  // só no +2
+  // só no Couple
   Mercado: ShoppingCart, Restaurante: Utensils, Assinaturas: Repeat, Lazer: PartyPopper, "Filhos e pets": PawPrint,
 };
 

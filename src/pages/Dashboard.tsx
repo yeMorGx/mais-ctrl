@@ -345,7 +345,7 @@ const Panel = ({ place }: { place: Place }) => {
   // Nome da tela na aba do navegador
   const here = place.space === "couple" ? COUPLE_SECTIONS[place.section] : (SECTIONS[place.section] as Section);
   const tabName = ativo ?? (here as Section).subs?.find((x) => x.key === current.sub)?.label ?? here.label;
-  const title = space === "couple" && place.section !== "settings" ? `${tabName} · +2 · +Ctrl` : `${tabName} · +Ctrl`;
+  const title = space === "couple" && place.section !== "settings" ? `${tabName} · Couple · +Ctrl` : `${tabName} · +Ctrl`;
   useEffect(() => {
     const before = document.title;
     document.title = title;

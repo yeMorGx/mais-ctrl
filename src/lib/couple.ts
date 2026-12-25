@@ -1,4 +1,4 @@
-/** Contas do +2: o mês, a divisão e quem passa quanto para quem. Sem banco nem tela. Meses são "aaaa-mm-01". */
+/** Contas do Couple: o mês, a divisão e quem passa quanto para quem. Sem banco nem tela. Meses são "aaaa-mm-01". */
 export type SplitMode = "equal" | "income" | "custom";
 export type CoupleBill = {
   id: string; name: string; category: string; amount: number; due_day: number; varies: boolean; start_month: string; end_month: string | null; every_months: number;

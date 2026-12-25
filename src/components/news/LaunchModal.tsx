@@ -19,7 +19,7 @@ export const LaunchModal = ({ launch, onClose, test }: { launch: Launch | null; 
     <Dialog.Root open={!!launch} onOpenChange={(o) => { if (!o) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-        <Dialog.Content className="nw-dialog" aria-describedby={undefined}>
+        <Dialog.Content className="nw-dialog" aria-describedby={undefined} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
           <Dialog.Title className="sr-only">Novidades do +Ctrl</Dialog.Title>
           {shown && <LaunchDeck launch={shown} slide={slide} onSlide={setSlide} onClose={onClose} onOpen={go} onAll={() => go(`/changelog#${slugOf(shown)}`)} />}
         </Dialog.Content>

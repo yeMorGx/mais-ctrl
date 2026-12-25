@@ -4597,7 +4597,14 @@
   "Abrir painel": "Open dashboard",
   "O que chegou no +Ctrl e como usar cada coisa.": "Everything we added to +Ctrl and how to use it.",
   "As novidades não carregaram.": "The news did not load.",
-  "Os próximos lançamentos aparecem aqui.": "The next releases will show up here."
+  "Os próximos lançamentos aparecem aqui.": "The next releases will show up here.",
+  "Trocar imagem da parte": "Change section image",
+  "Trocar imagem do passo": "Change step image",
+  "Imagem só deste passo": "Image for this step only",
+  "Usar a imagem da parte": "Use the section image",
+  "Imagem da parte": "Section image",
+  "O que aparece na imagem": "What the image shows",
+  "Abrir o passo {0}": "Open step {0}"
  },
  "files": {
   "src/components/admin/AddUserDialog.tsx": {
@@ -4956,6 +4963,9 @@
   },
   "src/pages/Changelog.tsx": {
    "Carregando": "Loading"
+  },
+  "src/components/news/LaunchDeck.tsx": {
+   "Depois": "Later"
   }
  }
 }

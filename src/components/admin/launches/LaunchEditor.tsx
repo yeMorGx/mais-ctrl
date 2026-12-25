@@ -181,7 +181,7 @@ export const LaunchEditor = ({ initial, onBack }: { initial: Launch; onBack: () 
                       <Button type="button" size="icon" variant="ghost" aria-label={`Descer ${c.title || "parte"}`} disabled={i === l.chapters.length - 1} onClick={() => move(i, i + 1)}><ChevronDown className="h-4 w-4" /></Button>
                       <Button type="button" size="icon" variant="ghost" aria-label={`Excluir ${c.title || "parte"}`} onClick={async () => { if ((c.title || c.image || c.steps.length) && !(await confirm({ title: `Excluir ${c.title || "esta parte"}?`, description: "Os textos e os passos dela saem do lançamento.", confirmLabel: "Excluir" }))) return; set({ chapters: l.chapters.filter((x) => x.id !== c.id) }); setOn(null); setSlide(0); }}><Trash2 className="h-4 w-4" /></Button>
                     </div>
-                    {open && <div className="p-3 pt-2 sm:p-4 sm:pt-2"><ChapterEditor chapter={c} english={english} busy={uploading === c.id} onChange={(next) => { setIssues([]); setChapter(c.id, () => next); }} onImage={(f) => void upload(c.id, f, (image) => setChapter(c.id, (x) => ({ ...x, image })))} /></div>}
+                    {open && <div className="p-3 pt-2 sm:p-4 sm:pt-2"><ChapterEditor chapter={c} english={english} busy={uploading === c.id} onChange={(next) => { setIssues([]); setChapter(c.id, () => next); }} onImage={(f, step) => void upload(c.id, f, (image) => setChapter(c.id, (x) => (step === undefined ? { ...x, image } : { ...x, steps: x.steps.map((s, k) => (k === step ? { ...s, image } : s)) })))} /></div>}
                   </li>
                 );
               })}

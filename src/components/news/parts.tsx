@@ -38,7 +38,7 @@ export const Camera = ({ image, alt, x = 50, y = 50, z = 1, pin, intro }: { imag
   }, [ready, near]);
   if (!image || broken === image) return <div className="nw-cam nw-cam-off">{image ? "A imagem não carregou." : "Sem imagem ainda."}</div>;
   const wide = ready ? frame(size, photo, 50, 50, 1) : null;
-  const now = ready ? (near ? frame(size, photo, x, y, z) : wide!) : null;
+  const now = ready ? (near ? frame(size, photo, x, y, z) : { ...wide!, pin: { x: wide!.left + (wide!.w * x) / 100, y: wide!.top + (wide!.h * y) / 100 } }) : null;
   return (
     <div ref={box} className="nw-cam">
       <img ref={img} src={image} alt={alt} draggable={false} onLoad={loaded} onError={() => setBroken(image)}

@@ -65,6 +65,8 @@
 .nw-cover.flat { height: auto; } .nw-cover.flat .nw-cover-t { position: static; width: auto; padding: 32px 36px 36px; } .nw-cover.flat h2 { margin-top: 40px; } .nw-cover.flat p { max-width: 620px; }
 .nw-ch { margin-top: 56px; } .nw-ch > h3 { font-size: 44px; } .nw-ch > p { max-width: 600px; margin: 10px 0 22px; font-size: 17px; color: var(--nw-soft); }
 .nw-how { display: grid; grid-template-columns: 270px minmax(0, 1fr); overflow: hidden; border-radius: 28px; background: var(--nw-card); }
+/* A lista de passos pode passar da altura da foto: a foto acompanha. */
+.nw-how .nw-cam { width: 100%; min-height: 100%; }
 .nw-how.solo { grid-template-columns: minmax(0, 1fr); } .nw-how.solo .nw-cam { order: -1; }
 .nw-steps { display: flex; flex-direction: column; gap: 4px; padding: 18px; }
 .nw-steps ol { display: grid; gap: 4px; margin: 0 0 14px; padding: 0; list-style: none; }

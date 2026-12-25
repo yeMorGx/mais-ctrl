@@ -10,7 +10,8 @@ export const LaunchDeck = ({ launch: l, slide, onSlide, onClose, onOpen, onAll }
   launch: Launch; slide: number; onSlide: (n: number) => void; onClose: () => void; onOpen: (path: string) => void; onAll: () => void;
 }) => {
   const total = deckSize(l), at = Math.min(Math.max(slide, 0), total - 1), last = at === total - 1;
-  const c = at ? l.chapters[at - 1] : null, first = c?.steps[0];
+  // O modal mostra a tela da parte, então usa o primeiro passo marcado nela.
+  const c = at ? l.chapters[at - 1] : null, first = c?.steps.find((s) => (s.image ?? c.image) === c.image);
   const title = (c?.title ?? l.title) || "Sem nome", text = c?.text ?? l.description;
   const touch = useRef<number | null>(null), bars = useRef<HTMLDivElement>(null);
   const go = (n: number) => { if (n >= 0 && n < total) onSlide(n); };

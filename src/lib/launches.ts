@@ -3,8 +3,8 @@ export type Tone = "mint" | "salmon" | "cream" | "wine";
 export type Audience = "all" | "free" | "premium" | "couple";
 export type NoteKind = "new" | "improvement" | "fix";
 type Words = { title?: string; text?: string; cta?: string };
-/** x e y: ponto da imagem, em % (0 a 100). z: quanto a imagem se aproxima. */
-export type Step = { title: string; text: string; x: number; y: number; z: number; en?: Words };
+/** x e y: ponto da imagem, em % (0 a 100). z: quanto a imagem se aproxima. image: foto só deste passo; sem ela, vale a da parte. */
+export type Step = { title: string; text: string; x: number; y: number; z: number; image?: string; en?: Words };
 export type Chapter = { id: string; title: string; text: string; image: string | null; link: string | null; cta: string; steps: Step[]; en?: Words };
 export type Note = { kind: NoteKind; text: string; en?: string };
 export type Launch = {
@@ -21,6 +21,7 @@ export const TONES: Record<Tone, { bg: string; ink: string; on: string }> = {
 };
 export const MAX_STEPS = 6;
 export const MAX_CHAPTERS = 8;
+export const STEP_TEXT = 300;
 
 const text = (v: unknown, max = 400) => (typeof v === "string" ? v.slice(0, max) : "");
 const list = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => !!x && typeof x === "object");
@@ -42,7 +43,7 @@ export const toLaunch = (r: Record<string, unknown>): Launch => ({
   tone: typeof r.color === "string" && r.color in TONES ? (r.color as Tone) : "mint", cover: safeImage(r.cover_url),
   chapters: list(r.chapters).slice(0, MAX_CHAPTERS).map((c, i) => ({
     id: text(c.id, 60) || `parte-${i}`, title: text(c.title, 60), text: text(c.text), image: safeImage(c.image), link: safeLink(c.link), cta: text(c.cta, 40), en: words(c.en),
-    steps: list(c.steps).slice(0, MAX_STEPS).map((s) => ({ title: text(s.title, 60), text: text(s.text, 200), x: between(s.x, 0, 100, 50), y: between(s.y, 0, 100, 50), z: between(s.z, 1, 3, 1.8), en: words(s.en) })),
+    steps: list(c.steps).slice(0, MAX_STEPS).map((s) => { const image = safeImage(s.image); return { title: text(s.title, 60), text: text(s.text, STEP_TEXT), x: between(s.x, 0, 100, 50), y: between(s.y, 0, 100, 50), z: between(s.z, 1, 3, 1.8), ...(image && { image }), en: words(s.en) }; }),
   })),
   notes: list(r.notes).slice(0, 40).filter((n) => text(n.text)).map((n) => ({ kind: n.kind === "fix" || n.kind === "improvement" ? n.kind : "new", text: text(n.text, 200), en: text(n.en, 200) || undefined })),
   showModal: r.show_modal === true, showPage: r.show_page !== false, audience: r.audience === "free" || r.audience === "premium" || r.audience === "couple" ? r.audience : "all",
@@ -59,7 +60,7 @@ const shotIn = (src: string | null) => src && src.replace(/^\/news\/pt\//, "/new
 /** Textos em inglês quando existem; o que falta continua em português. */
 export const inLang = (l: Launch, en: boolean): Launch => !en ? l : {
   ...l, title: l.titleEn || l.title, description: l.descriptionEn || l.description, cover: shotIn(l.cover),
-  chapters: l.chapters.map((c) => ({ ...c, image: shotIn(c.image), title: c.en?.title || c.title, text: c.en?.text || c.text, cta: c.en?.cta || c.cta, steps: c.steps.map((s) => ({ ...s, title: s.en?.title || s.title, text: s.en?.text || s.text })) })),
+  chapters: l.chapters.map((c) => ({ ...c, image: shotIn(c.image), title: c.en?.title || c.title, text: c.en?.text || c.text, cta: c.en?.cta || c.cta, steps: c.steps.map((s) => ({ ...s, ...(s.image && { image: shotIn(s.image)! }), title: s.en?.title || s.title, text: s.en?.text || s.text })) })),
   notes: l.notes.map((n) => ({ ...n, text: n.en || n.text })),
 };
 
@@ -108,4 +109,4 @@ export const missing = (l: Launch): string[] => {
   return out;
 };
 /** Imagens usadas pelo lançamento. */
-export const imagesOf = (l: Launch) => [l.cover, ...l.chapters.map((c) => c.image)].filter((x): x is string => !!x);
+export const imagesOf = (l: Launch) => [l.cover, ...l.chapters.flatMap((c) => [c.image, ...c.steps.map((s) => s.image)])].filter((x): x is string => !!x);

@@ -42,6 +42,13 @@ describe("novidades", () => {
     const l = inLang(launch({ cover_url: "/news/pt/a.webp", chapters: [{ title: "A", image: "https://x.co/news/pt/b.webp" }] }), true);
     expect([l.cover, l.chapters[0].image]).toEqual(["/news/en/a.webp", "https://x.co/news/pt/b.webp"]);
   });
+  it("cada passo pode ter a sua foto", () => {
+    const l = launch({ chapters: [{ id: "c", title: "Compras", text: "x", image: "/news/pt/a.webp", steps: [{ title: "Instale", text: "x", image: "/news/pt/b.webp" }, { title: "Veja", text: "x", image: "javascript:1" }] }] });
+    expect(l.chapters[0].steps.map((s) => s.image)).toEqual(["/news/pt/b.webp", undefined]);
+    expect(imagesOf(l)).toEqual(["/news/pt/a.webp", "/news/pt/b.webp"]);
+    expect(inLang(l, true).chapters[0].steps.map((s) => s.image)).toEqual(["/news/en/b.webp", undefined]);
+    expect(toLaunch({ id: "a", ...toRow(l) })).toEqual(l);
+  });
   it("cria endereço e próxima versão", () => {
     expect([slugOf({ id: "1", title: "Cartões e Configurações" }), slugOf({ id: "1", title: "+" })]).toEqual(["cartoes-e-configuracoes", "1"]);
     expect([nextVersion(["1.3.0", "1.10", "1.9"]), nextVersion([]), nextVersion(["beta"])]).toEqual(["1.11", "1.0", "1.0"]);

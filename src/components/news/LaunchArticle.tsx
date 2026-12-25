@@ -5,13 +5,15 @@ import { Camera, coverOf, isLong, longDate, NOTE, toneVars } from "./parts";
 
 const Part = ({ chapter: c, preview }: { chapter: Chapter; preview?: boolean }) => {
   const [on, setOn] = useState(0);
-  const at = Math.min(on, c.steps.length - 1), s = c.steps[at];
+  const at = Math.min(on, c.steps.length - 1), s = c.steps[at], image = s?.image ?? c.image;
+  // As fotos dos outros passos chegam antes do clique.
+  const ahead = () => c.steps.forEach((x) => { if (x.image) new Image().src = x.image; });
   const button = c.link && c.cta && (preview ? <span className="nw-btn">{c.cta}</span> : <Link to={c.link} className="nw-btn">{c.cta}</Link>);
   return (
     <section className="nw-ch">
       <h3 className="nw-serif">{c.title}</h3>
       <p>{c.text}</p>
-      <div className={`nw-how ${c.steps.length ? "" : "solo"}`}>
+      <div className={`nw-how ${c.steps.length ? "" : "solo"}`} onPointerEnter={ahead} onFocus={ahead}>
         {(c.steps.length > 0 || button) && (
           <div className="nw-steps">
             {c.steps.length > 0 && <ol>{c.steps.map((x, i) => (
@@ -20,7 +22,7 @@ const Part = ({ chapter: c, preview }: { chapter: Chapter; preview?: boolean }) 
             {button}
           </div>
         )}
-        <Camera image={c.image} alt={`Tela: ${c.title}`} x={s?.x} y={s?.y} z={s?.z} pin={s ? at + 1 : undefined} />
+        <Camera key={image} intro image={image} alt={`Tela: ${s?.image ? s.title : c.title}`} x={s?.x} y={s?.y} z={s?.z} pin={s ? at + 1 : undefined} />
       </div>
     </section>
   );

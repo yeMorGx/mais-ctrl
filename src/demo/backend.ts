@@ -99,7 +99,7 @@ const SEED: Record<string, Row[]> = {
     { ...base(153), investment_id: uuid(143), side: "buy", traded_on: addDays(-200), quantity: 1, price: 2000, fees: 0, estimated: true },
   ],
   couples: [{ id: COUPLE_ID, owner_id: DEMO_USER_ID, partner_id: PARTNER_ID, couple_name: "Marina e Rafael", status: "active", cover_path: "/demo/casal.jpg", cover_y: 50, started_at: day(12, -27), created_at: `${monthStart(-14)}T12:00:00Z`, updated_at: now() }],
-  couple_split: [{ couple_id: COUPLE_ID, mode: "income", owner_pct: 60, updated_at: now() }],
+  couple_split: [{ couple_id: COUPLE_ID, mode: "income", owner_pct: 60, date_budget: 500, updated_at: now() }],
   couple_bills: [
     { ...base(200), couple_id: COUPLE_ID, name: "Aluguel", category: "Moradia", amount: 1850, due_day: 5, varies: false, start_month: monthStart(-6), end_month: null, every_months: 1, payer: DEMO_USER_ID, split: null, owner_pct: null, source_id: null, website: null, created_by: DEMO_USER_ID },
     { ...base(201), couple_id: COUPLE_ID, name: "Luz", category: "Contas da casa", amount: 210, due_day: 14, varies: true, start_month: monthStart(-6), end_month: null, every_months: 1, payer: null, split: null, owner_pct: null, source_id: null, website: null, created_by: PARTNER_ID },
@@ -122,6 +122,45 @@ const SEED: Record<string, Row[]> = {
   couple_assets: [{ ...base(250), couple_id: COUPLE_ID, category: "veiculo", name: "Carro", value: 42000, created_by: DEMO_USER_ID }],
   couple_activities: [{ ...base(260), couple_id: COUPLE_ID, actor_id: PARTNER_ID, action: "pagou", entity: "bill", entity_id: uuid(202), metadata: { name: "Internet", amount: 109.9 }, created_at: now() }],
   couple_invites: [],
+  // Só o que a Marina enxerga: o que o Rafael prepara para ela nunca chega aqui.
+  couple_wishes: [
+    { ...base(400), couple_id: COUPLE_ID, member_id: PARTNER_ID, title: "Fone com cancelamento de ruído", kind: "tech", url: null, image_path: null, price: 899, details: "Preto", loved: true, given_at: null, given_by: null, opened_at: null },
+    { ...base(401), couple_id: COUPLE_ID, member_id: PARTNER_ID, title: "Camisa de linho", kind: "style", url: null, image_path: null, price: 219.9, details: "Tamanho M, azul-claro", loved: false, given_at: null, given_by: null, opened_at: null },
+    { ...base(402), couple_id: COUPLE_ID, member_id: PARTNER_ID, title: "Livro de receitas italianas", kind: "book", url: null, image_path: null, price: 89, details: null, loved: false, given_at: null, given_by: null, opened_at: null },
+    { ...base(403), couple_id: COUPLE_ID, member_id: PARTNER_ID, title: "Tênis de corrida", kind: "sport", url: null, image_path: null, price: 549, details: "Número 42", loved: false, given_at: null, given_by: null, opened_at: null },
+    { ...base(404), couple_id: COUPLE_ID, member_id: PARTNER_ID, title: "Moedor de café", kind: "home", url: null, image_path: null, price: 340, details: null, loved: false, given_at: null, given_by: null, opened_at: null },
+    { ...base(405), couple_id: COUPLE_ID, member_id: DEMO_USER_ID, title: "Perfume de figo", kind: "beauty", url: null, image_path: null, price: 420, details: "100 ml", loved: true, given_at: null, given_by: null, opened_at: null },
+    { ...base(406), couple_id: COUPLE_ID, member_id: DEMO_USER_ID, title: "Curso de cerâmica", kind: "outing", url: null, image_path: null, price: 260, details: "Sábado de manhã", loved: false, given_at: null, given_by: null, opened_at: null },
+    { ...base(407), couple_id: COUPLE_ID, member_id: DEMO_USER_ID, title: "Luminária de leitura", kind: "home", url: null, image_path: null, price: 159, details: null, loved: false, given_at: now(), given_by: PARTNER_ID, opened_at: null },
+  ],
+  couple_gift_plans: [{ ...base(410), couple_id: COUPLE_ID, giver_id: DEMO_USER_ID, wish_id: uuid(401), title: "Camisa de linho", target: 219.9, saved: 130 }],
+  couple_places: [
+    { ...base(420), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Rodízio japonês do bairro", kind: "eat", url: null, price: 260, note: "O Rafael viu no caminho do trabalho", visited_on: null, rating: null, again: null },
+    { ...base(421), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Chapada dos Veadeiros", kind: "trip", url: null, price: 3200, note: "Três dias, em julho", visited_on: null, rating: null, again: null },
+    { ...base(422), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Jardim Botânico", kind: "visit", url: null, price: 0, note: null, visited_on: null, rating: null, again: null },
+    { ...base(423), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Cantina italiana", kind: "eat", url: null, price: 180, note: "Pedir a lasanha", visited_on: null, rating: null, again: null },
+    { ...base(424), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Feira de antiguidades", kind: "visit", url: null, price: null, note: null, visited_on: null, rating: null, again: null },
+    { ...base(425), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Pizzaria da esquina", kind: "eat", url: null, price: 110, note: null, visited_on: addDays(-24), rating: 5, again: true },
+    { ...base(426), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Paraty", kind: "trip", url: null, price: 1800, note: null, visited_on: addDays(-140), rating: 5, again: true },
+    { ...base(427), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Museu do bairro", kind: "visit", url: null, price: 40, note: null, visited_on: addDays(-60), rating: 3, again: false },
+  ],
+  couple_place_votes: [
+    { ...base(430), couple_id: COUPLE_ID, place_id: uuid(420), member_id: PARTNER_ID, want: true },
+    { ...base(431), couple_id: COUPLE_ID, place_id: uuid(421), member_id: PARTNER_ID, want: true },
+    { ...base(432), couple_id: COUPLE_ID, place_id: uuid(422), member_id: PARTNER_ID, want: true },
+    { ...base(433), couple_id: COUPLE_ID, place_id: uuid(423), member_id: DEMO_USER_ID, want: true },
+    { ...base(434), couple_id: COUPLE_ID, place_id: uuid(423), member_id: PARTNER_ID, want: true },
+    { ...base(435), couple_id: COUPLE_ID, place_id: uuid(424), member_id: DEMO_USER_ID, want: true },
+  ],
+  couple_outings: [
+    { ...base(440), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, place_id: uuid(423), title: "Cantina italiana", scheduled_on: addDays(4), at_time: "20:00:00", amount: 180, payer: PARTNER_ID, done_at: null },
+    { ...base(441), couple_id: COUPLE_ID, created_by: PARTNER_ID, place_id: uuid(425), title: "Pizzaria da esquina", scheduled_on: addDays(-24), at_time: null, amount: 110, payer: DEMO_USER_ID, done_at: now() },
+  ],
+  couple_dates: [
+    { ...base(450), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, member_id: PARTNER_ID, title: "Aniversário do Rafael", day: `1995${addDays(19).slice(4)}`, yearly: true },
+    { ...base(451), couple_id: COUPLE_ID, created_by: PARTNER_ID, member_id: DEMO_USER_ID, title: "Aniversário da Marina", day: `1996${addDays(131).slice(4)}`, yearly: true },
+    { ...base(452), couple_id: COUPLE_ID, created_by: PARTNER_ID, member_id: null, title: "Show que compramos em maio", day: addDays(47), yearly: false },
+  ],
   invites: [],
   shared_subscriptions: [
     { ...base(300), name: "Google One", total_value: 34.9, frequency: "monthly", split_mode: "equal", renewal_date: next(24), is_active: true, website: null, next_value: null, plan_to_cancel: false, trial_end_date: null, category: "Assinaturas" },
@@ -221,6 +260,13 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
   if (fn) return json((FUNCTIONS[fn[1]] ?? (() => ({ success: true, demo: true })))(body));
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     if (url.pathname.endsWith("/couple_members")) return json(store.profiles.filter((p) => [DEMO_USER_ID, PARTNER_ID].includes(p.id)).map((p) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url })));
+    if (url.pathname.endsWith("/couple_is_premium")) return json(true);
+    if (url.pathname.endsWith("/give_wish")) {
+      const wish = tableOf("couple_wishes").find((w) => w.id === body?._wish_id);
+      if (wish) Object.assign(wish, { given_at: now(), given_by: DEMO_USER_ID });
+      store.couple_gift_plans = tableOf("couple_gift_plans").filter((x) => x.wish_id !== body?._wish_id);
+      return json(null);
+    }
     // +Share: foto de cada participante.
     if (url.pathname.endsWith("/get_share_partner_profiles")) return json(store.profiles.map((p) => ({ user_id: p.id, full_name: p.full_name, avatar_url: p.avatar_url })));
     return json(null);

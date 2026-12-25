@@ -40,6 +40,10 @@ export const BLOCKS: Block[] = [
   { table: "couple_incomes", owner: "member_id", title: "Sua renda no Couple", cols: [NAME, ["amount", "Valor"], ["recurrence", "Frequência"], ["received_on", "Data"]] },
   { table: "couple_dreams", owner: "", title: "Sonhos do Couple", cols: [NAME, ["target_amount", "Meta"], ["current_amount", "Guardado"], ["deadline", "Data"]] },
   { table: "couple_dream_contributions", owner: "member_id", title: "O que você guardou nos sonhos", cols: [["dream_id", "Sonho"], ["amount", "Valor"], ["contributed_on", "Data"], NOTES] },
+  { table: "couple_wishes", owner: "member_id", title: "Seus desejos no Couple", cols: [["title", "Nome"], ["price", "Preço"], ["details", "Observações"], ["url", "Site"], ["given_at", "Ganhou em"]] },
+  { table: "couple_places", owner: "", title: "Lugares do Couple", cols: [NAME, ["price", "Preço"], ["note", "Observações"], ["visited_on", "Visitado em"], ["rating", "Nota"]] },
+  { table: "couple_outings", owner: "", title: "Encontros do Couple", cols: [["title", "Nome"], ["scheduled_on", "Data"], ["amount", "Valor"]] },
+  { table: "couple_dates", owner: "", title: "Datas do Couple", cols: [["title", "Nome"], ["day", "Data"]] },
   { table: "couple_assets", owner: "", title: "Patrimônio do Couple", cols: [NAME, ["category", "Categoria"], ["value", "Valor"], NOTES] },
 ];
 

@@ -20,8 +20,15 @@ export const shrink = async (file: Blob): Promise<Blob> => {
 
 /** Apaga todas as fotos do casal. Usado antes de desfazer o espaço. */
 export const clearCovers = async (coupleId: string) => {
-  const { data } = await files().list(coupleId);
+  const { data } = await files().list(coupleId, { limit: 1000 });
   if (data?.length) await files().remove(data.map((f) => `${coupleId}/${f.name}`));
+};
+
+/** Apaga as fotos dos desejos de quem está saindo do espaço. */
+export const clearWishPhotos = async (coupleId: string, memberId: string) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data } = await (supabase as any).from("couple_wishes").select("image_path").eq("couple_id", coupleId).eq("member_id", memberId).not("image_path", "is", null);
+  if (data?.length) await files().remove(data.map((w: { image_path: string }) => w.image_path));
 };
 
 export const useCoupleCover = (couple: Couple, enabled = true) => {

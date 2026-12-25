@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
 import { DateInput } from "@/components/hero/DateInput";
-import { clearCovers } from "@/hooks/useCoupleCover";
+import { clearCovers, clearWishPhotos } from "@/hooks/useCoupleCover";
 import { Panel } from "./parts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,6 +53,7 @@ export const CoupleSettings = ({ couple }: Props) => {
         if (error) throw error;
         toast({ title: "Espaço Couple desfeito" });
       } else {
+        await clearWishPhotos(couple.id, user!.id);
         const { error } = await db.rpc("leave_couple", { _couple_id: couple.id });
         if (error) throw error;
         toast({ title: "Você saiu do espaço Couple" });
@@ -81,8 +82,8 @@ export const CoupleSettings = ({ couple }: Props) => {
       <Panel title={isOwner ? "Desfazer o par" : "Sair do espaço"}>
         <p className="mb-5 text-[14px] text-muted-foreground">
           {isOwner
-            ? "Isso vai apagar o espaço Couple e todos os dados compartilhados (contas, acertos, sonhos e patrimônio). Não dá para desfazer."
-            : "Você vai deixar de fazer parte deste espaço. O criador poderá convidar outra pessoa depois."}
+            ? "Isso vai apagar o espaço Couple e todos os dados compartilhados (contas, acertos, sonhos, patrimônio, desejos, lugares, encontros e datas). Não dá para desfazer."
+            : "Você vai deixar de fazer parte deste espaço. Seus desejos, votos e planos de presente são apagados. O criador poderá convidar outra pessoa depois."}
         </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>

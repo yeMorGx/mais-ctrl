@@ -1,6 +1,6 @@
 import {
-  CalendarCheck, CalendarClock, CreditCard, Gem, Globe, Headphones, Heart, Home, Landmark, LineChart, ListChecks,
-  MessageSquare, Receipt, Repeat, Settings, Share2, ShoppingBag, Sparkles, Star, TrendingUp, UserRound, Users, type LucideIcon,
+  CalendarCheck, CalendarClock, CalendarHeart, CreditCard, Gem, Gift, Globe, Headphones, Heart, Home, Landmark, LineChart, ListChecks,
+  MapPin, MessageSquare, Receipt, Repeat, Settings, Share2, ShoppingBag, Sparkles, Star, Ticket, TrendingUp, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 import { isDemo } from "@/demo/install";
 
@@ -71,6 +71,10 @@ export const COUPLE_SECTIONS = {
   bills: { key: "bills", path: "/mais2/contas", label: "Contas", icon: Receipt },
   dreams: { key: "dreams", path: "/mais2/sonhos", label: "Sonhos", icon: Star },
   wealth: { key: "wealth", path: "/mais2/patrimonio", label: "Patrimônio", icon: Gem },
+  wishes: { key: "wishes", path: "/mais2/desejos", label: "Desejos", icon: Gift },
+  places: { key: "places", path: "/mais2/lugares", label: "Lugares", icon: MapPin },
+  outings: { key: "outings", path: "/mais2/encontros", label: "Encontros", icon: Ticket },
+  dates: { key: "dates", path: "/mais2/datas", label: "Datas", icon: CalendarHeart },
   settings: { key: "settings", path: "/mais2/configuracoes", label: "Configurações do Couple", icon: Settings },
 } satisfies Record<string, Section>;
 

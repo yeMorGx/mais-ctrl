@@ -79,6 +79,14 @@ serve(async (req) => {
       if (removed.error) throw removed.error;
     }
 
+    // Convidada de um Couple: o espaço continua com o par, sem as fotos dos desejos dela.
+    const { data: wishes, error: wishesError } = await db.from("couple_wishes").select("image_path").eq("member_id", user.id).not("image_path", "is", null);
+    if (wishesError) throw wishesError;
+    if (wishes?.length) {
+      const removed = await db.storage.from("couple-covers").remove(wishes.map((w) => w.image_path));
+      if (removed.error) throw removed.error;
+    }
+
     step = "data";
     const name = String(user.user_metadata?.full_name ?? "").trim() || "tudo bem?";
     const { error } = await db.rpc("delete_account", { _user_id: user.id });

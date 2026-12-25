@@ -28,7 +28,7 @@ const BRAZIL: [number, number] = [-52, -15];
 const language = () => (document.documentElement.lang.toLowerCase().startsWith("en") ? "en" : "pt");
 
 /** O mapa do casal: o que os dois querem, o que falta decidir e onde já foram. `focus`: lugar que acabou de entrar. */
-const PlacesMap = ({ pins, here, asking, focus, onLocate, onOpen, onMark }: { pins: Pin[]; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; asking: boolean; onLocate: () => Promise<Me | null>; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
+const PlacesMap = ({ pins, here, asking, focus, onLocate, onCorrect, onOpen, onMark }: { pins: Pin[]; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; asking: boolean; onLocate: () => Promise<Me | null>; /** A pessoa arrastou o próprio ponto. */ onCorrect: (p: Point) => void; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
   const box = useRef<HTMLDivElement>(null), rail = useRef<HTMLUListElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [failed, setFailed] = useState(false);
@@ -63,29 +63,37 @@ const PlacesMap = ({ pins, here, asking, focus, onLocate, onOpen, onMark }: { pi
       const zoom = () => setFar(m.getZoom() < 9);
       m.on("zoom", zoom);
       zoom();
-      m.once("load", () => fit(m, home, 1800));
+      m.once("load", () => { if (!follow.current) fit(m, home, 1800); });
       setMap(m);
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; made?.remove(); setMap(null); };
   }, [attempt]);
 
-  // Mostra a pessoa e os pontos em volta dela; sem nenhum por perto, só o bairro.
+  // Chega perto de onde a pessoa está, tanto quanto o sinal permite. Enquanto o ponto se afina, o mapa acompanha.
+  const follow = useRef(false);
   const showMe = (at: Me) => {
     if (!map) return;
     setChosen(null);
-    const around = shown.map((p) => p.place).filter((p) => km(at, p) <= 25);
-    if (around.length) fit(map, [at, ...around]);
-    else map.flyTo({ center: [at.lng, at.lat], zoom: at.accuracy > 3000 ? 10 : 13.5, duration: 1600 });
+    follow.current = true;
+    map.flyTo({ center: [at.lng, at.lat], zoom: closeUp(at), duration: 1600 });
     rail.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
   const locate = async () => { const at = await onLocate(); if (at) showMe(at); };
+  useEffect(() => {
+    if (!map) return;
+    const free = () => { follow.current = false; };
+    map.on("dragstart", free);
+    return () => { map.off("dragstart", free); };
+  }, [map]);
+  useEffect(() => { if (map && here && follow.current) map.easeTo({ center: [here.lng, here.lat], zoom: closeUp(here), duration: 900 }); }, [map, here]);
   // Quem já permitiu e ainda não marcou nada abre o mapa onde está.
   const alone = !!map && !!here && pins.length === 0;
-  useEffect(() => { if (alone && here) map.jumpTo({ center: [here.lng, here.lat], zoom: here.accuracy > 3000 ? 10 : 13.5 }); }, [alone, here, map]);
+  useEffect(() => { if (alone && here) map.jumpTo({ center: [here.lng, here.lat], zoom: closeUp(here) }); }, [alone, here, map]);
 
   const go = (id: string) => {
     const pin = pins.find((p) => p.place.id === id);
     if (!pin || !map) return;
+    follow.current = false;
     setChosen(id);
     map.flyTo({ center: [pin.place.lng, pin.place.lat], zoom: Math.max(map.getZoom(), pin.place.kind === "trip" ? 10 : 14.5), offset: [0, -20], duration: 1600 });
     const card = rail.current?.querySelector<HTMLElement>(`[data-id="${id}"]`);
@@ -114,7 +122,7 @@ const PlacesMap = ({ pins, here, asking, focus, onLocate, onOpen, onMark }: { pi
     <section aria-label="Nosso mapa" className="couple-map relative h-[470px] overflow-hidden rounded-[24px] bg-[#1C1210] sm:h-[520px]" data-far={far || undefined}>
       <div ref={box} className="isolate h-full w-full" />
       {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} order={i} on={chosen === p.place.id} quiet={marking} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
-      {map && here && <MeOnMap map={map} me={here} />}
+      {map && here && <MeOnMap map={map} me={here} onMove={(p) => { follow.current = false; onCorrect(p); }} />}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#1C1210] to-transparent" />
       <div className="pointer-events-none absolute inset-x-4 top-4 sm:inset-x-6 sm:top-5">
         <div className="flex items-start justify-between gap-3">
@@ -124,7 +132,7 @@ const PlacesMap = ({ pins, here, asking, focus, onLocate, onOpen, onMark }: { pi
         {pins.length > 0 && !marking && (
           <div className="pointer-events-auto mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
             {filters.filter(([s]) => count(s) > 0).map(([s, text]) => (
-              <button key={s} type="button" aria-pressed={only === s} onClick={() => { const next = only === s ? null : s; setOnly(next); if (map) fit(map, next ? pins.filter((p) => p.state === next).map((p) => p.place) : homeArea(pins.map((p) => p.place))); }}
+              <button key={s} type="button" aria-pressed={only === s} onClick={() => { const next = only === s ? null : s; setOnly(next); follow.current = false; if (map) fit(map, next ? pins.filter((p) => p.state === next).map((p) => p.place) : homeArea(pins.map((p) => p.place))); }}
                 className={cn("flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors", only === s ? "bg-[#FFE9E2] text-[#2B0B08]" : "bg-[#2E1A16]/90 text-[#FFE9E2] hover:bg-[#43251F]")}>
                 <span aria-hidden className="h-3 w-3 rounded-full border-2" style={{ background: LOOK[s].fill, borderColor: LOOK[s].edge }} />{text}<span className="tabular-nums opacity-70">{count(s)}</span>
               </button>
@@ -144,7 +152,7 @@ const PlacesMap = ({ pins, here, asking, focus, onLocate, onOpen, onMark }: { pi
           <Tool label="Onde estou" busy={asking} onClick={locate}><LocateFixed className={cn("h-4 w-4", here && "text-[#FF8E78]", asking && "animate-pulse")} /></Tool>
           <Tool label="Aproximar" onClick={() => map.zoomIn()}><Plus className="h-4 w-4" /></Tool>
           <Tool label="Afastar" onClick={() => map.zoomOut()}><Minus className="h-4 w-4" /></Tool>
-          {shown.length > 1 && <Tool label="Ver todos os pontos" onClick={() => { setChosen(null); fit(map, shown.map((p) => p.place)); }}><Maximize2 className="h-4 w-4" /></Tool>}
+          {shown.length > 1 && <Tool label="Ver todos os pontos" onClick={() => { follow.current = false; setChosen(null); fit(map, shown.map((p) => p.place)); }}><Maximize2 className="h-4 w-4" /></Tool>}
         </div>
       )}
       {map && !marking && shown.length > 0 && (
@@ -198,17 +206,25 @@ const Tool = ({ label, busy = false, onClick, children }: { label: string; busy?
   <button type="button" aria-label={label} title={label} disabled={busy} onClick={onClick} className="grid h-10 w-10 place-items-center transition-colors hover:bg-[#43251F]">{children}</button>
 );
 
-/** A pessoa no mapa. Com sinal ruim, o texto avisa que o ponto é aproximado. */
-const MeOnMap = ({ map, me }: { map: MapLibre; me: Me }) => {
+const closeUp = (me: Me) => (me.accuracy <= 150 ? 15.5 : me.accuracy <= 1000 ? 14 : me.accuracy <= 4000 ? 12 : 10);
+
+/** A pessoa no mapa. O círculo mostra a margem de erro do sinal, e ela pode arrastar o ponto para o lugar certo. */
+const MeOnMap = ({ map, me, onMove }: { map: MapLibre; me: Me; onMove: (p: Point) => void }) => {
   const [el] = useState(() => document.createElement("div"));
-  const { lat, lng } = me;
+  const { lat, lng, accuracy } = me;
+  const move = useRef(onMove);
+  move.current = onMove;
   useEffect(() => {
-    const marker = new Marker({ element: el, anchor: "center" }).setLngLat([lng, lat]).addTo(map);
+    const marker = new Marker({ element: el, anchor: "center", draggable: true }).setLngLat([lng, lat]).addTo(map);
     for (const a of ["role", "tabindex", "aria-label"]) el.removeAttribute(a);
-    el.style.pointerEvents = "none";
-    return () => { marker.remove(); };
-  }, [map, el, lat, lng]);
-  return createPortal(<span className="couple-me"><span className="couple-me-tag">{me.accuracy > 500 ? "Você está por aqui" : "Você está aqui"}</span></span>, el);
+    marker.on("dragend", () => { const p = marker.getLngLat(); move.current({ lat: p.lat, lng: p.lng }); });
+    // Metros viram pixels conforme a aproximação do mapa.
+    const size = () => el.style.setProperty("--around", `${(2 * accuracy * 2 ** map.getZoom()) / (78271.517 * Math.cos((lat * Math.PI) / 180))}px`);
+    size();
+    map.on("zoom", size);
+    return () => { map.off("zoom", size); marker.remove(); };
+  }, [map, el, lat, lng, accuracy]);
+  return createPortal(<span className="couple-me">{accuracy > 30 && <span aria-hidden className="couple-me-around" />}<span className="couple-me-dot" /><span className="couple-me-tag">{accuracy > 150 ? "Você está por aqui. Arraste para acertar" : "Você está aqui"}</span></span>, el);
 };
 
 const PinOnMap = ({ map, pin, order, on, quiet, onClick }: { map: MapLibre; pin: Pin; order: number; on: boolean; quiet: boolean; onClick: () => void }) => {

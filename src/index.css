@@ -674,8 +674,11 @@ html.app-theme[data-space="couple"], html.app-theme.dark[data-space="couple"] {
 .couple-pin:focus-visible { outline: 3px solid #ffe9e2; outline-offset: 2px; border-radius: 14px; }
 @keyframes couple-pin-drop { from { transform: translateY(-70px); opacity: 0; } }
 /* Onde a pessoa está: ponto creme com ondas em salmão. */
-.couple-me { position: relative; display: block; width: 20px; height: 20px; border-radius: 999px; background: #ff8e78; border: 4px solid #fff3ec; box-shadow: 0 0 22px 4px rgb(255 142 120 / 0.8); }
-.couple-me::before, .couple-me::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; background: rgb(255 142 120 / 0.45); z-index: -1; animation: couple-me-wave 2.6s ease-out infinite; }
+.couple-me { position: relative; display: block; width: 20px; height: 20px; cursor: grab; touch-action: none; }
+.couple-me:active { cursor: grabbing; }
+.couple-me-dot { position: absolute; inset: 0; border-radius: 999px; background: #ff8e78; border: 4px solid #fff3ec; box-shadow: 0 0 22px 4px rgb(255 142 120 / 0.8); }
+.couple-me-around { position: absolute; left: 50%; top: 50%; width: var(--around); height: var(--around); translate: -50% -50%; border-radius: 999px; background: rgb(255 142 120 / 0.14); border: 1.5px solid rgb(255 142 120 / 0.5); pointer-events: none; }
+.couple-me::before, .couple-me::after { content: ""; position: absolute; inset: 0; border-radius: 999px; background: rgb(255 142 120 / 0.45); pointer-events: none; animation: couple-me-wave 2.6s ease-out infinite; }
 .couple-me::after { animation-delay: 1.3s; }
 .couple-me-tag { position: absolute; top: 22px; left: 50%; translate: -50% 0; white-space: nowrap; border-radius: 999px; background: #fff3ec; color: #2b0b08; padding: 3px 10px; font-size: 12px; font-weight: 600; }
 @keyframes couple-me-wave { from { transform: scale(1); opacity: 0.9; } to { transform: scale(4.5); opacity: 0; } }

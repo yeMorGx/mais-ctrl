@@ -74,7 +74,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
     return [{ place, state: "one", label: s.mine ? `Esperando ${other?.name ?? "seu par"}` : `${other?.name ?? "Seu par"} quer ir` }];
   }), [places, votes, me?.id, other?.name]);
   const near = useMemo(() => homeArea(pins.map((x) => x.place))[0] ?? null, [pins]);
-  const { me: here, checking, asking, locate } = useMyPlace();
+  const { me: here, checking, asking, locate, correct } = useMyPlace();
   const findMe = async () => {
     const got = await locate();
     if (got === "denied") toast({ title: "A localização está bloqueada", description: "Libere nas permissões do site e toque de novo.", variant: "destructive" });
@@ -115,7 +115,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   return (
     <div className="space-y-5">
       <div>
-        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} here={here} asking={asking} onLocate={findMe} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
+        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} here={here} asking={asking} onLocate={findMe} onCorrect={correct} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
           {loose.length > 0 && (
             <p className="flex flex-wrap items-center gap-2 text-[13.5px]">Fora do mapa:

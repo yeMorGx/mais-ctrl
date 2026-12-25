@@ -1,5 +1,5 @@
 // Sugestões de lugares perto do casal, com dados do Google Maps pelo Apify (segredo APIFY_TOKEN).
-// Uma busca por dia por região, guardada em public.place_suggestions. PLACE_SEARCHES_PER_DAY limita o gasto do site inteiro (padrão 2, até US$ 0,10 cada).
+// Uma busca por dia por região, guardada em public.place_suggestions. PLACE_SEARCHES_PER_DAY limita o gasto do site inteiro (padrão 2). Cada uma traz até 20 lugares, cerca de US$ 0,08.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { searchInput, toSuggestions } from "../_shared/nearby.ts";
 
@@ -15,7 +15,8 @@ const weekday = () => new Date(new Date().toLocaleString("en-US", { timeZone: "A
 
 const apify = async (token: string, path: string, init?: RequestInit) => {
   const res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, signal: AbortSignal.timeout(15_000) });
-  if (!res.ok) throw new Error(`apify ${res.status}`);
+  // O tipo do erro diz o motivo (crédito, pedido inválido) e nunca traz o token.
+  if (!res.ok) throw new Error(`apify ${res.status} ${(await res.json().catch(() => null))?.error?.type ?? ""}`);
   return res.json();
 };
 
@@ -53,12 +54,16 @@ Deno.serve(async (req) => {
 
     if (got.created) {
       try {
-        const run = await apify(token, "/acts/compass~crawler-google-places/runs?timeout=180&maxTotalChargeUsd=0.10", { method: "POST", body: JSON.stringify(searchInput(lat, lng, weekday())) });
+        // US$ 0,50 é o menor teto que este buscador aceita; quem limita o gasto de fato são os 20 lugares.
+        const run = await apify(token, "/acts/compass~crawler-google-places/runs?timeout=180&maxTotalChargeUsd=0.50", { method: "POST", body: JSON.stringify(searchInput(lat, lng, weekday())) });
         await mark({ run_id: run.data.id });
         return last("searching");
       } catch (e) {
-        console.error("place-suggestions start", e instanceof Error ? e.message : "error");
-        await mark({ status: "failed" });
+        const why = e instanceof Error ? e.message : "error";
+        console.error("place-suggestions start", why);
+        // Recusada (4xx): nada foi cobrado, então não gasta a busca do dia. Em outra falha ela pode ter começado, e repetir cobraria de novo.
+        if (why.startsWith("apify 4")) await admin.from("place_suggestions").delete().eq("id", got.id);
+        else await mark({ status: "failed" });
         return last("ready");
       }
     }

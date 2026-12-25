@@ -46,6 +46,11 @@ export const km = (a: Point, b: Point) => {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 };
+/** Distância para ler: de 50 em 50 metros, depois quilômetros. */
+export const howFar = (a: Point, b: Point) => {
+  const d = km(a, b);
+  return d < 0.95 ? `${Math.max(50, Math.round(d * 20) * 50)} m` : `${d.toLocaleString("pt-BR", { maximumFractionDigits: d < 9.95 ? 1 : 0 })} km`;
+};
 /** Onde o casal marcou mais: o maior grupo de pontos próximos. O mapa abre ali, e não no país inteiro por causa de uma viagem. */
 export const homeArea = <T extends Point>(all: T[], reach = 60): T[] =>
   all.reduce<T[]>((best, p) => { const group = all.filter((q) => km(p, q) <= reach); return group.length > best.length ? group : best; }, []);

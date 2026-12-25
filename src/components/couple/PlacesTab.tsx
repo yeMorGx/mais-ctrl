@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { serif } from "@/components/story/chapters";
+import { useToast } from "@/hooks/use-toast";
+import { useMyPlace } from "@/hooks/useMyPlace";
 import type { Suggestion } from "@/hooks/useNearby";
 import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
@@ -39,6 +41,7 @@ type Card = { id: string; title: string; kind: PlaceKind; place: Place | null };
 /** Lugares: cartas para deslizar, o que os dois querem e o passaporte do que já viveram. */
 export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: CoupleStore; life: LifeStore; today: string; save: SaveLife; saveMoney: Save }) => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const me = store.me!, other = store.people.find((p) => p.id !== me?.id) ?? null;
   const { places, votes } = life.data;
   const [form, setForm] = useState<{ editing: Place | null; at?: Point; shared?: Shared } | null>(null);
@@ -71,6 +74,13 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
     return [{ place, state: "one", label: s.mine ? `Esperando ${other?.name ?? "seu par"}` : `${other?.name ?? "Seu par"} quer ir` }];
   }), [places, votes, me?.id, other?.name]);
   const near = useMemo(() => homeArea(pins.map((x) => x.place))[0] ?? null, [pins]);
+  const { me: here, checking, asking, locate } = useMyPlace();
+  const findMe = async () => {
+    const got = await locate();
+    if (got === "denied") toast({ title: "A localização está bloqueada", description: "Libere nas permissões do site e toque de novo.", variant: "destructive" });
+    else if (got === "error") toast({ title: "Não deu para achar você agora", description: "Veja se a localização do aparelho está ligada e tente de novo.", variant: "destructive" });
+    return typeof got === "object" ? got : null;
+  };
   const loose = open.filter((x) => x.p.lat === null && x.s.mine !== false).map((x) => x.p);
   useNovo({ lugar: (params) => { const text = params.get("compartilhado"); add(undefined, text ? readShared(text) : undefined); } });
 
@@ -105,7 +115,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   return (
     <div className="space-y-5">
       <div>
-        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
+        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} here={here} asking={asking} onLocate={findMe} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
           {loose.length > 0 && (
             <p className="flex flex-wrap items-center gap-2 text-[13.5px]">Fora do mapa:
@@ -116,7 +126,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
           <p className="ml-auto"><a className="hover:underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a className="hover:underline" href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a className="hover:underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
         </div>
       </div>
-      <Nearby coupleId={store.couple.id} near={near} places={places} today={today} local={life.local} onWant={want} />
+      <Nearby coupleId={store.couple.id} near={near} here={here} checking={checking} asking={asking} onLocate={findMe} places={places} today={today} local={life.local} onWant={want} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
         <section aria-label="Cartas para escolher">
           <Deck cards={deck} other={other} onSwipe={swipe} onAdd={() => add()} />
@@ -163,7 +173,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
 
       <PlaceSheet place={detail} mine={!!detail && placeState(detail, votes, me?.id).mine === true} onClose={() => setSeen(null)} save={save} saveMoney={saveMoney}
         onSchedule={schedule} onVisit={(p) => { setSeen(null); setVisit(p); }} onEdit={(p) => { setSeen(null); setForm({ editing: p }); }} />
-      <PlaceForm open={!!form} editing={form?.editing ?? null} at={form?.at ?? null} shared={form?.shared ?? null} near={near} me={me} save={save} onClose={() => setForm(null)} onPlaced={setPlaced} />
+      <PlaceForm open={!!form} editing={form?.editing ?? null} at={form?.at ?? null} shared={form?.shared ?? null} near={near ?? here} me={me} save={save} onClose={() => setForm(null)} onPlaced={setPlaced} />
       <VisitDialog what={visit ? { outing: null, place: visit } : null} store={store} today={today} save={save} saveMoney={saveMoney} onClose={() => setVisit(null)} onDone={(p) => setStamped(p?.id ?? null)} />
       <Match place={match} people={store.people} onClose={() => setMatch(null)} onSchedule={schedule} />
       <PremiumAsk what={ask} onClose={() => setAsk(null)} />

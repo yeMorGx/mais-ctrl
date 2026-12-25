@@ -28,6 +28,7 @@ const sections: LegalSection[] = [
         </UL>
         <p><B>Se você conectar um banco pelo Open Finance:</B> nome da instituição, contas, saldos e transações que o banco enviar. A conexão só acontece se você autorizar, e você pode desconectar quando quiser.</p>
         <p><B>Pagamentos:</B> o Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
+        <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho: não guardamos e o seu par não vê. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, apagada depois de cerca de 7 dias.</p>
         <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura, e a página em que você estava ao enviar um feedback.</p>
       </>
     ),
@@ -153,7 +154,7 @@ const Privacy = () => (
   <LegalPage
     kicker="Política de Privacidade"
     title="O que fazemos com os seus dados"
-    updated="21 de dezembro de 2026"
+    updated="25 de dezembro de 2026"
     summary={[
       "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
       "Não vendemos seus dados e não usamos cookies de publicidade.",

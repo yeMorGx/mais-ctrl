@@ -4,11 +4,12 @@ import { LngLatBounds, Map as MapLibre, Marker, setWorkerUrl } from "maplibre-gl
 // Só `?url`: o arquivo já vem pronto, e o esbuild do Vite 5 o quebra ao compactar ("e is not defined"), deixando o mapa vazio.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Heart, Landmark, Maximize2, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
+import { Heart, Landmark, LocateFixed, Maximize2, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
 import { serif } from "@/components/story/chapters";
 import { Button } from "@/components/ui/button";
 import type { Place, PlaceKind } from "@/lib/coupleLife";
-import { homeArea, round, type Point } from "@/lib/places";
+import { homeArea, howFar, km, round, type Point } from "@/lib/places";
+import type { Me } from "@/hooks/useMyPlace";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { loadStyle } from "./mapStyle";
@@ -27,7 +28,7 @@ const BRAZIL: [number, number] = [-52, -15];
 const language = () => (document.documentElement.lang.toLowerCase().startsWith("en") ? "en" : "pt");
 
 /** O mapa do casal: o que os dois querem, o que falta decidir e onde já foram. `focus`: lugar que acabou de entrar. */
-const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
+const PlacesMap = ({ pins, here, asking, focus, onLocate, onOpen, onMark }: { pins: Pin[]; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; asking: boolean; onLocate: () => Promise<Me | null>; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
   const box = useRef<HTMLDivElement>(null), rail = useRef<HTMLUListElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [failed, setFailed] = useState(false);
@@ -36,7 +37,7 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
   const [only, setOnly] = useState<PinState | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [marking, setMarking] = useState(false);
-  const shown = useMemo(() => pins.filter((p) => !only || p.state === only).sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)), [pins, only]);
+  const shown = useMemo(() => pins.filter((p) => !only || p.state === only).sort((a, b) => (here ? km(here, a.place) - km(here, b.place) : ORDER.indexOf(a.state) - ORDER.indexOf(b.state))), [pins, only, here]);
 
   const fit = (m: MapLibre, points: Point[], duration = 1400) => {
     if (!points.length) return;
@@ -67,6 +68,20 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; made?.remove(); setMap(null); };
   }, [attempt]);
+
+  // Mostra a pessoa e os pontos em volta dela; sem nenhum por perto, só o bairro.
+  const showMe = (at: Me) => {
+    if (!map) return;
+    setChosen(null);
+    const around = shown.map((p) => p.place).filter((p) => km(at, p) <= 25);
+    if (around.length) fit(map, [at, ...around]);
+    else map.flyTo({ center: [at.lng, at.lat], zoom: at.accuracy > 3000 ? 10 : 13.5, duration: 1600 });
+    rail.current?.scrollTo({ left: 0, behavior: "smooth" });
+  };
+  const locate = async () => { const at = await onLocate(); if (at) showMe(at); };
+  // Quem já permitiu e ainda não marcou nada abre o mapa onde está.
+  const alone = !!map && !!here && pins.length === 0;
+  useEffect(() => { if (alone && here) map.jumpTo({ center: [here.lng, here.lat], zoom: here.accuracy > 3000 ? 10 : 13.5 }); }, [alone, here, map]);
 
   const go = (id: string) => {
     const pin = pins.find((p) => p.place.id === id);
@@ -99,6 +114,7 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
     <section aria-label="Nosso mapa" className="couple-map relative h-[470px] overflow-hidden rounded-[24px] bg-[#1C1210] sm:h-[520px]" data-far={far || undefined}>
       <div ref={box} className="isolate h-full w-full" />
       {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} order={i} on={chosen === p.place.id} quiet={marking} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
+      {map && here && <MeOnMap map={map} me={here} />}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#1C1210] to-transparent" />
       <div className="pointer-events-none absolute inset-x-4 top-4 sm:inset-x-6 sm:top-5">
         <div className="flex items-start justify-between gap-3">
@@ -125,6 +141,7 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
       )}
       {map && !marking && (
         <div className="absolute right-3 top-[112px] flex flex-col overflow-hidden rounded-2xl bg-[#2E1A16]/90 text-[#FFE9E2] sm:right-6">
+          <Tool label="Onde estou" busy={asking} onClick={locate}><LocateFixed className={cn("h-4 w-4", here && "text-[#FF8E78]", asking && "animate-pulse")} /></Tool>
           <Tool label="Aproximar" onClick={() => map.zoomIn()}><Plus className="h-4 w-4" /></Tool>
           <Tool label="Afastar" onClick={() => map.zoomOut()}><Minus className="h-4 w-4" /></Tool>
           {shown.length > 1 && <Tool label="Ver todos os pontos" onClick={() => { setChosen(null); fit(map, shown.map((p) => p.place)); }}><Maximize2 className="h-4 w-4" /></Tool>}
@@ -132,6 +149,17 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
       )}
       {map && !marking && shown.length > 0 && (
         <ul ref={rail} aria-label="Lugares no mapa" className="absolute inset-x-0 bottom-0 flex snap-x gap-3 overflow-x-auto px-3 pb-3 pt-8 [scrollbar-width:none] sm:px-6 sm:pb-5">
+          {!here && (
+            <li className="shrink-0 snap-start scroll-ml-3">
+              <button type="button" disabled={asking} onClick={locate} className="flex w-[250px] items-center gap-3 rounded-[18px] bg-[#FBF0E1] p-2 text-left text-[#2B0B08] transition-colors hover:bg-white">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[12px] bg-[#FF8E78]"><LocateFixed className="h-6 w-6" /></span>
+                <span className="min-w-0 flex-1 pr-1">
+                  <span className="block truncate text-[1.15rem] leading-tight" style={serif}>{asking ? "Achando você..." : "Onde você está?"}</span>
+                  <span className="mt-0.5 block truncate text-[12.5px] font-medium opacity-80">Veja o que fica mais perto</span>
+                </span>
+              </button>
+            </li>
+          )}
           {shown.map((p) => {
             const on = chosen === p.place.id;
             return (
@@ -141,7 +169,7 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
                   <Scene kind={p.place.kind} seed={p.place.id} className="h-14 w-14 shrink-0 rounded-[12px]" />
                   <span className="min-w-0 flex-1 pr-1">
                     <span className="block truncate text-[1.15rem] leading-tight" style={serif}>{p.place.name}</span>
-                    <span className="mt-0.5 block truncate text-[12.5px] font-medium opacity-80">{on ? "Toque para abrir" : p.label}</span>
+                    <span className="mt-0.5 block truncate text-[12.5px] font-medium opacity-80">{on ? "Toque para abrir" : here ? `A ${howFar(here, p.place)} de você` : p.label}</span>
                   </span>
                 </button>
               </li>
@@ -153,6 +181,7 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
         <div className="absolute inset-x-4 bottom-4 rounded-[18px] bg-[#FBF0E1] p-4 text-[#2B0B08] sm:inset-x-6 sm:max-w-[380px]">
           <p className="text-[1.4rem] leading-tight" style={serif}>Marquem o primeiro ponto</p>
           <p className="mt-1 text-[14px] opacity-80">Vale o restaurante do primeiro encontro ou aquele lugar que vocês vivem adiando.</p>
+          {!here && <Button size="sm" className="mt-3" disabled={asking} onClick={locate}><LocateFixed className="mr-1.5 h-4 w-4" />{asking ? "Achando você..." : "Mostrar onde estou"}</Button>}
         </div>
       )}
       {failed && (
@@ -165,9 +194,22 @@ const PlacesMap = ({ pins, focus, onOpen, onMark }: { pins: Pin[]; focus: string
 };
 export default PlacesMap;
 
-const Tool = ({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) => (
-  <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-10 w-10 place-items-center transition-colors hover:bg-[#43251F]">{children}</button>
+const Tool = ({ label, busy = false, onClick, children }: { label: string; busy?: boolean; onClick: () => void; children: ReactNode }) => (
+  <button type="button" aria-label={label} title={label} disabled={busy} onClick={onClick} className="grid h-10 w-10 place-items-center transition-colors hover:bg-[#43251F]">{children}</button>
 );
+
+/** A pessoa no mapa. Com sinal ruim, o texto avisa que o ponto é aproximado. */
+const MeOnMap = ({ map, me }: { map: MapLibre; me: Me }) => {
+  const [el] = useState(() => document.createElement("div"));
+  const { lat, lng } = me;
+  useEffect(() => {
+    const marker = new Marker({ element: el, anchor: "center" }).setLngLat([lng, lat]).addTo(map);
+    for (const a of ["role", "tabindex", "aria-label"]) el.removeAttribute(a);
+    el.style.pointerEvents = "none";
+    return () => { marker.remove(); };
+  }, [map, el, lat, lng]);
+  return createPortal(<span className="couple-me"><span className="couple-me-tag">{me.accuracy > 500 ? "Você está por aqui" : "Você está aqui"}</span></span>, el);
+};
 
 const PinOnMap = ({ map, pin, order, on, quiet, onClick }: { map: MapLibre; pin: Pin; order: number; on: boolean; quiet: boolean; onClick: () => void }) => {
   const [el] = useState(() => document.createElement("div"));

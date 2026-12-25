@@ -673,7 +673,13 @@ html.app-theme[data-space="couple"], html.app-theme.dark[data-space="couple"] {
 .couple-pin[data-state="both"], .couple-pin[data-on] { filter: drop-shadow(0 0 14px rgb(255 142 120 / 0.75)); }
 .couple-pin:focus-visible { outline: 3px solid #ffe9e2; outline-offset: 2px; border-radius: 14px; }
 @keyframes couple-pin-drop { from { transform: translateY(-70px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .couple-pin { animation: none; transition: none; } }
+/* Onde a pessoa está: ponto creme com ondas em salmão. */
+.couple-me { position: relative; display: block; width: 20px; height: 20px; border-radius: 999px; background: #ff8e78; border: 4px solid #fff3ec; box-shadow: 0 0 22px 4px rgb(255 142 120 / 0.8); }
+.couple-me::before, .couple-me::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; background: rgb(255 142 120 / 0.45); z-index: -1; animation: couple-me-wave 2.6s ease-out infinite; }
+.couple-me::after { animation-delay: 1.3s; }
+.couple-me-tag { position: absolute; top: 22px; left: 50%; translate: -50% 0; white-space: nowrap; border-radius: 999px; background: #fff3ec; color: #2b0b08; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+@keyframes couple-me-wave { from { transform: scale(1); opacity: 0.9; } to { transform: scale(4.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .couple-pin { animation: none; transition: none; } .couple-me::before, .couple-me::after { animation: none; opacity: 0; } }
 .couple-map .maplibregl-cooperative-gesture-screen { background: rgb(28 18 16 / 0.72); color: #ffe9e2; font-size: 1rem; font-weight: 600; }
 
 /* ---------- Controles do navegador dentro da plataforma ---------- */

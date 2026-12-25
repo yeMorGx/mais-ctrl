@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { homeArea, km, searchPlaces, toFound, type Feature } from "./places";
+import { homeArea, howFar, km, searchPlaces, toFound, type Feature } from "./places";
 
 const feature = (properties: Feature["properties"], coordinates: [number, number] = [-46.6450351, -23.5499289]): Feature => ({ properties, geometry: { coordinates } });
 const mancini = feature({ osm_type: "N", osm_id: 1, osm_key: "amenity", osm_value: "restaurant", type: "house", name: "Famiglia Mancini", street: "Rua Avanhandava", housenumber: "81", district: "Bela Vista", city: "São Paulo", state: "São Paulo", country: "Brasil", countrycode: "BR" });
@@ -19,6 +19,14 @@ describe("lugares no mapa", () => {
     expect(homeArea([])).toEqual([]);
     expect(km(sp, paraty)).toBeGreaterThan(190);
     expect(km(sp, paraty)).toBeLessThan(205);
+  });
+  it("escreve a distância em metros de perto e em quilômetros de longe", () => {
+    const at = { lat: -23.55, lng: -46.63 }, north = (km: number) => ({ lat: at.lat + km / 111.195, lng: at.lng });
+    expect(howFar(at, at)).toBe("50 m");
+    expect(howFar(at, north(0.42))).toBe("400 m");
+    expect(howFar(at, north(0.97))).toBe("1 km");
+    expect(howFar(at, north(2.34))).toBe("2,3 km");
+    expect(howFar(at, north(38.4))).toBe("38 km");
   });
   afterEach(() => vi.unstubAllGlobals());
   it("a busca tira repetidos e manda só a região aproximada", async () => {

@@ -13,7 +13,7 @@ import type { Me } from "@/hooks/useMyPlace";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { loadStyle } from "./mapStyle";
-import { Scene } from "./scenes";
+import { Picture } from "./scenes";
 
 setWorkerUrl(workerUrl);
 
@@ -28,7 +28,7 @@ const BRAZIL: [number, number] = [-52, -15];
 const language = () => (document.documentElement.lang.toLowerCase().startsWith("en") ? "en" : "pt");
 
 /** O mapa do casal: o que os dois querem, o que falta decidir e onde já foram. `focus`: lugar que acabou de entrar. */
-const PlacesMap = ({ pins, here, asking, focus, onLocate, onCorrect, onOpen, onMark }: { pins: Pin[]; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; asking: boolean; onLocate: () => Promise<Me | null>; /** A pessoa arrastou o próprio ponto. */ onCorrect: (p: Point) => void; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
+const PlacesMap = ({ pins, photo, here, asking, focus, onLocate, onCorrect, onOpen, onMark }: { pins: Pin[]; /** A foto do lugar, se houver. */ photo: (path: string | null) => string | null; /** Onde a pessoa está, se ela permitiu. */ here: Me | null; asking: boolean; onLocate: () => Promise<Me | null>; /** A pessoa arrastou o próprio ponto. */ onCorrect: (p: Point) => void; focus: string | null; onOpen: (id: string) => void; onMark: (p: Point) => void }) => {
   const box = useRef<HTMLDivElement>(null), rail = useRef<HTMLUListElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [failed, setFailed] = useState(false);
@@ -121,7 +121,7 @@ const PlacesMap = ({ pins, here, asking, focus, onLocate, onCorrect, onOpen, onM
   return (
     <section aria-label="Nosso mapa" className="couple-map relative h-[470px] overflow-hidden rounded-[24px] bg-[#1C1210] sm:h-[520px]" data-far={far || undefined}>
       <div ref={box} className="isolate h-full w-full" />
-      {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} order={i} on={chosen === p.place.id} quiet={marking} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
+      {map && shown.map((p, i) => <PinOnMap key={p.place.id} map={map} pin={p} photo={photo(p.place.image_path)} order={i} on={chosen === p.place.id} quiet={marking} onClick={() => (chosen === p.place.id ? onOpen(p.place.id) : go(p.place.id))} />)}
       {map && here && <MeOnMap map={map} me={here} onMove={(p) => { follow.current = false; onCorrect(p); }} />}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#1C1210] to-transparent" />
       <div className="pointer-events-none absolute inset-x-4 top-4 sm:inset-x-6 sm:top-5">
@@ -174,7 +174,7 @@ const PlacesMap = ({ pins, here, asking, focus, onLocate, onCorrect, onOpen, onM
               <li key={p.place.id} data-id={p.place.id} className="shrink-0 snap-start scroll-ml-3">
                 <button type="button" aria-pressed={on} onClick={() => (on ? onOpen(p.place.id) : go(p.place.id))}
                   className={cn("flex w-[250px] items-center gap-3 rounded-[18px] p-2 text-left transition-colors duration-300", on ? "bg-[#FF8E78] text-[#2B0B08]" : "bg-[#2A1714]/95 text-[#FFE9E2] hover:bg-[#3D221C]")}>
-                  <Scene kind={p.place.kind} seed={p.place.id} className="h-14 w-14 shrink-0 rounded-[12px]" />
+                  <Picture kind={p.place.kind} seed={p.place.id} src={photo(p.place.image_path)} className="h-14 w-14 shrink-0 rounded-[12px]" />
                   <span className="min-w-0 flex-1 pr-1">
                     <span className="block truncate text-[1.15rem] leading-tight" style={serif}>{p.place.name}</span>
                     <span className="mt-0.5 block truncate text-[12.5px] font-medium opacity-80">{on ? "Toque para abrir" : here ? `A ${howFar(here, p.place)} de você` : p.label}</span>
@@ -227,7 +227,7 @@ const MeOnMap = ({ map, me, onMove }: { map: MapLibre; me: Me; onMove: (p: Point
   return createPortal(<span className="couple-me">{accuracy > 30 && <span aria-hidden className="couple-me-around" />}<span className="couple-me-dot" /><span className="couple-me-tag">{accuracy > 150 ? "Você está por aqui. Arraste para acertar" : "Você está aqui"}</span></span>, el);
 };
 
-const PinOnMap = ({ map, pin, order, on, quiet, onClick }: { map: MapLibre; pin: Pin; order: number; on: boolean; quiet: boolean; onClick: () => void }) => {
+const PinOnMap = ({ map, pin, photo, order, on, quiet, onClick }: { map: MapLibre; pin: Pin; photo: string | null; order: number; on: boolean; quiet: boolean; onClick: () => void }) => {
   const [el] = useState(() => document.createElement("div"));
   const { lat, lng, kind, name } = pin.place;
   useEffect(() => {
@@ -239,8 +239,10 @@ const PinOnMap = ({ map, pin, order, on, quiet, onClick }: { map: MapLibre; pin:
   useEffect(() => { el.style.zIndex = on ? "3" : pin.state === "both" ? "2" : "1"; el.style.pointerEvents = quiet ? "none" : ""; }, [el, on, pin.state, quiet]);
   const look = LOOK[pin.state], Icon = pin.state === "both" ? Heart : ICON[kind];
   return createPortal(
-    <button type="button" aria-label={`${name}. ${pin.label}`} aria-pressed={on} onClick={(e) => { e.stopPropagation(); onClick(); }} className="couple-pin" data-on={on || undefined} data-state={pin.state} style={{ animationDelay: `${300 + order * 90}ms`, color: look.ink }}>
+    <button type="button" aria-label={`${name}. ${pin.label}`} aria-pressed={on} onClick={(e) => { e.stopPropagation(); onClick(); }} className="couple-pin" data-on={on || undefined} data-state={pin.state} data-photo={photo ? true : undefined} style={{ animationDelay: `${300 + order * 90}ms`, color: look.ink }}>
       <svg viewBox="0 0 44 54" className="absolute inset-0 h-full w-full" aria-hidden><path d="M22 52C13 41 4 33 4 21a18 18 0 0 1 36 0c0 12-9 20-18 31z" fill={look.fill} stroke={look.edge} strokeWidth="2.5" /></svg>
-      <Icon className="absolute left-1/2 top-[11px] h-5 w-5 -translate-x-1/2" fill={pin.state === "both" ? "currentColor" : "none"} strokeWidth={2.2} />
+      <Picture kind={kind} seed={pin.place.id} src={photo} className="absolute left-[14.5%] top-[14.2%] h-[51.5%] w-[71%] rounded-full"
+        empty={<Icon className="absolute left-1/2 top-[20%] h-[37%] w-[45%] -translate-x-1/2" fill={pin.state === "both" ? "currentColor" : "none"} strokeWidth={2.2} />} />
+      {photo && pin.state === "both" && <span aria-hidden className="absolute -right-0.5 top-0 grid h-5 w-5 place-items-center rounded-full" style={{ background: look.fill, boxShadow: `0 0 0 2px ${look.edge}` }}><Heart className="h-3 w-3" fill="currentColor" /></span>}
     </button>, el);
 };

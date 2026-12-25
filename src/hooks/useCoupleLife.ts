@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { isDemo } from "@/demo/install";
 import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
-import type { CoupleLife } from "@/lib/coupleLife";
+import type { CoupleLife, Place } from "@/lib/coupleLife";
+import { shrink } from "@/hooks/useCoupleCover";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -19,7 +20,7 @@ export type LifeChange = { op: "insert"; in: Bucket; row: Row } | { op: "update"
 export const EMPTY_LIFE: CoupleLife = { wishes: [], plans: [], places: [], votes: [], outings: [], dates: [], events: [], budget: null };
 
 const NEW: Partial<Record<Bucket, Row>> = {
-  wishes: { given_at: null, given_by: null, opened_at: null }, places: { instagram: null, lat: null, lng: null, address: null, visited_on: null, rating: null, again: null }, outings: { done_at: null },
+  wishes: { given_at: null, given_by: null, opened_at: null }, places: { instagram: null, lat: null, lng: null, address: null, image_path: null, visited_on: null, rating: null, again: null }, outings: { done_at: null },
 };
 const apply = (data: CoupleLife, changes: LifeChange[]): CoupleLife => {
   const next = { ...data } as unknown as Record<Bucket, Row[]>;
@@ -32,8 +33,13 @@ const apply = (data: CoupleLife, changes: LifeChange[]): CoupleLife => {
 };
 
 const files = () => supabase.storage.from("couple-covers");
-/** Fotos que já vêm prontas: da demonstração ou escolhidas agora nela. */
-const ready = (path: string) => /^(\/demo\/|blob:)/.test(path);
+/** Foto do Google. O banco só aceita estes endereços (ver couple_places_image_path_check). */
+const GOOGLE = /^https:\/\/[a-z0-9-]+\.(googleusercontent|ggpht)\.com\//;
+export const googlePhoto = (url: string | null) => (url && url.length <= 2000 && GOOGLE.test(url) ? url : null);
+/** Fotos que já vêm prontas: da demonstração, escolhidas agora nela ou ainda no endereço do Google. */
+const ready = (path: string) => /^(\/demo\/|blob:)/.test(path) || GOOGLE.test(path);
+/** Fotos do Google que já estão sendo copiadas nesta visita. */
+const copying = new Set<string>();
 
 /** Desejos, lugares, encontros, datas e compromissos. O que o outro fizer aparece em até 30 segundos. `local`: prévia sem banco. */
 export const useCoupleLife = (couple: Couple, local = false) => {
@@ -63,7 +69,7 @@ export const useCoupleLife = (couple: Couple, local = false) => {
   });
   const data = local ? preview : query.data ?? EMPTY_LIFE;
 
-  const paths = data.wishes.map((w) => w.image_path).filter((x): x is string => !!x && !ready(x)).sort();
+  const paths = [...data.wishes, ...data.places].map((x) => x.image_path).filter((x): x is string => !!x && !ready(x)).sort();
   const photos = useQuery({
     queryKey: ["couple-wish-photos", couple.id, paths], enabled: paths.length > 0, staleTime: 50 * 60_000, refetchInterval: 50 * 60_000, placeholderData: (old) => old,
     queryFn: async () => {
@@ -88,17 +94,34 @@ export const useCoupleLife = (couple: Couple, local = false) => {
     } finally { qc.invalidateQueries({ queryKey: key }); }
   };
 
+  const upload = async (blob: Blob, name: "desejo" | "lugar") => {
+    if (local || isDemo) return URL.createObjectURL(blob);
+    const path = `${couple.id}/${name}-${crypto.randomUUID()}.jpg`;
+    const { error } = await files().upload(path, blob, { contentType: "image/jpeg", cacheControl: "3600" });
+    if (error) throw error;
+    return path;
+  };
+
   return {
     data, change, local, loading: !local && query.isLoading, failed: !local && query.isError,
     /** Enquanto não sabe, não mostra trava. O banco confere de novo ao gravar. */
     premium: local || premium.data !== false,
     photo: (path: string | null) => (!path ? null : ready(path) ? path : photos.data?.[path] ?? null),
-    upload: async (blob: Blob) => {
-      if (local || isDemo) return URL.createObjectURL(blob);
-      const path = `${couple.id}/desejo-${crypto.randomUUID()}.jpg`;
-      const { error } = await files().upload(path, blob, { contentType: "image/jpeg", cacheControl: "3600" });
-      if (error) throw error;
-      return path;
+    upload,
+    /** O endereço do Google vence. Guarda uma cópia com o casal e troca. Se não der, tenta na próxima visita. */
+    keepPhoto: async (place: Place) => {
+      const from = place.image_path;
+      if (local || isDemo || !from || !GOOGLE.test(from) || copying.has(place.id)) return;
+      copying.add(place.id);
+      try {
+        const res = await fetch(from.replace(/=[\w-]+$/, "=s1200-k-no"), { referrerPolicy: "no-referrer" });
+        if (!res.ok) return;
+        const path = await upload(await shrink(await res.blob(), 1200), "lugar");
+        // Só troca se ninguém escolheu outra foto enquanto isso.
+        const { data: done, error } = await db.from("couple_places").update({ image_path: path }).eq("id", place.id).eq("image_path", from).select("id");
+        if (error || !done?.length) await files().remove([path]);
+        else await qc.invalidateQueries({ queryKey: key });
+      } catch { /* a foto do Google continua valendo */ }
     },
     dropPhoto: async (path: string | null) => { if (path && !ready(path) && !local) await files().remove([path]); },
     give: async (wishId: string) => {

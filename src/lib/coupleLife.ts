@@ -11,7 +11,7 @@ export type GiftPlan = { id: string; giver_id: string; wish_id: string | null; t
 export type PlaceKind = "eat" | "visit" | "trip";
 export type Place = {
   id: string; created_by: string | null; name: string; kind: PlaceKind; url: string | null; instagram: string | null; price: number | null; note: string | null;
-  lat: number | null; lng: number | null; address: string | null;
+  lat: number | null; lng: number | null; address: string | null; /** Caminho no nosso balde ou, até a cópia ficar pronta, o endereço do Google. */ image_path: string | null;
   visited_on: string | null; rating: number | null; again: boolean | null; created_at: string;
 };
 export type PlaceVote = { id: string; place_id: string; member_id: string; want: boolean };

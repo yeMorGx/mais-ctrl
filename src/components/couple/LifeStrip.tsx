@@ -12,7 +12,7 @@ import { useMoments } from "./DatesTab";
 import { Bow, wrapStyle } from "./gift";
 import { inDays } from "./OutingsTab";
 import { day } from "./parts";
-import { Scene } from "./scenes";
+import { Picture, Scene } from "./scenes";
 
 /** Logo abaixo da foto, em Nosso mês: o presente que espera, a data perto, o próximo encontro e as cartas do par. No máximo três. */
 export const LifeStrip = ({ couple, store, life, today }: { couple: Couple; store: CoupleStore; life: LifeStore; today: string }) => {
@@ -23,6 +23,7 @@ export const LifeStrip = ({ couple, store, life, today }: { couple: Couple; stor
   const { wishes, outings, places, votes } = life.data;
   const gift = wishes.find((w) => w.member_id === me && w.given_at && !w.opened_at);
   const next = outings.filter((o) => !o.done_at).sort((a, b) => a.scheduled_on.localeCompare(b.scheduled_on))[0];
+  const spot = next && places.find((p) => p.id === next.place_id);
   const cards = places.filter((p) => { const s = placeState(p, votes, me); return !p.visited_on && s.other && s.mine === null; });
   const date = list[0], near = date && reminder(date.days);
   const tile = (key: string, to: CoupleSectionKey, title: string, line: string, art: ReactNode) => (
@@ -36,8 +37,8 @@ export const LifeStrip = ({ couple, store, life, today }: { couple: Couple; stor
   const tiles = [
     gift && tile("gift", "wishes", `${store.person(gift.given_by)?.name ?? "Seu par"} te deu um presente`, "Toque para abrir", <span className="absolute inset-0 grid place-items-center" style={wrapStyle(gift.id)}><Bow className="w-20 drop-shadow-lg" /></span>),
     near && date && tile("date", "dates", date.title, date.days === 0 ? "É hoje" : date.days === 1 ? "É amanhã" : `Faltam ${date.days} dias, ${day(date.on)}`, count),
-    next && tile("next", "outings", next.title, next.scheduled_on < today ? "Como foi?" : `${inDays(daysBetween(today, next.scheduled_on))}${next.at_time ? `, às ${next.at_time.slice(0, 5)}` : ""}`, <Scene kind={places.find((p) => p.id === next.place_id)?.kind ?? "visit"} seed={next.place_id ?? next.id} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-110" />),
-    cards.length > 0 && tile("cards", "places", `${other?.name} quer ir a ${cards.length} ${cards.length === 1 ? "lugar" : "lugares"}`, "Veja se dá match", <Scene kind={cards[0].kind} seed={cards[0].id} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-110" />),
+    next && tile("next", "outings", next.title, next.scheduled_on < today ? "Como foi?" : `${inDays(daysBetween(today, next.scheduled_on))}${next.at_time ? `, às ${next.at_time.slice(0, 5)}` : ""}`, <Picture kind={spot?.kind ?? "visit"} seed={next.place_id ?? next.id} src={life.photo(spot?.image_path ?? null)} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-110" />),
+    cards.length > 0 && tile("cards", "places", `${other?.name} quer ir a ${cards.length} ${cards.length === 1 ? "lugar" : "lugares"}`, "Veja se dá match", <Picture kind={cards[0].kind} seed={cards[0].id} src={life.photo(cards[0].image_path)} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-110" />),
     !next && tile("draw", "outings", "Raspe e descubra o próximo encontro", "Sem ter que escolher", <span className="absolute inset-0 grid place-items-center" style={{ background: "linear-gradient(135deg, #C9574A, #FF8E78 45%, #F7B5A6 60%, #B8473B)" }}><Ticket className="h-10 w-10 text-[#FFF3E6]" /></span>),
     !cards.length && tile("ideas", "places", IDEAS[0].title, "Uma ideia para vocês", <Scene kind={IDEAS[0].kind} seed={IDEAS[0].key} className="absolute inset-0 h-full w-full" />),
     !near && date && tile("later", "dates", date.title, `Faltam ${date.days} dias`, count),

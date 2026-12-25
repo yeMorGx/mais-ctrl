@@ -4,13 +4,13 @@ import { serif } from "@/components/story/chapters";
 import { Button } from "@/components/ui/button";
 import type { Drawn } from "@/lib/coupleLife";
 import { HeartsBurst } from "./gift";
-import { Scene } from "./scenes";
+import { Picture } from "./scenes";
 
 /** Quanto precisa raspar para revelar o resto sozinho. */
 const ENOUGH = 0.42;
 
 /** Raspadinha: o encontro sorteado fica embaixo da tinta. Dá para raspar com o dedo, o mouse ou usar o botão. */
-export const ScratchCard = ({ card, onReveal }: { card: Drawn; onReveal: () => void }) => {
+export const ScratchCard = ({ card, photo, onReveal }: { card: Drawn; photo: string | null; onReveal: () => void }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
   const strokes = useRef(0);
@@ -51,7 +51,7 @@ export const ScratchCard = ({ card, onReveal }: { card: Drawn; onReveal: () => v
     <div>
       <div className="relative aspect-[1.5] w-full select-none overflow-hidden rounded-[24px] bg-[#FBF0E1] text-[#2B0B08]">
         <div className="absolute inset-0 grid grid-cols-[42%_1fr]" aria-hidden={!open}>
-          <Scene kind={card.kind} seed={card.id} className="h-full w-full" />
+          <Picture kind={card.kind} seed={card.id} src={photo} className="h-full w-full" />
           <p className="self-center px-5 text-[1.75rem] leading-[1.05] sm:text-[2.2rem]" style={serif}>{card.title}</p>
         </div>
         <motion.canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full cursor-grab touch-none active:cursor-grabbing" animate={{ opacity: open ? 0 : 1 }} transition={{ duration: 0.45 }} style={{ pointerEvents: open ? "none" : "auto" }}

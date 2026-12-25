@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ExternalLink, EyeOff, Heart, ImagePlus, Lock, Pencil, PiggyBank, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, EyeOff, Heart, Lock, Pencil, PiggyBank, Plus, Trash2 } from "lucide-react";
 import { Field, Segment } from "@/components/cards/CardFields";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { HeroSelect } from "@/components/hero/HeroSelect";
@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { serif } from "@/components/story/chapters";
-import { shrink } from "@/hooks/useCoupleCover";
 import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_WISHES, siteOf, type GiftPlan, type Wish, type WishKind } from "@/lib/coupleLife";
@@ -18,6 +17,7 @@ import { CORAL } from "./CoupleLove";
 import { FormDialog } from "./CoupleDialogs";
 import { Bow, HeartsBurst, KIND, Moment, paperOf, PremiumAsk, Wrapping, wrapStyle } from "./gift";
 import type { SaveLife } from "./life";
+import { PhotoField, type Picked } from "./PhotoField";
 import { brl, day, Panel } from "./parts";
 import { useNovo } from "./useNovo";
 
@@ -234,10 +234,9 @@ const WishSheet = ({ wish, life, plan, mine, me, other, save, onClose, onEdit, o
 const EMPTY_FORM = { title: "", kind: "style" as WishKind, url: "", price: "", details: "", loved: false };
 const WishForm = ({ open, editing, life, me, save, onClose }: { open: boolean; editing: Wish | null; life: LifeStore; me?: Person; save: SaveLife; onClose: () => void }) => {
   const [f, setF] = useState(EMPTY_FORM);
-  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
+  const [photo, setPhoto] = useState<Picked | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!open) return;
     setError(null); setPhoto(null);
@@ -245,11 +244,6 @@ const WishForm = ({ open, editing, life, me, save, onClose }: { open: boolean; e
   }, [open, editing]);
   const set = (p: Partial<typeof f>) => { setF((x) => ({ ...x, ...p })); setError(null); };
   const shown = photo?.url ?? life.photo(editing?.image_path ?? null);
-  const choose = async (file?: File) => {
-    if (!file) return;
-    if (file.size > 25 * 1024 * 1024) return setError("Essa foto passa de 25 MB. Escolha uma menor.");
-    try { const blob = await shrink(file); setPhoto({ blob, url: URL.createObjectURL(blob) }); setError(null); } catch { setError("Não deu para abrir essa imagem. Tente uma foto em JPG ou PNG."); }
-  };
   const submit = async () => {
     const url = cleanUrl(f.url), price = f.price === "" ? null : Number(f.price.replace(",", "."));
     if (!f.title.trim()) return setError("Diga o que você quer ganhar.");
@@ -257,7 +251,7 @@ const WishForm = ({ open, editing, life, me, save, onClose }: { open: boolean; e
     if (price !== null && !(price >= 0)) return setError("O preço precisa ser um número.");
     setBusy(true);
     let path = editing?.image_path ?? null;
-    try { if (photo) path = await life.upload(photo.blob); } catch { setBusy(false); return setError("Não deu para enviar a foto. Confira a internet e tente de novo."); }
+    try { if (photo) path = await life.upload(photo.blob, "desejo"); } catch { setBusy(false); return setError("Não deu para enviar a foto. Confira a internet e tente de novo."); }
     const row = { title: f.title.trim(), kind: f.kind, url, price, details: f.details.trim() || null, loved: f.loved, image_path: path };
     const ok = await save([editing ? { op: "update", in: "wishes", id: editing.id, row } : { op: "insert", in: "wishes", row: { ...row, member_id: me!.id } }], editing ? "Desejo atualizado" : "Desejo na lista");
     if (photo) life.dropPhoto(ok ? editing?.image_path ?? null : path);
@@ -266,10 +260,7 @@ const WishForm = ({ open, editing, life, me, save, onClose }: { open: boolean; e
   };
   return (
     <FormDialog open={open} onClose={onClose} title={editing ? "Editar desejo" : "Novo desejo"} hint="Só o nome é obrigatório. Uma foto e o link ajudam a acertar." error={error} saving={busy} submit={submit} action={editing ? "Salvar" : "Colocar na lista"}>
-      <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ""; }} />
-      <button type="button" onClick={() => input.current?.click()} className="relative grid h-36 w-full place-items-center overflow-hidden rounded-2xl bg-secondary/60 text-[14px] font-medium text-muted-foreground transition hover:text-foreground">
-        {shown ? <img src={shown} alt="Foto do desejo" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex items-center gap-2"><ImagePlus className="h-5 w-5" />Colocar uma foto</span>}
-      </button>
+      <PhotoField shown={shown} alt="Foto do desejo" onPick={(p) => { setPhoto(p); setError(null); }} onError={setError} />
       <Field label="O que é" htmlFor="cw-title"><Input id="cw-title" maxLength={80} placeholder="Ex.: Perfume, tênis, um curso" value={f.title} onChange={(e) => set({ title: e.target.value })} /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Tipo"><HeroSelect aria-label="Tipo" value={f.kind} onChange={(v) => set({ kind: v as WishKind })} options={Object.entries(KIND).map(([value, k]) => ({ value, label: k.label }))} /></Field>

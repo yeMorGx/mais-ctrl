@@ -52,7 +52,7 @@ export type ShellDue = { id: string; name: string; value: number; dueDate: Date;
 export type NewAction = "subscription" | "fixed" | "installment" | "debt" | "task";
 
 /** Item do menu lateral, da barra do celular e da busca. */
-type Item = Pick<Section, "key" | "label" | "icon"> & { to: string; short?: string; count?: number; locked?: boolean };
+type Item = Pick<Section, "label" | "icon"> & { key: string; to: string; /** Etiqueta em destaque. */ badge?: string; short?: string; count?: number; locked?: boolean };
 type Group = { title?: string; items: Item[] };
 
 type Props = {
@@ -69,6 +69,10 @@ type Props = {
   searchItems: { id: string; name: string; website?: string | null }[];
   /** Contas e sonhos do casal, para a busca do Couple. */
   coupleItems: () => { id: string; name: string; section: CoupleSectionKey }[];
+  /** Sino do Couple. */
+  coupleBell: ReactNode;
+  /** Há lançamento que a pessoa ainda não viu. */
+  unread: boolean;
   /** Vai para um endereço do painel, mesmo que seja do outro espaço. */
   onNavigate: (path: string) => void;
   onSpaceChange: (space: Space) => void;
@@ -123,6 +127,7 @@ export const AppShell = (p: Props) => {
     try { return localStorage.getItem("ctrl.sidebar") === "min"; } catch { return false; }
   });
   const groups = love ? coupleGroups(p.coupleReady) : soloGroups(access, user.isPremium, p.counts);
+  const news: Item = { key: "changelog", label: "Novidades", icon: Megaphone, to: "/changelog", badge: p.unread ? "Novo" : undefined };
   const active: string = place.section;
   const tabs: string[] = love ? COUPLE_TABS : MOBILE_TABS;
   const tabItems = groups.flatMap((g) => g.items).filter((i) => tabs.includes(i.key));
@@ -203,6 +208,8 @@ export const AppShell = (p: Props) => {
 
           {!love && !user.isPremium && !collapsed && <PlanNote user={user} />}
 
+          <div className="px-3 pb-2"><NavItem item={news} active={false} accent={accent} collapsed={collapsed} onClick={followed} /></div>
+
           <div className="border-t border-border p-3">
             {collapsed && (
               <button type="button" onClick={() => setCollapsed(false)} aria-label="Abrir menu"
@@ -234,7 +241,7 @@ export const AppShell = (p: Props) => {
               <div className="ml-auto flex items-center gap-1.5">
                 <IconButton label="Buscar" className="lg:hidden" onClick={() => setSearchOpen(true)}><Search className="h-[18px] w-[18px]" /></IconButton>
                 <IconButton label={hidden ? "Mostrar valores" : "Esconder valores"} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff className="h-[18px] w-[18px] text-primary" /> : <Eye className="h-[18px] w-[18px]" />}</IconButton>
-                {!love && <DueBell items={p.dueSoon} onSeeAll={() => go(pathTo("bills", "calendar"))} />}
+                {love ? p.coupleBell : <DueBell items={p.dueSoon} onSeeAll={() => go(pathTo("bills", "calendar"))} />}
                 {love ? p.coupleReady && <NewMenu options={COUPLE_NEW} onNew={([key, what]) => go(couplePath(key) + "?novo=" + what)} /> : <NewMenu options={SOLO_NEW} onNew={p.onNew} />}
               </div>
             </div>
@@ -259,7 +266,7 @@ export const AppShell = (p: Props) => {
           })}
           <button type="button" onClick={() => setMoreOpen(true)} style={tabs.includes(active) ? undefined : { color: accent }}
             className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", tabs.includes(active) ? "text-muted-foreground" : "text-primary")}>
-            <MoreHorizontal className="h-5 w-5" />
+            <span className="relative"><MoreHorizontal className="h-5 w-5" />{p.unread && <span aria-hidden className="absolute -right-1.5 -top-0.5 h-2 w-2 rounded-full bg-primary" style={{ background: accent }} />}</span>
             Mais
           </button>
         </nav>
@@ -269,7 +276,10 @@ export const AppShell = (p: Props) => {
             <SheetTitle className="sr-only">Mais opções do painel</SheetTitle>
             <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-border" />
             <div className="space-y-6 px-4 pb-8 pt-4">
-              <SpaceToggle space={space} onChange={(s) => { onSpaceChange(s); setMoreOpen(false); }} />
+              <div className="space-y-2">
+                <SpaceToggle space={space} onChange={(s) => { onSpaceChange(s); setMoreOpen(false); }} />
+                <NavItem item={news} active={false} accent={accent} onClick={followed} large />
+              </div>
               {groups.map((g, i) => {
                 const items = g.items.filter((i) => !tabs.includes(i.key));
                 if (!items.length) return null;
@@ -295,7 +305,6 @@ export const AppShell = (p: Props) => {
                       </button>
                     </li>
                   ))}
-                  <li><Link to="/changelog" className="flex h-12 w-full items-center rounded-xl px-3 text-[15px] font-medium text-foreground/75 hover:bg-secondary">Novidades</Link></li>
                 </ul>
               </div>
               {!love && !user.isPremium && <PlanNote user={user} flush />}
@@ -340,7 +349,7 @@ export const AppShell = (p: Props) => {
               );
             })}
             <CommandGroup heading="Ir para">
-              {groups.flatMap((g) => g.items).map((item) => (
+              {[...groups.flatMap((g) => g.items), news].map((item) => (
                 <CommandItem key={item.key} value={`tela ${item.label}`} onSelect={() => go(item.to)}>
                   <item.icon className="mr-2 h-4 w-4" /> {item.label}
                 </CommandItem>
@@ -370,13 +379,13 @@ const IconButton = ({ label, children, className, onClick }: { label: string; ch
 const NavItem = ({ item, active, accent, collapsed, onClick, large }: {
   item: Item; active: boolean; accent?: string; collapsed?: boolean; onClick: () => void; large?: boolean;
 }) => {
-  const { label, count, locked, icon: Icon } = item;
+  const { label, count, locked, badge, icon: Icon } = item;
   const link = (
     <Link
       to={item.to}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? label : undefined}
+      aria-label={collapsed ? (badge ? `${label}, ${badge}` : label) : undefined}
       className={cn(
         "group relative flex w-full items-center gap-3 rounded-xl font-medium transition-colors",
         collapsed ? "h-10 justify-center" : "px-3 text-left",
@@ -387,6 +396,7 @@ const NavItem = ({ item, active, accent, collapsed, onClick, large }: {
       {active && !collapsed && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-primary" style={{ background: accent }} />}
       <Icon className={cn("h-[18px] w-[18px] shrink-0", active && "text-primary")} style={active ? { color: accent } : undefined} strokeWidth={active ? 2.1 : 1.8} />
       {!collapsed && <span className="flex-1 truncate">{label}</span>}
+      {badge && (collapsed ? <span aria-hidden className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-primary" style={{ background: accent }} /> : <span className="rounded-full bg-primary px-2 py-0.5 text-[11.5px] font-semibold text-primary-foreground" style={accent ? { background: accent, color: "#2B0B08" } : undefined}>{badge}</span>)}
       {!collapsed && locked && <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-label="Premium" />}
       {!collapsed && !locked && !!count && (
         <span className="min-w-[22px] rounded-md bg-secondary px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums text-muted-foreground group-aria-[current=page]:bg-background">

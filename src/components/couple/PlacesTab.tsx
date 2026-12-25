@@ -12,7 +12,7 @@ import { serif } from "@/components/story/chapters";
 import { useToast } from "@/hooks/use-toast";
 import { useMyPlace } from "@/hooks/useMyPlace";
 import type { Suggestion } from "@/hooks/useNearby";
-import type { LifeStore } from "@/hooks/useCoupleLife";
+import { googlePhoto, type LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_PLACES, IDEAS, placeState, siteOf, type Place, type PlaceKind } from "@/lib/coupleLife";
 import { homeArea, placeAt, type Point } from "@/lib/places";
@@ -25,7 +25,8 @@ import { Hearts, HeartsBurst, Moment, PremiumAsk } from "./gift";
 import type { Pin } from "./PlacesMap";
 import type { SaveLife } from "./life";
 import { brl, Face, monthName, Panel } from "./parts";
-import { Scene } from "./scenes";
+import { PhotoField, type Picked } from "./PhotoField";
+import { Picture } from "./scenes";
 import { useNovo } from "./useNovo";
 import { VisitDialog } from "./VisitDialog";
 import { WhereField, type Where } from "./WhereField";
@@ -105,7 +106,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   const want = (s: Suggestion) => {
     if (full) { setAsk(limit); return false; }
     const id = crypto.randomUUID();
-    save([{ op: "insert", in: "places", row: { id, name: s.name, kind: s.kind, url: s.url, price: null, note: null, lat: s.lat, lng: s.lng, address: s.address } }, { op: "insert", in: "votes", row: { place_id: id, member_id: me.id, want: true } }], `${s.name} no mapa de vocês`);
+    save([{ op: "insert", in: "places", row: { id, name: s.name, kind: s.kind, url: s.url, price: null, note: null, lat: s.lat, lng: s.lng, address: s.address, image_path: googlePhoto(s.photo) } }, { op: "insert", in: "votes", row: { place_id: id, member_id: me.id, want: true } }], `${s.name} no mapa de vocês`);
     setPlaced(id);
     return true;
   };
@@ -115,7 +116,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   return (
     <div className="space-y-5">
       <div>
-        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} here={here} asking={asking} onLocate={findMe} onCorrect={correct} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
+        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={here} asking={asking} onLocate={findMe} onCorrect={correct} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
           {loose.length > 0 && (
             <p className="flex flex-wrap items-center gap-2 text-[13.5px]">Fora do mapa:
@@ -129,7 +130,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
       <Nearby coupleId={store.couple.id} near={near} here={here} checking={checking} asking={asking} onLocate={findMe} places={places} today={today} local={life.local} onWant={want} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
         <section aria-label="Cartas para escolher">
-          <Deck cards={deck} other={other} onSwipe={swipe} onAdd={() => add()} />
+          <Deck cards={deck} photo={life.photo} other={other} onSwipe={swipe} onAdd={() => add()} />
           {skipped.length > 0 && <Button variant="ghost" size="sm" className="mx-auto mt-2 flex text-muted-foreground" onClick={() => save(skipped.map((v) => ({ op: "delete" as const, in: "votes" as const, id: v.id })), "")}><RotateCcw className="mr-2 h-3.5 w-3.5" />Rever os que você passou</Button>}
         </section>
 
@@ -140,7 +141,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
                 {both.map((p) => (
                   <li key={p.id} className="relative overflow-hidden rounded-[20px]">
                     <button type="button" onClick={() => setSeen(p.id)} className="relative block h-44 w-full text-left">
-                      <Scene kind={p.kind} seed={p.id} className="absolute inset-0 h-full w-full" />
+                      <Picture kind={p.kind} seed={p.id} src={life.photo(p.image_path)} className="absolute inset-0 h-full w-full" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
                       <span className="absolute left-3 top-3 flex -space-x-2">{store.people.map((x) => <span key={x.id} className="rounded-full bg-[#161616] p-[2px]"><Face person={x} size={26} /></span>)}</span>
                       <span className="absolute inset-x-4 bottom-3 pr-24 text-white"><span className="line-clamp-2 block text-[1.55rem] leading-[1.05]" style={serif}>{p.name}</span>{p.price !== null && <span className="mt-0.5 block text-[13px] tabular-nums">{Number(p.price) === 0 ? "De graça" : brl(Number(p.price))}</span>}</span>
@@ -157,7 +158,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
                 {one.map((p) => (
                   <li key={p.id}>
                     <button type="button" onClick={() => setSeen(p.id)} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left hover:bg-secondary/40">
-                      <Scene kind={p.kind} seed={p.id} className="h-12 w-12 shrink-0 rounded-xl" />
+                      <Picture kind={p.kind} seed={p.id} src={life.photo(p.image_path)} className="h-12 w-12 shrink-0 rounded-xl" />
                       <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-medium">{p.name}</span><span className="block text-[13px] text-muted-foreground">{PLACE_KIND[p.kind]}</span></span>
                       {p.price !== null && <span className="text-[14px] tabular-nums">{Number(p.price) === 0 ? "De graça" : brl(Number(p.price))}</span>}
                     </button>
@@ -171,9 +172,9 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
 
       <Passport been={been} stamped={stamped} onOpen={setSeen} />
 
-      <PlaceSheet place={detail} mine={!!detail && placeState(detail, votes, me?.id).mine === true} onClose={() => setSeen(null)} save={save} saveMoney={saveMoney}
+      <PlaceSheet place={detail} photo={life.photo(detail?.image_path ?? null)} drop={life.dropPhoto} mine={!!detail && placeState(detail, votes, me?.id).mine === true} onClose={() => setSeen(null)} save={save} saveMoney={saveMoney}
         onSchedule={schedule} onVisit={(p) => { setSeen(null); setVisit(p); }} onEdit={(p) => { setSeen(null); setForm({ editing: p }); }} />
-      <PlaceForm open={!!form} editing={form?.editing ?? null} at={form?.at ?? null} shared={form?.shared ?? null} near={near ?? here} me={me} save={save} onClose={() => setForm(null)} onPlaced={setPlaced} />
+      <PlaceForm open={!!form} editing={form?.editing ?? null} at={form?.at ?? null} shared={form?.shared ?? null} near={near ?? here} me={me} life={life} save={save} onClose={() => setForm(null)} onPlaced={setPlaced} />
       <VisitDialog what={visit ? { outing: null, place: visit } : null} store={store} today={today} save={save} saveMoney={saveMoney} onClose={() => setVisit(null)} onDone={(p) => setStamped(p?.id ?? null)} />
       <Match place={match} people={store.people} onClose={() => setMatch(null)} onSchedule={schedule} />
       <PremiumAsk what={ask} onClose={() => setAsk(null)} />
@@ -183,7 +184,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
 
 /* ---------- cartas ---------- */
 
-const Deck = ({ cards, other, onSwipe, onAdd }: { cards: Card[]; other: Person | null; onSwipe: (c: Card, want: boolean) => boolean; onAdd: () => void }) => {
+const Deck = ({ cards, photo, other, onSwipe, onAdd }: { cards: Card[]; photo: LifeStore["photo"]; other: Person | null; onSwipe: (c: Card, want: boolean) => boolean; onAdd: () => void }) => {
   // Lado para onde a carta sai.
   const [out, setOut] = useState<1 | -1>(1);
   const top = cards[0];
@@ -198,7 +199,7 @@ const Deck = ({ cards, other, onSwipe, onAdd }: { cards: Card[]; other: Person |
           </div>
         )}
         <AnimatePresence custom={out}>
-          {cards.slice(0, 3).reverse().map((c) => <Postcard key={c.id} card={c} depth={cards.indexOf(c)} other={other} out={out} onSwipe={(want) => { setOut(want ? 1 : -1); return onSwipe(c, want); }} />)}
+          {cards.slice(0, 3).reverse().map((c) => <Postcard key={c.id} card={c} photo={photo(c.place?.image_path ?? null)} depth={cards.indexOf(c)} other={other} out={out} onSwipe={(want) => { setOut(want ? 1 : -1); return onSwipe(c, want); }} />)}
         </AnimatePresence>
       </div>
       {top && (
@@ -211,7 +212,7 @@ const Deck = ({ cards, other, onSwipe, onAdd }: { cards: Card[]; other: Person |
   );
 };
 
-const Postcard = ({ card, depth, other, out, onSwipe }: { card: Card; depth: number; other: Person | null; out: 1 | -1; onSwipe: (want: boolean) => boolean }) => {
+const Postcard = ({ card, photo, depth, other, out, onSwipe }: { card: Card; photo: string | null; depth: number; other: Person | null; out: 1 | -1; onSwipe: (want: boolean) => boolean }) => {
   const still = useReducedMotion();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-260, 260], [-14, 14]);
@@ -225,7 +226,7 @@ const Postcard = ({ card, depth, other, out, onSwipe }: { card: Card; depth: num
       variants={{ exit: (dir: 1 | -1) => (still ? { opacity: 0 } : { x: dir * 520, rotate: dir * 24, opacity: 0, transition: { duration: 0.35 } }) }} custom={out} exit="exit"
       transition={{ type: "spring", stiffness: 260, damping: 24 }}>
       <div className="relative h-[62%] overflow-hidden rounded-[18px]">
-        <Scene kind={card.kind} seed={card.id} className="absolute inset-0 h-full w-full" />
+        <Picture kind={card.kind} seed={card.id} src={photo} className="absolute inset-0 h-full w-full" />
         {p?.instagram && <a href={p.instagram} target="_blank" rel="noopener noreferrer" tabIndex={depth ? -1 : 0} draggable={false} onPointerDownCapture={(e) => e.stopPropagation()} className="absolute bottom-3 left-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#2B0B08]/85 px-4 text-[13.5px] font-medium text-[#FBF0E1] hover:bg-[#2B0B08]"><Instagram className="h-4 w-4" />{instagramHandle(p.instagram) ?? "Ver no Instagram"}</a>}
         <motion.span aria-hidden className="absolute left-4 top-4 -rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#FF8E78] px-4 py-1.5 text-[1.3rem] font-bold text-[#2B0B08]" style={{ opacity: yes }}>Quero</motion.span>
         <motion.span aria-hidden className="absolute right-4 top-4 rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#2B0B08] px-4 py-1.5 text-[1.3rem] font-bold text-[#FBF0E1]" style={{ opacity: no }}>Agora não</motion.span>
@@ -302,7 +303,7 @@ const Passport = ({ been, stamped, onOpen }: { been: Place[]; stamped: string | 
 
 /* ---------- um lugar ---------- */
 
-const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit, onEdit }: { place: Place | null; mine: boolean; save: SaveLife; saveMoney: Save; onClose: () => void; onSchedule: (p: Place) => void; onVisit: (p: Place) => void; onEdit: (p: Place) => void }) => {
+const PlaceSheet = ({ place, photo, drop, mine, save, saveMoney, onClose, onSchedule, onVisit, onEdit }: { place: Place | null; photo: string | null; drop: LifeStore["dropPhoto"]; mine: boolean; save: SaveLife; saveMoney: Save; onClose: () => void; onSchedule: (p: Place) => void; onVisit: (p: Place) => void; onEdit: (p: Place) => void }) => {
   const confirm = useConfirm();
   if (!place) return null;
   const pinned = place.lat !== null && place.lng !== null;
@@ -311,7 +312,7 @@ const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[440px]">
         <DialogHeader className="sr-only"><DialogTitle>{place.name}</DialogTitle><DialogDescription>{PLACE_KIND[place.kind]}</DialogDescription></DialogHeader>
-        <Scene kind={place.kind} seed={place.id} className="mt-5 aspect-[1.5] w-full rounded-[20px]" />
+        <Picture kind={place.kind} seed={place.id} src={photo} className="mt-5 aspect-[1.5] w-full rounded-[20px]" />
         <div>
           <p className="text-[1.9rem] leading-tight" style={serif}>{place.name}</p>
           <p className="mt-1 text-[14.5px] text-muted-foreground">{[PLACE_KIND[place.kind], place.price === null ? null : Number(place.price) === 0 ? "de graça" : brl(Number(place.price)), place.note].filter(Boolean).join(", ")}</p>
@@ -328,7 +329,7 @@ const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit
           {!place.visited_on && <Button variant="outline" onClick={() => onVisit(place)}><Check className="mr-2 h-4 w-4" />Já fomos</Button>}
           {place.kind === "trip" && !place.visited_on && Number(place.price) > 0 && <Button variant="outline" onClick={async () => { onClose(); saveMoney([{ op: "insert", in: "dreams", row: { name: place.name, target_amount: Number(place.price), deadline: null, current_amount: 0, image_url: null } }], "Virou um sonho. Agora é guardar.", { action: "criou o sonho", name: place.name }); }}><Star className="mr-2 h-4 w-4" />Virar sonho</Button>}
           <Button variant="outline" onClick={() => onEdit(place)}><Pencil className="mr-2 h-4 w-4" />Editar</Button>
-          <Button variant="outline" onClick={async () => { if (!(await confirm({ title: `Excluir "${place.name}"?`, description: mine || place.visited_on ? "O lugar some para vocês dois." : "Some para vocês dois, mesmo que seu par queira ir.", confirmLabel: "Excluir" }))) return; onClose(); save([{ op: "delete", in: "places", id: place.id }], "Lugar excluído"); }}><Trash2 className="mr-2 h-4 w-4" />Excluir</Button>
+          <Button variant="outline" onClick={async () => { if (!(await confirm({ title: `Excluir "${place.name}"?`, description: mine || place.visited_on ? "O lugar some para vocês dois." : "Some para vocês dois, mesmo que seu par queira ir.", confirmLabel: "Excluir" }))) return; onClose(); if (await save([{ op: "delete", in: "places", id: place.id }], "Lugar excluído")) void drop(place.image_path); }}><Trash2 className="mr-2 h-4 w-4" />Excluir</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -336,14 +337,15 @@ const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit
 };
 
 const BLANK = { name: "", kind: "eat" as PlaceKind, url: "", instagram: "", price: "", note: "" };
-const PlaceForm = ({ open, editing, at, shared, near, me, save, onClose, onPlaced }: { open: boolean; editing: Place | null; at: Point | null; shared: Shared | null; near: Point | null; me: Person; save: SaveLife; onClose: () => void; onPlaced: (id: string) => void }) => {
+const PlaceForm = ({ open, editing, at, shared, near, me, life, save, onClose, onPlaced }: { open: boolean; editing: Place | null; at: Point | null; shared: Shared | null; near: Point | null; me: Person; life: LifeStore; save: SaveLife; onClose: () => void; onPlaced: (id: string) => void }) => {
   const [where, setWhere] = useState<Where | null>(null);
   const [f, setF] = useState(BLANK);
+  const [photo, setPhoto] = useState<Picked | null>(null);
   const [reading, setReading] = useState(false);
   const [start, setStart] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setError(null); setF(editing ? { name: editing.name, kind: editing.kind, url: editing.url ?? "", instagram: editing.instagram ?? "", price: editing.price === null ? "" : String(editing.price), note: editing.note ?? "" } : { ...BLANK, name: shared?.name ?? "", ...(shared?.link ? { [shared.from === "instagram" ? "instagram" : "url"]: shared.link } : {}) }); } }, [open, editing, shared]);
+  useEffect(() => { if (open) { setError(null); setPhoto(null); setF(editing ? { name: editing.name, kind: editing.kind, url: editing.url ?? "", instagram: editing.instagram ?? "", price: editing.price === null ? "" : String(editing.price), note: editing.note ?? "" } : { ...BLANK, name: shared?.name ?? "", ...(shared?.link ? { [shared.from === "instagram" ? "instagram" : "url"]: shared.link } : {}) }); } }, [open, editing, shared]);
   useEffect(() => {
     setReading(false); setStart("");
     if (!open) return;
@@ -377,10 +379,14 @@ const PlaceForm = ({ open, editing, at, shared, near, me, save, onClose, onPlace
     if (f.instagram.trim() && !instagram) return setError("Esse Instagram não parece certo. Use o @ do lugar ou cole o link.");
     if (price !== null && !(price >= 0)) return setError("O valor precisa ser um número.");
     const id = editing?.id ?? crypto.randomUUID();
-    const row = { name: f.name.trim(), kind: f.kind, url, instagram, price, note: f.note.trim() || null, lat: where?.lat ?? null, lng: where?.lng ?? null, address: where?.address || null };
     setBusy(true);
+    let path: string | null = null;
+    try { if (photo) path = await life.upload(photo.blob, "lugar"); } catch { setBusy(false); return setError("Não deu para enviar a foto. Confira a internet e tente de novo."); }
+    // Sem foto nova, a coluna fica fora: a cópia da foto do Google pode estar entrando agora.
+    const row = { name: f.name.trim(), kind: f.kind, url, instagram, price, note: f.note.trim() || null, lat: where?.lat ?? null, lng: where?.lng ?? null, address: where?.address || null, ...(path && { image_path: path }) };
     // Quem coloca o lugar já quer ir.
     const ok = await save(editing ? [{ op: "update", in: "places", id, row }] : [{ op: "insert", in: "places", row: { id, ...row } }, { op: "insert", in: "votes", row: { place_id: id, member_id: me.id, want: true } }], editing ? "Lugar atualizado" : "Lugar na pilha do seu par");
+    if (photo) void life.dropPhoto(ok ? editing?.image_path ?? null : path);
     setBusy(false);
     if (ok) { if (where) onPlaced(id); onClose(); }
   };
@@ -390,6 +396,7 @@ const PlaceForm = ({ open, editing, at, shared, near, me, save, onClose, onPlace
       {reading ? (
         <p role="status" className="flex h-12 items-center gap-3 rounded-xl bg-secondary/60 px-3.5 text-[14px]"><MapPin className="h-4 w-4 shrink-0 animate-bounce motion-reduce:animate-none" style={{ color: CORAL }} />Achando o lugar no mapa...</p>
       ) : <WhereField value={where} near={near} start={start} onClear={() => setWhere(null)} onPick={(x, link) => { const own = f.name.trim() && f.name.trim() !== x.name; setWhere({ lat: x.lat, lng: x.lng, address: (own ? [x.name, x.address].filter(Boolean).join(", ") : x.address || x.name).slice(0, 200) }); set({ ...(f.name.trim() ? {} : { name: x.name }), ...(x.kind ? { kind: x.kind } : {}), ...(link && !f.url.trim() ? { url: link } : {}) }); }} />}
+      <PhotoField shown={photo?.url ?? life.photo(editing?.image_path ?? null)} alt="Foto do lugar" onPick={(p) => { setPhoto(p); setError(null); }} onError={setError} />
       <Field label="Nome" htmlFor="cp-name"><Input id="cp-name" maxLength={80} placeholder="Ex.: Aquele japonês novo" value={f.name} onChange={(e) => set({ name: e.target.value })} /></Field>
       <Field label="Instagram" htmlFor="cp-insta"><Input id="cp-insta" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={500} placeholder="@ do lugar ou link do post" value={f.instagram} onChange={(e) => set({ instagram: e.target.value })} /></Field>
       <div className="grid grid-cols-2 gap-3">

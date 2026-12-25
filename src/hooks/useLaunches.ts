@@ -19,6 +19,20 @@ export const useLaunches = () => useQuery({
   },
 });
 
+/** Há lançamento que a pessoa ainda não viu, nem no modal nem na página. Conta nova começa em dia. */
+export const useUnreadLaunch = (userId?: string, since?: string) => useQuery({
+  queryKey: ["launch-unread", userId], enabled: !!userId && !!since, staleTime: 5 * 60_000, retry: false,
+  queryFn: async (): Promise<boolean> => {
+    const { data, error } = await db.from("changelog").select("id, published_at").eq("is_published", true).eq("show_page", true).lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(1);
+    if (error) throw error;
+    const top = (data as { id: string; published_at: string }[])[0];
+    if (!top || Date.parse(top.published_at) <= Date.parse(since!)) return false;
+    const reads = await db.from("changelog_reads").select("changelog_id").eq("user_id", userId).eq("changelog_id", top.id).limit(1);
+    if (reads.error) throw reads.error;
+    return reads.data.length === 0;
+  },
+});
+
 /** Painel: lançamentos com modal e o que a pessoa já viu. Se falhar, não mostra nada. */
 export const useLaunchOffer = (userId?: string) => useQuery({
   queryKey: ["launch-offer", userId], enabled: !!userId, staleTime: Infinity, retry: false,
@@ -33,8 +47,8 @@ export const useLaunchOffer = (userId?: string) => useQuery({
   },
 });
 
-export const markLaunchSeen = async (userId: string, id: string) => {
-  const { error } = await db.from("changelog_reads").upsert({ user_id: userId, changelog_id: id }, { onConflict: "user_id,changelog_id", ignoreDuplicates: true });
+export const markLaunchSeen = async (userId: string, ...ids: string[]) => {
+  const { error } = await db.from("changelog_reads").upsert(ids.map((id) => ({ user_id: userId, changelog_id: id })), { onConflict: "user_id,changelog_id", ignoreDuplicates: true });
   if (error) console.warn("novidades: a leitura não foi gravada", error.message);
 };
 

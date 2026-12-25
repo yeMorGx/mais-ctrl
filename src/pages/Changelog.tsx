@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LogoMark } from "@/components/Logo";
 import { LaunchArticle } from "@/components/news/LaunchArticle";
 import { longDate, toneVars } from "@/components/news/parts";
 import { FooterBig } from "@/components/story/FooterBig";
 import { useAuth } from "@/hooks/useAuth";
-import { useLaunches } from "@/hooks/useLaunches";
+import { markLaunchSeen, useLaunches } from "@/hooks/useLaunches";
 import { isEn } from "@/i18n/lang";
 import { inLang, slugOf } from "@/lib/launches";
 
@@ -25,6 +26,13 @@ const Changelog = () => {
     });
   }, [data]);
   const [on, setOn] = useState("");
+  // Quem leu aqui não precisa do aviso no painel.
+  const qc = useQueryClient();
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId || !data?.length) return;
+    void markLaunchSeen(userId, ...data.slice(0, 8).map((l) => l.id)).then(() => { for (const key of ["launch-unread", "launch-offer"]) void qc.invalidateQueries({ queryKey: [key, userId] }); });
+  }, [userId, data, qc]);
 
   useEffect(() => { const before = document.title; document.title = "Novidades | +Ctrl"; return () => { document.title = before; }; }, []);
   // Link direto (/changelog#couple): a lista chega depois da página.

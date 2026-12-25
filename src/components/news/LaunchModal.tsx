@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useNavigate } from "react-router-dom";
 import { useCouple } from "@/hooks/useCouple";
+import { useQueryClient } from "@tanstack/react-query";
 import { markLaunchSeen, useLaunchOffer } from "@/hooks/useLaunches";
 import { isEn } from "@/i18n/lang";
 import { inLang, launchFor, slugOf, type Launch } from "@/lib/launches";
@@ -31,6 +32,7 @@ export const LaunchModal = ({ launch, onClose, test }: { launch: Launch | null; 
 export type NewsState = "wait" | "none" | "shown";
 /** Abre o lançamento mais novo, uma vez por pessoa. Avisa o painel para os outros avisos esperarem ou ficarem para a próxima visita. */
 export const LaunchGate = ({ userId, since, premium, hidden, onState }: { userId?: string; since?: string; premium: boolean; hidden: boolean; onState: (s: NewsState) => void }) => {
+  const qc = useQueryClient();
   const offer = useLaunchOffer(userId);
   const couple = useCouple(!!offer.data?.launches.some((l) => l.audience === "couple"));
   const [launch, setLaunch] = useState<Launch | null>(null);
@@ -41,8 +43,8 @@ export const LaunchGate = ({ userId, since, premium, hidden, onState }: { userId
     const next = offer.data && launchFor(offer.data.launches, offer.data.seen, { premium, couple: couple.data?.status === "active", since: since! });
     if (!next) { setDone(true); return onState("none"); }
     // Um respiro para o painel aparecer antes.
-    const t = window.setTimeout(() => { setDone(true); onState("shown"); setLaunch(inLang(next, isEn)); void markLaunchSeen(userId!, next.id); }, 800);
+    const t = window.setTimeout(() => { setDone(true); onState("shown"); setLaunch(inLang(next, isEn)); void markLaunchSeen(userId!, next.id).then(() => qc.invalidateQueries({ queryKey: ["launch-unread", userId] })); }, 800);
     return () => window.clearTimeout(t);
-  }, [ready, offer.data, couple.data?.status, premium, since, userId, onState]);
+  }, [ready, offer.data, couple.data?.status, premium, since, userId, onState, qc]);
   return <LaunchModal launch={launch} onClose={() => setLaunch(null)} />;
 };

@@ -1,6 +1,6 @@
 /** Calendário do casal: junta compromissos, encontros, datas e contas em dias. Só contas, sem tela. */
 import { addDays, fallsOn, weekdayOf, type Repeats, type Series } from "../../supabase/functions/_shared/calendar";
-import type { CoupleLife, Moment, Outing } from "./coupleLife";
+import type { CoupleLife, Moment, Outing, Place } from "./coupleLife";
 
 export { addDays, fallsOn, monthGrid, weekdayOf } from "../../supabase/functions/_shared/calendar";
 export type { Repeats };
@@ -31,6 +31,29 @@ export const freeWeekendDay = (life: Pick<CoupleLife, "events" | "outings">, tod
     if (weekdayOf(day) % 6 === 0 && itemsOn(day, life, [], []).length === 0) return day;
   }
   return null;
+};
+
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+/** O lugar salvo onde isso acontece: pelo encontro, ou pelo nome escrito em Onde ou no título do compromisso. */
+export const placeOf = (item: AgendaItem, places: Place[]): Place | null => {
+  if (item.kind === "outing") return places.find((p) => p.id === item.outing.place_id) ?? null;
+  if (item.kind !== "event") return null;
+  const by = (text: string | null) => (text ? places.find((p) => plain(p.name) === plain(text)) : undefined);
+  return by(item.event.place) ?? by(item.event.title) ?? null;
+};
+
+/** O que vem de `today` em diante, cada coisa uma vez, no primeiro dia em que cai. Sem o que já foi feito ou pago. */
+export const ahead = (life: Pick<CoupleLife, "events" | "outings">, marks: Mark[], bills: Due[], today: string, days: number, max = Infinity) => {
+  const seen = new Set<string>(), out: { day: string; item: AgendaItem }[] = [];
+  for (let i = 0; i < days && out.length < max; i++) {
+    const day = addDays(today, i);
+    for (const item of itemsOn(day, life, marks, bills)) {
+      if (out.length >= max || seen.has(item.key) || (item.kind === "outing" && item.outing.done_at) || (item.kind === "bill" && item.due.paid)) continue;
+      seen.add(item.key);
+      out.push({ day, item });
+    }
+  }
+  return out;
 };
 
 /** Leva o compromisso para outro dia, com a mesma duração. */

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { COUPLE_SECTIONS, couplePath, type CoupleSectionKey } from "@/components/dashboard/shell/sections";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,6 +33,10 @@ export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; sec
   const store = useCoupleMoney(couple, demo);
   const life = useCoupleLife(couple, !!demo);
   const { toast } = useToast();
+  // Fotos que ainda estão no endereço do Google ganham uma cópia, uma por vez.
+  const { places } = life.data;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void (async () => { for (const p of places) await life.keepPhoto(p); })(); }, [places]);
   const navigate = useNavigate();
   const [month, setMonth] = useState(() => monthOf(new Date()));
   const d = new Date();

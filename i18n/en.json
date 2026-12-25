@@ -4604,7 +4604,14 @@
   "Usar a imagem da parte": "Use the section image",
   "Imagem da parte": "Section image",
   "O que aparece na imagem": "What the image shows",
-  "Abrir o passo {0}": "Open step {0}"
+  "Abrir o passo {0}": "Open step {0}",
+  "Avisos de vocês: {0}": "Your alerts: {0}",
+  "Avisos de vocês": "Your alerts",
+  "Não deu para carregar os avisos agora.": "Couldn't load your alerts right now.",
+  "Nada marcado para vocês esta semana.": "Nothing planned for you two this week.",
+  "Foto do lugar": "Photo of the place",
+  "Lugares salvos": "Saved places",
+  "Volta a Paraty": "Back to Paraty"
  },
  "files": {
   "src/components/admin/AddUserDialog.tsx": {
@@ -4910,6 +4917,10 @@
   },
   "src/components/income/MonthIncome.tsx": {
    "faltam": "still to pay:"
+  },
+  "src/components/couple/CoupleBell.tsx": {
+   "lugar": "place",
+   "lugares": "places"
   },
   "src/components/couple/LifeStrip.tsx": {
    "lugar": "place",

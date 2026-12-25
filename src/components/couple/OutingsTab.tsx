@@ -17,7 +17,7 @@ import { FormDialog, type Save } from "./CoupleDialogs";
 import { PremiumAsk } from "./gift";
 import type { SaveLife } from "./life";
 import { brl, day, Face, monthName, Panel, PersonPick, timeMask, timeOk } from "./parts";
-import { Scene } from "./scenes";
+import { Picture } from "./scenes";
 import { ScratchCard } from "./ScratchCard";
 import { useNovo } from "./useNovo";
 import { VisitDialog } from "./VisitDialog";
@@ -48,7 +48,7 @@ export const OutingsTab = ({ store, life, today, save, saveMoney }: { store: Cou
           <Budget used={month.used} budget={budget} today={today} onEdit={() => (life.premium ? setMoney(true) : setAsk(PREMIUM))} />
           <Panel title="Próximos encontros" action={<Button size="sm" onClick={() => plan({ editing: null, title: "", place: null })}><Plus className="mr-1.5 h-4 w-4" />Marcar</Button>}>
             {next.length === 0 ? <p className="text-[14.5px] text-muted-foreground">Nada marcado. Raspe o cartão e deixe a sorte escolher.</p> : (
-              <ul className="space-y-4">{next.map((o) => <li key={o.id}><TicketCard outing={o} place={placeOf(o)} payer={store.person(o.payer)} people={store.people} today={today} save={save} onDone={() => setVisit({ outing: o, place: placeOf(o) })} onEdit={() => setForm({ editing: o, title: o.title, place: placeOf(o) })} /></li>)}</ul>
+              <ul className="space-y-4">{next.map((o) => <li key={o.id}><TicketCard outing={o} place={placeOf(o)} photo={life.photo(placeOf(o)?.image_path ?? null)} payer={store.person(o.payer)} people={store.people} today={today} save={save} onDone={() => setVisit({ outing: o, place: placeOf(o) })} onEdit={() => setForm({ editing: o, title: o.title, place: placeOf(o) })} /></li>)}</ul>
             )}
           </Panel>
         </div>
@@ -59,7 +59,7 @@ export const OutingsTab = ({ store, life, today, save, saveMoney }: { store: Cou
           <ul className="flex gap-3 overflow-x-auto pb-1">
             {done.map((o) => (
               <li key={o.id} className="w-[170px] shrink-0">
-                <Scene kind={placeOf(o)?.kind ?? "visit"} seed={o.place_id ?? o.id} className="h-[110px] w-full rounded-2xl" />
+                <Picture kind={placeOf(o)?.kind ?? "visit"} seed={o.place_id ?? o.id} src={life.photo(placeOf(o)?.image_path ?? null)} className="h-[110px] w-full rounded-2xl" />
                 <p className="mt-2 truncate text-[14.5px] font-medium">{o.title}</p>
                 <p className="text-[13px] text-muted-foreground">{day(o.scheduled_on)}{Number(o.amount) > 0 && <span className="tabular-nums">, {brl(Number(o.amount))}</span>}</p>
               </li>
@@ -91,7 +91,7 @@ const Lottery = ({ life, me, left, onPlan }: { life: LifeStore; me: string; left
       <h2 className="text-[2.1rem] leading-none" style={serif}>O que vamos fazer?</h2>
       <p className="mb-4 mt-2 text-[14.5px] text-muted-foreground">O que os dois querem tem mais chance de sair.</p>
       <div className="mb-4"><Segment label="Quanto gastar" value={mode} onChange={(m) => { setMode(m); setLast(null); setOpen(false); }} options={[["any", "Tanto faz"], ["free", "Sem gastar"], ...(left !== null ? [["fits", "Cabe no mês"] as [Draw, string]] : [])]} /></div>
-      <ScratchCard key={`${mode}${round}`} card={card} onReveal={() => setOpen(true)} />
+      <ScratchCard key={`${mode}${round}`} card={card} photo={life.photo(card.place?.image_path ?? null)} onReveal={() => setOpen(true)} />
       {open && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 flex gap-2">
           <Button className="h-12 flex-1 text-[16px]" style={{ background: CORAL, color: "#2B0B08" }} onClick={() => onPlan(card)}>É esse. Marcar</Button>
@@ -126,8 +126,8 @@ const Budget = ({ used, budget, today, onEdit }: { used: number; budget: number 
 export const inDays = (n: number) => (n === 0 ? "Hoje" : n === 1 ? "Amanhã" : `Em ${n} dias`);
 
 /** Ingresso do encontro, com o picote e o canhoto. */
-const TicketCard = ({ outing, place, payer, people, today, save, onDone, onEdit }: {
-  outing: Outing; place: Place | null; payer: Person | null; people: Person[]; today: string; save: SaveLife; onDone: () => void; onEdit: () => void;
+const TicketCard = ({ outing, place, photo, payer, people, today, save, onDone, onEdit }: {
+  outing: Outing; place: Place | null; photo: string | null; payer: Person | null; people: Person[]; today: string; save: SaveLife; onDone: () => void; onEdit: () => void;
 }) => {
   const confirm = useConfirm();
   const n = daysBetween(today, outing.scheduled_on), past = n <= 0;
@@ -135,7 +135,7 @@ const TicketCard = ({ outing, place, payer, people, today, save, onDone, onEdit 
   return (
     <div>
       <div className="relative flex h-[142px] overflow-hidden rounded-[20px] bg-[#FBF0E1] text-[#2B0B08]" style={{ mask: cut, WebkitMask: cut }}>
-        <Scene kind={(place?.kind ?? "visit") as PlaceKind} seed={outing.place_id ?? outing.id} className="hidden h-full w-[112px] shrink-0 sm:block" />
+        <Picture kind={(place?.kind ?? "visit") as PlaceKind} seed={outing.place_id ?? outing.id} src={photo} className="hidden h-full w-[112px] shrink-0 sm:block" />
         <div className="flex min-w-0 flex-1 flex-col p-4">
           <p className="line-clamp-2 text-[1.5rem] leading-[1.03]" style={serif}>{outing.title}</p>
           <p className="mt-auto flex items-center gap-2 text-[13px] font-medium">

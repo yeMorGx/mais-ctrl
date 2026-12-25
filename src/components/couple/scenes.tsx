@@ -1,4 +1,6 @@
+import { useState, type ReactNode } from "react";
 import type { PlaceKind } from "@/lib/coupleLife";
+import { cn } from "@/lib/utils";
 
 /** Três cenas de cartão-postal, desenhadas: mesa posta, parque e serra. Cada lugar cai numa hora do dia. */
 const SKIES = [
@@ -46,4 +48,11 @@ export const Scene = ({ kind, seed, className }: { kind: PlaceKind; seed: string
       )}
     </svg>
   );
+};
+
+/** A foto do lugar. Sem foto, ou se ela não abrir, fica a cena desenhada. */
+export const Picture = ({ kind, seed, src, className, empty }: { kind: PlaceKind; seed: string; src?: string | null; className?: string; /** No lugar da cena, quando não há foto. */ empty?: ReactNode }) => {
+  const [broken, setBroken] = useState<string | null>(null);
+  if (!src || src === broken) return empty ? <>{empty}</> : <Scene kind={kind} seed={seed} className={className} />;
+  return <img src={src} alt="" aria-hidden draggable={false} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(src)} className={cn("object-cover", className)} />;
 };

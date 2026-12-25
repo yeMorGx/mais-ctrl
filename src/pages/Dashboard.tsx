@@ -51,7 +51,9 @@ import {
 import { useAffiliate } from "@/hooks/useAffiliate";
 import { useCouple } from "@/hooks/useCouple";
 import type { CoupleData } from "@/hooks/useCoupleMoney";
+import { CoupleBell } from "@/components/couple/CoupleBell";
 import { CoupleSpace } from "@/components/couple/CoupleSpace";
+import { useUnreadLaunch } from "@/hooks/useLaunches";
 import { RecapInvite } from "@/components/recap/RecapInvite";
 import { SpaceTransition } from "@/components/couple/SpaceTransition";
 import { Logo } from "@/components/Logo";
@@ -92,6 +94,7 @@ const Panel = ({ place }: { place: Place }) => {
   const { pathname, search, state } = useLocation();
   const current: { section: SectionKey; sub?: string } = place.space === "solo" ? place : { section: "overview" };
   const couple = useCouple(space === "couple");
+  const unread = useUnreadLaunch(user?.id, user?.created_at);
   const { affiliate } = useAffiliate();
 
   const goTo = (section: SectionKey, sub?: string, cardId?: string) => {
@@ -580,6 +583,8 @@ const Panel = ({ place }: { place: Place }) => {
           if (w === "debt") return goTo("debts", "debto");
           goTo("tasks");
         }}
+        coupleBell={couple.data?.status === "active" && <CoupleBell couple={couple.data} />}
+        unread={unread.data === true}
         onNavigate={travel}
         onSpaceChange={changeSpace}
         onSignOut={signOut}

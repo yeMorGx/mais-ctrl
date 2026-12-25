@@ -59,7 +59,7 @@ export const OutingsTab = ({ store, life, today, save, saveMoney }: { store: Cou
           <ul className="flex gap-3 overflow-x-auto pb-1">
             {done.map((o) => (
               <li key={o.id} className="w-[170px] shrink-0">
-                <Picture kind={placeOf(o)?.kind ?? "visit"} seed={o.place_id ?? o.id} src={life.photo(placeOf(o)?.image_path ?? null)} className="h-[110px] w-full rounded-2xl" />
+                <Picture kind={placeOf(o)?.kind ?? "visit"} seed={o.place_id ?? o.id} name={placeOf(o)?.name ?? o.title} src={life.photo(placeOf(o)?.image_path ?? null)} className="h-[110px] w-full rounded-2xl" />
                 <p className="mt-2 truncate text-[14.5px] font-medium">{o.title}</p>
                 <p className="text-[13px] text-muted-foreground">{day(o.scheduled_on)}{Number(o.amount) > 0 && <span className="tabular-nums">, {brl(Number(o.amount))}</span>}</p>
               </li>
@@ -135,7 +135,7 @@ const TicketCard = ({ outing, place, photo, payer, people, today, save, onDone, 
   return (
     <div>
       <div className="relative flex h-[142px] overflow-hidden rounded-[20px] bg-[#FBF0E1] text-[#2B0B08]" style={{ mask: cut, WebkitMask: cut }}>
-        <Picture kind={(place?.kind ?? "visit") as PlaceKind} seed={outing.place_id ?? outing.id} src={photo} className="hidden h-full w-[112px] shrink-0 sm:block" />
+        <Picture kind={(place?.kind ?? "visit") as PlaceKind} seed={outing.place_id ?? outing.id} name={place?.name ?? outing.title} src={photo} className="hidden h-full w-[112px] shrink-0 sm:block" />
         <div className="flex min-w-0 flex-1 flex-col p-4">
           <p className="line-clamp-2 text-[1.5rem] leading-[1.03]" style={serif}>{outing.title}</p>
           <p className="mt-auto flex items-center gap-2 text-[13px] font-medium">

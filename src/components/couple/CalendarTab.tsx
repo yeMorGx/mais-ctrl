@@ -129,7 +129,7 @@ export const CalendarTab = ({ couple, store, life, today, save }: { couple: Coup
                   sel ? "bg-[#3A1712]" : over === d ? "bg-[#5A2A20]" : out ? "bg-transparent" : "bg-secondary/45 hover:bg-secondary/80")}>
                 {cover && (
                   <span aria-hidden {...grab(list[0])} className={cn("absolute inset-0 overflow-hidden rounded-[inherit]", loose(list[0]) && "cursor-grab active:cursor-grabbing", out && "opacity-50")}>
-                    <Picture kind={cover.place!.kind} seed={cover.place!.id} src={cover.photo} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover/day:scale-105 motion-reduce:transition-none" />
+                    <Picture kind={cover.place!.kind} seed={cover.place!.id} name={cover.place!.name} src={cover.photo} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover/day:scale-105 motion-reduce:transition-none" />
                     <span className="absolute inset-0 bg-gradient-to-t from-[#1c0806]/60 to-transparent sm:from-[#1c0806]/95 sm:via-[#1c0806]/40" />
                     <Bubbles look={cover} place={false} size={18} ring="#FF8E78" className="absolute inset-x-0 bottom-1.5 justify-center sm:hidden" />
                     <span className="absolute inset-x-2.5 bottom-2.5 hidden sm:block">
@@ -215,7 +215,7 @@ export const CalendarTab = ({ couple, store, life, today, save }: { couple: Coup
 
 const NextDay = ({ day, look }: { day: string; look: Look }) => (
   <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[16px] text-[20px] font-semibold leading-none tabular-nums" style={PILL}>
-    {look.place && <><Picture kind={look.place.kind} seed={look.place.id} src={look.photo} className="absolute inset-0 h-full w-full" /><span className="absolute inset-0 bg-[#1c0806]/50" /></>}
+    {look.place && <><Picture kind={look.place.kind} seed={look.place.id} name={look.place.name} src={look.photo} className="absolute inset-0 h-full w-full" /><span className="absolute inset-0 bg-[#1c0806]/50" /></>}
     <span className={cn("relative", look.place && "text-white")}>{+day.slice(8, 10)}</span>
   </span>
 );
@@ -253,7 +253,7 @@ const Line = ({ item: i, store, life, onOpen }: { item: AgendaItem; store: Coupl
   const more = i.kind === "event" ? i.event.note : i.kind === "bill" ? `${brl(i.due.amount)}${i.due.paid ? ", paga" : ""}` : i.kind === "outing" ? "Encontro" : null;
   return (
     <button type="button" onClick={onOpen} aria-label={i.kind === "event" ? `Editar ${i.title}` : `Ver ${i.title}`} className="group flex w-full flex-wrap items-start gap-3 rounded-2xl px-2 py-3 text-left transition hover:bg-[#2B0B08]/[.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B0B08]">
-      {place && <Picture kind={place.kind} seed={place.id} src={photo} className="h-36 w-full rounded-[16px]" />}
+      {place && <Picture kind={place.kind} seed={place.id} name={place.name} src={photo} className="h-36 w-full rounded-[16px]" />}
       <span className="grid h-6 w-12 shrink-0 place-items-center text-[14.5px] font-semibold tabular-nums">{i.time ?? (Icon ? <Icon className="h-5 w-5" /> : <span className="h-2.5 w-2.5 rounded-full bg-[#C9574A]" />)}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-[16px] font-semibold leading-6">{i.title}</span>

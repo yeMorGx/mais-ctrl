@@ -176,7 +176,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
                 {both.map((p) => (
                   <li key={p.id} className="relative overflow-hidden rounded-[20px]">
                     <button type="button" onClick={() => setSeen(p.id)} className="relative block h-44 w-full text-left">
-                      <Picture kind={p.kind} seed={p.id} src={life.photo(p.image_path)} className="absolute inset-0 h-full w-full" />
+                      <Picture kind={p.kind} seed={p.id} name={p.name} src={life.photo(p.image_path)} className="absolute inset-0 h-full w-full" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
                       <span className="absolute left-3 top-3 flex -space-x-2">{store.people.map((x) => <span key={x.id} className="rounded-full bg-[#161616] p-[2px]"><Face person={x} size={26} /></span>)}</span>
                       <span className="absolute inset-x-4 bottom-3 pr-24 text-white"><span className="line-clamp-2 block text-[1.55rem] leading-[1.05]" style={serif}>{p.name}</span>{p.price !== null && <span className="mt-0.5 block text-[13px] tabular-nums">{Number(p.price) === 0 ? "De graça" : brl(Number(p.price))}</span>}</span>
@@ -193,7 +193,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
                 {one.map((p) => (
                   <li key={p.id}>
                     <button type="button" onClick={() => setSeen(p.id)} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left hover:bg-secondary/40">
-                      <Picture kind={p.kind} seed={p.id} src={life.photo(p.image_path)} className="h-12 w-12 shrink-0 rounded-xl" />
+                      <Picture kind={p.kind} seed={p.id} name={p.name} src={life.photo(p.image_path)} className="h-12 w-12 shrink-0 rounded-xl" />
                       <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-medium">{p.name}</span><span className="block text-[13px] text-muted-foreground">{PLACE_KIND[p.kind]}</span></span>
                       {p.price !== null && <span className="text-[14px] tabular-nums">{Number(p.price) === 0 ? "De graça" : brl(Number(p.price))}</span>}
                     </button>
@@ -261,7 +261,7 @@ const Postcard = ({ card, photo, depth, other, out, onSwipe }: { card: Card; pho
       variants={{ exit: (dir: 1 | -1) => (still ? { opacity: 0 } : { x: dir * 520, rotate: dir * 24, opacity: 0, transition: { duration: 0.35 } }) }} custom={out} exit="exit"
       transition={{ type: "spring", stiffness: 260, damping: 24 }}>
       <div className="relative h-[62%] overflow-hidden rounded-[18px]">
-        <Picture kind={card.kind} seed={card.id} src={photo} className="absolute inset-0 h-full w-full" />
+        <Picture kind={card.kind} seed={card.id} name={card.title} src={photo} className="absolute inset-0 h-full w-full" />
         {p?.instagram && <a href={p.instagram} target="_blank" rel="noopener noreferrer" tabIndex={depth ? -1 : 0} draggable={false} onPointerDownCapture={(e) => e.stopPropagation()} className="absolute bottom-3 left-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#2B0B08]/85 px-4 text-[13.5px] font-medium text-[#FBF0E1] hover:bg-[#2B0B08]"><Instagram className="h-4 w-4" />{instagramHandle(p.instagram) ?? "Ver no Instagram"}</a>}
         <motion.span aria-hidden className="absolute left-4 top-4 -rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#FF8E78] px-4 py-1.5 text-[1.3rem] font-bold text-[#2B0B08]" style={{ opacity: yes }}>Quero</motion.span>
         <motion.span aria-hidden className="absolute right-4 top-4 rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#2B0B08] px-4 py-1.5 text-[1.3rem] font-bold text-[#FBF0E1]" style={{ opacity: no }}>Agora não</motion.span>
@@ -347,7 +347,7 @@ const PlaceSheet = ({ place, photo, drop, mine, save, saveMoney, onClose, onSche
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[440px]">
         <DialogHeader className="sr-only"><DialogTitle>{place.name}</DialogTitle><DialogDescription>{PLACE_KIND[place.kind]}</DialogDescription></DialogHeader>
-        <Picture kind={place.kind} seed={place.id} src={photo} className="mt-5 aspect-[1.5] w-full rounded-[20px]" />
+        <Picture kind={place.kind} seed={place.id} name={place.name} src={photo} className="mt-5 aspect-[1.5] w-full rounded-[20px]" />
         <div>
           <p className="text-[1.9rem] leading-tight" style={serif}>{place.name}</p>
           <p className="mt-1 text-[14.5px] text-muted-foreground">{[PLACE_KIND[place.kind], place.price === null ? null : Number(place.price) === 0 ? "de graça" : brl(Number(place.price)), place.note].filter(Boolean).join(", ")}</p>

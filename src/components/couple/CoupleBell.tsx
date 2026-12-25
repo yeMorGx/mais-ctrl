@@ -59,14 +59,14 @@ export const CoupleBell = ({ couple }: { couple: Couple }) => {
             <ul className="mb-1">
               {gift && row("gift", "wishes", <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl" style={wrapStyle(gift.id)}><Bow className="w-9" /></span>, `${store.person(gift.given_by)?.name ?? "Seu par"} te deu um presente`, "Toque para abrir")}
               {asked && row("where", "places", <Face person={other ?? null} size={44} />, `${other?.name ?? "Seu par"} quer aparecer no mapa com você`, "Toque para ver e aceitar")}
-              {cards.length > 0 && row("cards", "places", <Picture kind={cards[0].kind} seed={cards[0].id} src={life.photo(cards[0].image_path)} className="h-11 w-11 rounded-xl" />, `${other?.name ?? "Seu par"} quer ir a ${cards.length} ${cards.length === 1 ? "lugar" : "lugares"}`, "Veja se dá match")}
+              {cards.length > 0 && row("cards", "places", <Picture kind={cards[0].kind} seed={cards[0].id} name={cards[0].name} src={life.photo(cards[0].image_path)} className="h-11 w-11 rounded-xl" />, `${other?.name ?? "Seu par"} quer ir a ${cards.length} ${cards.length === 1 ? "lugar" : "lugares"}`, "Veja se dá match")}
             </ul>
           )}
           <p className="px-2.5 pb-1.5 pt-2 text-[14px] font-semibold">Próximos 7 dias</p>
           {loading ? <p className="px-2.5 pb-4 pt-1 text-[14px] text-muted-foreground">Carregando...</p> : failed ? <p className="px-2.5 pb-4 pt-1 text-[14px] text-muted-foreground">Não deu para carregar os avisos agora.</p> : week.length === 0 ? <p className="px-2.5 pb-4 pt-1 text-[14px] text-muted-foreground">Nada marcado para vocês esta semana.</p> : (
             <ul>{week.map(({ day, item }) => {
               const look = lookOf(item, store, life);
-              return row(item.key, SECTION[item.kind], look.place ? <Picture kind={look.place.kind} seed={look.place.id} src={look.photo} className="h-11 w-11 rounded-xl" /> : <Bubbles look={look} size={30} ring="hsl(var(--card))" />, item.title, `${inDays(daysBetween(today, day))}${item.time ? `, às ${item.time}` : ""}`, item.kind === "bill" ? brl(item.due.amount) : undefined);
+              return row(item.key, SECTION[item.kind], look.place ? <Picture kind={look.place.kind} seed={look.place.id} name={look.place.name} src={look.photo} className="h-11 w-11 rounded-xl" /> : <Bubbles look={look} size={30} ring="hsl(var(--card))" />, item.title, `${inDays(daysBetween(today, day))}${item.time ? `, às ${item.time}` : ""}`, item.kind === "bill" ? brl(item.due.amount) : undefined);
             })}</ul>
           )}
         </div>

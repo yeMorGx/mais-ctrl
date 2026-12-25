@@ -72,7 +72,7 @@ export const EventDialog = ({ draft, store, life, save, onClose, onSaved }: { dr
               const on = p.name.toLocaleLowerCase() === typed;
               return (
                 <button key={p.id} type="button" aria-pressed={on} onClick={() => set({ place: on ? "" : p.name })} className={cn("flex h-11 shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-4 text-[13.5px] font-medium transition active:scale-95", on ? "bg-[#FF8E78] text-[#2B0B08]" : "bg-secondary hover:bg-foreground/15")}>
-                  <Picture kind={p.kind} seed={p.id} src={life.photo(p.image_path)} className="h-9 w-9 rounded-full" />{p.name}
+                  <Picture kind={p.kind} seed={p.id} name={p.name} src={life.photo(p.image_path)} className="h-9 w-9 rounded-full" />{p.name}
                 </button>
               );
             })}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Cake, CalendarHeart, Gift, Heart, Pencil, Plus, Star, Trash2, type LucideIcon } from "lucide-react";
+import { Cake, CalendarHeart, Flower2, Gift, Heart, Pencil, Plus, Star, Trash2, TreePine, type LucideIcon } from "lucide-react";
 import { Field, Segment } from "@/components/cards/CardFields";
 import { couplePath } from "@/components/dashboard/shell/sections";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
@@ -18,6 +18,7 @@ import { coupleTime } from "@/lib/couple";
 import { moments, type CoupleDate, type Moment } from "@/lib/coupleLife";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
+import type { DateArtKey } from "./art";
 import { FormDialog } from "./CoupleDialogs";
 import type { SaveLife } from "./life";
 import { day, monthName, Panel, PersonPick } from "./parts";
@@ -25,6 +26,10 @@ import { useNovo } from "./useNovo";
 
 export const HOLIDAYS = [{ id: "lovers", title: "Dia dos Namorados", day: isEn ? "02-14" : "06-12" }, { id: "xmas", title: "Natal", day: "12-25" }];
 const ICON: Record<Moment["kind"], LucideIcon> = { together: Heart, birthday: Cake, holiday: Gift, own: Star };
+type Dated = Pick<Moment, "id" | "kind">;
+/** O símbolo de cada data: pinheiro no Natal, flor no Dia dos Namorados. */
+export const dateIcon = ({ id, kind }: Dated): LucideIcon => (kind !== "holiday" ? ICON[kind] : id === "xmas" ? TreePine : id === "lovers" ? Flower2 : ICON.holiday);
+export const dateArt = ({ id, kind }: Dated): DateArtKey => (kind !== "holiday" ? kind : id === "xmas" ? "xmas" : "lovers");
 
 /** Datas do casal, com o aniversário de namoro só quando o dia foi informado. */
 export const useMoments = (couple: Couple, dates: CoupleDate[], today: string) => useMemo(
@@ -58,7 +63,7 @@ export const DatesTab = ({ couple, store, life, today, save }: { couple: Couple;
       <Panel title="Todas as datas" action={<Button size="sm" onClick={() => setForm({ editing: null })}><Plus className="mr-1.5 h-4 w-4" />Nova data</Button>}>
         <ul className="-mx-2">
           {list.map((m) => {
-            const Icon = ICON[m.kind];
+            const Icon = dateIcon(m);
             return (
               <li key={m.id} className={cn("flex items-center rounded-2xl transition", m.id === now?.id ? "bg-secondary/70" : "hover:bg-secondary/40")}>
                 <button type="button" aria-pressed={m.id === now?.id} onClick={() => setChosen(m.id)} className="flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left">
@@ -109,7 +114,7 @@ const YearWheel = ({ list, now, today, onPick }: { list: Moment[]; now?: Moment;
         <circle {...{ cx: at(from, 150).x, cy: at(from, 150).y }} r="6" fill="#fff" />
       </svg>
       {list.map((m) => {
-        const p = at(angle(m.on), 150), on = m.id === now?.id, Icon = ICON[m.kind];
+        const p = at(angle(m.on), 150), on = m.id === now?.id, Icon = dateIcon(m);
         return (
           <button key={m.id} type="button" onClick={() => onPick(m.id)} aria-label={`${m.title}, ${day(m.on)}`} aria-pressed={on}
             className={cn("absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white", on ? "z-10 h-12 w-12" : "h-9 w-9 hover:scale-110")}

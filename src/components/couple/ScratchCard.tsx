@@ -51,7 +51,7 @@ export const ScratchCard = ({ card, photo, onReveal }: { card: Drawn; photo: str
     <div>
       <div className="relative aspect-[1.5] w-full select-none overflow-hidden rounded-[24px] bg-[#FBF0E1] text-[#2B0B08]">
         <div className="absolute inset-0 grid grid-cols-[42%_1fr]" aria-hidden={!open}>
-          <Picture kind={card.kind} seed={card.id} src={photo} className="h-full w-full" />
+          <Picture kind={card.kind} seed={card.id} name={card.title} src={photo} className="h-full w-full" />
           <p className="self-center px-5 text-[1.75rem] leading-[1.05] sm:text-[2.2rem]" style={serif}>{card.title}</p>
         </div>
         <motion.canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full cursor-grab touch-none active:cursor-grabbing" animate={{ opacity: open ? 0 : 1 }} transition={{ duration: 0.45 }} style={{ pointerEvents: open ? "none" : "auto" }}

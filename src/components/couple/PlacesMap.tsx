@@ -4,7 +4,7 @@ import { LngLatBounds, Map as MapLibre, Marker, setWorkerUrl } from "maplibre-gl
 // Só `?url`: o arquivo já vem pronto, e o esbuild do Vite 5 o quebra ao compactar ("e is not defined"), deixando o mapa vazio.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Heart, House as HouseIcon, Landmark, LocateFixed, Maximize2, UsersRound, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
+import { Coffee, Heart, House as HouseIcon, Landmark, LocateFixed, Maximize2, UsersRound, MapPinPlus, Minus, Pizza, Plane, Plus, TreePalm, Trees, Utensils, type LucideIcon } from "lucide-react";
 import { serif } from "@/components/story/chapters";
 import { Button } from "@/components/ui/button";
 import type { Place, PlaceKind } from "@/lib/coupleLife";
@@ -13,6 +13,7 @@ import type { Me } from "@/hooks/useMyPlace";
 import { cn } from "@/lib/utils";
 import type { Person } from "@/hooks/useCoupleMoney";
 import { isTogether, type Home, type Spot } from "@/lib/where";
+import { artOf } from "./art";
 import { CORAL } from "./CoupleLove";
 import { loadStyle } from "./mapStyle";
 import { Face } from "./parts";
@@ -27,6 +28,8 @@ export type House = { home: Home; label: string; lit: boolean; mine: boolean };
 export type PinState = "both" | "one" | "been";
 export type Pin = { place: Place & Point; state: PinState; label: string };
 const ICON: Record<PlaceKind, LucideIcon> = { eat: Utensils, visit: Landmark, trip: Plane };
+/** Quando o nome já diz o que é, o alfinete mostra isso. */
+const BY_ART: Partial<Record<ReturnType<typeof artOf>, LucideIcon>> = { park: Trees, picnic: Trees, beach: TreePalm, breakfast: Coffee, pizza: Pizza };
 const LOOK: Record<PinState, { fill: string; ink: string; edge: string }> = {
   both: { fill: CORAL, ink: "#2B0B08", edge: "#FFD9CC" }, one: { fill: "#4A1B15", ink: "#FFB9A8", edge: CORAL }, been: { fill: "#FBF0E1", ink: "#8E2A2A", edge: "#FBF0E1" },
 };
@@ -237,7 +240,7 @@ const PlacesMap = ({ pins, photo, here, hereTag, pair, look, houses, adjusting, 
               <li key={p.place.id} data-id={p.place.id} className="shrink-0 snap-start scroll-ml-3">
                 <button type="button" aria-pressed={on} onClick={() => (on ? onOpen(p.place.id) : go(p.place.id))}
                   className={cn("flex w-[250px] items-center gap-3 rounded-[18px] p-2 text-left transition-colors duration-300", on ? "bg-[#FF8E78] text-[#2B0B08]" : "bg-[#2A1714]/95 text-[#FFE9E2] hover:bg-[#3D221C]")}>
-                  <Picture kind={p.place.kind} seed={p.place.id} src={photo(p.place.image_path)} className="h-14 w-14 shrink-0 rounded-[12px]" />
+                  <Picture kind={p.place.kind} seed={p.place.id} name={p.place.name} src={photo(p.place.image_path)} className="h-14 w-14 shrink-0 rounded-[12px]" />
                   <span className="min-w-0 flex-1 pr-1">
                     <span className="block truncate text-[1.15rem] leading-tight" style={serif}>{p.place.name}</span>
                     <span className="mt-0.5 block truncate text-[12.5px] font-medium opacity-80">{on ? "Toque para abrir" : here ? `A ${howFar(here, p.place)} de você` : p.label}</span>
@@ -409,11 +412,11 @@ const PinOnMap = ({ map, pin, photo, order, on, quiet, onClick }: { map: MapLibr
     return () => { marker.remove(); };
   }, [map, el, lat, lng]);
   useEffect(() => { el.style.zIndex = on ? "3" : pin.state === "both" ? "2" : "1"; el.style.pointerEvents = quiet ? "none" : ""; }, [el, on, pin.state, quiet]);
-  const look = LOOK[pin.state], Icon = pin.state === "both" ? Heart : ICON[kind];
+  const look = LOOK[pin.state], Icon = pin.state === "both" ? Heart : BY_ART[artOf(kind, pin.place.id, name)] ?? ICON[kind];
   return createPortal(
     <button type="button" aria-label={`${name}. ${pin.label}`} aria-pressed={on} onClick={(e) => { e.stopPropagation(); onClick(); }} className="couple-pin" data-on={on || undefined} data-state={pin.state} data-photo={photo ? true : undefined} style={{ animationDelay: `${300 + order * 90}ms`, color: look.ink }}>
       <svg viewBox="0 0 44 54" className="absolute inset-0 h-full w-full" aria-hidden><path d="M22 52C13 41 4 33 4 21a18 18 0 0 1 36 0c0 12-9 20-18 31z" fill={look.fill} stroke={look.edge} strokeWidth="2.5" /></svg>
-      <Picture kind={kind} seed={pin.place.id} src={photo} className="absolute left-[14.5%] top-[14.2%] h-[51.5%] w-[71%] rounded-full"
+      <Picture kind={kind} seed={pin.place.id} name={name} src={photo} className="absolute left-[14.5%] top-[14.2%] h-[51.5%] w-[71%] rounded-full"
         empty={<Icon className="absolute left-1/2 top-[20%] h-[37%] w-[45%] -translate-x-1/2" fill={pin.state === "both" ? "currentColor" : "none"} strokeWidth={2.2} />} />
       {photo && pin.state === "both" && <span aria-hidden className="absolute -right-0.5 top-0 grid h-5 w-5 place-items-center rounded-full" style={{ background: look.fill, boxShadow: `0 0 0 2px ${look.edge}` }}><Heart className="h-3 w-3" fill="currentColor" /></span>}
     </button>, el);

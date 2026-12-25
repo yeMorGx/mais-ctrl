@@ -3,21 +3,33 @@ import { MapPin, X } from "lucide-react";
 import { Field } from "@/components/cards/CardFields";
 import { Input } from "@/components/ui/input";
 import { searchPlaces, type Found, type Point } from "@/lib/places";
+import { mapLinkIn, placeFromLink, readShared } from "@/lib/shareLink";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 
 export type Where = Point & { address: string };
 
 /** Busca no mapa: escreve, escolhe e o ponto fica marcado. */
-export const WhereField = ({ value, near, region = false, onPick, onClear }: { value: Where | null; /** Escolhe a cidade ou o bairro, e não um lugar. */ region?: boolean; near: Point | null; onPick: (f: Found) => void; onClear: () => void }) => {
+export const WhereField = ({ value, near, region = false, start = "", onPick, onClear }: { value: Where | null; /** Escolhe a cidade ou o bairro, e não um lugar. */ region?: boolean; /** O que já vem escrito na busca. */ start?: string; near: Point | null; /** `link`: endereço do Google Maps colado aqui. */ onPick: (f: Found, link?: string) => void; onClear: () => void }) => {
   const id = useId();
-  const [text, setText] = useState("");
-  const [state, setState] = useState<"idle" | "wait" | "done" | "error">("idle");
+  const [text, setText] = useState(start);
+  const [state, setState] = useState<"idle" | "wait" | "done" | "error" | "nolink">("idle");
   const [list, setList] = useState<Found[]>([]);
   const [at, setAt] = useState(0);
   const q = text.trim(), lat = near?.lat, lng = near?.lng;
+  const link = region ? null : mapLinkIn(q);
+  useEffect(() => { setText(start); }, [start]);
   useEffect(() => {
     setList([]);
+    // Link do Google Maps colado: marca o ponto sem precisar escolher na lista.
+    if (link) {
+      setState("wait");
+      const stop = new AbortController();
+      placeFromLink(link, readShared(q).name, stop.signal)
+        .then((f) => { if (stop.signal.aborted) return; if (f) choose(f, link); else setState("nolink"); })
+        .catch(() => { if (!stop.signal.aborted) setState("nolink"); });
+      return () => stop.abort();
+    }
     if (q.length < 3) { setState("idle"); return; }
     setState("wait");
     const stop = new AbortController();
@@ -27,8 +39,9 @@ export const WhereField = ({ value, near, region = false, onPick, onClear }: { v
         .catch(() => { if (!stop.signal.aborted) setState("error"); });
     }, 350);
     return () => { clearTimeout(timer); stop.abort(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, lat, lng]);
-  const choose = (f: Found) => { onPick(f); setText(""); };
+  const choose = (f: Found, from?: string) => { onPick(f, from); setText(""); };
 
   if (value) return (
     <Field label="Onde fica">
@@ -41,8 +54,8 @@ export const WhereField = ({ value, near, region = false, onPick, onClear }: { v
   );
   return (
     <Field label={region ? "Região de vocês" : "Onde fica"} htmlFor={id}>
-      <Input id={id} role="combobox" aria-expanded={list.length > 0} aria-controls={`${id}-list`} aria-activedescendant={list[at] ? `${id}-${at}` : undefined} aria-autocomplete="list" autoComplete="off" maxLength={120}
-        placeholder={region ? "Cidade ou bairro" : "Nome do lugar, rua ou cidade"} value={text} onChange={(e) => setText(e.target.value)}
+      <Input id={id} role="combobox" aria-expanded={list.length > 0} aria-controls={`${id}-list`} aria-activedescendant={list[at] ? `${id}-${at}` : undefined} aria-autocomplete="list" autoComplete="off" maxLength={2000}
+        placeholder={region ? "Cidade ou bairro" : "Nome, rua ou link do Google Maps"} value={text} onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && q) { e.preventDefault(); if (list[at]) choose(list[at]); }
           if (list.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setAt((i) => (i + (e.key === "ArrowDown" ? 1 : list.length - 1)) % list.length); }
@@ -57,7 +70,7 @@ export const WhereField = ({ value, near, region = false, onPick, onClear }: { v
         ))}
       </ul>
       <p role="status" className="text-[12.5px] text-muted-foreground empty:hidden">
-        {state === "wait" ? "Procurando..." : state === "error" ? region ? "A busca do mapa não respondeu. Tente de novo." : "A busca do mapa não respondeu. Dá para salvar assim mesmo." : state === "done" && !list.length ? region ? "Nada com esse nome. Tente a cidade." : "Nada com esse nome. Tente a rua, ou use Marcar no mapa." : null}
+        {state === "wait" ? "Procurando..." : state === "nolink" ? "Esse link não mostrou o lugar. Escreva o nome para procurar." : state === "error" ? region ? "A busca do mapa não respondeu. Tente de novo." : "A busca do mapa não respondeu. Dá para salvar assim mesmo." : state === "done" && !list.length ? region ? "Nada com esse nome. Tente a cidade." : "Nada com esse nome. Tente a rua, ou use Marcar no mapa." : null}
       </p>
     </Field>
   );

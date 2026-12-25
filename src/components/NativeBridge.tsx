@@ -22,5 +22,15 @@ export const NativeBridge = () => {
     return () => { sub.then((h) => h.remove()); };
   }, []);
 
+  // Algo compartilhado com o app chega como com.maisctrl.app://compartilhar?text=…
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    const sub = CapApp.addListener("appUrlOpen", ({ url }) => {
+      const query = url.match(/^com\.maisctrl\.app:\/\/compartilhar\/?(\?.*)$/)?.[1];
+      if (query) navigate(`/compartilhar${query}`);
+    });
+    return () => { sub.then((h) => h.remove()); };
+  }, [navigate]);
+
   return null;
 };

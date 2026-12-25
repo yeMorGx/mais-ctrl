@@ -37,6 +37,7 @@ import { AppThemeScope } from "./components/AppThemeScope";
 import { I18nProvider } from "@heroui/react";
 import { ConfirmProvider } from "./components/hero/ConfirmDialog";
 import { AppContextMenu } from "./components/hero/AppContextMenu";
+import { ShareInto } from "./components/ShareInto";
 import { PointerEventsGuard } from "./components/hero/PointerEventsGuard";
 
 const queryClient = new QueryClient();
@@ -77,6 +78,7 @@ const App = () => (
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/affiliates" element={<Affiliates />} />
             <Route path="/affiliate" element={<Affiliate />} />
+            <Route path="/compartilhar" element={<ShareInto />} />
             <Route path="/download" element={<Download />} />
             <Route path="/recap" element={<Suspense fallback={<div className="fixed inset-0 bg-[#0A0A0A]" />}><Recap /></Suspense>} />
             <Route path="/premium/:code" element={<PremiumLink />} />

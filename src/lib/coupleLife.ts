@@ -9,7 +9,7 @@ export type Wish = {
 export type GiftPlan = { id: string; giver_id: string; wish_id: string | null; title: string; target: number | null; saved: number };
 export type PlaceKind = "eat" | "visit" | "trip";
 export type Place = {
-  id: string; created_by: string | null; name: string; kind: PlaceKind; url: string | null; price: number | null; note: string | null;
+  id: string; created_by: string | null; name: string; kind: PlaceKind; url: string | null; instagram: string | null; price: number | null; note: string | null;
   lat: number | null; lng: number | null; address: string | null;
   visited_on: string | null; rating: number | null; again: boolean | null; created_at: string;
 };

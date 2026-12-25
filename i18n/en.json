@@ -4399,7 +4399,16 @@
   "A busca do mapa não respondeu. Tente de novo.": "Map search didn't respond. Try again.",
   "Nada com esse nome. Tente a cidade.": "Nothing by that name. Try the city.",
   "Apify e Google Maps:": "Apify and Google Maps:",
-  "sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;": "place suggestions in Couple. We only send the approximate area, about 11 km wide, without saying who asked. Photos come from Google's servers;"
+  "sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;": "place suggestions in Couple. We only send the approximate area, about 11 km wide, without saying who asked. Photos come from Google's servers;",
+  "Nome, rua ou link do Google Maps": "Name, street or Google Maps link",
+  "Esse link não mostrou o lugar. Escreva o nome para procurar.": "That link didn't show the place. Type the name to search.",
+  "O link não mostrou o ponto. Procure o lugar em Onde fica.": "The link didn't show the spot. Search for the place under Where it is.",
+  "Achando o lugar no mapa...": "Finding the place on the map...",
+  "Esse Instagram não parece certo. Use o @ do lugar ou cole o link.": "That Instagram doesn't look right. Use the place's @ or paste the link.",
+  "@ do lugar ou link do post": "The place's @ or a post link",
+  "Ver no Instagram": "View on Instagram",
+  "Ver no Google Maps": "View on Google Maps",
+  "Site ou outro link": "Website or other link"
  },
  "files": {
   "src/components/admin/AddUserDialog.tsx": {

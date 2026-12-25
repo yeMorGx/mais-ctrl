@@ -56,6 +56,7 @@ create table if not exists public.couple_places (
   name text not null check (char_length(btrim(name)) between 1 and 80),
   kind text not null default 'eat' check (kind in ('eat', 'visit', 'trip')),
   url text check (url ~* '^https?://' and char_length(url) <= 2000),
+  instagram text check (instagram ~ '^https://www\.instagram\.com/[A-Za-z0-9._/-]+$' and char_length(instagram) <= 200),
   price numeric(14,2) check (price >= 0),
   note text check (char_length(note) <= 200),
   -- Ponto no mapa, quando o casal marca.

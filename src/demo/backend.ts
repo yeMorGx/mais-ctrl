@@ -135,14 +135,14 @@ const SEED: Record<string, Row[]> = {
   ],
   couple_gift_plans: [{ ...base(410), couple_id: COUPLE_ID, giver_id: DEMO_USER_ID, wish_id: uuid(401), title: "Camisa de linho", target: 219.9, saved: 130 }],
   couple_places: [
-    { ...base(420), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Rodízio japonês do bairro", kind: "eat", url: null, price: 260, note: "O Rafael viu no caminho do trabalho", lat: -23.5597, lng: -46.6352, address: "Liberdade, São Paulo", visited_on: null, rating: null, again: null },
-    { ...base(421), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Chapada dos Veadeiros", kind: "trip", url: null, price: 3200, note: "Três dias, em julho", lat: -14.1318, lng: -47.5175, address: "Alto Paraíso de Goiás, Goiás", visited_on: null, rating: null, again: null },
-    { ...base(422), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Jardim Botânico", kind: "visit", url: null, price: 0, note: null, lat: -23.6386, lng: -46.6222, address: "Avenida Miguel Estéfano, Água Funda, São Paulo", visited_on: null, rating: null, again: null },
-    { ...base(423), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Cantina italiana", kind: "eat", url: null, price: 180, note: "Pedir a lasanha", lat: -23.5581, lng: -46.6462, address: "Bela Vista, São Paulo", visited_on: null, rating: null, again: null },
-    { ...base(424), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Feira de antiguidades", kind: "visit", url: null, price: null, note: null, lat: null, lng: null, address: null, visited_on: null, rating: null, again: null },
-    { ...base(425), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Pizzaria da esquina", kind: "eat", url: null, price: 110, note: null, lat: -23.5563, lng: -46.5985, address: "Mooca, São Paulo", visited_on: addDays(-24), rating: 5, again: true },
-    { ...base(426), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Paraty", kind: "trip", url: null, price: 1800, note: null, lat: -23.2178, lng: -44.7131, address: "Paraty, Rio de Janeiro", visited_on: addDays(-140), rating: 5, again: true },
-    { ...base(427), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Museu do bairro", kind: "visit", url: null, price: 40, note: null, lat: -23.5856, lng: -46.6097, address: "Ipiranga, São Paulo", visited_on: addDays(-60), rating: 3, again: false },
+    { ...base(420), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Rodízio japonês do bairro", kind: "eat", url: null, instagram: null, price: 260, note: "O Rafael viu no caminho do trabalho", lat: -23.5597, lng: -46.6352, address: "Liberdade, São Paulo", visited_on: null, rating: null, again: null },
+    { ...base(421), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Chapada dos Veadeiros", kind: "trip", url: null, instagram: null, price: 3200, note: "Três dias, em julho", lat: -14.1318, lng: -47.5175, address: "Alto Paraíso de Goiás, Goiás", visited_on: null, rating: null, again: null },
+    { ...base(422), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Jardim Botânico", kind: "visit", url: null, instagram: null, price: 0, note: null, lat: -23.6386, lng: -46.6222, address: "Avenida Miguel Estéfano, Água Funda, São Paulo", visited_on: null, rating: null, again: null },
+    { ...base(423), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Cantina italiana", kind: "eat", url: null, instagram: null, price: 180, note: "Pedir a lasanha", lat: -23.5581, lng: -46.6462, address: "Bela Vista, São Paulo", visited_on: null, rating: null, again: null },
+    { ...base(424), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Feira de antiguidades", kind: "visit", url: null, instagram: null, price: null, note: null, lat: null, lng: null, address: null, visited_on: null, rating: null, again: null },
+    { ...base(425), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Pizzaria da esquina", kind: "eat", url: null, instagram: null, price: 110, note: null, lat: -23.5563, lng: -46.5985, address: "Mooca, São Paulo", visited_on: addDays(-24), rating: 5, again: true },
+    { ...base(426), couple_id: COUPLE_ID, created_by: PARTNER_ID, name: "Paraty", kind: "trip", url: null, instagram: null, price: 1800, note: null, lat: -23.2178, lng: -44.7131, address: "Paraty, Rio de Janeiro", visited_on: addDays(-140), rating: 5, again: true },
+    { ...base(427), couple_id: COUPLE_ID, created_by: DEMO_USER_ID, name: "Museu do bairro", kind: "visit", url: null, instagram: null, price: 40, note: null, lat: -23.5856, lng: -46.6097, address: "Ipiranga, São Paulo", visited_on: addDays(-60), rating: 3, again: false },
   ],
   couple_place_votes: [
     { ...base(430), couple_id: COUPLE_ID, place_id: uuid(420), member_id: PARTNER_ID, want: true },
@@ -194,6 +194,7 @@ const FUNCTIONS: Record<string, (body: any) => unknown> = {
       indices: { cdi: 13.65, selic: 13.75, ipca12m: 4.47 }, brapiToken: true, marketOpen: false,
     };
   },
+  "expand-map-link": () => ({ url: "https://www.google.com/maps/place/Bistr%C3%B4+da+Pra%C3%A7a/@-23.5892,-46.6344,17z/data=!8m2!3d-23.5892!4d-46.6344" }),
   "place-suggestions": () => ({
     state: "ready", day: new Date().toISOString().slice(0, 10),
     items: ([["Bistrô da Praça", "eat", "Restaurante", "Vila Mariana", 4.8, 1240, -23.5892, -46.6344], ["Mirante das Luzes", "visit", "Mirante", "Sumaré", 4.7, 3180, -23.5462, -46.6788], ["Café Jardim", "eat", "Cafeteria", "Pinheiros", 4.6, 870, -23.5663, -46.6905],

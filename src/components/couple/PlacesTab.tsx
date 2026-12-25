@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useTransform, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { CalendarPlus, Check, ExternalLink, Heart, MapPin, Pencil, Plus, RotateCcw, Star, Trash2, X } from "lucide-react";
+import { CalendarPlus, Check, ExternalLink, Heart, Instagram, MapPin, Pencil, Plus, RotateCcw, Star, Trash2, X } from "lucide-react";
 import { Field, Segment } from "@/components/cards/CardFields";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { couplePath } from "@/components/dashboard/shell/sections";
@@ -14,6 +14,7 @@ import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_PLACES, IDEAS, placeState, siteOf, type Place, type PlaceKind } from "@/lib/coupleLife";
 import { homeArea, placeAt, type Point } from "@/lib/places";
+import { instagramHandle, instagramOf, mapLinkIn, placeFromLink, readShared, type Shared } from "@/lib/shareLink";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
@@ -40,7 +41,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   const navigate = useNavigate();
   const me = store.me!, other = store.people.find((p) => p.id !== me?.id) ?? null;
   const { places, votes } = life.data;
-  const [form, setForm] = useState<{ editing: Place | null; at?: Point } | null>(null);
+  const [form, setForm] = useState<{ editing: Place | null; at?: Point; shared?: Shared } | null>(null);
   const [placed, setPlaced] = useState<string | null>(null);
   const [match, setMatch] = useState<Place | null>(null);
   const [seen, setSeen] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   ];
   const full = !life.premium && open.length >= FREE_PLACES;
   const limit = `No grátis cabem ${FREE_PLACES} lugares. No Premium, quantos vocês quiserem.`;
-  const add = (at?: Point) => (full ? setAsk(limit) : setForm({ editing: null, at }));
+  const add = (at?: Point, shared?: Shared) => (full ? setAsk(limit) : setForm({ editing: null, at, shared }));
   const pins = useMemo(() => places.flatMap((p): Pin[] => {
     if (p.lat === null || p.lng === null) return [];
     const place = { ...p, lat: p.lat, lng: p.lng };
@@ -71,7 +72,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   }), [places, votes, me?.id, other?.name]);
   const near = useMemo(() => homeArea(pins.map((x) => x.place))[0] ?? null, [pins]);
   const loose = open.filter((x) => x.p.lat === null && x.s.mine !== false).map((x) => x.p);
-  useNovo({ lugar: () => add() });
+  useNovo({ lugar: (params) => { const text = params.get("compartilhado"); add(undefined, text ? readShared(text) : undefined); } });
 
   const swipe = (c: Card, want: boolean) => {
     if (c.place) {
@@ -162,7 +163,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
 
       <PlaceSheet place={detail} mine={!!detail && placeState(detail, votes, me?.id).mine === true} onClose={() => setSeen(null)} save={save} saveMoney={saveMoney}
         onSchedule={schedule} onVisit={(p) => { setSeen(null); setVisit(p); }} onEdit={(p) => { setSeen(null); setForm({ editing: p }); }} />
-      <PlaceForm open={!!form} editing={form?.editing ?? null} at={form?.at ?? null} near={near} me={me} save={save} onClose={() => setForm(null)} onPlaced={setPlaced} />
+      <PlaceForm open={!!form} editing={form?.editing ?? null} at={form?.at ?? null} shared={form?.shared ?? null} near={near} me={me} save={save} onClose={() => setForm(null)} onPlaced={setPlaced} />
       <VisitDialog what={visit ? { outing: null, place: visit } : null} store={store} today={today} save={save} saveMoney={saveMoney} onClose={() => setVisit(null)} onDone={(p) => setStamped(p?.id ?? null)} />
       <Match place={match} people={store.people} onClose={() => setMatch(null)} onSchedule={schedule} />
       <PremiumAsk what={ask} onClose={() => setAsk(null)} />
@@ -215,6 +216,7 @@ const Postcard = ({ card, depth, other, out, onSwipe }: { card: Card; depth: num
       transition={{ type: "spring", stiffness: 260, damping: 24 }}>
       <div className="relative h-[62%] overflow-hidden rounded-[18px]">
         <Scene kind={card.kind} seed={card.id} className="absolute inset-0 h-full w-full" />
+        {p?.instagram && <a href={p.instagram} target="_blank" rel="noopener noreferrer" tabIndex={depth ? -1 : 0} draggable={false} onPointerDownCapture={(e) => e.stopPropagation()} className="absolute bottom-3 left-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#2B0B08]/85 px-4 text-[13.5px] font-medium text-[#FBF0E1] hover:bg-[#2B0B08]"><Instagram className="h-4 w-4" />{instagramHandle(p.instagram) ?? "Ver no Instagram"}</a>}
         <motion.span aria-hidden className="absolute left-4 top-4 -rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#FF8E78] px-4 py-1.5 text-[1.3rem] font-bold text-[#2B0B08]" style={{ opacity: yes }}>Quero</motion.span>
         <motion.span aria-hidden className="absolute right-4 top-4 rotate-12 rounded-xl border-4 border-[#FBF0E1] bg-[#2B0B08] px-4 py-1.5 text-[1.3rem] font-bold text-[#FBF0E1]" style={{ opacity: no }}>Agora não</motion.span>
       </div>
@@ -306,7 +308,8 @@ const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit
           {place.address && <p className="mt-1 text-[14px] text-muted-foreground">{place.address}</p>}
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-medium text-primary">
             <a href={map} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><MapPin className="h-3.5 w-3.5" />{pinned ? "Como chegar" : "Procurar no mapa"}</a>
-            {place.url && <a href={place.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline">Abrir {siteOf(place.url)}<ExternalLink className="h-3.5 w-3.5" /></a>}
+            {place.url && <a href={place.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline">{mapLinkIn(place.url) ? "Ver no Google Maps" : `Abrir ${siteOf(place.url)}`}<ExternalLink className="h-3.5 w-3.5" /></a>}
+            {place.instagram && <a href={place.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:underline"><Instagram className="h-3.5 w-3.5" />{instagramHandle(place.instagram) ?? "Ver no Instagram"}</a>}
           </p>
           {place.visited_on && <p className="mt-3 flex flex-wrap items-center gap-3 text-[14px]" style={{ color: CORAL }}><Hearts value={place.rating ?? 0} />{place.again ? "Vocês voltariam" : "Uma vez bastou"}</p>}
         </div>
@@ -322,30 +325,49 @@ const PlaceSheet = ({ place, mine, save, saveMoney, onClose, onSchedule, onVisit
   );
 };
 
-const PlaceForm = ({ open, editing, at, near, me, save, onClose, onPlaced }: { open: boolean; editing: Place | null; at: Point | null; near: Point | null; me: Person; save: SaveLife; onClose: () => void; onPlaced: (id: string) => void }) => {
+const BLANK = { name: "", kind: "eat" as PlaceKind, url: "", instagram: "", price: "", note: "" };
+const PlaceForm = ({ open, editing, at, shared, near, me, save, onClose, onPlaced }: { open: boolean; editing: Place | null; at: Point | null; shared: Shared | null; near: Point | null; me: Person; save: SaveLife; onClose: () => void; onPlaced: (id: string) => void }) => {
   const [where, setWhere] = useState<Where | null>(null);
-  const [f, setF] = useState({ name: "", kind: "eat" as PlaceKind, url: "", price: "", note: "" });
+  const [f, setF] = useState(BLANK);
+  const [reading, setReading] = useState(false);
+  const [start, setStart] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setError(null); setF(editing ? { name: editing.name, kind: editing.kind, url: editing.url ?? "", price: editing.price === null ? "" : String(editing.price), note: editing.note ?? "" } : { name: "", kind: "eat", url: "", price: "", note: "" }); } }, [open, editing]);
+  useEffect(() => { if (open) { setError(null); setF(editing ? { name: editing.name, kind: editing.kind, url: editing.url ?? "", instagram: editing.instagram ?? "", price: editing.price === null ? "" : String(editing.price), note: editing.note ?? "" } : { ...BLANK, name: shared?.name ?? "", ...(shared?.link ? { [shared.from === "instagram" ? "instagram" : "url"]: shared.link } : {}) }); } }, [open, editing, shared]);
   useEffect(() => {
+    setReading(false); setStart("");
     if (!open) return;
     if (editing) { setWhere(editing.lat !== null && editing.lng !== null ? { lat: editing.lat, lng: editing.lng, address: editing.address ?? "" } : null); return; }
     setWhere(at && { ...at, address: "" });
+    if (!at && shared) {
+      // Veio de outro app: o ponto sai do link do mapa. Sem isso, a busca já abre com o nome.
+      if (shared.from !== "map" || !shared.link) { setStart(shared.name); return; }
+      const stop = new AbortController();
+      setReading(true);
+      placeFromLink(shared.link, shared.name, stop.signal).catch(() => null).then((x) => {
+        if (stop.signal.aborted) return;
+        setReading(false);
+        if (!x) { setStart(shared.name); setError("O link não mostrou o ponto. Procure o lugar em Onde fica."); return; }
+        setWhere({ lat: x.lat, lng: x.lng, address: x.address || x.name });
+        setF((f) => ({ ...f, name: f.name || x.name, ...(x.kind ? { kind: x.kind } : {}) }));
+      });
+      return () => stop.abort();
+    }
     if (!at) return;
     // Ponto tocado no mapa: descobre o endereço. O ponto fica onde a pessoa tocou.
     const stop = new AbortController();
     placeAt(at, stop.signal).then((f) => { if (f) setWhere((w) => w && { ...w, address: f.address || f.name }); }).catch(() => { /* fica só o ponto */ });
     return () => stop.abort();
-  }, [open, editing, at]);
+  }, [open, editing, at, shared]);
   const set = (p: Partial<typeof f>) => { setF((x) => ({ ...x, ...p })); setError(null); };
   const submit = async () => {
-    const url = cleanUrl(f.url), price = f.price === "" ? null : Number(f.price.replace(",", "."));
+    const url = cleanUrl(f.url), instagram = instagramOf(f.instagram), price = f.price === "" ? null : Number(f.price.replace(",", "."));
     if (!f.name.trim()) return setError("Diga qual é o lugar.");
     if (f.url.trim() && !url) return setError("Esse link não parece um site. Copie o endereço inteiro.");
+    if (f.instagram.trim() && !instagram) return setError("Esse Instagram não parece certo. Use o @ do lugar ou cole o link.");
     if (price !== null && !(price >= 0)) return setError("O valor precisa ser um número.");
     const id = editing?.id ?? crypto.randomUUID();
-    const row = { name: f.name.trim(), kind: f.kind, url, price, note: f.note.trim() || null, lat: where?.lat ?? null, lng: where?.lng ?? null, address: where?.address || null };
+    const row = { name: f.name.trim(), kind: f.kind, url, instagram, price, note: f.note.trim() || null, lat: where?.lat ?? null, lng: where?.lng ?? null, address: where?.address || null };
     setBusy(true);
     // Quem coloca o lugar já quer ir.
     const ok = await save(editing ? [{ op: "update", in: "places", id, row }] : [{ op: "insert", in: "places", row: { id, ...row } }, { op: "insert", in: "votes", row: { place_id: id, member_id: me.id, want: true } }], editing ? "Lugar atualizado" : "Lugar na pilha do seu par");
@@ -355,11 +377,14 @@ const PlaceForm = ({ open, editing, at, near, me, save, onClose, onPlaced }: { o
   return (
     <FormDialog open={open} onClose={onClose} title={editing ? "Editar lugar" : "Novo lugar"} hint={editing ? undefined : "Vira uma carta para o seu par. Se os dois quiserem, dá match."} error={error} saving={busy} submit={submit} action={editing ? "Salvar" : "Colocar"}>
       <Segment label="Tipo de lugar" value={f.kind} onChange={(kind) => set({ kind })} options={[["eat", "Comer"], ["visit", "Visitar"], ["trip", "Viajar"]]} />
-      <WhereField value={where} near={near} onClear={() => setWhere(null)} onPick={(x) => { const own = f.name.trim() && f.name.trim() !== x.name; setWhere({ lat: x.lat, lng: x.lng, address: (own ? [x.name, x.address].filter(Boolean).join(", ") : x.address || x.name).slice(0, 200) }); set({ ...(f.name.trim() ? {} : { name: x.name }), ...(x.kind ? { kind: x.kind } : {}) }); }} />
+      {reading ? (
+        <p role="status" className="flex h-12 items-center gap-3 rounded-xl bg-secondary/60 px-3.5 text-[14px]"><MapPin className="h-4 w-4 shrink-0 animate-bounce motion-reduce:animate-none" style={{ color: CORAL }} />Achando o lugar no mapa...</p>
+      ) : <WhereField value={where} near={near} start={start} onClear={() => setWhere(null)} onPick={(x, link) => { const own = f.name.trim() && f.name.trim() !== x.name; setWhere({ lat: x.lat, lng: x.lng, address: (own ? [x.name, x.address].filter(Boolean).join(", ") : x.address || x.name).slice(0, 200) }); set({ ...(f.name.trim() ? {} : { name: x.name }), ...(x.kind ? { kind: x.kind } : {}), ...(link && !f.url.trim() ? { url: link } : {}) }); }} />}
       <Field label="Nome" htmlFor="cp-name"><Input id="cp-name" maxLength={80} placeholder="Ex.: Aquele japonês novo" value={f.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+      <Field label="Instagram" htmlFor="cp-insta"><Input id="cp-insta" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={500} placeholder="@ do lugar ou link do post" value={f.instagram} onChange={(e) => set({ instagram: e.target.value })} /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Quanto deve dar (R$)" htmlFor="cp-price"><Input id="cp-price" type="number" step="0.01" min={0} placeholder="0,00" value={f.price} onChange={(e) => set({ price: e.target.value })} /></Field>
-        <Field label="Link do site" htmlFor="cp-url"><Input id="cp-url" inputMode="url" maxLength={2000} value={f.url} onChange={(e) => set({ url: e.target.value })} /></Field>
+        <Field label="Site ou outro link" htmlFor="cp-url"><Input id="cp-url" inputMode="url" maxLength={2000} value={f.url} onChange={(e) => set({ url: e.target.value })} /></Field>
       </div>
       <Field label="Recado" htmlFor="cp-note"><Input id="cp-note" maxLength={200} placeholder="Ex.: dizem que a sobremesa é ótima" value={f.note} onChange={(e) => set({ note: e.target.value })} /></Field>
     </FormDialog>

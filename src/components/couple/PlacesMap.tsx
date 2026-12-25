@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { LngLatBounds, Map as MapLibre, Marker, setWorkerUrl } from "maplibre-gl";
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+// Só `?url`: o arquivo já vem pronto, e o esbuild do Vite 5 o quebra ao compactar ("e is not defined"), deixando o mapa vazio.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Heart, Landmark, Maximize2, MapPinPlus, Minus, Plane, Plus, Utensils, type LucideIcon } from "lucide-react";
 import { serif } from "@/components/story/chapters";

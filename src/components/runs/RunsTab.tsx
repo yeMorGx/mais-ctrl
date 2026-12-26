@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { ChevronLeft, ChevronRight, Pencil, Plus, Settings2, Share2, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Palette, Pencil, Plus, Settings2, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +14,7 @@ import { monthOf, shiftMonth } from "@/lib/cardMonth";
 import { incomeIn } from "@/lib/income";
 import { monthTotal, type MonthSubscription } from "@/lib/monthTotal";
 import { byWeekday, dayResult, daysToPay, isoDay, monthResult, receivables, type RunDay } from "@/lib/runs";
+import { modelOf } from "@/lib/vehicles";
 import { cn } from "@/lib/utils";
 import { tv } from "@/i18n/values";
 import { CostDialog } from "./CostDialog";
@@ -21,7 +22,8 @@ import { DayDialog } from "./DayDialog";
 import { Road } from "./Road";
 import { RunsSetup } from "./RunsSetup";
 import { Stations } from "./Stations";
-import { brl, fmt, fuelName, hours, kmText, SourceMark, sourceName } from "./parts";
+import { Ride, VehicleArt } from "./VehicleArt";
+import { brl, fmt, fuelName, fuelUnit, hours, kmText, SourceMark, sourceName, VEHICLES } from "./parts";
 
 /** Só carrega quando a pessoa vai postar. */
 const ShareRun = lazy(() => import("./ShareRun"));
@@ -41,9 +43,9 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
   const { toast } = useToast();
   const [month, setMonth] = useState(() => monthOf(new Date()));
   const [shown, setShown] = useState<string | null>(null);
-  const [day, setDay] = useState<{ open: boolean; editing: RunDay | null }>({ open: false, editing: null });
+  const [day, setDay] = useState<{ open: boolean; editing: RunDay | null; start?: string }>({ open: false, editing: null });
   const [cost, setCost] = useState(false);
-  const [setup, setSetup] = useState(false);
+  const [setup, setSetup] = useState<{ first: "color" | null } | null>(null);
   const [sharing, setSharing] = useState(false);
 
   const run = async (what: Promise<void>, done: string) => {
@@ -79,18 +81,44 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
   const monthDays = days.filter((d) => monthOf(new Date(`${d.work_date}T12:00:00`)) === month), monthCosts = costs.filter((c) => c.spent_on.slice(0, 7) === month.slice(0, 7));
 
   const removeDay = async (d: RunDay) => (await confirm({ title: `Excluir o dia ${fmt(d.work_date, "d/MM")}?`, description: "Os ganhos, os km e as horas desse dia são apagados.", confirmLabel: "Excluir" })) && run(runs.removeDay(d.id), "Dia excluído");
-  const close = <Button type="button" onClick={() => setDay({ open: true, editing: null })} className="h-12 w-full text-[15px] font-semibold sm:w-auto sm:px-8">Fechar o dia</Button>;
+  const close = <Button type="button" onClick={() => setDay({ open: true, editing: null })} className="h-12 w-full text-[15px] font-semibold sm:w-auto sm:px-7">Lançar ganhos</Button>;
+  const art = <VehicleArt vehicle={profile.vehicle} model={profile.model} color={profile.color} className="w-full" />;
+  const use = Number(profile.km_per_liter);
 
   return (
     <>
+      <section className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-5 rounded-[20px] bg-card px-6 py-5">
+        <div className="flex min-w-0 flex-1 basis-[300px] items-center gap-5">
+          <button type="button" aria-label="Mudar a cor do veículo" title="Mudar a cor" onClick={() => setSetup({ first: "color" })} className="group relative w-[136px] shrink-0 sm:w-[190px]">
+            <Ride vehicle={profile.vehicle} model={profile.model} color={profile.color} />
+            <span className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-secondary text-muted-foreground transition-colors group-hover:text-foreground"><Palette className="h-3.5 w-3.5" /></span>
+          </button>
+          <div className="min-w-0">
+            <p className="text-[1.35rem] font-semibold leading-tight tracking-tight">{modelOf(profile.model)?.name ?? (profile.model || tv(VEHICLES.find((v) => v.value === profile.vehicle)?.label ?? ""))}</p>
+            {profile.fuel && <p className="mt-1 text-[14px] text-muted-foreground">{fuelName(profile.fuel)}{use > 0 && <>, {kmText(use)} km por {fuelUnit(profile.fuel)}</>}</p>}
+          </div>
+        </div>
+        <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+          <Button type="button" variant="outline" onClick={() => setSetup({ first: null })} className="h-12 px-5 text-[15px]"><Settings2 className="mr-2 h-4 w-4" />Meu cadastro</Button>
+          {close}
+        </div>
+      </section>
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-3">
           <section className={cn(card, "sm:p-8")}>
             {!current || !r ? (
               <>
-                <h2 className="text-[1.5rem] font-semibold tracking-tight">Nenhum dia fechado ainda</h2>
-                <p className="mb-6 mt-2 text-[15px] text-muted-foreground">Quando parar de rodar, coloque os ganhos, os km e as horas do dia.</p>
-                {close}
+                <h2 className="text-[1.6rem] font-semibold tracking-tight">Quanto você ganhou hoje?</h2>
+                <p className="mb-6 mt-2 max-w-[52ch] text-[15px] text-muted-foreground">Toque em quem pagou e coloque o valor, os km e as horas. O combustível é descontado e aparece quanto sobrou.</p>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {profile.sources.map((id) => (
+                    <li key={id}>
+                      <button type="button" onClick={() => setDay({ open: true, editing: null, start: id })} className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl bg-secondary px-4 text-left transition-colors hover:bg-secondary/70">
+                        <SourceMark id={id} /><span className="min-w-0 flex-1 truncate text-[15px] font-medium">{sourceName(id)}</span><Plus className="h-5 w-5 text-primary" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </>
             ) : (
               <>
@@ -128,7 +156,7 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
                       </div>
                     </div>
                   ) : (
-                    <p className="order-1 mt-5 rounded-2xl bg-secondary/60 px-4 py-3.5 text-[14px] text-muted-foreground sm:order-2">{!r.km ? "Coloque os km deste dia para ver quanto foi para o combustível." : !current.km_per_liter ? "Diga quantos km o veículo faz e feche o dia de novo para descontar o combustível." : "Coloque o preço do combustível neste dia para fazer o desconto."}</p>
+                    <p className="order-1 mt-5 rounded-2xl bg-secondary/60 px-4 py-3.5 text-[14px] text-muted-foreground sm:order-2">{!r.km ? "Coloque os km deste dia para ver quanto foi para o combustível." : !current.km_per_liter ? "Diga quantos km o veículo faz e edite o dia para descontar o combustível." : "Coloque o preço do combustível neste dia para fazer o desconto."}</p>
                   )}
                 </div>
                 {(r.perHour !== null || r.perKm !== null || r.perUnit !== null) && (
@@ -139,7 +167,7 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
                     {r.minutes && <div className="flex flex-col-reverse"><dt className="text-[13.5px] text-muted-foreground">na rua</dt><dd className="text-[1.3rem] font-semibold tracking-tight tabular-nums">{hours(r.minutes)}</dd></div>}
                   </dl>
                 )}
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-4">{close}<div className="flex flex-wrap gap-x-6 gap-y-3">{(r.km || r.units || r.minutes) && <button type="button" onClick={() => setSharing(true)} className={link}><Share2 className="h-4 w-4" /> Imagem para postar</button>}<button type="button" onClick={() => setSetup(true)} className={link}><Settings2 className="h-4 w-4" /> Meu cadastro</button></div></div>
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-4">{(r.km || r.units || r.minutes) && <button type="button" onClick={() => setSharing(true)} className={link}><Share2 className="h-4 w-4" /> Imagem para postar</button>}</div>
               </>
             )}
           </section>
@@ -240,19 +268,19 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
             </dl>
           </section>
 
-          {station && station.cheapest.length > 0 && <Stations row={station} other={flex} />}
+          {station && station.cheapest.length > 0 && <Stations row={station} other={flex} vehicle={art} />}
           {profile.fuel && station && !station.cheapest.length && <p className={cn(card, "text-[14px] text-muted-foreground")}>{fuelName(profile.fuel)} em {station.state}: média de {brl(station.avg_price)} na pesquisa da ANP até {fmt(station.last_day, "d/MM")}. Sua cidade não está na pesquisa.</p>}
         </div>
       </div>
 
-      <DayDialog open={day.open} editing={day.editing} onClose={() => setDay((d) => ({ ...d, open: false }))} profile={profile} days={days} fuelOf={fuel.of} onDelete={removeDay}
+      <DayDialog open={day.open} editing={day.editing} start={day.start} onClose={() => setDay((d) => ({ ...d, open: false }))} profile={profile} days={days} fuelOf={fuel.of} onDelete={removeDay}
         onSave={async (d, e) => { const ok = await run(runs.saveDay(d, e), "Dia salvo"); if (ok) { setShown(d.work_date); setMonth(`${d.work_date.slice(0, 7)}-01`); } return ok; }} />
       <CostDialog open={cost} onClose={() => setCost(false)} bike={profile.vehicle === "bicicleta"} onSave={(c) => run(runs.addCost(c), "Gasto anotado")} />
       {sharing && current && <Suspense fallback={null}><ShareRun day={current} onClose={() => setSharing(false)} /></Suspense>}
-      <Dialog open={setup} onOpenChange={setSetup}>
+      <Dialog open={!!setup} onOpenChange={(open) => { if (!open) setSetup(null); }}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto overflow-x-hidden sm:max-w-[560px]">
-          <DialogHeader><DialogTitle>Meu cadastro</DialogTitle><DialogDescription>As mudanças valem para os próximos dias. Os dias já fechados não mudam.</DialogDescription></DialogHeader>
-          {setup && <RunsSetup profile={profile} income={usual} onSave={(d) => run(runs.saveProfile(d), "Cadastro salvo")} />}
+          <DialogHeader><DialogTitle>Meu cadastro</DialogTitle><DialogDescription>As mudanças valem para os próximos dias. Os dias já lançados não mudam.</DialogDescription></DialogHeader>
+          {setup && <RunsSetup profile={profile} first={setup.first} income={usual} onSave={(d) => run(runs.saveProfile(d), "Cadastro salvo")} />}
         </DialogContent>
       </Dialog>
     </>

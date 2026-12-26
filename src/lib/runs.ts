@@ -13,6 +13,8 @@ export type RunProfile = {
   state: string | null; city_key: string | null;
   /** Código de vehicles.ts ou o nome que a pessoa digitou. */
   model?: string | null;
+  /** Cor da pintura no desenho do veículo (vehicles.ts). */
+  color?: string | null;
   /** A renda já cadastrada no +Ctrl é este mesmo dinheiro: não somar de novo. */
   same_income: boolean;
   /** Combustível e gastos são pagos num cartão cadastrado: já estão na fatura. */

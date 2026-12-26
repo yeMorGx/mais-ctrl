@@ -48,3 +48,23 @@ export const findModels = (type: Model["type"], text: string) => {
   const words = text.trim().split(/\s+/).map(plain).filter(Boolean);
   return MODELS.filter((m) => m.type === type && words.every((w) => plain(m.brand + m.name).includes(w)));
 };
+
+/** O desenho do veículo. Modelo desconhecido usa o mais comum do tipo. */
+export type Shape = "scooter" | "cub" | "street" | "trail" | "sport" | "hatch" | "sedan" | "suv" | "pickup" | "van" | "bike";
+const SHAPES: [Shape, RegExp][] = [
+  ["scooter", /pcx|elite|nmax|xmax|fluo|neo|lead|adv|burgman|sh ?\d|citycom|scooter|dafra maxsym|vespa/], ["cub", /biz|pop|cub|dream|crypton|mottu|sport 110/], ["trail", /bros|xre|sahara|crosser|lander|tenere|dr ?1\d\d|tornado|falcon|versys|gs ?\d|himalayan|trail/], ["sport", /\br ?\d{1,2}\b|ninja|cbr/],
+  ["sedan", /plus|hb20s|cronos|virtus|prisma|voyage|logan|corolla|versa|city|cobalt|siena|etios sedan|yaris sedan|civic|sentra/], ["suv", /creta|kicks|tracker|t-?cross|nivus|renegade|compass|duster|hr-?v|pulse|fastback|spin/], ["pickup", /strada|saveiro|montana|toro|hilux|s10|ranger|oroch/], ["van", /fiorino|kangoo|doblo|partner|master|sprinter|kombi|express/],
+];
+const MOTO: Shape[] = ["scooter", "cub", "trail", "sport"];
+export const shapeOf = (vehicle: "carro" | "moto" | "bicicleta", model?: string | null): Shape => {
+  if (vehicle === "bicicleta") return "bike";
+  const m = modelOf(model), name = (m ? `${m.brand} ${m.name}` : model ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), bike = vehicle === "moto";
+  return SHAPES.find(([shape, words]) => MOTO.includes(shape) === bike && words.test(name))?.[0] ?? (bike ? "street" : "hatch");
+};
+
+/** Cores de pintura. A primeira vale enquanto a pessoa não escolhe. */
+export const PAINTS = [
+  { id: "branco", label: "Branco", hex: "#eef1ef", shade: "#c3cbc7" }, { id: "prata", label: "Prata", hex: "#aeb8b4", shade: "#87928e" }, { id: "cinza", label: "Cinza", hex: "#75807c", shade: "#58625e" },
+  { id: "preto", label: "Preto", hex: "#4a5450", shade: "#333b38" }, { id: "vermelho", label: "Vermelho", hex: "#e23b3b", shade: "#a92a2c" }, { id: "azul", label: "Azul", hex: "#3a7be0", shade: "#2a5aa8" },
+  { id: "verde", label: "Verde", hex: "#1fd18a", shade: "#159a65" }, { id: "amarelo", label: "Amarelo", hex: "#f4c430", shade: "#c1971b" }, { id: "laranja", label: "Laranja", hex: "#f27b2c", shade: "#b9581a" }, { id: "marrom", label: "Marrom", hex: "#8a5a3c", shade: "#66412a" },
+] as const;

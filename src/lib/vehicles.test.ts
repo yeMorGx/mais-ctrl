@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findModels, MODELS, modelOf, officialUse } from "./vehicles";
+import { findModels, MODELS, modelOf, officialUse, shapeOf } from "./vehicles";
 
 describe("modelos", () => {
   it("acha a PCX de qualquer jeito que a pessoa digitar", () => {
@@ -23,5 +23,16 @@ describe("modelos", () => {
       if (m.kml.etanol) expect(m.kml.etanol).toBeLessThan(m.kml.gasolina);
     }
     expect(modelOf("factor-150")?.to).toBe(2025);
+  });
+});
+
+describe("desenho do veículo", () => {
+  it("segue o tipo do modelo", () => {
+    for (const [vehicle, model, shape] of [["moto", "pcx-160", "scooter"], ["moto", "biz-125", "cub"], ["moto", "cg-160", "street"], ["moto", "bros-160", "trail"], ["moto", "r15", "sport"], ["carro", "onix-10", "hatch"], ["carro", "hb20s-10", "sedan"], ["carro", "creta-16", "suv"], ["carro", "strada-14", "pickup"], ["carro", "fiorino", "van"]] as const) expect([model, shapeOf(vehicle, model)]).toEqual([model, shape]);
+  });
+  it("sem modelo conhecido, usa o desenho comum do veículo", () => {
+    expect(shapeOf("moto", null)).toBe("street");
+    expect(shapeOf("carro", "Um nome qualquer")).toBe("hatch");
+    expect(shapeOf("bicicleta", "pcx-160")).toBe("bike");
   });
 });

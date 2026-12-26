@@ -4912,7 +4912,33 @@
   "Preencher": "Fill in",
   "A comum": "Regular",
   "Modelo": "Model",
-  "Cidade": "City"
+  "Cidade": "City",
+  "Lançar ganhos": "Add earnings",
+  "Esse dia já tem ganhos. Salvar troca o que está lá.": "This day already has earnings. Saving replaces them.",
+  "Coloque o total do dia de uma vez. Quem passa da meia-noite usa o dia em que começou.": "Enter the whole day at once. If you work past midnight, use the day you started.",
+  "Escolha uma cor.": "Choose a color.",
+  "Qual é a cor do carro?": "What color is your car?",
+  "Qual é a cor da bicicleta?": "What color is your bike?",
+  "Qual é a cor da moto?": "What color is your motorcycle?",
+  "O desenho aparece na sua tela e no mapa dos postos.": "The drawing shows on your screen and on the station map.",
+  "V-Power Racing e Podium custam mais. Troque o preço ao lançar os ganhos.": "V-Power Racing and Podium cost more. Change the price when you add your earnings.",
+  "Mudar a cor do veículo": "Change the vehicle color",
+  "Mudar a cor": "Change the color",
+  "Quanto você ganhou hoje?": "How much did you earn today?",
+  "Toque em quem pagou e coloque o valor, os km e as horas. O combustível é descontado e aparece quanto sobrou.": "Tap who paid you and enter the amount, km and hours. Fuel is subtracted and you see what's left.",
+  "Diga quantos km o veículo faz e edite o dia para descontar o combustível.": "Say how many km your vehicle does and edit the day to subtract fuel.",
+  "As mudanças valem para os próximos dias. Os dias já lançados não mudam.": "Changes apply to the next days. Days you've already added stay the same.",
+  "A localização está bloqueada para este site. Libere nas permissões do navegador.": "Location is blocked for this site. Allow it in your browser permissions.",
+  "Não deu para achar você agora. Tente de novo em um lugar aberto.": "We couldn't find you right now. Try again somewhere open.",
+  "Mais baratos": "Cheapest",
+  "Mais perto de mim": "Closest to me",
+  "Rota até {0}": "Route to {0}",
+  "Abrir a rota no Google Maps": "Open the route in Google Maps",
+  "Cor": "Color",
+  "Branco": "White",
+  "Cinza": "Gray",
+  "Amarelo": "Yellow",
+  "Marrom": "Brown"
  },
  "files": {
   "src/lib/runPoster.ts": {
@@ -4950,10 +4976,17 @@
    "A comum": "Regular"
   },
   "src/components/runs/Stations.tsx": {
+   "Média de": "Average of",
+   ". Pesquisa da ANP até": ". ANP survey up to",
+   ", o preço pode ter mudado.": ". The price may have changed.",
+   "1 posto": "1 station",
+   "{0} postos": "{0} stations",
+   "em": "in",
    "a": "to",
    "média": "average"
   },
   "src/components/runs/RunsTab.tsx": {
+   "km por": "km per",
    "Faltou": "Short by",
    "hoje": "today",
    "em {0}": "on {0}",

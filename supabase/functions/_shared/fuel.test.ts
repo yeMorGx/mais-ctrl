@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cityKey, readStations, summarize } from "./fuel";
+import { cityKey, readSpots, readStations, stationId, summarize } from "./fuel";
 
 const HEAD = "\uFEFFRegiao - Sigla;Estado - Sigla;Municipio;Revenda;CNPJ da Revenda;Nome da Rua;Numero Rua;Complemento;Bairro;Cep;Produto;Data da Coleta;Valor de Venda;Valor de Compra;Unidade de Medida;Bandeira";
 const line = (city: string, id: string, product: string, date: string, price: string, extra = "", state = "SP") => `SE;${state};${city};POSTO ${id} LTDA; ${id};RUA DAS FLORES;10;${extra};VILA DA PENHA;01000-000;${product};${date};${price};;R$ / litro;BRANCA`;
@@ -25,4 +25,15 @@ describe("ANP", () => {
     expect(rows.find((r) => r.city_key === "*")).toMatchObject({ state: "SP", avg_price: 6, stations: 2, prices: [] });
   });
   it("nome da cidade sem acento e sem apóstrofo", () => { expect(cityKey("Santa Bárbara d'Oeste")).toBe("SANTA BARBARA D OESTE"); });
+  it("o preço leva o CNPJ do posto, só com números", () => {
+    const [row] = summarize(readStations(csv(line("SANTOS", "02.280.133/0081-79", "GASOLINA", "14/12/2026", "6,18"))), new Map());
+    expect(row.cheapest[0].id).toBe("02280133008179");
+    expect(stationId("2280133008179")).toBe("02280133008179");
+  });
+  it("posição vazia, fora do Brasil ou longe da cidade não vai para o mapa", () => {
+    const at = (cnpj: string, latitude: string, longitude: string) => ({ cnpj, municipio: "SANTOS", latitude, longitude });
+    const spots = readSpots([at("1", "-23.95", "-46.32"), at("2", "-23,96", "-46,33"), at("3", "-23.97", "-46.30"), at("4", "", ""), at("5", "23.95", "46.32"), at("6", "-20.1", "-46.3"), at("7", "0", "-46.3")]);
+    expect([...spots.keys()].map(Number)).toEqual([1, 2, 3]);
+    expect(spots.get(stationId("2"))).toEqual({ lat: -23.96, lng: -46.33 });
+  });
 });

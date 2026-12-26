@@ -15,7 +15,7 @@ import type { Person } from "@/hooks/useCoupleMoney";
 import { isTogether, type Home, type Spot } from "@/lib/where";
 import { artOf } from "./art";
 import { CORAL } from "./CoupleLove";
-import { loadStyle } from "./mapStyle";
+import { loadStyle, MAP_LOCALE } from "./mapStyle";
 import { Face } from "./parts";
 import { Picture } from "./scenes";
 
@@ -72,7 +72,7 @@ const PlacesMap = ({ pins, photo, here, hereTag, pair, look, houses, adjusting, 
       const m = new MapLibre({
         container: box.current, style, attributionControl: false, dragRotate: false, pitchWithRotate: false, cooperativeGestures: true, maxZoom: 18,
         center: home[0] ? [home[0].lng, home[0].lat] : BRAZIL, zoom: home[0] ? 7 : 3,
-        locale: { "CooperativeGesturesHandler.WindowsHelpText": "Segure Ctrl e role para aproximar", "CooperativeGesturesHandler.MacHelpText": "Segure ⌘ e role para aproximar", "CooperativeGesturesHandler.MobileHelpText": "Use dois dedos para mover o mapa", "Map.Title": "Mapa" },
+        locale: MAP_LOCALE,
       });
       made = m;
       m.touchZoomRotate.disableRotation();

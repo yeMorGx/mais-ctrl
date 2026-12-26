@@ -8,29 +8,30 @@ import { Field } from "@/components/cards/CardFields";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 import { useFuelCities, useFuelPrices } from "@/hooks/useRuns";
 import { FUELS, SOURCES, sourceOf, WORKS, type Fuel, type RunProfile, type Vehicle, type Work } from "@/lib/runs";
-import { findModels, modelOf, officialUse, type Model } from "@/lib/vehicles";
+import { findModels, modelOf, officialUse, PAINTS, type Model } from "@/lib/vehicles";
 import { cn } from "@/lib/utils";
 import { tv } from "@/i18n/values";
 import { brl, Chip, fuelName, fuelUnit, kmText, VEHICLES } from "./parts";
+import { Ride, VehicleArt } from "./VehicleArt";
 
 const STATES = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"];
 const OTHER = "__outra";
 const FUEL_HINT: Partial<Record<Fuel, string>> = { gasolina: "A comum", aditivada: "V-Power, Grid, Ipimax", gnv: "Vendido por m³" };
 type Saved = Omit<RunProfile, "user_id">;
 type Draft = Omit<Saved, "vehicle"> & { vehicle: Vehicle | null };
-type Step = "works" | "sources" | "vehicle" | "model" | "city" | "fuel" | "use" | "money";
-const EMPTY: Draft = { works: [], sources: [], vehicle: null, model: null, fuel: null, km_per_liter: null, state: null, city_key: null, same_income: false, costs_on_card: false };
+type Step = "works" | "sources" | "vehicle" | "model" | "color" | "city" | "fuel" | "use" | "money";
+const EMPTY: Draft = { works: [], sources: [], vehicle: null, model: null, color: null, fuel: null, km_per_liter: null, state: null, city_key: null, same_income: false, costs_on_card: false };
 const draftOf = (p: RunProfile | null): Draft => {
   if (!p) return EMPTY;
-  const { works, sources, vehicle, model, fuel, km_per_liter, state, city_key, same_income, costs_on_card } = p;
-  return { works, sources, vehicle, model: model ?? null, fuel, km_per_liter, state, city_key, same_income, costs_on_card };
+  const { works, sources, vehicle, model, color, fuel, km_per_liter, state, city_key, same_income, costs_on_card } = p;
+  return { works, sources, vehicle, model: model ?? null, color: color ?? null, fuel, km_per_liter, state, city_key, same_income, costs_on_card };
 };
 /** No primeiro acesso passa por tudo. Ao mudar um item, passa só pelo que depende dele. */
 const stepsOf = (root: Step | null, vehicle: Vehicle | null): Step[] => {
   const motor = vehicle !== "bicicleta";
-  if (!root) return motor ? ["works", "sources", "vehicle", "model", "city", "fuel", "use", "money"] : ["works", "sources", "vehicle", "money"];
+  if (!root) return motor ? ["works", "sources", "vehicle", "model", "color", "city", "fuel", "use", "money"] : ["works", "sources", "vehicle", "color", "money"];
   if (root === "works") return ["works", "sources"];
-  if (root === "vehicle") return motor ? ["vehicle", "model", "fuel", "use"] : ["vehicle"];
+  if (root === "vehicle") return motor ? ["vehicle", "model", "color", "fuel", "use"] : ["vehicle", "color"];
   if (root === "model" || root === "fuel") return [root, "use"];
   return [root];
 };
@@ -46,14 +47,16 @@ const years = (m: Model) => (m.to ? `até ${m.to}` : m.from ? `${m.from} em dian
 const modelName = (id: string | null | undefined) => { const m = modelOf(id); return m ? [`${m.brand} ${m.name}`, years(m)].filter(Boolean).join(", ") : id ?? ""; };
 
 /** O avanço do cadastro: o veículo anda pela estrada a cada resposta. */
-const Trip = ({ at, of, vehicle }: { at: number; of: number; vehicle: Vehicle | null }) => {
+const Trip = ({ at, of, vehicle, model, color }: { at: number; of: number; vehicle: Vehicle | null; model?: string | null; color?: string | null }) => {
   const still = useReducedMotion(), left = `${(at / Math.max(of - 1, 1)) * 100}%`, transition = still ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const };
   return (
     <div role="progressbar" aria-label="Avanço do cadastro" aria-valuemin={1} aria-valuemax={of} aria-valuenow={at + 1} className="relative h-11 rounded-full bg-secondary">
       <div className="absolute inset-x-[22px] inset-y-0">
         <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-[repeating-linear-gradient(90deg,hsl(var(--c-foreground)/.22)_0_12px,transparent_12px_22px)]" />
         <motion.span className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-primary" initial={false} animate={{ width: left }} transition={transition} />
-        <motion.span className="absolute top-1/2 -ml-[22px] -mt-[22px] grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground" initial={false} animate={{ left }} transition={transition}><VehicleIcon vehicle={vehicle} className="h-[22px] w-[22px]" /></motion.span>
+        {color && vehicle
+          ? <motion.span className="absolute bottom-1/2 -ml-[34px] w-[68px]" initial={false} animate={{ left }} transition={transition}><VehicleArt vehicle={vehicle} model={model} color={color} className="w-full" /></motion.span>
+          : <motion.span className="absolute top-1/2 -ml-[22px] -mt-[22px] grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground" initial={false} animate={{ left }} transition={transition}><VehicleIcon vehicle={vehicle} className="h-[22px] w-[22px]" /></motion.span>}
       </div>
     </div>
   );
@@ -63,9 +66,9 @@ const option = (on: boolean) => cn("flex min-h-[60px] w-full items-center gap-3 
 const Tick = ({ on }: { on: boolean }) => <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full", on ? "bg-primary text-primary-foreground" : "bg-foreground/10")}>{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>;
 
 /** Cadastro de quem roda, uma pergunta por vez. Quem já tem cadastro vê a lista e muda só o que quiser. */
-export const RunsSetup = ({ profile, income, onSave }: { profile: RunProfile | null; /** Renda já cadastrada no +Ctrl. */ income: number; onSave: (d: Saved) => Promise<boolean> }) => {
-  const [root, setRoot] = useState<Step | null>(null);
-  const [at, setAt] = useState<Step | null>(profile ? null : "works");
+export const RunsSetup = ({ profile, income, first = null, onSave }: { profile: RunProfile | null; /** Item que já abre para mudar. */ first?: Step | null; /** Renda já cadastrada no +Ctrl. */ income: number; onSave: (d: Saved) => Promise<boolean> }) => {
+  const [root, setRoot] = useState<Step | null>(first);
+  const [at, setAt] = useState<Step | null>(profile ? first : "works");
   const [back, setBack] = useState(false);
   const [d, setD] = useState<Draft>(() => draftOf(profile));
   const [use, setUse] = useState(d.km_per_liter ? String(d.km_per_liter) : "");
@@ -101,6 +104,7 @@ export const RunsSetup = ({ profile, income, onSave }: { profile: RunProfile | n
     if (at === "works" && !n.works.length) return setError("Escolha pelo menos um tipo de trabalho.");
     if ((at === "sources") && !n.sources.length) return setError("Escolha de onde vem o seu dinheiro.");
     if (at === "vehicle" && !n.vehicle) return setError("Escolha o veículo.");
+    if (at === "color" && !n.color) return setError("Escolha uma cor.");
     if (at === "fuel" && !n.fuel) return setError("Escolha o combustível.");
     if (at === "use" && kml && !(value > 0 && value <= 200)) return setError("Confira quantos km o veículo faz.");
     setD(n); setUse(kml);
@@ -138,6 +142,7 @@ export const RunsSetup = ({ profile, income, onSave }: { profile: RunProfile | n
       ["works", "Trabalho", profile.works.map((w) => WORKS.find((x) => x.id === w)?.label).filter(Boolean).join(", ")],
       ["sources", "De onde vem o dinheiro", profile.sources.map((s) => tv(sourceOf(s).label)).join(", ")],
       ["vehicle", "Veículo", VEHICLES.find((v) => v.value === profile.vehicle)?.label ?? ""],
+      ["color", "Cor", tv(PAINTS.find((c) => c.id === profile.color)?.label ?? "")],
       ...(motor ? [
         ["model", "Modelo", modelName(profile.model)], ["fuel", "Combustível", fuelName(profile.fuel)],
         ["use", profile.fuel === "gnv" ? "Km por m³" : "Km por litro", profile.km_per_liter ? kmText(Number(profile.km_per_liter)) : ""],
@@ -168,6 +173,7 @@ export const RunsSetup = ({ profile, income, onSave }: { profile: RunProfile | n
     sources: ["De onde vem o dinheiro?", "Marque os que você usa. Dá para mudar depois."],
     vehicle: ["Com o que você roda?", "O combustível entra na conta do que sobra."],
     model: d.vehicle === "carro" ? ["Qual é o seu carro?", "Se tivermos o consumo dele, já preenchemos."] : ["Qual é a sua moto?", "Se tivermos o consumo dela, já preenchemos."],
+    color: [d.vehicle === "carro" ? "Qual é a cor do carro?" : d.vehicle === "bicicleta" ? "Qual é a cor da bicicleta?" : "Qual é a cor da moto?", "O desenho aparece na sua tela e no mapa dos postos."],
     city: ["Em que cidade você abastece?", "Usamos o preço médio da pesquisa semanal da ANP."],
     fuel: ["O que você coloca no tanque?", d.state ? "Preço médio da semana na sua região." : "Escolha o que você mais usa."],
     use: [d.fuel === "gnv" ? "Quantos km faz por m³?" : "Quantos km faz por litro?", modelName(d.model) || "Pode deixar em branco e preencher depois."],
@@ -177,7 +183,7 @@ export const RunsSetup = ({ profile, income, onSave }: { profile: RunProfile | n
 
   return (
     <form noValidate className="min-w-0" onSubmit={(e) => { e.preventDefault(); next(); }}>
-      {!root && <div className="mb-8"><Trip at={index} of={steps.length} vehicle={d.vehicle} /></div>}
+      {!root && <div className="mb-8"><Trip at={index} of={steps.length} vehicle={d.vehicle} model={d.model} color={d.color} /></div>}
       <motion.div key={at} initial={still ? false : { opacity: 0, x: back ? -28 : 28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} className={cn(!root && "min-h-[340px]")}>
         <h2 ref={title} tabIndex={-1} className="text-[1.7rem] font-semibold leading-tight tracking-tight outline-none">{text[at][0]}</h2>
         <p className="mb-6 mt-1.5 text-[15px] text-muted-foreground">{at === "model" && typing ? "Depois você coloca quantos km faz por litro." : text[at][1]}</p>
@@ -226,6 +232,19 @@ export const RunsSetup = ({ profile, income, onSave }: { profile: RunProfile | n
             </div>
           </>
         ))}
+        {at === "color" && d.vehicle && (
+          <>
+            <Ride vehicle={d.vehicle} model={d.model} color={d.color} className="mx-auto w-full max-w-[290px]" />
+            <div role="radiogroup" aria-label="Cor" className="mt-6 grid grid-cols-5 gap-y-4">
+              {PAINTS.map((c) => (
+                <button key={c.id} type="button" role="radio" aria-checked={d.color === c.id} onClick={() => set({ color: c.id })} className="group flex flex-col items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <span className={cn("grid h-11 w-11 place-items-center rounded-full ring-offset-2 ring-offset-card transition-shadow", d.color === c.id ? "ring-2 ring-primary" : "group-hover:ring-2 group-hover:ring-foreground/25")} style={{ background: c.hex }}>{d.color === c.id && <Check className="h-5 w-5" strokeWidth={3} style={{ color: ["branco", "prata", "amarelo", "verde"].includes(c.id) ? "#10201a" : "#fff" }} />}</span>
+                  <span className={cn(d.color === c.id && "font-medium text-foreground")}>{tv(c.label)}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {at === "city" && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Estado"><HeroSelect aria-label="Estado" value={d.state ?? ""} onChange={(state) => { setUnlisted(false); set({ state, city_key: null }); }} options={STATES.map((s) => ({ value: s, label: s }))} /></Field>
@@ -247,7 +266,7 @@ export const RunsSetup = ({ profile, income, onSave }: { profile: RunProfile | n
                 </button>
               );
             })}
-            {d.fuel === "aditivada" && root === "fuel" && <p className="pt-1 text-[13px] text-muted-foreground">V-Power Racing e Podium custam mais. Troque o preço ao fechar o dia.</p>}
+            {d.fuel === "aditivada" && root === "fuel" && <p className="pt-1 text-[13px] text-muted-foreground">V-Power Racing e Podium custam mais. Troque o preço ao lançar os ganhos.</p>}
           </div>
         )}
         {at === "use" && (

@@ -18,9 +18,9 @@ const money = (l: Line) => earningTotal({ kind: l.kind, amount: Number(l.amount)
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const fromSaved = (e: RunEarning): Line => ({ key: e.id, source: e.source, label: e.label ?? "", kind: e.kind, amount: text(e.amount), base: text(e.base), units: text(e.units), unit_price: text(e.unit_price), received_on: e.received_on });
 
-/** Fechar o dia: quanto entrou de cada lugar, km e horas. Mostra a sobra enquanto a pessoa digita. */
-export const DayDialog = ({ open, onClose, editing, profile, days, fuelOf, onSave, onDelete }: {
-  open: boolean; onClose: () => void; editing: RunDay | null; profile: RunProfile; days: RunDay[]; fuelOf: (f: RunProfile["fuel"]) => FuelPrice | null;
+/** Lançar os ganhos do dia: quanto entrou de cada lugar, km e horas. Mostra a sobra enquanto a pessoa digita. */
+export const DayDialog = ({ open, onClose, editing, start, profile, days, fuelOf, onSave, onDelete }: {
+  open: boolean; onClose: () => void; editing: RunDay | null; /** Quem pagou, quando a pessoa já tocou em um na tela. */ start?: string | null; profile: RunProfile; days: RunDay[]; fuelOf: (f: RunProfile["fuel"]) => FuelPrice | null;
   onSave: (d: DayDraft, e: EarningDraft[]) => Promise<boolean>; onDelete: (d: RunDay) => Promise<boolean>;
 }) => {
   const [date, setDate] = useState("");
@@ -54,7 +54,7 @@ export const DayDialog = ({ open, onClose, editing, profile, days, fuelOf, onSav
       setF({ km: text(d.km), h: d.minutes ? String(Math.floor(d.minutes / 60)) : "", min: d.minutes ? text(d.minutes % 60) : "", price: d.fuel_price ? String(d.fuel_price) : startPrice().price, typed: d.fuel_typed, loaded: d });
     } else {
       const only = profile.sources.length === 1 && !sourceOf(profile.sources[0]).named;
-      setLines(only ? [blank(profile.sources[0])] : []);
+      setLines(start ? [blank(start)] : only ? [blank(profile.sources[0])] : []);
       setF({ km: "", h: "", min: "", ...startPrice(), loaded: null });
     }
   };
@@ -111,14 +111,14 @@ export const DayDialog = ({ open, onClose, editing, profile, days, fuelOf, onSav
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="flex max-h-[94dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[500px]">
         <DialogHeader className="px-6 pb-4 pt-6">
-          <DialogTitle>{f.loaded ? `Dia ${fmt(f.loaded.work_date, "d/MM")}` : "Fechar o dia"}</DialogTitle>
-          <DialogDescription>{f.loaded ? "Esse dia já foi fechado. Salvar troca o que está lá." : "Quem passa da meia-noite coloca tudo no dia em que começou."}</DialogDescription>
+          <DialogTitle>{f.loaded ? `Dia ${fmt(f.loaded.work_date, "d/MM")}` : "Lançar ganhos"}</DialogTitle>
+          <DialogDescription>{f.loaded ? "Esse dia já tem ganhos. Salvar troca o que está lá." : "Coloque o total do dia de uma vez. Quem passa da meia-noite usa o dia em que começou."}</DialogDescription>
         </DialogHeader>
         <form noValidate id="runs-day" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-6" onInput={() => { touched.current = true; }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
           {!editing && <div onInput={(e) => e.stopPropagation()}><Field label="Dia"><DateInput aria-label="Dia" value={date} max={today} onChange={(e) => changeDate(e.target.value)} /></Field></div>}
 
           <div className="space-y-3" onClick={() => { touched.current = true; }}>
-            <p className="text-sm font-medium">De onde veio o dinheiro?</p>
+            <p className="text-sm font-medium">Quem pagou?</p>
             <div className="flex flex-wrap gap-2">
               {profile.sources.filter((id) => !sourceOf(id).named).map((id) => {
                 const on = lines.some((l) => l.source === id);
@@ -184,7 +184,7 @@ export const DayDialog = ({ open, onClose, editing, profile, days, fuelOf, onSav
               <p className="text-[13px] text-muted-foreground">{r.fuel > 0 ? `Sobra, fora ${brl(r.fuel)} de combustível` : "Total do dia"}</p>
               <p className={cn("text-[1.6rem] font-semibold leading-tight tracking-tight tabular-nums", r.net < 0 && "text-warning")}>{brl(r.net)}</p>
             </div>
-            <Button type="submit" form="runs-day" disabled={saving} className="h-12 shrink-0 px-6 text-[15px] font-semibold">{saving ? "Salvando..." : f.loaded ? "Salvar" : "Fechar o dia"}</Button>
+            <Button type="submit" form="runs-day" disabled={saving} className="h-12 shrink-0 px-6 text-[15px] font-semibold">{saving ? "Salvando..." : "Salvar"}</Button>
           </div>
         </div>
       </DialogContent>

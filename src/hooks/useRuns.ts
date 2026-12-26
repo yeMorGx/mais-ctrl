@@ -49,7 +49,7 @@ export const useRuns = (enabled = true) => {
 
 export type FuelPrice = {
   state: string; city_key: string; city: string; fuel: Fuel; avg_price: number; stations: number; first_day: string; last_day: string;
-  prices: number[]; cheapest: { name: string; address: string; brand: string; price: number; day: string }[];
+  prices: number[]; cheapest: { /** Falta nos preços gravados antes do mapa. */ id?: string; name: string; address: string; brand: string; price: number; day: string }[];
 };
 const WEEKLY = 60 * 60_000;
 /** Preço da ANP na cidade da pessoa e no estado, para quando a cidade não é pesquisada. */
@@ -67,6 +67,17 @@ export const useFuelPrices = (state: string | null, city: string | null) => {
   const of = (fuel: Fuel | null) => rows.find((r) => r.fuel === fuel && r.city_key === city) ?? rows.find((r) => r.fuel === fuel && r.city_key === "*") ?? null;
   return { of, loading: !!state && query.isPending };
 };
+/** Posição dos postos da cidade, por CNPJ. */
+export const useStationSpots = (state: string, city: string) =>
+  useQuery({
+    queryKey: ["fuel_stations", state, city],
+    queryFn: async () => {
+      const { data, error } = await db.from("fuel_stations").select("id, lat, lng").eq("state", state).eq("city_key", city).not("lat", "is", null);
+      if (error) throw error;
+      return new Map((data as { id: string; lat: number; lng: number }[]).map((s) => [s.id, { lat: s.lat, lng: s.lng }]));
+    },
+    staleTime: WEEKLY,
+  });
 /** Cidades do estado que a ANP pesquisa. */
 export const useFuelCities = (state: string | null) =>
   useQuery({

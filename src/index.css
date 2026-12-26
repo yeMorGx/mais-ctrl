@@ -718,6 +718,20 @@ html.app-theme[data-space="couple"], html.app-theme.dark[data-space="couple"] {
 @media (prefers-reduced-motion: reduce) { .couple-pin { animation: none; transition: none; } .couple-me::before, .couple-me::after { animation: none; opacity: 0; } }
 .couple-map .maplibregl-cooperative-gesture-screen { background: rgb(28 18 16 / 0.72); color: #ffe9e2; font-size: 1rem; font-weight: 600; }
 
+/* ---------- Corridas: o veículo andando ---------- */
+.riding .ride-wheel { transform-box: fill-box; transform-origin: center; animation: ride-spin 0.75s linear infinite; }
+.riding .ride-body { animation: ride-bob 0.62s ease-in-out infinite alternate; }
+.ride-road { background: repeating-linear-gradient(90deg, hsl(var(--c-foreground) / 0.3) 0 16px, transparent 16px 28px); mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent); animation: ride-road 0.36s linear infinite; }
+.ride-wind i { position: absolute; right: 0; height: 2px; width: 62%; border-radius: 2px; background: linear-gradient(90deg, transparent, hsl(var(--c-foreground) / 0.4)); animation: ride-wind 1.5s ease-in infinite; }
+.ride-wind i:nth-child(1) { top: 12%; }
+.ride-wind i:nth-child(2) { top: 48%; width: 88%; animation-delay: 0.55s; }
+.ride-wind i:nth-child(3) { top: 80%; width: 46%; animation-delay: 1s; }
+@keyframes ride-spin { to { transform: rotate(360deg); } }
+@keyframes ride-bob { from { transform: translateY(0.6px); } to { transform: translateY(-1.8px); } }
+@keyframes ride-road { to { background-position: -28px 0; } }
+@keyframes ride-wind { from { transform: translateX(60%); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(-70%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .riding .ride-wheel, .riding .ride-body, .ride-road { animation: none; } .ride-wind { display: none; } }
+
 /* ---------- Controles do navegador dentro da plataforma ---------- */
 /* Campos de número sem as setinhas do navegador */
 html.app-theme input[type="number"]::-webkit-outer-spin-button,

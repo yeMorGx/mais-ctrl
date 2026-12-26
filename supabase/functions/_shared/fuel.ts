@@ -1,7 +1,7 @@
 /** Preço do combustível por cidade, a partir da pesquisa semanal da ANP (CSV aberto). Sem rede: só lê e resume. */
 export type FuelKind = "gasolina" | "aditivada" | "etanol" | "diesel" | "gnv";
 export type Station = { state: string; city: string; id: string; name: string; address: string; brand: string; fuel: FuelKind; day: string; price: number };
-export type Cheap = { name: string; address: string; brand: string; price: number; day: string };
+export type Cheap = { /** CNPJ, só números: liga o preço à posição em fuel_stations. */ id: string; name: string; address: string; brand: string; price: number; day: string };
 export type FuelRow = {
   state: string; /** Nome sem acento, em maiúsculas. "*" = média do estado. */ city_key: string; city: string; fuel: FuelKind;
   avg_price: number; stations: number; first_day: string; last_day: string; prices: number[]; cheapest: Cheap[];
@@ -48,6 +48,30 @@ export const readStations = (csv: string): Station[] => {
   return out;
 };
 
+/** Basta para todos os postos pesquisados de São Paulo, a maior cidade da lista. */
+const MAX = 200;
+export const stationId = (cnpj: string) => cnpj.replace(/\D/g, "").padStart(14, "0");
+
+export type Spot = { lat: number; lng: number };
+type Registered = { cnpj?: string; municipio?: string; latitude?: string | number; longitude?: string | number };
+const middle = (list: number[]) => [...list].sort((a, b) => a - b)[list.length >> 1];
+/** Posição de cada posto no cadastro da ANP. Ponto fora do Brasil ou a mais de uns 60 km do centro da cidade é erro de digitação. */
+export const readSpots = (list: Registered[]): Map<string, Spot> => {
+  const cities = new Map<string, (Spot & { id: string })[]>();
+  for (const s of list) {
+    const [lat, lng] = [s.latitude, s.longitude].map((v) => Number(String(v ?? "").replace(",", ".")));
+    if (!s.cnpj || !(lat > -34 && lat < 6 && lat !== 0) || !(lng > -74 && lng < -32)) continue;
+    const city = s.municipio ?? "", all = cities.get(city);
+    if (all) all.push({ id: stationId(s.cnpj), lat, lng }); else cities.set(city, [{ id: stationId(s.cnpj), lat, lng }]);
+  }
+  const out = new Map<string, Spot>();
+  for (const all of cities.values()) {
+    const lat = middle(all.map((s) => s.lat)), lng = middle(all.map((s) => s.lng));
+    for (const s of all) if (Math.hypot(s.lat - lat, s.lng - lng) < 0.55) out.set(s.id, { lat: s.lat, lng: s.lng });
+  }
+  return out;
+};
+
 /** Domingo da semana do dia. A pesquisa da ANP vai de domingo a sábado. */
 const weekOf = (day: string) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.toISOString().slice(0, 10); };
 
@@ -64,7 +88,7 @@ const resume = (all: Station[], base: Pick<FuelRow, "state" | "city_key" | "city
     ...base, avg_price: Math.round((list.reduce((t, s) => t + s.price, 0) / list.length) * 1000) / 1000, stations: list.length,
     first_day: days[0], last_day: days[days.length - 1],
     prices: withStations ? list.map((s) => s.price) : [],
-    cheapest: withStations ? list.slice(0, 10).map(({ name, address, brand, price, day }) => ({ name, address, brand, price, day })) : [],
+    cheapest: withStations ? list.slice(0, MAX).map(({ id, name, address, brand, price, day }) => ({ id: stationId(id), name, address, brand, price, day })) : [],
   };
 };
 

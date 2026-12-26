@@ -10,7 +10,7 @@ import { addMonths, sumOf, withdrawable, type BizDraw } from "@/lib/business";
 import { parseBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { SwapCard, SwapDialog } from "./SwapCard";
-import { asText, B, brl, brl0, btnP, btnS, cap, card, fmt, FormError, G, GREEN_DARK, H2, monthName, Muted, Title, useAct, type TabProps } from "./parts";
+import { asText, B, brl, brl0, btnP, btnS, cap, card, CashDayNote, fmt, FormError, G, GREEN_DARK, H2, monthName, Muted, Title, useAct, type TabProps } from "./parts";
 
 const Pocket = ({ title, icon: Icon, value, light, children }: { title: string; icon: LucideIcon; value: string; light?: boolean; children: ReactNode }) => (
   <div className={cn("min-w-0 flex-1 rounded-[20px_20px_72px_72px] p-2 sm:rounded-[22px_22px_96px_96px] sm:p-2.5", light ? "bg-[#f5f3ef] text-[#0a0a0a]" : "bg-secondary")}>
@@ -83,6 +83,7 @@ export const DrawTab = (t: TabProps) => {
                 : left >= 0 ? <>Depois desta retirada, sobram <B>{brl(left)}</B> livres no negócio.</>
                 : <span className="text-warning">Passa do livre em <b className="font-semibold">{brl(-left)}</b>. Esse dinheiro já tem destino.</span>}
             </p>
+            {amount > 0 && <div className="mt-2"><CashDayNote d={d} on={on} /></div>}
             {error && <div className="mt-3"><FormError>{error}</FormError></div>}
             <button type="submit" disabled={saving} className={cn(btnP, "mt-3.5 w-full sm:w-auto")}><Check className="h-4 w-4" /> {saving ? "Registrando..." : "Registrar retirada"}</button>
             <p className="mt-3 text-[12.5px] text-muted-foreground">O +Ctrl só anota. A transferência você faz no seu banco.</p>

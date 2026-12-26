@@ -62,7 +62,8 @@ export const openBills = (d: BizData, today: string, until = billsUntil(today)):
   const out: OpenBill[] = d.entries.filter((e) => e.kind === "out" && !e.paid_on && e.due_on <= until)
     .map((entry) => ({ key: entry.id, title: entry.title, detail: entry.detail, category: entry.category, amount: Number(entry.amount), due_on: entry.due_on, late: entry.due_on < today, entry }));
   const paid = new Set(d.entries.filter((e) => e.fixed_id && e.fixed_month).map((e) => `${e.fixed_id} ${e.fixed_month}`));
-  const first = d.profile.start_on.slice(0, 7), last = until.slice(0, 7);
+  // Um mês antes: a conta do dia 31 que cai em fim de semana vence só no mês seguinte.
+  const first = addMonths(d.profile.start_on.slice(0, 7), -1), last = until.slice(0, 7);
   for (const f of d.fixed) {
     for (let month = f.start_month > first ? f.start_month : first; month <= last && (!f.end_month || month <= f.end_month); month = addMonths(month, 1)) {
       const due_on = fixedDue(f, month), key = `${f.id} ${month}`;
@@ -72,6 +73,10 @@ export const openBills = (d: BizData, today: string, until = billsUntil(today)):
   }
   return out.sort((a, b) => a.due_on.localeCompare(b.due_on) || a.title.localeCompare(b.title));
 };
+
+/** Meses de uma conta fixa que já venceram, hoje inclusive, e ainda não foram pagos. */
+export const lateMonths = (d: BizData, fixed: BizFixed, today: string) =>
+  openBills({ ...d, fixed: [fixed] }, today, today).filter((b) => b.fixed).map((b) => b.month!);
 
 export const openReceivables = (d: BizData, today: string) => {
   const all = d.entries.filter((e) => e.kind === "in" && !e.paid_on).sort((a, b) => a.due_on.localeCompare(b.due_on));

@@ -44,9 +44,12 @@ export const monthCsv = (d: BizData, month: string) => {
 
 export const monthTitle = (month: string) => { const s = format(dateOf(`${month}-01`), "MMMM 'de' yyyy", { locale: ptBR }); return s[0].toUpperCase() + s.slice(1); };
 
-/** No mês com faturamento informado no cadastro, as despesas antigas não existem aqui e o resultado parece maior do que foi. */
-export const olderNote = (d: BizData, month: string) => Number(d.profile.billed_months[month] ?? 0)
-  ? `Inclui o valor informado no cadastro. As despesas de antes de ${format(dateOf(d.profile.start_on), "dd/MM/yyyy", { locale: ptBR })} não estão aqui.` : null;
+/** Avisa quando o mês está incompleto: tem faturamento digitado no cadastro, sem as despesas, ou o caixa começou no meio dele. */
+export const olderNote = (d: BizData, month: string) => {
+  const start = d.profile.start_on, day = format(dateOf(start), "dd/MM/yyyy", { locale: ptBR });
+  if (Number(d.profile.billed_months[month] ?? 0)) return `Inclui o valor informado no cadastro. As despesas de antes de ${day} não estão aqui.`;
+  return month === start.slice(0, 7) && !start.endsWith("-01") ? `Só conta o que foi anotado a partir de ${day}.` : null;
+};
 
 export const monthPdf = (d: BizData, month: string) => {
   const s = monthSummary(d, month), note = olderNote(d, month), line = (l: Line): PdfRow => ({ text: tv(l.label), right: brl(l.amount), rule: true });

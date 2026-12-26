@@ -23,6 +23,8 @@ export const sampleBusiness = (today = BASE): BizData => {
   const paidFixed = (i: number, day: string) => entry("out", fixed[i].name, null, fixed[i].category, fixed[i].amount, day, day, { fixed_id: fixed[i].id, fixed_month: on(day).slice(0, 7) });
 
   const billed_months = Object.fromEntries([7200, 6850, 8900, 9400, 11300].map((v, i) => [addMonths(first, i - 5), v]));
+  // No fim do ano o exemplo precisa também dos meses do começo, para o teto não ficar incompleto.
+  for (let m = `${today.slice(0, 4)}-01`, i = 0; m < first; m = addMonths(m, 1), i++) billed_months[m] ??= [4200, 3900, 4400, 4100, 3800, 4000][i % 6];
   if (start_on.slice(8) !== "01") billed_months[first] = 3900;
 
   return {

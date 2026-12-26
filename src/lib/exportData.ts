@@ -108,6 +108,8 @@ const readAll = async (b: Block, userId: string) => {
     if (owner) q = q.eq(owner, userId);
     if (b.table !== "investment_targets") q = q.order("id");
     const { data, error } = await q;
+    // O Negócio pode ir ao ar antes de as tabelas dele existirem no banco.
+    if (b.table.startsWith("business_") && (error?.code === "PGRST205" || error?.code === "42P01")) return rows;
     if (error) throw error;
     rows.push(...(data as Row[]));
     if (data.length < PAGE) return rows;

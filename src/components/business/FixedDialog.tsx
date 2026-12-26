@@ -7,10 +7,10 @@ import { Field } from "@/components/cards/CardFields";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { DateInput } from "@/components/hero/DateInput";
 import { HeroSelect } from "@/components/hero/HeroSelect";
-import { addMonths, BIZ_CATEGORIES, fixedDue, type BizFixed, type OpenBill } from "@/lib/business";
+import { addMonths, BIZ_CATEGORIES, fixedDue, lateMonths, type BizFixed, type OpenBill } from "@/lib/business";
 import { parseBRL } from "@/lib/money";
 import { tv } from "@/i18n/values";
-import { asText, fmt, FormError, monthName, useAct, type TabProps } from "./parts";
+import { asText, CashDayNote, fmt, FormError, monthName, useAct, type TabProps } from "./parts";
 
 /** Conta que se repete todo mês: aluguel, luz, DAS, assinatura. */
 export const FixedDialog = ({ biz, d, today, open, fixed, onClose, top }: TabProps & { open: boolean; fixed: BizFixed | null; onClose: () => void; top?: ReactNode }) => {
@@ -37,8 +37,14 @@ export const FixedDialog = ({ biz, d, today, open, fixed, onClose, top }: TabPro
   };
   const end = async () => {
     if (!fixed) return;
-    const paid = d.entries.some((e) => e.fixed_id === fixed.id && e.fixed_month === month), last = paid ? month : addMonths(month, -1);
+    const paid = d.entries.some((e) => e.fixed_id === fixed.id && e.fixed_month === month), late = lateMonths(d, fixed, today);
     if (!(await confirm({ title: `Encerrar ${fixed.name}?`, description: "Ela sai das próximas contas. O que já foi pago continua no histórico.", confirmLabel: "Encerrar" }))) return;
+    // O que já venceu continua sendo dívida, a não ser que a pessoa diga que não deve.
+    const drop = late.length > 0 && await confirm({
+      title: late.length === 1 ? `A conta de ${monthName(late[0])} já venceu. Ainda vai pagar?` : `${late.length} contas já venceram. Ainda vai pagar?`,
+      description: "Se ainda vai pagar, continua em A pagar.", confirmLabel: "Não devo", cancelLabel: "Vou pagar",
+    });
+    const last = drop ? addMonths(late[0], -1) : paid || late.includes(month) ? month : addMonths(month, -1);
     if (await act(() => biz.endFixed(fixed.id, last), "Conta encerrada", () => biz.saveFixed({ ...fixed, end_month: fixed.end_month }))) onClose();
   };
   const toggle = (key: "business_day" | "subscription", title: string) => (
@@ -100,6 +106,7 @@ export const PayFixedDialog = ({ biz, d, today, bill, onClose }: TabProps & { bi
             <Field label="Valor pago (R$)" htmlFor="pay-amount"><Input id="pay-amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => { setAmount(e.target.value); setError(null); }} /></Field>
             <Field label="Pago em"><DateInput aria-label="Pago em" value={on} min={d.profile.start_on} max={today} onChange={(e) => { setOn(e.target.value); setError(null); }} /></Field>
           </div>
+          <CashDayNote d={d} on={on} />
           <FormError>{error}</FormError>
           <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancelar</Button><Button type="submit" disabled={saving}>{saving ? "Salvando..." : "Paguei"}</Button></div>
         </form>

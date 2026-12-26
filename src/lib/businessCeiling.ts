@@ -22,6 +22,8 @@ export type CeilingView = {
   year: number; ceiling: number; billed: number; left: number;
   /** Doze meses, somados desde janeiro. `forecast` inclui a previsão; mês futuro tem `billed` zero. */
   bars: { month: string; billed: number; forecast: number }[];
+  /** Meses do ano, até hoje, que a pessoa não informou. Enquanto houver, o total é menor do que o real e não há previsão. */
+  missing: string[];
   /** Média dos 3 últimos meses fechados. null: ainda não dá para prever. */
   average: number | null; yearEnd: number | null; over: number; passesIn: string | null; safePerMonth: number | null;
 };
@@ -34,19 +36,20 @@ export const ceilingView = (d: BizData, today: string): CeilingView => {
   const mean = last.every(known) ? last.reduce((t, m) => t + billedIn(d, m), 0) / 3 : null;
 
   const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+  const missing = months.filter((m) => m <= now && m >= opened && !known(m)), guess = missing.length ? null : mean;
   let done = 0, ahead = 0;
   const bars = months.map((month) => {
     const billed = month <= now ? billedIn(d, month) : 0;
     done += billed;
-    ahead += month < now ? billed : Math.max(billed, mean ?? 0);
-    return { month, billed: month <= now ? cents(done) : 0, forecast: cents(mean === null ? done : ahead) };
+    ahead += month < now ? billed : Math.max(billed, guess ?? 0);
+    return { month, billed: month <= now ? cents(done) : 0, forecast: cents(guess === null ? done : ahead) };
   });
-  const billed = cents(done), end = mean === null ? null : cents(ahead);
+  const billed = cents(done), end = guess === null ? null : cents(ahead);
   const closed = months.filter((m) => m < now).reduce((t, m) => t + billedIn(d, m), 0), rest = 12 - Number(now.slice(5));
   return {
-    year, ceiling, billed, left: Math.max(0, cents(ceiling - billed)), bars,
+    year, ceiling, billed, left: Math.max(0, cents(ceiling - billed)), bars, missing,
     average: mean === null ? null : cents(mean), yearEnd: end, over: Math.max(0, cents((end ?? billed) - ceiling)),
     passesIn: bars.find((b) => b.forecast > ceiling)?.month ?? null,
-    safePerMonth: mean === null || !rest ? null : Math.max(0, cents((ceiling - closed - Math.max(mean, billedIn(d, now))) / rest)),
+    safePerMonth: guess === null || !rest ? null : Math.max(0, cents((ceiling - closed - Math.max(guess, billedIn(d, now))) / rest)),
   };
 };

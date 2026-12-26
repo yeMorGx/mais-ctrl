@@ -23,6 +23,16 @@ describe("mandar arquivos", () => {
     expect(await sendFiles(files, "")).toBe("downloaded");
     expect(names).toEqual(["resumo.pdf"]);
   });
+  it("com mais arquivos ou peso do que o navegador aceita, baixa em vez de compartilhar", async () => {
+    const share = vi.fn(), click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    URL.createObjectURL = () => "blob:x"; URL.revokeObjectURL = () => {};
+    setup({ share, canShare: () => true });
+    expect(await sendFiles(Array.from({ length: 11 }, () => files[0]), "")).toBe("downloaded");
+    expect(click).toHaveBeenCalledTimes(11);
+    const heavy = new File(["a"], "foto.jpg"); Object.defineProperty(heavy, "size", { value: 51 * 1024 * 1024 });
+    expect(await sendFiles([heavy], "")).toBe("downloaded");
+    expect(share).not.toHaveBeenCalled();
+  });
   it("erro de verdade sobe para a tela", async () => {
     setup({ share: vi.fn().mockRejectedValue(new DOMException("x", "NotAllowedError")), canShare: () => true });
     await expect(sendFiles(files, "")).rejects.toMatchObject({ name: "NotAllowedError" });

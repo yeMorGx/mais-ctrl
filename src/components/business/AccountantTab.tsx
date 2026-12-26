@@ -59,7 +59,12 @@ export const AccountantTab = ({ biz, d, today }: TabProps) => {
         }));
         files = [pdf(), csv(), ...proofs];
       }
-      const how = await sendFiles(files, `${monthTitle(month)}, ${d.profile.name}`);
+      const again = ready?.month === month;
+      const how = await sendFiles(files, `${monthTitle(month)}, ${d.profile.name}`).catch((e: Error) => {
+        // Recusou também no segundo toque: baixa, para ninguém ficar preso no mesmo aviso.
+        if (!again || e.name !== "NotAllowedError") throw e;
+        files!.forEach(download); return "downloaded" as const;
+      });
       setReady(null);
       if (month < now && (how === "shared" || (how === "downloaded" && await confirm({ title: "Já mandou ao contador?", description: "Os arquivos foram baixados. Mande por e-mail ou WhatsApp e marque o mês como enviado.", confirmLabel: "Já mandei", cancelLabel: "Ainda não", danger: false })))) await mark();
     } catch (e) {

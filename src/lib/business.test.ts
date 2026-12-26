@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alreadyPaid, billsUntil, cashOf, drawsIncome, fixedDue, openBills, openReceivables, rebalance, splitParts, swapBalance, withdrawable } from "./business";
+import { alreadyPaid, billsUntil, lateMonths, cashOf, drawsIncome, fixedDue, openBills, openReceivables, rebalance, splitParts, swapBalance, withdrawable } from "./business";
 import { sampleBusiness } from "./businessSample";
 
 const T = "2027-06-18", d = sampleBusiness();
@@ -80,4 +80,20 @@ describe("parcelas e pagamento repetido", () => {
 it("corrigir o caixa guarda o histórico e acerta o saldo", () => {
   const start_balance = rebalance(d, T, 5000);
   expect(cashOf({ ...d, profile: { ...d.profile, start_balance } }, T)).toBe(5000);
+});
+
+describe("contas fixas nas bordas", () => {
+  const rent = { ...d.fixed[0], id: "r", due_day: 10, business_day: false, start_month: "2027-01", end_month: null };
+  it("conta do dia 31 que cai na segunda não se perde se o caixa começou nesse dia", () => {
+    const f = { ...rent, due_day: 31, business_day: true }, x = { ...d, fixed: [f], entries: [], profile: { ...d.profile, start_on: "2027-02-01" } };
+    expect(openBills(x, "2027-02-01").map((b) => [b.month, b.due_on])).toEqual([["2027-01", "2027-02-01"]]);
+  });
+  it("sabe quais meses já venceram e não foram pagos, para não sumir com a dívida ao encerrar", () => {
+    const x = { ...d, fixed: [rent], entries: [], profile: { ...d.profile, start_on: "2027-04-01" } };
+    expect(lateMonths(x, rent, "2027-06-18")).toEqual(["2027-04", "2027-05", "2027-06"]);
+    expect(lateMonths(x, rent, "2027-06-09")).toEqual(["2027-04", "2027-05"]);
+    expect(lateMonths(x, rent, "2027-06-10")).toEqual(["2027-04", "2027-05", "2027-06"]);
+    const paid = { ...d.entries.find((e) => e.fixed_id)!, fixed_id: "r", fixed_month: "2027-06" };
+    expect(lateMonths({ ...x, entries: [paid] }, rent, "2027-06-18")).toEqual(["2027-04", "2027-05"]);
+  });
 });

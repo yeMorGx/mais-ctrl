@@ -58,5 +58,11 @@ describe("aviso de despesas antigas", () => {
     expect(await text(d)).toContain("As despesas de antes de");
     expect(await text(plain)).not.toContain("As despesas de antes de");
   });
+  it("no mês em que o caixa começou, diz desde quando conta", () => {
+    const x = { ...d, profile: { ...d.profile, start_on: "2026-06-20", billed_months: {} } };
+    expect(olderNote(x, "2026-06")).toBe("Só conta o que foi anotado a partir de 20/06/2026.");
+    expect(olderNote({ ...x, profile: { ...x.profile, start_on: "2026-06-01" } }, "2026-06")).toBeNull();
+    expect(olderNote(x, "2026-07")).toBeNull();
+  });
   it("não aparece no mês sem valor informado", () => { expect(olderNote(d, "2030-01")).toBeNull(); });
 });

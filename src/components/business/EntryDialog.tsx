@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BIZ_CATEGORIES, splitParts, type BizEntry } from "@/lib/business";
 import { parseBRL } from "@/lib/money";
 import { tv } from "@/i18n/values";
-import { asText, Attach, fmt, FormError, useAct, type TabProps } from "./parts";
+import { asText, Attach, CashDayNote, fmt, FormError, useAct, type TabProps } from "./parts";
 
 const PARTS = Array.from({ length: 24 }, (_, i) => ({ value: String(i + 1), label: i ? `${i + 1} vezes` : "Uma vez só" }));
 
@@ -82,7 +82,7 @@ export const EntryDialog = ({ biz, d, today, kind, open, entry, onClose, top }: 
           {money && <Field label="WhatsApp do cliente" htmlFor="biz-phone"><Input id="biz-phone" type="tel" inputMode="tel" maxLength={20} autoComplete="off" placeholder="Opcional, com DDD" value={v.phone} onChange={(e) => set({ phone: e.target.value })} /></Field>}
           <div className="rounded-2xl bg-secondary/60 px-4 py-3">
             <label className="flex min-h-8 cursor-pointer items-center justify-between gap-3 text-[14.5px] font-medium">{v.parts !== "1" ? (money ? "Já recebi a primeira" : "Já paguei a primeira") : money ? "Já recebi" : "Já paguei"}<Switch checked={v.paid} onCheckedChange={(paid) => set({ paid })} /></label>
-            {v.paid && <div className="mt-3"><DateInput aria-label={money ? "Dia em que recebeu" : "Dia em que pagou"} value={v.paid_on} min={d.profile.start_on} max={today} onChange={(e) => set({ paid_on: e.target.value })} /></div>}
+            {v.paid && <div className="mt-3"><DateInput aria-label={money ? "Dia em que recebeu" : "Dia em que pagou"} value={v.paid_on} min={d.profile.start_on} max={today} onChange={(e) => set({ paid_on: e.target.value })} /><div className="mt-2"><CashDayNote d={d} on={v.paid_on} /></div></div>}
           </div>
           {live && !money && (
             <div className="flex items-center justify-between gap-3">

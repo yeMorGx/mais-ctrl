@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Plus, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -10,22 +10,39 @@ import { HeroSelect } from "@/components/hero/HeroSelect";
 import { businessPath } from "@/components/dashboard/shell/sections";
 import { BIZ_CATEGORIES, swapBalance, type BizSwap } from "@/lib/business";
 import { parseBRL } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { tv } from "@/i18n/values";
-import { B, brl, btnS, card, fmt, FormError, GoTo, Group, H2, Muted, Row, useAct, type TabProps } from "./parts";
+import { B, brl, btnS, card, CashDayNote, fmt, FormError, GoTo, Group, H2, Muted, Row, useAct, type TabProps } from "./parts";
 
 /** Contas que saíram do bolso errado. Um botão acerta todas de uma vez. */
 export const SwapCard = ({ biz, d, today, detailed, onAdd }: TabProps & { detailed?: boolean; onAdd: () => void }) => {
-  const act = useAct(), confirm = useConfirm();
+  const act = useAct(), confirm = useConfirm(), [limit, setLimit] = useState(3);
   const open = d.swaps.filter((s) => !s.settled_on).sort((a, b) => a.swapped_on.localeCompare(b.swapped_on)), balance = swapBalance(d.swaps);
   const [mine, theirs] = [open.filter((s) => s.payer === "owner"), open.filter((s) => s.payer === "business")];
   const settle = () => { const ids = open.map((s) => s.id); void act(() => biz.settleSwaps(ids, today), "Contas acertadas", () => biz.settleSwaps(ids, null)); };
-  const remove = async (s: BizSwap) => { if (await confirm({ title: `Excluir ${s.title}?`, description: "A conta sai do acerto entre você e o negócio.", confirmLabel: "Excluir" })) void act(() => biz.removeSwap(s.id), "Conta excluída"); };
+  const remove = async (s: BizSwap) => { if (await confirm({ title: `Excluir ${s.title}?`, description: s.settled_on ? "A conta e o acerto dela saem do caixa e do resumo do contador." : "A conta sai do acerto entre você e o negócio.", confirmLabel: "Excluir" })) void act(() => biz.removeSwap(s.id), "Conta excluída"); };
+  const reopen = (s: BizSwap) => void act(() => biz.settleSwaps([s.id], null), "Acerto desfeito", () => biz.settleSwaps([s.id], s.settled_on));
+  const round = "grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
   const list = (rows: BizSwap[], sign: string, where: string) => (
     <ul>{rows.map((s) => (
       <Row key={s.id} title={s.title} category={s.category} sub={<>{fmt(s.swapped_on, "dd/MM")}, {where}</>} value={sign + brl(Number(s.amount))}>
-        <button type="button" aria-label={`Excluir ${s.title}`} onClick={() => remove(s)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
+        <button type="button" aria-label={`Excluir ${s.title}`} onClick={() => remove(s)} className={round}><Trash2 className="h-4 w-4" /></button>
       </Row>
     ))}</ul>
+  );
+  /** Já acertadas continuam aqui para corrigir um toque errado. */
+  const settled = d.swaps.filter((s) => s.settled_on).sort((a, b) => b.settled_on!.localeCompare(a.settled_on!));
+  const past = settled.length > 0 && (
+    <>
+      <Group>Já acertadas</Group>
+      <ul>{settled.slice(0, limit).map((s) => (
+        <Row key={s.id} title={s.title} category={s.category} sub={s.payer === "owner" ? `Você pagou, acertada em ${fmt(s.settled_on!, "dd/MM")}` : `O negócio pagou, acertada em ${fmt(s.settled_on!, "dd/MM")}`} value={brl(Number(s.amount))}>
+          <span className="flex"><button type="button" aria-label={`Desfazer o acerto de ${s.title}`} title="Desfazer o acerto" onClick={() => reopen(s)} className={round}><Undo2 className="h-4 w-4" /></button>
+          <button type="button" aria-label={`Excluir ${s.title}`} onClick={() => remove(s)} className={round}><Trash2 className="h-4 w-4" /></button></span>
+        </Row>
+      ))}</ul>
+      {settled.length > limit && <button type="button" onClick={() => setLimit(limit + 20)} className={cn(btnS, "mt-2 w-full")}>Mostrar mais</button>}
+    </>
   );
   const done = <button type="button" onClick={settle} className={btnS}><Check className="h-4 w-4" /> Marcar como acertado</button>;
   const add = <button type="button" onClick={onAdd} className={btnS}><Plus className="h-4 w-4" /> Anotar conta trocada</button>;
@@ -35,6 +52,7 @@ export const SwapCard = ({ biz, d, today, detailed, onAdd }: TabProps & { detail
       <H2>Paguei com a conta errada</H2>
       <Muted className="mb-4 mt-2">Pagou algo do negócio com o seu dinheiro, ou o contrário? Anote aqui e acerte tudo de uma vez.</Muted>
       {add}
+      {detailed && past}
     </section>
   );
   if (!detailed) return (
@@ -57,6 +75,7 @@ export const SwapCard = ({ biz, d, today, detailed, onAdd }: TabProps & { detail
         {done}
       </div>
       <Muted className="mt-3 text-[12.5px]">Marque depois de passar o dinheiro de uma conta para a outra no seu banco.</Muted>
+      {past}
     </section>
   );
 };
@@ -90,6 +109,7 @@ export const SwapDialog = ({ biz, d, today, open, onClose }: TabProps & { open: 
             <Field label="Dia"><DateInput aria-label="Dia do pagamento" value={v.swapped_on} min={d.profile.start_on} max={today} onChange={(e) => set({ swapped_on: e.target.value })} /></Field>
           </div>
           {v.payer === "owner" && <Field label="Tipo de gasto" hint="Entra como despesa no resumo do contador."><HeroSelect aria-label="Tipo de gasto" value={v.category} onChange={(category) => set({ category })} options={BIZ_CATEGORIES.out.map((c) => ({ value: c, label: tv(c) }))} /></Field>}
+          {v.payer === "business" && <CashDayNote d={d} on={v.swapped_on} />}
           <FormError>{error}</FormError>
           <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancelar</Button><Button type="submit" disabled={saving}>{saving ? "Salvando..." : "Anotar"}</Button></div>
         </form>

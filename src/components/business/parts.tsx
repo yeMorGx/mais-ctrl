@@ -22,6 +22,11 @@ export const asText = (n: number | null | undefined) => (n ? Number(n).toLocaleS
 export const fmt = (iso: string, pattern: string) => format(dateOf(iso), pattern, { locale: ptBR }).replace("-feira", "");
 export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export const monthName = (month: string) => fmt(`${month}-01`, "MMMM");
+/** "janeiro, fevereiro e março". */
+export const monthList = (months: string[]) => {
+  const names = months.map(monthName), end = names.pop()!;
+  return names.length ? `${names.join(", ")} e ${end}` : end;
+};
 export const dayTitle = (iso: string) => cap(fmt(iso, "EEEE, d 'de' MMMM"));
 export const daysBetween = (a: string, b: string) => Math.round((dateOf(b).getTime() - dateOf(a).getTime()) / 86_400_000);
 
@@ -44,6 +49,10 @@ export const Title = ({ title, sub, children }: { title: string; sub: string; ch
     <div><h1 className="text-[22px] font-semibold tracking-[-.02em] sm:text-[26px]">{title}</h1><p className="mt-1 text-[14.5px] text-muted-foreground">{sub}</p></div>
     {children && <div className="flex flex-wrap gap-2">{children}</div>}
   </div>
+);
+/** No dia em que o caixa foi informado, o mesmo dinheiro pode entrar duas vezes. */
+export const CashDayNote = ({ d, on }: { d: BizData; on: string }) => on !== d.profile.start_on ? null : (
+  <p className="text-[13px] leading-normal text-warning">Você informou o caixa em {fmt(on, "dd/MM")}. Se ele já contava este valor, não anote de novo.</p>
 );
 export const FormError = ({ children }: { children: ReactNode }) => children ? <p role="alert" className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[13.5px]">{children}</p> : null;
 

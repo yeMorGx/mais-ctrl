@@ -73,7 +73,7 @@ export const HomeTab = (t: TabProps) => {
             <p className="text-[13px] text-muted-foreground">{brl(view.billed)} de {brl(view.ceiling)} em {view.year}</p>
             <div className="mt-6"><CeilingChart view={view} height={190} now={month} /></div>
             <p className="mt-3.5 text-[13.5px] text-muted-foreground">
-              {passed ? "Fale com o contador." : view.average === null ? "A previsão aparece com 3 meses fechados." : view.passesIn ? <>No ritmo dos últimos 3 meses, passa do teto em <B className="text-warning">{monthName(view.passesIn)}</B>.</> : <>No ritmo dos últimos 3 meses, o ano fecha em <B>{brl(view.yearEnd!)}</B>, dentro do teto.</>}
+              {passed ? "Fale com o contador." : view.missing.length ? <><span className="text-warning">{view.missing.length === 1 ? "Falta 1 mês deste ano no Cadastro." : `Faltam ${view.missing.length} meses deste ano no Cadastro.`}</span> O total real é maior.</> : view.average === null ? "A previsão aparece com 3 meses fechados." : view.passesIn ? <>No ritmo dos últimos 3 meses, passa do teto em <B className="text-warning">{monthName(view.passesIn)}</B>.</> : <>No ritmo dos últimos 3 meses, o ano fecha em <B>{brl(view.yearEnd!)}</B>, dentro do teto.</>}
             </p>
           </section>
         )}

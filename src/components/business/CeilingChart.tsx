@@ -14,7 +14,7 @@ export const CeilingChart = ({ view, height, now }: { view: CeilingView; height:
       <div className="flex items-end gap-1 sm:gap-1.5" style={{ height }}>
         {view.bars.map((b, i) => {
           const value = Math.max(b.forecast, b.billed), future = b.month > now, over = Math.max(0, value - view.ceiling);
-          const shown = future && view.average === null ? 0 : value;
+          const shown = future && view.yearEnd === null ? 0 : value;
           return (
             <motion.span key={b.month} className="relative min-w-0 flex-1 overflow-hidden rounded-[6px] sm:rounded-[8px]" initial={still ? false : { height: 0 }} animate={{ height: Math.max(px(shown), 4) }} transition={{ duration: still ? 0 : 0.6, delay: still ? 0 : i * 0.03, ease: [0.22, 1, 0.36, 1] }}
               style={{ background: shown ? hatch : "hsl(var(--c-foreground)/.08)" }}>

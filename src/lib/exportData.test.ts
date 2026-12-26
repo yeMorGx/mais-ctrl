@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+const reply = vi.hoisted(() => ({ error: {} as Record<string, unknown> }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (table: string) => {
+  const result = { data: reply.error[table] ? null : [], error: reply.error[table] ?? null };
+  const q = { select: () => q, range: () => q, eq: () => q, order: () => q, maybeSingle: async () => ({ data: null, error: null }), then: (done: (x: unknown) => unknown) => Promise.resolve(result).then(done) };
+  return q;
+} } }));
 vi.mock("@/i18n/lang", () => ({ isEn: false, lang: "pt-BR" }));
-import { BLOCKS, cell, toCsv, withNames } from "./exportData";
+import { BLOCKS, cell, exportCsv, toCsv, withNames } from "./exportData";
 
 describe("exportar dados", () => {
   it("escreve número, data e sim/não como no Brasil", () => {
@@ -44,5 +49,16 @@ describe("exportar dados", () => {
     const cols: [string, string][] = [["name", "Nome"]];
     const csv = toCsv([{ block: { title: "Cartões", cols }, rows: [{ name: "Nubank" }] }, { block: { title: "Tarefas", cols }, rows: [] }]);
     expect(csv).toBe("\uFEFFCartões\r\nNome\r\nNubank\r\n");
+  });
+});
+
+describe("exportar antes de as tabelas do Negócio existirem", () => {
+  it("segue sem elas, mas qualquer outro erro ainda falha tudo", async () => {
+    reply.error = { business_draws: { code: "PGRST205" }, business_entries: { code: "42P01" } };
+    await expect(exportCsv("u")).resolves.toBeTypeOf("string");
+    reply.error = { business_draws: { code: "500" } };
+    await expect(exportCsv("u")).rejects.toMatchObject({ code: "500" });
+    reply.error = { subscriptions: { code: "PGRST205" } };
+    await expect(exportCsv("u")).rejects.toMatchObject({ code: "PGRST205" });
   });
 });

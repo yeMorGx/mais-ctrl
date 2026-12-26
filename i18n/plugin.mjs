@@ -21,6 +21,7 @@ export const STORED = new Set([
   "Assinaturas", "Lazer", "Filhos e pets", "Alimentação", "Compras", "Renda", "Entradas", "Transferências", "Impostos e taxas",
   "Trabalho", "Pessoal", "Estudos", "Casa", "Financeiro", "Viagem", "Eletrônicos", "Eletrodomésticos", "Móveis", "Roupas",
   "Manutenção", "Óleo", "Pneu", "Lavagem", "Aluguel do veículo", "Pedágio ou estacionamento", "Ajudante", "Desconto ou multa",
+  "Clientes", "Vendas no balcão", "Insumos", "Embalagens", "Aluguel", "Luz e internet", "Ferramentas", "Frete", "Divulgação", "Impostos",
 ]);
 
 const unescape = (t) => t.replace(/&nbsp;/g, "\u00a0").replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");

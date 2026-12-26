@@ -70,13 +70,17 @@ serve(async (req) => {
     step = "files";
     const { data: couples, error: couplesError } = await db.from("couples").select("id").eq("owner_id", user.id);
     if (couplesError) throw couplesError;
-    const folders: [string, string][] = [["avatars", user.id], ...(couples ?? []).map((c): [string, string] => ["couple-covers", c.id])];
+    const folders: [string, string][] = [["avatars", user.id], ["business-files", user.id], ...(couples ?? []).map((c): [string, string] => ["couple-covers", c.id])];
     for (const [bucket, folder] of folders) {
-      const { data: files, error } = await db.storage.from(bucket).list(folder, { limit: 1000 });
-      if (error) throw error;
-      if (!files?.length) continue;
-      const removed = await db.storage.from(bucket).remove(files.map((f) => `${folder}/${f.name}`));
-      if (removed.error) throw removed.error;
+      // De mil em mil: quem guarda comprovantes pode ter mais que isso.
+      for (;;) {
+        const { data: files, error } = await db.storage.from(bucket).list(folder, { limit: 1000 });
+        if (error) throw error;
+        if (!files?.length) break;
+        const removed = await db.storage.from(bucket).remove(files.map((f) => `${folder}/${f.name}`));
+        if (removed.error) throw removed.error;
+        if (!removed.data?.length) throw new Error(`Arquivos de ${bucket} não foram apagados`);
+      }
     }
 
     // Convidada de um Couple: o espaço continua com o par, sem as fotos dos desejos dela.

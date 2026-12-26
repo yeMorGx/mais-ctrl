@@ -22,6 +22,12 @@ export const BLOCKS: Block[] = [
   { table: "driver_days", title: "Dias no +Driver", cols: [["work_date", "Data"], ["km", "Km"], ["minutes", "Minutos"], ["fuel", "Combustível"], ["fuel_price", "Preço do combustível"], ["km_per_liter", "Km por litro"]] },
   { table: "driver_earnings", title: "Ganhos no +Driver", cols: [["day_id", "Data"], ["source", "Origem"], ["label", "Nome"], ["amount", "Valor"], ["base", "Diária"], ["units", "Entregas"], ["unit_price", "Valor por entrega"], ["received_on", "Recebido em"]] },
   { table: "driver_costs", title: "Gastos no +Driver", cols: [["spent_on", "Data"], ["category", "Categoria"], ["amount", "Valor"], ["note", "Observações"]] },
+  { table: "business_profiles", title: "Negócio", cols: [NAME, ["trade", "Atividade"], ["kind", "Tipo"], ["opened_on", "Abertura"], ["start_on", "Saldo informado em"], ["start_balance", "Saldo"], ["reserve", "Reserva"], ["billed_months", "Faturado antes do +Ctrl"], ["charge_note", "Fim da mensagem de cobrança"]] },
+  { table: "business_entries", title: "Negócio: o que entra e sai", cols: [["kind", "Tipo"], ["title", "Nome"], ["detail", "Detalhe"], ["category", "Categoria"], ["amount", "Valor"], ["sold_on", "Data da venda"], ["due_on", "Vencimento"], ["paid_on", "Pago em"], ["phone", "Telefone"]] },
+  { table: "business_fixed", title: "Negócio: contas fixas", cols: [NAME, ["category", "Categoria"], ["amount", "Valor"], ["due_day", "Dia do vencimento"], ["start_month", "Começa em"], ["end_month", "Termina em"]] },
+  { table: "business_draws", title: "Negócio: retiradas", cols: [["drawn_on", "Data"], ["amount", "Valor"], ["note", "Observações"]] },
+  { table: "business_swaps", title: "Negócio: contas trocadas", cols: [["swapped_on", "Data"], ["title", "Nome"], ["payer", "Quem pagou"], ["category", "Categoria"], ["amount", "Valor"], ["settled_on", "Acertado em"]] },
+  { table: "business_months", title: "Negócio: meses enviados ao contador", cols: [["month", "Mês"], ["sent_on", "Enviado em"]] },
   { table: "user_cards", title: "Cartões", cols: [NAME, ["bank", "Banco"], ["last4", "Final"], ["network", "Bandeira"], ["closing_day", "Dia do fechamento"], ["due_day", "Dia do vencimento"], ["credit_limit", "Limite"]] },
   { table: "credit_card_bills", title: "Faturas", cols: [["card_name", "Cartão"], ["reference_month", "Mês"], ["amount", "Valor"], ["due_date", "Vencimento"], ["is_paid", "Paga"], NOTES] },
   { table: "card_installments", title: "Compras parceladas", cols: [NAME, ["card_name", "Cartão"], ["installment_value", "Valor da parcela"], ["total_value", "Valor total"], ["current_installment", "Parcela atual"], ["total_installments", "Total de parcelas"], ["start_date", "Início"]] },
@@ -66,6 +72,8 @@ const WORDS: Record<string, string> = {
 const RUN_WORDS: Record<string, Record<string, string>> = {
   source: Object.fromEntries(SOURCES.map((x) => [x.id, x.label])),
   fuel: Object.fromEntries(FUELS.map((x) => [x.value, x.label])),
+  kind: { in: "Entrou", out: "Saiu", mei: "MEI", outro: "Outro" },
+  payer: { owner: "Você", business: "O negócio" },
 };
 
 /** Valor pronto para a célula: número com vírgula, data no formato do Brasil, e nada que o Excel execute como fórmula. */
@@ -73,6 +81,7 @@ export const cell = (v: unknown, field = ""): string => {
   if (v === null || v === undefined) return "";
   if (typeof v === "boolean") return v ? "Sim" : "Não";
   if (typeof v === "number") return isEn ? String(v) : String(v).replace(".", ",");
+  if (typeof v === "object") return cell(Object.entries(v).sort().map(([month, n]) => `${month.split("-").reverse().join("/")}: ${cell(Number(n))}`).join(", "));
   let s = (CODES.has(field) && WORDS[String(v)]) || RUN_WORDS[field]?.[String(v)] || String(v);
   const day = /^(\d{4})-(\d{2})-(\d{2})(T|$)/.exec(s);
   if (day) {

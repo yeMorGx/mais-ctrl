@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/i18n/lang", () => ({ isEn: false, lang: "pt-BR" }));
-import { cell, toCsv, withNames } from "./exportData";
+import { BLOCKS, cell, toCsv, withNames } from "./exportData";
 
 describe("exportar dados", () => {
   it("escreve número, data e sim/não como no Brasil", () => {
@@ -29,6 +29,16 @@ describe("exportar dados", () => {
     expect(cell(row.day_id, "day_id")).toBe("23/12/2026");
     expect(cell(row.source, "source")).toBe("Mercado Livre");
     expect(cell("gnv", "fuel")).toBe("GNV");
+  });
+  it("leva todas as tabelas do negócio, só as da pessoa", () => {
+    const mine = BLOCKS.filter((b) => b.table.startsWith("business_"));
+    expect(mine.map((b) => b.table).sort()).toEqual(["business_draws", "business_entries", "business_fixed", "business_months", "business_profiles", "business_swaps"]);
+    expect(mine.every((b) => b.owner === undefined)).toBe(true);
+  });
+  it("escreve os meses faturados e quem pagou em palavras", () => {
+    expect(cell({ "2027-02": 6850, "2027-01": 7200.5 }, "billed_months")).toBe("01/2027: 7200,5, 02/2027: 6850");
+    expect(cell("owner", "payer")).toBe("Você");
+    expect(cell("in", "kind")).toBe("Entrou");
   });
   it("deixa de fora o que está vazio", () => {
     const cols: [string, string][] = [["name", "Nome"]];

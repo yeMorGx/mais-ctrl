@@ -1,4 +1,4 @@
-/** Corridas e entregas: quanto sobra para quem roda. Contas puras, sem banco. Dias são sempre "aaaa-mm-dd". */
+/** +Driver (corridas e entregas): quanto sobra para quem roda. Contas puras, sem banco. Dias são sempre "aaaa-mm-dd". */
 export type Work = "passageiro" | "comida" | "encomenda" | "loja";
 export type Vehicle = "carro" | "moto" | "bicicleta";
 export type Fuel = "gasolina" | "aditivada" | "etanol" | "diesel" | "gnv";

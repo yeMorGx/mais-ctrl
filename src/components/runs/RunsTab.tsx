@@ -32,7 +32,7 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const card = "rounded-[20px] bg-card p-6";
 const link = "inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground";
 
-/** Corridas e entregas: quanto sobrou no dia, o que falta receber, o mês e os postos mais baratos. */
+/** +Driver (corridas e entregas): quanto sobrou no dia, o que falta receber, o mês e os postos mais baratos. */
 export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] }) => {
   const runs = useRuns();
   const { profile, days, costs } = runs;

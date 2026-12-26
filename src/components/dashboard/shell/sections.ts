@@ -22,7 +22,7 @@ export const SECTIONS = {
   overview: { key: "overview", path: "/dashboard", label: "Visão geral", icon: Home, hint: "O que entra, o que sai e o que vence este mês." },
   subscriptions: { key: "subscriptions", path: "/assinaturas", label: "Assinaturas", icon: Repeat, hint: "Serviços que cobram todo mês ou todo ano." },
   fixed: { key: "fixed", path: "/gastos-fixos", label: "Gastos fixos", icon: CalendarCheck, hint: "Contas que você paga todo mês." },
-  runs: { key: "runs", path: "/corridas", label: "Corridas e entregas", icon: Bike, hint: "Quanto sobra do que você ganha rodando." },
+  runs: { key: "runs", path: "/corridas", label: "+Driver", icon: Bike, hint: "Corridas e entregas: quanto sobra do que você ganha rodando." },
   cards: {
     key: "cards", path: "/cartoes", label: "Cartões", icon: CreditCard, hint: "Faturas de cada cartão e compras parceladas.",
     subs: [{ key: "bills", label: "Faturas" }, { key: "installments", path: "parcelas", label: "Parcelas" }, { key: "mine", path: "meus", label: "Meus cartões" }],

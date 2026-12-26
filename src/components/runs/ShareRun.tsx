@@ -31,7 +31,7 @@ const ShareRun = ({ day, onClose }: { day: RunDay; onClose: () => void }) => {
       const url = URL.createObjectURL(blob);
       if (old.current) URL.revokeObjectURL(old.current);
       old.current = url;
-      setImage({ url, file: new File([blob], `corridas-${day.work_date}.png`, { type: "image/png" }), background, values, photo });
+      setImage({ url, file: new File([blob], `driver-${day.work_date}.png`, { type: "image/png" }), background, values, photo });
     }).catch(() => alive && setStatus("Não deu para montar a imagem neste aparelho."));
     return () => { alive = false; };
   }, [day, background, photo, values, waiting]);

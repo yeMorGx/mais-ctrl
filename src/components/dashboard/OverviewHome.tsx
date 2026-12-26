@@ -59,7 +59,7 @@ type Props = {
   demoPurchases?: Purchase[];
   demoCharges?: MonthCharge[];
   demoIncome?: IncomeSetup | null;
-  /** Soma na renda o que sobrou em Corridas e entregas. */
+  /** Soma na renda o que sobrou no +Driver. */
   runs?: boolean;
 };
 

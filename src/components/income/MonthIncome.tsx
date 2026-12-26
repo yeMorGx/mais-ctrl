@@ -66,7 +66,7 @@ export const MonthIncome = ({ total, gone, today, demo, runs = null }: { total: 
           note={rest >= 0 ? "depois de pagar tudo" : "os gastos passam da renda"} />
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
-        <p>Renda do mês: <Salary className="font-medium text-foreground tabular-nums">{brl(m.total)}</Salary>{ride && <span className="block">Inclui <Salary className="tabular-nums">{brl(ride.total)}</Salary> de corridas e entregas</span>}{runs === "failed" && <span className="block">Não deu para somar as corridas e entregas agora.</span>}</p>
+        <p>Renda do mês: <Salary className="font-medium text-foreground tabular-nums">{brl(m.total)}</Salary>{ride && <span className="block">Inclui <Salary className="tabular-nums">{brl(ride.total)}</Salary> do +Driver</span>}{runs === "failed" && <span className="block">Não deu para somar o +Driver agora.</span>}</p>
         <div className="flex items-center gap-4">
           <button type="button" onClick={() => setSalaryHidden(!salaryHidden)} className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
             {salaryHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />} {salaryHidden ? "Mostrar salário" : "Esconder salário"}

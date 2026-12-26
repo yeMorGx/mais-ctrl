@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billsUntil, cashOf, drawsIncome, fixedDue, openBills, openReceivables, swapBalance, withdrawable } from "./business";
+import { alreadyPaid, billsUntil, cashOf, drawsIncome, fixedDue, openBills, openReceivables, splitParts, swapBalance, withdrawable } from "./business";
 import { sampleBusiness } from "./businessSample";
 
 const T = "2027-06-18", d = sampleBusiness();
@@ -54,5 +54,25 @@ describe("caixa e valor para retirar", () => {
   });
   it("o exemplo em outra data mantém o caixa", () => {
     for (const day of ["2026-12-26", "2027-01-03", "2027-03-31"]) expect(cashOf(sampleBusiness(day), day)).toBe(4861.8);
+  });
+});
+
+describe("parcelas e pagamento repetido", () => {
+  it("parcelas somam o total e caem no mesmo dia dos meses seguintes", () => {
+    const { id: _id, ...base } = d.entries[0];
+    const p = splitParts({ ...base, amount: 100, due_on: "2027-01-31" }, 3);
+    expect(p.map((x) => x.amount)).toEqual([33.33, 33.33, 33.34]);
+    expect(p.map((x) => x.due_on)).toEqual(["2027-01-31", "2027-02-28", "2027-03-31"]);
+    expect(p.map((x) => [x.part, x.parts])).toEqual([[1, 3], [2, 3], [3, 3]]);
+    expect(splitParts({ ...base, amount: 100 }, 1)).toMatchObject([{ amount: 100, part: null, parts: null }]);
+  });
+  it("só a primeira parcela pode já estar paga", () => {
+    const { id: _id, ...base } = d.entries[0];
+    expect(splitParts({ ...base, paid_on: "2027-01-31", due_on: "2027-01-31" }, 2).map((x) => x.paid_on)).toEqual(["2027-01-31", null]);
+  });
+  it("conta já paga em outro toque ou aparelho não é erro", () => {
+    expect(alreadyPaid({ code: "23505" })).toBe(true);
+    expect(alreadyPaid({ code: "42501" })).toBe(false);
+    expect(alreadyPaid(null)).toBe(false);
   });
 });

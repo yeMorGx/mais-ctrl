@@ -105,3 +105,15 @@ export const drawsIncome = (d: BizData | null, today: string) => {
   const total = sumOf(d.draws.filter((x) => x.drawn_on.slice(0, 7) === today.slice(0, 7)), (x) => x.amount);
   return total ? { total, received: total, pending: 0 as const } : null;
 };
+
+/** Divide um valor em parcelas mensais. A última leva a diferença de centavos. */
+export const splitParts = (e: Omit<BizEntry, "id">, parts: number): Omit<BizEntry, "id">[] => {
+  if (parts <= 1) return [{ ...e, part: null, parts: null }];
+  const each = Math.floor((Number(e.amount) * 100) / parts) / 100, day = Number(e.due_on.slice(8));
+  return Array.from({ length: parts }, (_, i) => ({
+    ...e, amount: i === parts - 1 ? cents(Number(e.amount) - each * (parts - 1)) : each,
+    due_on: dayIn(addMonths(e.due_on.slice(0, 7), i), day), paid_on: i ? null : e.paid_on, part: i + 1, parts,
+  }));
+};
+/** O banco recusou porque a conta fixa daquele mês já foi paga em outro toque ou aparelho. */
+export const alreadyPaid = (error: unknown) => (error as { code?: string } | null)?.code === "23505";

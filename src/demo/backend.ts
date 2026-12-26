@@ -1,4 +1,5 @@
 import { fits } from "../../supabase/functions/_shared/nearby";
+import { sampleBusiness } from "@/lib/businessSample";
 /**
  * Backend falso do /demo: responde ao Supabase em memória, com dados totalmente fictícios.
  * Nada sai do navegador e nada é gravado no banco. Recarregar a página volta ao começo.
@@ -189,6 +190,13 @@ const SEED: Record<string, Row[]> = {
   price_targets: [], asset_watchlist: [], investment_targets: [], financing_payments: [], loan_payments: [], extension_tokens: [],
 };
 
+/* ---- Meu negócio: confeitaria de exemplo ---- */
+const biz = sampleBusiness(addDays(0)), owned = <T extends object>(list: T[]): Row[] => list.map((x) => ({ ...x, user_id: DEMO_USER_ID }));
+Object.assign(SEED, {
+  business_profiles: [{ ...biz.profile, id: uuid(5000), user_id: DEMO_USER_ID }], business_entries: owned(biz.entries), business_fixed: owned(biz.fixed),
+  business_draws: owned(biz.draws), business_swaps: owned(biz.swaps), business_months: owned(biz.sent.map((s, i) => ({ id: uuid(5001 + i), ...s }))),
+});
+
 /* ---- corridas e entregas: doze semanas de exemplo ---- */
 const RUN_DAYS = Array.from({ length: 84 }, (_, i) => i).filter((i) => ![1, 3].includes(new Date(`${addDays(-i)}T12:00:00`).getDay()) && i % 11 !== 5);
 Object.assign(SEED, {
@@ -354,6 +362,8 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
     const inserted: Row[] = [];
     for (const r of list) {
       const keys = onConflict ? onConflict.split(",") : null;
+      // Como no banco: a mesma conta fixa não é paga duas vezes no mês.
+      if (table === "business_entries" && r.fixed_id && rows.some((x) => x.fixed_id === r.fixed_id && x.fixed_month === r.fixed_month)) return json({ code: "23505", message: "duplicate key" }, 409);
       const hit = keys ? rows.find((x) => keys.every((k) => String(x[k]) === String(r[k]))) : undefined;
       if (hit) {
         if (prefer.includes("ignore-duplicates")) continue;

@@ -31,7 +31,7 @@ import { CardInstallments } from "@/components/dashboard/CardInstallments";
 import { MyCards } from "@/components/cards/MyCards";
 import { FixedTab } from "@/components/fixed/FixedTab";
 import { RunsTab } from "@/components/runs/RunsTab";
-import { canSeeRuns } from "@/lib/runsRollout";
+import { canReadPrints, canSeeRuns } from "@/lib/runsRollout";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
 import { WalletPage } from "@/components/investments/wallet/WalletPage";
@@ -457,7 +457,7 @@ const Panel = ({ place }: { place: Place }) => {
       case "fixed":
         return <>{header()}<FixedTab /></>;
       case "runs":
-        return <>{header()}<RunsTab subscriptions={subscriptions} /></>;
+        return <>{header()}<RunsTab subscriptions={subscriptions} prints={canReadPrints(isAdmin)} /></>;
       case "bills":
         return <>{header()}{sub === "alerts" ? <AlertsPanel subscriptions={subscriptions} /> : <UpcomingPayments subscriptions={subscriptions} />}</>;
       case "debts":

@@ -23,6 +23,8 @@ export type RunProfile = {
 export type RunEarning = {
   id: string; source: string; label: string | null; kind: PayKind; amount: number;
   base: number | null; units: number | null; unit_price: number | null; received_on: string | null;
+  /** Digitado ou lido do print. */
+  entry?: "typed" | "print";
 };
 export type RunDay = {
   id: string; work_date: string; km: number | null; minutes: number | null;

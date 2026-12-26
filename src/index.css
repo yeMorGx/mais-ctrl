@@ -824,3 +824,8 @@ html.hide-money .recharts-wrapper:not(:hover) svg [data-money] { visibility: hid
 
 /* Segurar o dedo na linha abre o menu do site, não a seleção de texto do celular. */
 @media (pointer: coarse) { [data-couple] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }
+
+/* +Driver: faixa que passa sobre o print enquanto ele é lido. */
+.print-scan { position: absolute; inset-inline: 0; top: 0; height: 40%; border-bottom: 2px solid #1FD18A; background: linear-gradient(to bottom, transparent, rgb(31 209 138 / .35)); animation: print-scan 1.5s ease-in-out infinite alternate; }
+@keyframes print-scan { from { transform: translateY(-100%); } to { transform: translateY(150%); } }
+@media (prefers-reduced-motion: reduce) { .print-scan { animation: none; transform: translateY(60%); } }

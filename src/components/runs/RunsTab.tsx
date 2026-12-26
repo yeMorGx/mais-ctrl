@@ -33,7 +33,7 @@ const card = "rounded-[20px] bg-card p-6";
 const link = "inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground";
 
 /** +Driver (corridas e entregas): quanto sobrou no dia, o que falta receber, o mês e os postos mais baratos. */
-export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] }) => {
+export const RunsTab = ({ subscriptions, prints }: { subscriptions: MonthSubscription[]; /** Pode preencher o dia com um print. */ prints: boolean }) => {
   const runs = useRuns();
   const { profile, days, costs } = runs;
   const fuel = useFuelPrices(profile?.state ?? null, profile?.city_key ?? null);
@@ -273,7 +273,7 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
         </div>
       </div>
 
-      <DayDialog open={day.open} editing={day.editing} start={day.start} onClose={() => setDay((d) => ({ ...d, open: false }))} profile={profile} days={days} fuelOf={fuel.of} onDelete={removeDay}
+      <DayDialog prints={prints} open={day.open} editing={day.editing} start={day.start} onClose={() => setDay((d) => ({ ...d, open: false }))} profile={profile} days={days} fuelOf={fuel.of} onDelete={removeDay}
         onSave={async (d, e) => { const ok = await run(runs.saveDay(d, e), "Dia salvo"); if (ok) { setShown(d.work_date); setMonth(`${d.work_date.slice(0, 7)}-01`); } return ok; }} />
       <CostDialog open={cost} onClose={() => setCost(false)} bike={profile.vehicle === "bicicleta"} onSave={(c) => run(runs.addCost(c), "Gasto anotado")} />
       {sharing && current && <Suspense fallback={null}><ShareRun day={current} onClose={() => setSharing(false)} /></Suspense>}

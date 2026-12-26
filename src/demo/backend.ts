@@ -215,6 +215,8 @@ Object.assign(SEED, {
 });
 
 const FUNCTIONS: Record<string, (body: any) => unknown> = {
+  // A demonstração não manda o print a lugar nenhum: devolve sempre este exemplo.
+  "read-earnings": () => ({ state: "ok", example: true, date: null, earnings: [{ source: "uber", amount: 164.9, units: null }], km: 118, minutes: 435 }),
   "check-subscription": () => ({ subscribed: true, plan: "premium", status: "active" }),
   "market-quotes": () => {
     const at = new Date().toISOString();

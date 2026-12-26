@@ -1,22 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { ScanLine } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { shrink } from "@/hooks/useCoupleCover";
+import { BadImage, MAX_PRINTS, readPrints } from "@/lib/printOcr";
+import type { PrintReading, Reading } from "@/lib/printText";
+export type { PrintReading };
+import { isoDay } from "@/lib/runs";
 import { cn } from "@/lib/utils";
-import { MAX_IMAGES, type Reading } from "../../../supabase/functions/_shared/earnings";
 
-export type PrintReading = Extract<Reading, { state: "ok" }>;
-type Answer = (Reading & { example?: boolean }) | { state: "limit" | "off" | "down" };
-const PROBLEM: Record<Exclude<Answer["state"], "ok">, string> = {
+const PROBLEM: Record<Exclude<Reading["state"], "ok">, string> = {
   period: "O print mostra o total de mais de um dia, ou não diz de que dia é. Abra um dia só no app e mande o print dele.",
+  days: "Os prints são de dias diferentes. Mande um dia de cada vez.",
   unread: "Não achei o total do dia neste print. Mande a tela de ganhos do app ou digite abaixo.",
-  limit: "Você já usou as leituras de hoje. Dá para digitar abaixo.",
-  off: "A leitura de print não está disponível agora. Dá para digitar abaixo.",
-  down: "A leitura não respondeu. Tente de novo ou digite abaixo.",
 };
-const asText = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(b); });
 
-/** Lê o print da tela de ganhos e devolve os valores para a pessoa conferir. O print não é guardado. */
+/** Lê o print da tela de ganhos e devolve os valores para a pessoa conferir. A leitura é no aparelho: o print não é enviado nem guardado. */
 export const PrintReader = ({ onRead }: { /** Preenche a tela e devolve a frase do que mudou. */ onRead: (r: PrintReading) => string }) => {
   const [shots, setShots] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -25,6 +21,7 @@ export const PrintReader = ({ onRead }: { /** Preenche a tela e devolve a frase 
   // Fechou a janela ou mandou outro print: a resposta antiga não mexe mais na tela.
   const turn = useRef(0);
   useEffect(() => () => { turn.current++; }, []);
+  useEffect(() => () => shots.forEach((s) => URL.revokeObjectURL(s)), [shots]);
 
   // A pessoa pode mexer na tela enquanto o print é lido: vale o que estiver lá quando a resposta chegar.
   const fill = useRef(onRead);
@@ -34,17 +31,18 @@ export const PrintReader = ({ onRead }: { /** Preenche a tela e devolve a frase 
     const mine = ++turn.current, late = () => mine !== turn.current;
     setNote(null); setShots([]); setBusy(true);
     const end = (text: string, ok = false) => { if (!late()) { setNote({ text, ok }); setBusy(false); } };
-    let images: string[];
-    try { images = await Promise.all(files.slice(0, MAX_IMAGES).map(async (f) => asText(await shrink(f, 2000)))); }
-    catch { return end("Esse arquivo não abriu como imagem. Mande o print em PNG ou JPG."); }
-    if (late()) return;
-    setShots(images);
-    const { data, error } = await supabase.functions.invoke<Answer>("read-earnings", { body: { images } });
-    if (late()) return;
-    if (error || !data?.state) return end(PROBLEM.down);
-    if (data.state !== "ok") return end(PROBLEM[data.state]);
-    const done = fill.current(data);
-    end(data.example ? `${done} Na demonstração, a leitura é um exemplo.` : done, true);
+    setShots(files.slice(0, MAX_PRINTS).map((f) => URL.createObjectURL(f)));
+    try {
+      const { reading, skipped } = await readPrints(files, isoDay(new Date()));
+      if (late()) return;
+      if (reading.state !== "ok") return end(PROBLEM[reading.state]);
+      const done = fill.current(reading);
+      end(skipped ? `${done} Nem todos os prints deram para ler.` : done, true);
+    } catch (e) {
+      if (!(e instanceof BadImage)) return end("Não deu para abrir a leitura. Confira a internet e tente de novo, ou digite abaixo.");
+      if (!late()) setShots([]);
+      end("Esse arquivo não abriu como imagem. Mande o print em PNG ou JPG.");
+    }
   };
   const latest = useRef(read);
   latest.current = read;
@@ -79,7 +77,7 @@ export const PrintReader = ({ onRead }: { /** Preenche a tela e devolve a frase 
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-medium">{busy ? "Lendo o print..." : note?.ok ? "Confira antes de salvar" : "Preencher com um print"}</p>
-          <p role="status" className="mt-1 text-[13.5px] leading-snug text-muted-foreground">{busy ? "Leva alguns segundos." : note?.text ?? "Mande o print da tela de ganhos do dia. A IA lê os valores e o +Ctrl não guarda a imagem."}</p>
+          <p role="status" className="mt-1 text-[13.5px] leading-snug text-muted-foreground">{busy ? "Leva alguns segundos." : note?.text ?? "Mande o print da tela de ganhos do dia. A leitura é feita no seu aparelho e a imagem não sai dele."}</p>
           {!busy && <button type="button" onClick={() => input.current?.click()} className="mt-2.5 inline-flex h-9 items-center gap-2 rounded-full bg-foreground/10 px-4 text-[13.5px] font-medium transition-colors hover:bg-foreground/15"><ScanLine className="h-4 w-4" />{note ? "Mandar outro print" : "Escolher print"}</button>}
         </div>
       </div>

@@ -1,4 +1,4 @@
-import type { ReadEarning } from "../../supabase/functions/_shared/earnings";
+import type { ReadEarning } from "./printText";
 import { sourceOf } from "./runs";
 
 type Line = { source: string; amount: string; units: string };
@@ -14,7 +14,8 @@ export const mergePrint = <T extends Line>(lines: T[], read: ReadEarning[], sour
   let out = [...lines];
   for (const e of read) {
     let source = e.source;
-    if (source === "outro") {
+    // Dois apps sem nome: a pessoa diz qual é qual.
+    if (source === "outro" && read.filter((x) => x.source === "outro").length === 1) {
       const empty = out.filter((l) => !Number(l.amount) && !sourceOf(l.source).named), mine = sources.filter((s) => !sourceOf(s).named);
       source = empty.length === 1 ? empty[0].source : mine.length === 1 ? mine[0] : "outro";
     }

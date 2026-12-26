@@ -41,7 +41,7 @@ const sections: LegalSection[] = [
       <UL>
         <li><B>Fazer o app funcionar:</B> mostrar seu painel, somar valores, gerar gráficos e mandar avisos de vencimento (execução do contrato com você).</li>
         <li><B>Ctrl AI:</B> quando você faz uma pergunta, enviamos ao provedor de IA o necessário para responder, como saldos, até 50 transações recentes, assinaturas e financiamentos (execução do contrato).</li>
-        <li><B>Print dos ganhos:</B> quando você manda um print no +Driver, enviamos a imagem ao provedor de IA para ler ganhos, km e horas. O +Ctrl não guarda a imagem, só os valores que você salvar (execução do contrato).</li>
+        <li><B>Print dos ganhos:</B> quando você escolhe um print no +Driver, a leitura de ganhos, km e horas é feita no seu aparelho. A imagem não é enviada nem guardada pelo +Ctrl, só os valores que você salvar (execução do contrato).</li>
         <li><B>Cobrança do Premium</B> e cumprimento de obrigações legais e fiscais.</li>
         <li><B>Segurança:</B> evitar fraude e acesso indevido (legítimo interesse).</li>
         <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha, avisos de cobrança e lembretes do calendário do Couple. E-mails de novidades só com a sua permissão, e você pode sair quando quiser.</li>
@@ -64,7 +64,7 @@ const sections: LegalSection[] = [
           <li><B>Apify e Google Maps:</B> sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;</li>
           <li><B>Resend:</B> envio de e-mails;</li>
           <li><B>Twilio:</B> envio de notificações por mensagem;</li>
-          <li><B>Provedor de IA da Ctrl AI e da leitura de prints:</B> <Pending>nome da empresa de IA</Pending>;</li>
+          <li><B>Provedor de IA da Ctrl AI:</B> <Pending>nome da empresa de IA</Pending>;</li>
           <li><B>Google Fonts e Simple Icons:</B> carregam fontes e logos de marcas no seu navegador. Eles recebem dados técnicos de acesso, como o IP, mas não os seus dados financeiros.</li>
         </UL>
         <p>Com as pessoas que você convida para o +Share ou o +Couple, compartilhamos apenas o que você escolher dividir. Também podemos entregar dados a autoridades quando a lei exigir.</p>

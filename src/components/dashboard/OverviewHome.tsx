@@ -1,6 +1,8 @@
 import { coupleCtx } from "@/lib/coupleOffer";
 import { MonthIncome } from "@/components/income/MonthIncome";
 import type { IncomeSetup } from "@/lib/income";
+import { useRuns } from "@/hooks/useRuns";
+import { isoDay, runsIncome } from "@/lib/runs";
 import { tv } from "@/i18n/values";
 import { isEn } from "@/i18n/lang";
 import { useMemo } from "react";
@@ -57,12 +59,15 @@ type Props = {
   demoPurchases?: Purchase[];
   demoCharges?: MonthCharge[];
   demoIncome?: IncomeSetup | null;
+  /** Soma na renda o que sobrou em Corridas e entregas. */
+  runs?: boolean;
 };
 
-export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases, demoCharges, demoIncome }: Props) => {
+export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases, demoCharges, demoIncome, runs = false }: Props) => {
   const { user } = useAuth();
   const mine = useUserCards();
   const bought = usePurchases(!demoPurchases);
+  const rides = useRuns(runs);
   const purchasesPanel = <PurchasesPanel purchases={demoPurchases ?? bought.purchases} onOpen={() => onGo("purchases")} />;
   const activity = useCardActivity(!demoCards);
   const real = useMonthCharges(subscriptions, activity, bought, !demoCharges);
@@ -123,7 +128,8 @@ export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, on
               : <><b className="font-medium text-foreground">{brl(sum.gone)}</b> já passou e <b className="font-medium text-foreground">{brl(sum.left)}</b> ainda {sum.upcoming === 1 ? "vence" : "vencem"} até {format(monthEnd, "d/MM")}, em {sum.upcoming} {sum.upcoming === 1 ? "cobrança" : "cobranças"}.</>}
           </p>
 
-          {!month.loading && !month.failed && <MonthIncome total={sum.total} gone={sum.gone} today={today} demo={demoIncome} />}
+          {!month.loading && !month.failed && <MonthIncome total={sum.total} gone={sum.gone} today={today} demo={demoIncome}
+            runs={!runs ? null : rides.loading ? "loading" : rides.failed ? "failed" : runsIncome(rides.profile, rides.days, rides.costs, isoDay(today))} />}
 
           {!month.loading && !month.failed && byKind.length > 0 && (
             <div className="mt-auto">

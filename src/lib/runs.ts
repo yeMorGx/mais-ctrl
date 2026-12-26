@@ -2,6 +2,9 @@
 export type Work = "passageiro" | "comida" | "encomenda" | "loja";
 export type Vehicle = "carro" | "moto" | "bicicleta";
 export type Fuel = "gasolina" | "etanol" | "diesel" | "gnv";
+export const FUELS: { value: Fuel; label: string }[] = [
+  { value: "gasolina", label: "Gasolina" }, { value: "etanol", label: "Etanol" }, { value: "diesel", label: "Diesel" }, { value: "gnv", label: "GNV" },
+];
 /** Valor fechado do dia ou da rota; quantidade × valor; diária + quantidade × valor. */
 export type PayKind = "total" | "unit" | "daily";
 

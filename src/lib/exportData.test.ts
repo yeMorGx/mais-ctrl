@@ -23,6 +23,13 @@ describe("exportar dados", () => {
     const [, paid] = withNames([{ rows: [{ id: "a", name: "Netflix" }] }, { rows: [{ subscription_id: "a", month: "2026-12-01" }, { subscription_id: "x" }] }]);
     expect(paid.rows).toEqual([{ subscription_id: "Netflix", month: "2026-12-01" }, { subscription_id: "" }]);
   });
+  it("mostra a data do dia e o nome do app nos ganhos de corridas", () => {
+    const [, earnings] = withNames([{ rows: [{ id: "d", work_date: "2026-12-23" }] }, { rows: [{ day_id: "d", source: "mercadolivre" }] }]);
+    const row = earnings.rows[0] as Record<string, string>;
+    expect(cell(row.day_id, "day_id")).toBe("23/12/2026");
+    expect(cell(row.source, "source")).toBe("Mercado Livre");
+    expect(cell("gnv", "fuel")).toBe("GNV");
+  });
   it("deixa de fora o que está vazio", () => {
     const cols: [string, string][] = [["name", "Nome"]];
     const csv = toCsv([{ block: { title: "Cartões", cols }, rows: [{ name: "Nubank" }] }, { block: { title: "Tarefas", cols }, rows: [] }]);

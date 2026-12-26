@@ -122,3 +122,12 @@ Cada etapa passa pelo Gabriel antes de ir ao ar, e o banco de produção só mud
 
 ## Fora do escopo
 Aceitar ou recusar sozinho, câmera escondida, mapa de regiões boas, imposto de renda e MEI, rastrear km por GPS, comparar com outros motoristas.
+
+## Imagem para postar
+
+Pedido em 25/12/2026, no estilo do Strava. Cada dia fechado vira um PNG de 1080x1920 com a estrada, os km e o tempo.
+
+- Fundos: escuro, foto da pessoa ou transparente (figurinha para o story).
+- Começa sem valores em reais; a pessoa liga se quiser.
+- O desenho é feito no aparelho. A foto não é enviada ao +Ctrl.
+- No APK atual não dá para salvar a imagem; a tela avisa para abrir no navegador.

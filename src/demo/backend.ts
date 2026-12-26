@@ -189,6 +189,29 @@ const SEED: Record<string, Row[]> = {
   price_targets: [], asset_watchlist: [], investment_targets: [], financing_payments: [], loan_payments: [], extension_tokens: [],
 };
 
+/* ---- corridas e entregas: doze semanas de exemplo ---- */
+const RUN_DAYS = Array.from({ length: 84 }, (_, i) => i).filter((i) => ![1, 3].includes(new Date(`${addDays(-i)}T12:00:00`).getDay()) && i % 11 !== 5);
+Object.assign(SEED, {
+  driver_profiles: [{ user_id: DEMO_USER_ID, works: ["passageiro", "encomenda", "loja"], sources: ["uber", "99", "mercadolivre", "loja"], vehicle: "carro", fuel: "gasolina", km_per_liter: 11, state: "SP", city_key: "SAO PAULO", same_income: false, costs_on_card: false }],
+  driver_days: RUN_DAYS.map((i) => {
+    const wd = new Date(`${addDays(-i)}T12:00:00`).getDay();
+    return { ...base(1000 + i), work_date: addDays(-i), km: i === 0 ? 142 : 90 + ((i * 17) % 60), minutes: i === 0 ? 490 : 380 + ((i * 23) % 120) - (wd === 6 ? 60 : 0), fuel: "gasolina", fuel_price: 6.38, fuel_typed: false, km_per_liter: 11 };
+  }),
+  driver_earnings: RUN_DAYS.flatMap((i) => {
+    const wd = new Date(`${addDays(-i)}T12:00:00`).getDay(), row = { user_id: DEMO_USER_ID, day_id: uuid(1000 + i), label: null, kind: "total", base: null, units: null, unit_price: null, received_on: addDays(-i) };
+    if (i === 0) return [{ ...row, id: uuid(2000), source: "uber", amount: 182 }, { ...row, id: uuid(3000), source: "99", amount: 64 }];
+    if (wd === 2 || wd === 4) return [{ ...row, id: uuid(2000 + i), source: "mercadolivre", amount: 228 + (i % 5) * 6, units: 54 + (i % 9), received_on: i < 12 ? null : addDays(-i + 10) }];
+    if (wd === 5) return [{ ...row, id: uuid(2000 + i), source: "uber", amount: 121 + (i % 6) * 7 }, { ...row, id: uuid(3000 + i), source: "loja", label: "Pizzaria da Praça", kind: "daily", amount: 60 + 14 * 8, base: 60, units: 14, unit_price: 8, received_on: i < 8 ? null : addDays(-i + 5) }];
+    return [{ ...row, id: uuid(2000 + i), source: "uber", amount: 168 + ((i * 13) % 40) + (wd === 6 ? 45 : 0) }, { ...row, id: uuid(3000 + i), source: "99", amount: 58 + ((i * 7) % 30) }];
+  }),
+  driver_costs: [{ ...base(4000), spent_on: addDays(-6), category: "Óleo", amount: 118, note: null }, { ...base(4001), spent_on: addDays(-13), category: "Lavagem", amount: 45, note: null }],
+  fuel_prices: ([["SAO PAULO", "São Paulo", "gasolina", 6.38], ["SAO PAULO", "São Paulo", "etanol", 4.29], ["SANTOS", "Santos", "gasolina", 6.42], ["*", "", "gasolina", 6.35], ["*", "", "etanol", 4.31], ["*", "", "diesel", 6.02], ["*", "", "gnv", 4.79]] as const).map(([city_key, city, fuel, avg]) => {
+    const prices = Array.from({ length: 120 }, (_, i) => Math.round((avg + Math.sin(i * 2.4) * 0.34 + Math.cos(i * 5.1) * 0.3 + (i % 29 === 0 ? 0.9 : 0)) * 20) / 20 - 0.01).sort((a, b) => a - b);
+    return { state: "SP", city_key, city, fuel, avg_price: avg, stations: 120, first_day: addDays(-9), last_day: addDays(-5), prices: city ? prices : [],
+      cheapest: city ? ["Posto Modelo", "Auto Posto Exemplo", "Posto da Avenida", "Posto Bom Dia", "Auto Posto Central"].map((name, i) => ({ name, address: ["Rua das Flores, 120 - Centro", "Avenida Um, 900 - Vila Nova", "Avenida Dois, 41 - Jardim Azul", "Rua do Sol, 77 - Mooca", "Rua da Estação, 5 - Lapa"][i], brand: "Branca", price: prices[i], day: addDays(-7) })) : [] };
+  }),
+});
+
 const FUNCTIONS: Record<string, (body: any) => unknown> = {
   "check-subscription": () => ({ subscribed: true, plan: "premium", status: "active" }),
   "market-quotes": () => {
@@ -285,6 +308,13 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
       return json(all.map((w) => (both || w.user_id === DEMO_USER_ID ? { ...w, seen_at: now() } : { user_id: w.user_id, lat: null, lng: null, accuracy: null, seen_at: null })));
     }
     if (url.pathname.endsWith("/couple_is_premium")) return json(true);
+    if (url.pathname.endsWith("/save_driver_day")) {
+      const days = tableOf("driver_days"), { _day, _earnings } = body as { _day: Row; _earnings: Row[] };
+      let day = days.find((d) => d.work_date === _day.work_date);
+      if (day) Object.assign(day, _day); else days.push((day = { id: crypto.randomUUID(), user_id: DEMO_USER_ID, ..._day }));
+      store.driver_earnings = [...tableOf("driver_earnings").filter((e) => e.day_id !== day!.id), ..._earnings.map((e) => ({ id: crypto.randomUUID(), user_id: DEMO_USER_ID, day_id: day!.id, ...e }))];
+      return json(day.id);
+    }
     if (url.pathname.endsWith("/give_wish")) {
       const wish = tableOf("couple_wishes").find((w) => w.id === body?._wish_id);
       if (wish) Object.assign(wish, { given_at: now(), given_by: DEMO_USER_ID });
@@ -309,7 +339,8 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
   };
 
   if (method === "GET" || method === "HEAD") {
-    const out = pick(rows);
+    const found = pick(rows);
+    const out = table === "driver_days" ? found.map((d) => ({ ...d, driver_earnings: tableOf("driver_earnings").filter((e) => e.day_id === d.id) })) : found;
     if (single) return out.length ? json(out[0]) : json({ code: "PGRST116", message: "0 rows" }, 406);
     return json(out, 200, out.length);
   }

@@ -44,6 +44,7 @@ export type ShellAccess = {
   isAdmin: boolean;
   isLiveChatAgent: boolean;
   isAffiliate: boolean;
+  canRuns: boolean;
 };
 
 /** Cobrança que aparece no sino do topo. */
@@ -93,7 +94,7 @@ const soloGroups = (access: ShellAccess, isPremium: boolean, counts: Props["coun
     ...SECTIONS[key], to: pathTo(key), count: counts[key], locked: key === "analysis" && !isPremium, short: key === "overview" ? "Início" : undefined,
   });
   const groups: { title: string; items: SectionKey[] }[] = [
-    { title: "Dinheiro", items: ["overview", "subscriptions", "fixed", "cards", "bills", "statement", "purchases", "debts", "tasks"] },
+    { title: "Dinheiro", items: ["overview", "subscriptions", "fixed", "cards", "bills", "statement", "purchases", "debts", ...(access.canRuns ? (["runs"] as SectionKey[]) : []), "tasks"] },
     { title: "Ferramentas", items: ["ctrl-ai", "investments", "analysis", ...(access.canShare ? (["share"] as SectionKey[]) : [])] },
     ...(admin.length ? [{ title: "Equipe +Ctrl", items: admin }] : []),
   ];

@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isEn } from "@/i18n/lang";
 import { readSetup, usualTotal, WORK_LABEL } from "@/lib/income";
 import { INVESTMENT_TYPES } from "@/lib/investments";
+import { FUELS, SOURCES } from "@/lib/runs";
 
 type Row = Record<string, unknown>;
 /** Um bloco da planilha: tabela, título e colunas [campo, nome]. `owner`: campo com o dono ("" nas tabelas do Couple, que o banco já limita ao casal). */
@@ -18,6 +19,9 @@ export const BLOCKS: Block[] = [
   { table: "shared_subscription_partners", owner: "", title: "Assinaturas divididas: pessoas", cols: [["shared_subscription_id", "Assinatura"], NAME, ["email", "E-mail"], ["value", "Valor"], ["status", "Situação"]] },
   { table: "fixed_expenses", title: "Gastos fixos", cols: [NAME, ["category", "Categoria"], ["amount", "Valor"], ["due_day", "Dia do vencimento"], ["start_month", "Começa em"], ["end_month", "Termina em"]] },
   { table: "fixed_expense_months", title: "Gastos fixos pagos", cols: [["expense_id", "Gasto"], ["month", "Mês"], ["amount", "Valor"], ["paid_at", "Pago em"]] },
+  { table: "driver_days", title: "Corridas e entregas: dias", cols: [["work_date", "Data"], ["km", "Km"], ["minutes", "Minutos"], ["fuel", "Combustível"], ["fuel_price", "Preço do combustível"], ["km_per_liter", "Km por litro"]] },
+  { table: "driver_earnings", title: "Corridas e entregas: ganhos", cols: [["day_id", "Data"], ["source", "Origem"], ["label", "Nome"], ["amount", "Valor"], ["base", "Diária"], ["units", "Entregas"], ["unit_price", "Valor por entrega"], ["received_on", "Recebido em"]] },
+  { table: "driver_costs", title: "Corridas e entregas: gastos", cols: [["spent_on", "Data"], ["category", "Categoria"], ["amount", "Valor"], ["note", "Observações"]] },
   { table: "user_cards", title: "Cartões", cols: [NAME, ["bank", "Banco"], ["last4", "Final"], ["network", "Bandeira"], ["closing_day", "Dia do fechamento"], ["due_day", "Dia do vencimento"], ["credit_limit", "Limite"]] },
   { table: "credit_card_bills", title: "Faturas", cols: [["card_name", "Cartão"], ["reference_month", "Mês"], ["amount", "Valor"], ["due_date", "Vencimento"], ["is_paid", "Paga"], NOTES] },
   { table: "card_installments", title: "Compras parceladas", cols: [NAME, ["card_name", "Cartão"], ["installment_value", "Valor da parcela"], ["total_value", "Valor total"], ["current_installment", "Parcela atual"], ["total_installments", "Total de parcelas"], ["start_date", "Início"]] },
@@ -59,12 +63,17 @@ const WORDS: Record<string, string> = {
   ...Object.fromEntries(INVESTMENT_TYPES.map((t) => [t.id, t.label])),
 };
 
+const RUN_WORDS: Record<string, Record<string, string>> = {
+  source: Object.fromEntries(SOURCES.map((x) => [x.id, x.label])),
+  fuel: Object.fromEntries(FUELS.map((x) => [x.value, x.label])),
+};
+
 /** Valor pronto para a célula: número com vírgula, data no formato do Brasil, e nada que o Excel execute como fórmula. */
 export const cell = (v: unknown, field = ""): string => {
   if (v === null || v === undefined) return "";
   if (typeof v === "boolean") return v ? "Sim" : "Não";
   if (typeof v === "number") return isEn ? String(v) : String(v).replace(".", ",");
-  let s = (CODES.has(field) && WORDS[String(v)]) || String(v);
+  let s = (CODES.has(field) && WORDS[String(v)]) || RUN_WORDS[field]?.[String(v)] || String(v);
   const day = /^(\d{4})-(\d{2})-(\d{2})(T|$)/.exec(s);
   if (day) {
     if (day[4]) { const d = new Date(s); if (!Number.isNaN(d.getTime())) return d.toLocaleDateString(isEn ? "en-US" : "pt-BR"); }
@@ -97,9 +106,9 @@ const readAll = async (b: Block, userId: string) => {
 };
 
 /** Pagamentos e compras guardam só o código do item. Na planilha vai o nome dele. */
-const LINKS = ["subscription_id", "expense_id", "loan_id", "financing_id", "investment_id", "dream_id", "bill_id", "shared_subscription_id"];
+const LINKS = ["subscription_id", "expense_id", "loan_id", "financing_id", "investment_id", "dream_id", "bill_id", "shared_subscription_id", "day_id"];
 export const withNames = <T extends { rows: Row[] }>(parts: T[]): T[] => {
-  const names = new Map(parts.flatMap((p) => p.rows.filter((r) => r.id && r.name).map((r) => [r.id, r.name] as const)));
+  const names = new Map(parts.flatMap((p) => p.rows.filter((r) => r.id && (r.name || r.work_date)).map((r) => [r.id, r.name ?? r.work_date] as const)));
   return parts.map((p) => ({ ...p, rows: p.rows.map((r) => LINKS.reduce((o, k) => (o[k] ? { ...o, [k]: names.get(o[k]) ?? "" } : o), r)) }));
 };
 

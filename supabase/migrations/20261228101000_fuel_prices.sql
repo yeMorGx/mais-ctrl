@@ -1,7 +1,7 @@
 -- Preço do combustível por cidade, da pesquisa semanal da ANP. Só a função fuel-prices grava.
 create table if not exists public.fuel_prices (
   state text not null,
-  city_key text not null,                 -- nome sem acento, em maiúsculas; vazio = média do estado
+  city_key text not null,                 -- nome sem acento, em maiúsculas; "*" = média do estado
   city text not null,
   fuel text not null check (fuel in ('gasolina', 'etanol', 'diesel', 'gnv')),
   avg_price numeric(6,3) not null check (avg_price > 0),

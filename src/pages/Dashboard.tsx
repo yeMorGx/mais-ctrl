@@ -30,6 +30,8 @@ import { CardBills } from "@/components/dashboard/CardBills";
 import { CardInstallments } from "@/components/dashboard/CardInstallments";
 import { MyCards } from "@/components/cards/MyCards";
 import { FixedTab } from "@/components/fixed/FixedTab";
+import { RunsTab } from "@/components/runs/RunsTab";
+import { canSeeRuns } from "@/lib/runsRollout";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
 import { WalletPage } from "@/components/investments/wallet/WalletPage";
@@ -397,10 +399,12 @@ const Panel = ({ place }: { place: Place }) => {
     isAdmin,
     isLiveChatAgent,
     isAffiliate: !!affiliate,
+    canRuns: canSeeRuns(isAdmin),
   };
   // telas que só aparecem pra quem tem acesso; quem cair nelas pelo link vai para a visão geral
   const allowed: Record<string, boolean> = {
     share: access.canShare,
+    runs: access.canRuns,
     team: isOwner,
     "site-management": isOwner,
     "live-chat": isLiveChatAgent,
@@ -436,6 +440,7 @@ const Panel = ({ place }: { place: Place }) => {
             bills={bills}
             subscriptions={subscriptions}
             subscriptionCount={subscriptions.length}
+            runs={access.canRuns}
             onGo={(t, sb, cardId) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub, cardId); }}
             onAddSubscription={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
           /></>
@@ -451,6 +456,8 @@ const Panel = ({ place }: { place: Place }) => {
         return <>{header()}{sub === "installments" ? <CardInstallments /> : sub === "mine" ? <MyCards /> : <CardBills />}</>;
       case "fixed":
         return <>{header()}<FixedTab /></>;
+      case "runs":
+        return <>{header()}<RunsTab subscriptions={subscriptions} /></>;
       case "bills":
         return <>{header()}{sub === "alerts" ? <AlertsPanel subscriptions={subscriptions} /> : <UpcomingPayments subscriptions={subscriptions} />}</>;
       case "debts":

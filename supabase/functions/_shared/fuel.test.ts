@@ -22,7 +22,7 @@ describe("ANP", () => {
     expect(rows.find((r) => r.city_key === "SAO PAULO")).toMatchObject({ city: "São Paulo", avg_price: 6, stations: 2, prices: [5.8, 6.2], first_day: "2026-12-15", last_day: "2026-12-17" });
     // Santos só tem a semana anterior: aparece com a data dela.
     expect(rows.find((r) => r.city_key === "SANTOS")).toMatchObject({ city: "Santos", avg_price: 7, last_day: "2026-12-07" });
-    expect(rows.find((r) => r.city_key === "")).toMatchObject({ state: "SP", avg_price: 6, stations: 2, prices: [] });
+    expect(rows.find((r) => r.city_key === "*")).toMatchObject({ state: "SP", avg_price: 6, stations: 2, prices: [] });
   });
   it("nome da cidade sem acento e sem apóstrofo", () => { expect(cityKey("Santa Bárbara d'Oeste")).toBe("SANTA BARBARA D OESTE"); });
 });

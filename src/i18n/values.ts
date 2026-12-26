@@ -12,6 +12,8 @@ const EN: Record<string, string> = {
   "Sem descrição": "No description", Pessoal: "Personal", Trabalho: "Work", Financeiro: "Finance", Casa: "Home", "Eletrônicos": "Electronics",
   Roupas: "Clothes", Viagem: "Travel", "Eletrodomésticos": "Appliances", "Móveis": "Furniture", Geral: "General",
   Estudos: "Studies",
+  "Manutenção": "Maintenance", "Óleo": "Oil", Pneu: "Tires", Lavagem: "Car wash", "Aluguel do veículo": "Vehicle rental",
+  "Pedágio ou estacionamento": "Tolls or parking", Ajudante: "Helper", "Desconto ou multa": "Deduction or fine",
   "editou a renda": "edited the income", "adicionou a renda": "added the income", "excluiu a renda": "deleted the income",
   "editou o sonho": "edited the dream", "criou o sonho": "created the dream", "excluiu o sonho": "deleted the dream",
   "editou o bem": "edited the asset", "adicionou o bem": "added the asset", "excluiu o bem": "deleted the asset",

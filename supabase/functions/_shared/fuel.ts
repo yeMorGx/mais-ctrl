@@ -3,7 +3,7 @@ export type FuelKind = "gasolina" | "etanol" | "diesel" | "gnv";
 export type Station = { state: string; city: string; id: string; name: string; address: string; brand: string; fuel: FuelKind; day: string; price: number };
 export type Cheap = { name: string; address: string; brand: string; price: number; day: string };
 export type FuelRow = {
-  state: string; /** Nome sem acento, em maiúsculas. Vazio = média do estado. */ city_key: string; city: string; fuel: FuelKind;
+  state: string; /** Nome sem acento, em maiúsculas. "*" = média do estado. */ city_key: string; city: string; fuel: FuelKind;
   avg_price: number; stations: number; first_day: string; last_day: string; prices: number[]; cheapest: Cheap[];
 };
 
@@ -72,9 +72,9 @@ const resume = (all: Station[], base: Pick<FuelRow, "state" | "city_key" | "city
 export const summarize = (stations: Station[], names: Map<string, string>): FuelRow[] => {
   const groups = new Map<string, Station[]>();
   const add = (k: string, s: Station) => { const g = groups.get(k); if (g) g.push(s); else groups.set(k, [s]); };
-  for (const s of stations) { add(`${s.state}|${cityKey(s.city)}|${s.fuel}`, s); add(`${s.state}||${s.fuel}`, s); }
+  for (const s of stations) { add(`${s.state}|${cityKey(s.city)}|${s.fuel}`, s); add(`${s.state}|*|${s.fuel}`, s); }
   return [...groups].map(([k, list]) => {
-    const [state, key, fuel] = k.split("|");
-    return resume(list, { state, city_key: key, city: key ? names.get(`${state}|${key}`) ?? titleCase(list[0].city) : "", fuel: fuel as FuelKind }, !!key);
+    const [state, key, fuel] = k.split("|"), city = key !== "*";
+    return resume(list, { state, city_key: key, city: city ? names.get(`${state}|${key}`) ?? titleCase(list[0].city) : "", fuel: fuel as FuelKind }, city);
   });
 };

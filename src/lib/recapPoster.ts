@@ -22,14 +22,14 @@ const tilesOf = (r: Recap, values: boolean): Tile[] => {
   return t.slice(0, 5);
 };
 
-const mark = (c: CanvasRenderingContext2D, x: number, y: number, size: number, color: string, p: 0 | 1 = 0) => {
+export const mark = (c: CanvasRenderingContext2D, x: number, y: number, size: number, color: string, p: 0 | 1 = 0) => {
   c.save(); c.translate(x, y); c.scale(size / (HALF * 2), size / (HALF * 2));
   c.fillStyle = c.strokeStyle = color; c.lineWidth = 0.8;
   for (const k of PIECES) { const d = new Path2D(piecePath(k, p)); c.fill(d); if (p) c.stroke(d); }
   c.restore();
 };
 /** Escreve em uma linha, diminuindo a letra até caber. */
-const text = (c: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, weight: number, width: number, spacing = -0.02) => {
+export const text = (c: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, weight: number, width: number, spacing = -0.02) => {
   let px = size;
   const set = () => { c.font = `${weight} ${px}px Outfit, Figtree, sans-serif`; c.letterSpacing = `${(px * spacing).toFixed(2)}px`; };
   set();

@@ -27,7 +27,7 @@ const easter = (y: number) => {
   return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1);
 };
 const HOLIDAYS = new Set(["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"]);
-const isHoliday = (d: Date) => {
+export const isHoliday = (d: Date) => {
   if (HOLIDAYS.has(`${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)) return true;
   const good = easter(d.getFullYear());
   good.setDate(good.getDate() - 2);

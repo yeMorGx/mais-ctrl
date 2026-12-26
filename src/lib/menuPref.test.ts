@@ -18,6 +18,8 @@ describe("menuPref", () => {
     expect(putInDock(["a", "b", "c", "d"], 0, "c")).toEqual(["c", "b", "a", "d"]);
     expect(putInDock(["a", "b", "c", "d"], 1, "z")).toEqual(["a", "z", "c", "d"]);
   });
+  it("guarda o menu do Negócio", () =>
+    expect(parseMenu({ business: { dock: ["home"] } })).toEqual({ business: { order: undefined, hidden: undefined, dock: ["home"] } }));
   it("ignora valor estranho vindo da conta", () => {
     expect(parseMenu("oi")).toEqual({}); expect(parseMenu(null)).toEqual({});
     expect(parseMenu({ solo: { order: ["x", 3, "x"], hidden: "y" } })).toEqual({ solo: { order: ["x"], hidden: undefined, dock: undefined } });

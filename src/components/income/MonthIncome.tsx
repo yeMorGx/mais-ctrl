@@ -19,9 +19,11 @@ const Stat = ({ label, value, note, tone, className }: { label: ReactNode; value
   </div>
 );
 
+type Extra = { total: number; received: number; pending: number };
+/** Dinheiro que vem de outra parte do +Ctrl, como o +Driver e o Negócio. */
+export type IncomeExtra = { label: string; value: Extra | "loading" | "failed" | null };
 /** No card do mês: quanto caiu na conta, quanto já saiu e quanto sobra. Sem renda cadastrada, chama para cadastrar. */
-type Runs = { total: number; received: number; pending: number };
-export const MonthIncome = ({ total, gone, today, demo, runs = null }: { total: number; gone: number; today: Date; demo?: IncomeSetup | null; runs?: Runs | "loading" | "failed" | null }) => {
+export const MonthIncome = ({ total, gone, today, demo, extras = [] }: { total: number; gone: number; today: Date; demo?: IncomeSetup | null; extras?: IncomeExtra[] }) => {
   const isDemo = demo !== undefined;
   const income = useIncome(!isDemo);
   const [suggested] = useMonthlyIncome();
@@ -29,8 +31,9 @@ export const MonthIncome = ({ total, gone, today, demo, runs = null }: { total: 
   const [open, setOpen] = useState(false);
   const { salaryHidden, setSalaryHidden } = usePrivacy();
   const setup = isDemo ? local : income.setup;
-  if (!isDemo && (income.loading || income.failed) || runs === "loading") return null;
-  const ride = typeof runs === "object" ? runs : null;
+  if (!isDemo && (income.loading || income.failed) || extras.some((x) => x.value === "loading")) return null;
+  const added = extras.flatMap((x) => (x.value && typeof x.value === "object" ? [{ label: x.label, ...x.value }] : [])), sum = (k: keyof Extra) => added.reduce((t, x) => t + x[k], 0);
+  const ride = added.length ? { total: sum("total"), received: sum("received"), pending: sum("pending") } : null;
 
   const dialog = (
     <IncomeDialog open={open} onClose={() => setOpen(false)} setup={setup} suggested={suggested} spent={total}
@@ -66,7 +69,7 @@ export const MonthIncome = ({ total, gone, today, demo, runs = null }: { total: 
           note={rest >= 0 ? "depois de pagar tudo" : "os gastos passam da renda"} />
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
-        <p>Renda do mês: <Salary className="font-medium text-foreground tabular-nums">{brl(m.total)}</Salary>{ride && <span className="block">Inclui <Salary className="tabular-nums">{brl(ride.total)}</Salary> do +Driver</span>}{runs === "failed" && <span className="block">Não deu para somar o +Driver agora.</span>}</p>
+        <p>Renda do mês: <Salary className="font-medium text-foreground tabular-nums">{brl(m.total)}</Salary>{added.map((x) => <span key={x.label} className="block">Inclui <Salary className="tabular-nums">{brl(x.total)}</Salary> do {x.label}</span>)}{extras.filter((x) => x.value === "failed").map((x) => <span key={x.label} className="block">Não deu para somar o {x.label} agora.</span>)}</p>
         <div className="flex items-center gap-4">
           <button type="button" onClick={() => setSalaryHidden(!salaryHidden)} className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
             {salaryHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />} {salaryHidden ? "Mostrar salário" : "Esconder salário"}

@@ -1,5 +1,7 @@
 import { coupleCtx } from "@/lib/coupleOffer";
 import { MonthIncome } from "@/components/income/MonthIncome";
+import { useBusiness } from "@/hooks/useBusiness";
+import { drawsIncome } from "@/lib/business";
 import type { IncomeSetup } from "@/lib/income";
 import { useRuns } from "@/hooks/useRuns";
 import { isoDay, runsIncome } from "@/lib/runs";
@@ -61,13 +63,16 @@ type Props = {
   demoIncome?: IncomeSetup | null;
   /** Soma na renda o que sobrou no +Driver. */
   runs?: boolean;
+  /** Soma na renda o que foi retirado do Negócio. */
+  business?: boolean;
 };
 
-export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases, demoCharges, demoIncome, runs = false }: Props) => {
+export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, onAddSubscription, demoCards, demoPurchases, demoCharges, demoIncome, runs = false, business = false }: Props) => {
   const { user } = useAuth();
   const mine = useUserCards();
   const bought = usePurchases(!demoPurchases);
   const rides = useRuns(runs);
+  const biz = useBusiness(business);
   const purchasesPanel = <PurchasesPanel purchases={demoPurchases ?? bought.purchases} onOpen={() => onGo("purchases")} />;
   const activity = useCardActivity(!demoCards);
   const real = useMonthCharges(subscriptions, activity, bought, !demoCharges);
@@ -129,7 +134,10 @@ export const OverviewHome = ({ bills, subscriptions, subscriptionCount, onGo, on
           </p>
 
           {!month.loading && !month.failed && <MonthIncome total={sum.total} gone={sum.gone} today={today} demo={demoIncome}
-            runs={!runs ? null : rides.loading ? "loading" : rides.failed ? "failed" : runsIncome(rides.profile, rides.days, rides.costs, isoDay(today))} />}
+            extras={[
+              { label: "+Driver", value: !runs ? null : rides.loading ? "loading" : rides.failed ? "failed" : runsIncome(rides.profile, rides.days, rides.costs, isoDay(today)) },
+              { label: "Negócio", value: !business ? null : biz.loading ? "loading" : biz.failed ? "failed" : drawsIncome(biz.data, isoDay(today)) },
+            ]} />}
 
           {!month.loading && !month.failed && byKind.length > 0 && (
             <div className="mt-auto">

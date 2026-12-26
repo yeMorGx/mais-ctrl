@@ -3,7 +3,7 @@ import { usePrivacy, usePrivacyMode } from "@/hooks/usePrivacy";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  Bell, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, Megaphone, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, SlidersHorizontal, User, Wallet,
+  Bell, BriefcaseBusiness, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, Megaphone, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, SlidersHorizontal, User, Wallet,
 } from "lucide-react";
 import { format, isToday, isTomorrow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -25,7 +25,7 @@ import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { useTickerHidden } from "@/lib/tickerPref";
 import type { Novo } from "@/components/couple/useNovo";
 import { CORAL } from "@/components/couple/CoupleLove";
-import { COUPLE_SECTIONS, SECTIONS, couplePath, pathTo, type CoupleSectionKey, type Place, type Section, type SectionKey, type Space } from "./sections";
+import { BUSINESS_SECTIONS, COUPLE_SECTIONS, SECTIONS, businessPath, couplePath, homeOf, pathTo, type BusinessSectionKey, type CoupleSectionKey, type Place, type Section, type SectionKey, type Space } from "./sections";
 import { onEditMenu, useMenuPrefs } from "@/hooks/useMenuPrefs";
 import { arrange, dockOf } from "@/lib/menuPref";
 import { MenuEditor } from "./MenuEditor";
@@ -49,6 +49,7 @@ export type ShellAccess = {
   isLiveChatAgent: boolean;
   isAffiliate: boolean;
   canRuns: boolean;
+  canBusiness: boolean;
 };
 
 /** Cobrança que aparece no sino do topo. */
@@ -74,6 +75,8 @@ type Props = {
   searchItems: { id: string; name: string; website?: string | null }[];
   /** Contas e sonhos do casal, para a busca do Couple. */
   coupleItems: () => { id: string; name: string; section: CoupleSectionKey }[];
+  /** Negócio: null enquanto não há cadastro. `items`: clientes e contas, para a busca. */
+  business: { name: string; /** "MEI, confeitaria" */ about: string; mei: boolean; receive: number; pay: number; items: () => { id: string; name: string; section: BusinessSectionKey }[] } | null;
   /** Sino do Couple. */
   coupleBell: ReactNode;
   /** Há lançamento que a pessoa ainda não viu. */
@@ -111,10 +114,23 @@ const soloGroups = (access: ShellAccess, isPremium: boolean, counts: Props["coun
 
 /** Barra de baixo do celular. O resto fica em "Mais". */
 const COUPLE_TABS: CoupleSectionKey[] = ["month", "bills", "wishes", "places"];
+/** Quem não é MEI não tem Teto: entra A pagar. */
+const BUSINESS_TABS: BusinessSectionKey[] = ["home", "receive", "draw", "ceiling", "pay"];
 const coupleGroups = (ready: boolean): Group[] => {
   const item = (key: CoupleSectionKey): Item => ({ ...COUPLE_SECTIONS[key], to: couplePath(key) });
   if (!ready) return [{ id: "start", items: [{ ...item("month"), label: "Criar o Couple" }] }];
   return [{ id: "money", title: "Dinheiro", items: (["month", "bills", "dreams", "wealth"] as const).map(item) }, { id: "two", title: "A dois", items: (["calendar", "wishes", "places", "outings", "dates"] as const).map(item) }, { id: "settings", title: "Ajustes", items: [item("settings")] }];
+};
+
+const businessGroups = (b: Props["business"]): Group[] => {
+  const item = (key: BusinessSectionKey): Item => ({
+    ...BUSINESS_SECTIONS[key], to: businessPath(key), short: key === "home" ? "Início" : key === "ceiling" ? "Teto" : undefined, count: key === "receive" ? b?.receive : key === "pay" ? b?.pay : undefined,
+  });
+  if (!b) return [{ id: "start", items: [{ ...item("home"), label: "Cadastrar o negócio" }] }];
+  return [
+    { id: "money", title: "Dinheiro", items: (["home", "receive", "pay", "draw"] as const).map(item) },
+    { id: "business", title: "Negócio", items: ([...(b.mei ? ["ceiling" as const] : []), "accountant", "setup"] as const).map(item) },
+  ];
 };
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -124,12 +140,12 @@ const whenLabel = (d: Date) => (isToday(d) ? "Hoje" : isTomorrow(d) ? "Amanhã" 
 
 /**
  * Moldura do painel: menu lateral + topo no computador; topo + barra embaixo no celular.
- * Meu espaço e Couple são dois espaços: cada um com o seu menu, a sua barra, a sua busca e o seu "Novo".
+ * Meu espaço, Couple e Negócio são espaços: cada um com o seu menu, a sua barra, a sua busca e o seu "Novo".
  */
 export const AppShell = (p: Props) => {
   const { place, user, access, onNavigate, onSpaceChange, onSignOut, children } = p;
   const { space } = place;
-  const love = space === "couple";
+  const love = space === "couple", biz = space === "business";
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
@@ -138,20 +154,21 @@ export const AppShell = (p: Props) => {
   const [editing, setEditing] = useState(false);
   const { prefs, change, save } = useMenuPrefs();
   const pref = prefs[space];
-  const homeKey = love ? "month" : "overview";
+  const homeKey = love ? "month" : biz ? "home" : "overview";
   /** Menu padrão, com tudo que a pessoa pode abrir. */
-  const all = love ? coupleGroups(p.coupleReady) : soloGroups(access, user.isPremium, p.counts);
+  const all = love ? coupleGroups(p.coupleReady) : biz ? businessGroups(p.business) : soloGroups(access, user.isPremium, p.counts);
   const everything = all.flatMap((g) => g.items);
   const groups = arrange(all, pref, homeKey);
   const news: Item = { key: "changelog", label: "Novidades", icon: Megaphone, to: "/changelog", badge: p.unread ? "Novo" : undefined };
   const active: string = place.section;
-  const standardDock: string[] = love ? COUPLE_TABS : MOBILE_TABS;
+  const standardDock: string[] = love ? COUPLE_TABS : biz ? BUSINESS_TABS : MOBILE_TABS;
   const tabs = dockOf(everything.map((i) => i.key), pref, standardDock);
   const tabItems = tabs.map((k) => everything.find((i) => i.key === k)!);
-  const canEdit = !love || p.coupleReady;
+  const canEdit = love ? p.coupleReady : !biz || !!p.business;
   const accent = love ? CORAL : undefined;
-  const home = love ? couplePath("month") : pathTo("overview");
-  const menuName = love ? "Couple" : "Painel";
+  const home = homeOf(space);
+  const menuName = love ? "Couple" : biz ? "Negócio" : "Painel";
+  const searchHint = love ? "Buscar conta, sonho ou tela" : biz ? "Buscar cliente, conta ou tela" : "Buscar assinatura ou tela";
 
   // A cor do espaço fica no <html>: janelas e menus abrem fora daqui e também precisam dela.
   useLayoutEffect(() => {
@@ -207,7 +224,7 @@ export const AppShell = (p: Props) => {
           </div>
 
           <div className={cn("pb-2", collapsed ? "px-3" : "px-3")}>
-            <SpaceToggle space={space} onChange={onSpaceChange} vertical={collapsed} />
+            <SpaceToggle space={space} business={access.canBusiness} onChange={onSpaceChange} vertical={collapsed} />
           </div>
 
           <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3" aria-label={menuName}>
@@ -234,7 +251,7 @@ export const AppShell = (p: Props) => {
             </div>
           )}
 
-          {!love && !user.isPremium && !collapsed && <PlanNote user={user} />}
+          {space === "solo" && !user.isPremium && !collapsed && <PlanNote user={user} />}
 
           <div className="px-3 pb-2"><NavItem item={news} active={false} accent={accent} collapsed={collapsed} onClick={followed} /></div>
 
@@ -245,32 +262,33 @@ export const AppShell = (p: Props) => {
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
             )}
-            <UserMenu user={user} access={access} collapsed={collapsed} onAccount={(s) => go(pathTo("account", s))} onSignOut={onSignOut} />
+            <UserMenu user={user} access={access} business={biz && p.business?.name ? p.business : null} collapsed={collapsed} onAccount={(s) => go(pathTo("account", s))} onSignOut={onSignOut} />
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* ---------- topo (computador e celular) ---------- */}
           <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
-            {!love && !tickerHidden && <GlobalTicker premium={user.isPremium} />}
+            {space === "solo" && !tickerHidden && <GlobalTicker premium={user.isPremium} />}
             <div className="mx-auto flex h-16 w-full max-w-[1560px] items-center gap-3 px-3 sm:px-4 lg:px-6">
               <Link to={home} className="flex items-center gap-2 lg:hidden" aria-label={love ? "MaisCtrl Couple" : "MaisCtrl"}>
                 <LogoMark className="h-6 w-6" />
-                <span className="text-[15px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> Couple</span>}</span>
+                <span className="text-[15px] font-semibold tracking-tight">{biz ? "Negócio" : "MaisCtrl"}{love && <span style={{ color: CORAL }}> Couple</span>}</span>
               </Link>
 
               <button type="button" onClick={() => setSearchOpen(true)}
                 className="hidden h-10 w-full max-w-[380px] items-center gap-2.5 rounded-xl bg-secondary px-3.5 text-left text-[14px] text-muted-foreground transition-colors hover:bg-secondary/70 lg:flex">
                 <Search className="h-4 w-4" />
-                <span className="flex-1">{love ? "Buscar conta, sonho ou tela" : "Buscar assinatura ou tela"}</span>
+                <span className="flex-1">{searchHint}</span>
                 <kbd className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-secondary/60">Ctrl K</kbd>
               </button>
 
               <div className="ml-auto flex items-center gap-1.5">
                 <IconButton label="Buscar" className="lg:hidden" onClick={() => setSearchOpen(true)}><Search className="h-[18px] w-[18px]" /></IconButton>
                 <IconButton label={hidden ? "Mostrar valores" : "Esconder valores"} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff className="h-[18px] w-[18px] text-primary" /> : <Eye className="h-[18px] w-[18px]" />}</IconButton>
-                {love ? p.coupleBell : <DueBell items={p.dueSoon} onSeeAll={() => go(pathTo("bills", "calendar"))} />}
-                {love ? p.coupleReady && <NewMenu options={COUPLE_NEW} onNew={([key, what]) => go(couplePath(key) + "?novo=" + what)} /> : <NewMenu options={SOLO_NEW} onNew={p.onNew} />}
+                {love ? p.coupleBell : <DueBell items={p.dueSoon} seeAll={biz ? "Ver contas a pagar" : "Ver calendário de vencimentos"} onSeeAll={() => go(biz ? businessPath("pay") : pathTo("bills", "calendar"))} />}
+                {love ? p.coupleReady && <NewMenu options={COUPLE_NEW} onNew={([key, what]) => go(couplePath(key) + "?novo=" + what)} />
+                  : biz ? p.business && <NewMenu options={BUSINESS_NEW} onNew={([key, what]) => go(businessPath(key) + "?novo=" + what)} /> : <NewMenu options={SOLO_NEW} onNew={p.onNew} />}
               </div>
             </div>
           </header>
@@ -305,7 +323,7 @@ export const AppShell = (p: Props) => {
             <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-border" />
             <div className="space-y-6 px-4 pb-8 pt-4">
               <div className="space-y-2">
-                <SpaceToggle space={space} onChange={(s) => { onSpaceChange(s); setMoreOpen(false); }} />
+                <SpaceToggle space={space} business={access.canBusiness} onChange={(s) => { onSpaceChange(s); setMoreOpen(false); }} />
                 <NavItem item={news} active={false} accent={accent} onClick={followed} large />
               </div>
               {groups.map((g) => {
@@ -340,7 +358,7 @@ export const AppShell = (p: Props) => {
                   ))}
                 </ul>
               </div>
-              {!love && !user.isPremium && <PlanNote user={user} flush />}
+              {space === "solo" && !user.isPremium && <PlanNote user={user} flush />}
               <div className="flex items-center justify-between gap-3 rounded-2xl px-3 py-3 bg-secondary/60">
                 <div className="flex min-w-0 items-center gap-3">
                   <UserAvatar user={user} />
@@ -358,13 +376,13 @@ export const AppShell = (p: Props) => {
         </Sheet>
 
         <MenuEditor open={editing} onClose={() => { setEditing(false); void save(); }} groups={all} home={homeKey} standardDock={standardDock}
-          pref={pref ?? {}} onChange={(next) => change({ ...prefs, [space]: next })} accent={accent} couple={love} />
+          pref={pref ?? {}} onChange={(next) => change({ ...prefs, [space]: next })} accent={accent} space={space} />
 
         <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
-          <CommandInput placeholder={love ? "Buscar conta, sonho ou tela" : "Buscar assinatura ou tela"} />
+          <CommandInput placeholder={searchHint} />
           <CommandList>
             <CommandEmpty>Nada encontrado.</CommandEmpty>
-            {!love && p.searchItems.length > 0 && (
+            {space === "solo" && p.searchItems.length > 0 && (
               <CommandGroup heading="Assinaturas">
                 {p.searchItems.map((s) => (
                   <CommandItem key={s.id} value={`assinatura ${s.name}`} onSelect={() => go(pathTo("subscriptions"))}>
@@ -381,6 +399,14 @@ export const AppShell = (p: Props) => {
                   {found.map((i) => (
                     <CommandItem key={i.id} value={`${i.name} ${i.id}`} onSelect={() => go(couplePath(i.section))}><Icon className="mr-2 h-4 w-4" /> {i.name}</CommandItem>
                   ))}
+                </CommandGroup>
+              );
+            })}
+            {biz && searchOpen && !!p.business && ([["receive", "Clientes"], ["pay", "Contas"]] as const).map(([key, heading]) => {
+              const found = p.business!.items().filter((i) => i.section === key), { icon: Icon } = BUSINESS_SECTIONS[key];
+              return found.length > 0 && (
+                <CommandGroup key={key} heading={heading}>
+                  {found.map((i) => <CommandItem key={i.id} value={`${i.name} ${i.id}`} onSelect={() => go(businessPath(key))}><Icon className="mr-2 h-4 w-4" /> {i.name}</CommandItem>)}
                 </CommandGroup>
               );
             })}
@@ -450,8 +476,8 @@ const NavItem = ({ item, active, accent, collapsed, onClick, large }: {
   );
 };
 
-const SpaceToggle = ({ space, onChange, vertical }: { space: Space; onChange: (s: Space) => void; vertical?: boolean }) => {
-  const opts = [["solo", "Meu espaço", User], ["couple", "Couple", Heart]] as const;
+const SpaceToggle = ({ space, business, onChange, vertical }: { space: Space; /** Mostra o Negócio. */ business: boolean; onChange: (s: Space) => void; vertical?: boolean }) => {
+  const opts = [["solo", "Meu espaço", User] as const, ...(business ? [["business", "Negócio", BriefcaseBusiness] as const] : []), ["couple", "Couple", Heart] as const];
   if (vertical) {
     return (
       <div className="flex flex-col gap-1 rounded-xl bg-secondary p-1" role="group" aria-label="Espaço">
@@ -470,15 +496,15 @@ const SpaceToggle = ({ space, onChange, vertical }: { space: Space; onChange: (s
     );
   }
   return (
-    <div className="grid grid-cols-2 rounded-xl bg-secondary p-1" role="group" aria-label="Espaço">
+    <div className={cn("rounded-xl bg-secondary p-1", business ? "flex" : "grid grid-cols-2")} role="group" aria-label="Espaço">
       {opts.map(([key, label, Icon]) => {
         const on = space === key;
         return (
-          <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={on}
-            className={cn("flex h-8 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium transition-colors",
+          <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={on} aria-label={label} title={business && !on ? label : undefined}
+            className={cn("flex h-8 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium transition-colors", business && (on ? "flex-1" : "w-12 shrink-0"),
               on ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}>
             <Icon className="h-3.5 w-3.5" />
-            {label}
+            {(on || !business) && label}
           </button>
         );
       })}
@@ -512,20 +538,20 @@ const UserAvatar = ({ user, size = 9 }: { user: ShellUser; size?: number }) => (
   </Avatar>
 );
 
-const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
-  user: ShellUser; access: ShellAccess; collapsed?: boolean; onAccount: (sub: string) => void; onSignOut: () => void;
+const UserMenu = ({ user, access, business, collapsed, onAccount, onSignOut }: {
+  user: ShellUser; access: ShellAccess; business: Props["business"]; collapsed?: boolean; onAccount: (sub: string) => void; onSignOut: () => void;
 }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <button type="button" aria-label="Sua conta"
         className={cn("flex w-full items-center gap-3 rounded-xl py-2 text-left transition-colors hover:bg-secondary", collapsed ? "justify-center px-0" : "px-2")}>
-        <UserAvatar user={user} />
+        {business ? <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground">{business.name.charAt(0).toUpperCase()}</span> : <UserAvatar user={user} />}
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-medium">{user.name}</span>
+              <span className="block truncate text-[14px] font-medium">{business?.name ?? user.name}</span>
               <span className="block truncate text-[12px] text-muted-foreground">
-                {user.isLifetime ? "Premium vitalício" : user.isPremium ? "Premium" : user.isBasic ? "Básico" : "Plano Free"}
+                {business ? business.about || user.name : user.isLifetime ? "Premium vitalício" : user.isPremium ? "Premium" : user.isBasic ? "Básico" : "Plano Free"}
               </span>
             </span>
             <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -553,7 +579,7 @@ const UserMenu = ({ user, access, collapsed, onAccount, onSignOut }: {
   </DropdownMenu>
 );
 
-const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void }) => {
+const DueBell = ({ items, seeAll, onSeeAll }: { items: ShellDue[]; seeAll: string; onSeeAll: () => void }) => {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -595,7 +621,7 @@ const DueBell = ({ items, onSeeAll }: { items: ShellDue[]; onSeeAll: () => void 
         )}
         <button type="button" onClick={() => { setOpen(false); onSeeAll(); }}
           className="w-full border-t border-border px-4 py-2.5 text-left text-sm font-medium text-primary hover:bg-secondary/60">
-          Ver calendário de vencimentos
+          {seeAll}
         </button>
       </PopoverContent>
     </Popover>
@@ -609,6 +635,10 @@ const SOLO_NEW: [NewAction, string][] = [
 const COUPLE_NEW: [[CoupleSectionKey, Novo], string][] = [
   [["bills", "conta"], "Conta de todo mês"], [["bills", "gasto"], "Gasto avulso"], [["dreams", "sonho"], "Sonho"], [["wealth", "bem"], "Bem"],
   [["calendar", "compromisso"], "Compromisso"], [["wishes", "desejo"], "Desejo"], [["places", "lugar"], "Lugar"], [["outings", "encontro"], "Encontro"], [["dates", "data"], "Data"],
+];
+
+const BUSINESS_NEW: [[BusinessSectionKey, Novo], string][] = [
+  [["receive", "recebimento"], "Recebimento"], [["pay", "pagar"], "Conta a pagar"], [["draw", "retirada"], "Retirada"], [["draw", "trocada"], "Paguei com a conta errada"],
 ];
 
 const NewMenu = <T,>({ options, onNew }: { options: [T, string][]; onNew: (what: T) => void }) => (

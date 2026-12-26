@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alreadyPaid, billsUntil, cashOf, drawsIncome, fixedDue, openBills, openReceivables, splitParts, swapBalance, withdrawable } from "./business";
+import { alreadyPaid, billsUntil, cashOf, drawsIncome, fixedDue, openBills, openReceivables, rebalance, splitParts, swapBalance, withdrawable } from "./business";
 import { sampleBusiness } from "./businessSample";
 
 const T = "2027-06-18", d = sampleBusiness();
@@ -75,4 +75,9 @@ describe("parcelas e pagamento repetido", () => {
     expect(alreadyPaid({ code: "42501" })).toBe(false);
     expect(alreadyPaid(null)).toBe(false);
   });
+});
+
+it("corrigir o caixa guarda o histórico e acerta o saldo", () => {
+  const start_balance = rebalance(d, T, 5000);
+  expect(cashOf({ ...d, profile: { ...d.profile, start_balance } }, T)).toBe(5000);
 });

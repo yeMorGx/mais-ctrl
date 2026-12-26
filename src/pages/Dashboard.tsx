@@ -32,6 +32,12 @@ import { MyCards } from "@/components/cards/MyCards";
 import { FixedTab } from "@/components/fixed/FixedTab";
 import { RunsTab } from "@/components/runs/RunsTab";
 import { canReadPrints, canSeeRuns } from "@/lib/runsRollout";
+import { canSeeBusiness } from "@/lib/businessRollout";
+import { addDays, dateOf, openBills, openReceivables } from "@/lib/business";
+import { isoDay } from "@/lib/runs";
+import { useBusiness } from "@/hooks/useBusiness";
+import { BusinessSpace } from "@/components/business/BusinessSpace";
+import { tv } from "@/i18n/values";
 import { DebtoList } from "@/components/dashboard/DebtoList";
 import { TodoList } from "@/components/dashboard/TodoList";
 import { WalletPage } from "@/components/investments/wallet/WalletPage";
@@ -47,7 +53,7 @@ import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { useTickerHidden } from "@/lib/tickerPref";
 import { AppShell, PageHeader } from "@/components/dashboard/shell/AppShell";
 import {
-  COUPLE_SECTIONS, SECTIONS, assetPath, couplePath, newAddress, pathTo, placeOf, resolveTab, saveSpace,
+  BUSINESS_SECTIONS, COUPLE_SECTIONS, SECTIONS, assetPath, businessPath, couplePath, newAddress, pathTo, placeOf, resolveTab, saveSpace,
   type Place, type Section, type SectionKey, type Space,
 } from "@/components/dashboard/shell/sections";
 import { useAffiliate } from "@/hooks/useAffiliate";
@@ -129,7 +135,7 @@ const Panel = ({ place }: { place: Place }) => {
     window.scrollTo({ top: 0 });
   };
   // Cada espaço reabre na tela em que a pessoa estava.
-  const lastPath = useRef<Record<Space, string>>({ solo: pathTo("overview"), couple: couplePath("month") });
+  const lastPath = useRef<Record<Space, string>>({ solo: pathTo("overview"), couple: couplePath("month"), business: businessPath("home") });
   useEffect(() => { lastPath.current[space] = pathname; saveSpace(space); }, [space, pathname]);
   const changeSpace = (s: Space) => { if (s !== space) travel(lastPath.current[s]); };
   const applySpace = () => {
@@ -357,10 +363,13 @@ const Panel = ({ place }: { place: Place }) => {
   const isLiveChatAgent = userRoles.includes("support") || userRoles.includes("admin");
   const isAdmin = userRoles.includes("admin") || isOwner;
 
+  const canBusiness = canSeeBusiness(isAdmin);
+  const business = useBusiness(canBusiness && space === "business");
+
   // Nome da tela na aba do navegador
-  const here = place.space === "couple" ? COUPLE_SECTIONS[place.section] : (SECTIONS[place.section] as Section);
+  const here = place.space === "couple" ? COUPLE_SECTIONS[place.section] : place.space === "business" ? BUSINESS_SECTIONS[place.section] : (SECTIONS[place.section] as Section);
   const tabName = ativo ?? (here as Section).subs?.find((x) => x.key === current.sub)?.label ?? here.label;
-  const title = space === "couple" && place.section !== "settings" ? `${tabName} · Couple · +Ctrl` : `${tabName} · +Ctrl`;
+  const title = space === "couple" && place.section !== "settings" ? `${tabName} · Couple · +Ctrl` : space === "business" ? `${tabName} · Negócio · +Ctrl` : `${tabName} · +Ctrl`;
   useEffect(() => {
     const before = document.title;
     document.title = title;
@@ -401,6 +410,18 @@ const Panel = ({ place }: { place: Place }) => {
     isLiveChatAgent,
     isAffiliate: !!affiliate,
     canRuns: canSeeRuns(isAdmin),
+    canBusiness,
+  };
+  const today = isoDay(new Date()), biz = business.data;
+  const bizDue = biz ? openBills(biz, today, addDays(today, 7)) : [];
+  // Enquanto carrega ou se falhar, mostra o menu inteiro em vez de "Cadastrar o negócio".
+  const bizMenu = !biz ? (canBusiness && !business.loading && !business.failed ? null : { name: "", about: "", mei: true, receive: 0, pay: 0, items: () => [] }) : {
+    name: biz.profile.name, about: [biz.profile.kind === "mei" && "MEI", biz.profile.trade].filter(Boolean).join(", "), mei: biz.profile.kind === "mei",
+    receive: openReceivables(biz, today).all.length, pay: openBills(biz, today).length,
+    items: () => [
+      ...openReceivables(biz, today).all.map((e) => ({ id: e.id, name: e.title, section: "receive" as const })),
+      ...biz.fixed.filter((f) => !f.end_month).map((f) => ({ id: f.id, name: f.name, section: "pay" as const })), ...biz.entries.filter((e) => e.kind === "out" && !e.paid_on).map((e) => ({ id: e.id, name: e.title, section: "pay" as const })),
+    ],
   };
   // telas que só aparecem pra quem tem acesso; quem cair nelas pelo link vai para a visão geral
   const allowed: Record<string, boolean> = {
@@ -442,6 +463,7 @@ const Panel = ({ place }: { place: Place }) => {
             subscriptions={subscriptions}
             subscriptionCount={subscriptions.length}
             runs={access.canRuns}
+            business={canBusiness}
             onGo={(t, sb, cardId) => { const r = resolveTab(t, sb ?? null); goTo(r.section, r.sub, cardId); }}
             onAddSubscription={() => (hasReachedLimit ? navigate("/pricing") : setIsAddDialogOpen(true))}
           /></>
@@ -583,7 +605,8 @@ const Panel = ({ place }: { place: Place }) => {
         user={shellUser}
         access={access}
         counts={{ subscriptions: subscriptions.length, bills: dueSoon.length || undefined, tasks: undefined }}
-        dueSoon={dueSoon}
+        dueSoon={space === "business" ? bizDue.map((b) => ({ id: b.key, name: b.title, value: b.amount, dueDate: dateOf(b.due_on), kindLabel: b.late ? "Atrasada" : tv(b.category), isSubscription: false })) : dueSoon}
+        business={bizMenu}
         searchItems={subscriptions.map((x: { id: string; name: string; website?: string | null }) => ({ id: x.id, name: x.name, website: x.website }))}
         coupleItems={() => {
           const d = queryClient.getQueryData<CoupleData>(["couple-money", couple.data?.id]);
@@ -604,11 +627,14 @@ const Panel = ({ place }: { place: Place }) => {
         page={pathname}
         covered={covered}
       >
-        {place.space === "couple" ? <CoupleSpace section={place.section} /> : renderSection()}
+        {place.space === "couple" ? <CoupleSpace section={place.section} />
+          : place.space !== "business" ? renderSection()
+          : canBusiness ? <BusinessSpace section={place.section} />
+          : rolesLoading ? <p className="py-20 text-center text-muted-foreground">Carregando...</p> : <Navigate to={pathTo("overview")} replace />}
       </AppShell>
       <WhereSender />
-      <CoupleOffer hidden={space === "couple" || !!moving} onOpen={travel} />
-      <SpaceTransition to={moving?.to ?? null} onCover={applySpace} onOpen={() => setCovered(false)} onDone={() => setMoving(null)} />
+      <CoupleOffer hidden={space !== "solo" || !!moving} onOpen={travel} />
+      <SpaceTransition to={moving?.to ?? null} from={space} onCover={applySpace} onOpen={() => setCovered(false)} onDone={() => setMoving(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
       {isDemo && <DemoInvite waiting={demoNotice.open} />}
       {!isDemo && <LaunchGate userId={user?.id} since={user?.created_at} premium={isPremium} hidden={authLoading || subLoading || ticketBusy || showSuccessAnimation} onState={setNews} />}

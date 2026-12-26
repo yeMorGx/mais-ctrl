@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
-export type Novo = "conta" | "gasto" | "sonho" | "bem" | "desejo" | "lugar" | "encontro" | "data" | "compromisso";
+export type Novo = "conta" | "gasto" | "sonho" | "bem" | "desejo" | "lugar" | "encontro" | "data" | "compromisso"
+  | "recebimento" | "pagar" | "retirada" | "trocada";
 
 /** O "Novo" do topo do Couple leva para a tela certa com ?novo=…; a tela abre o formulário e limpa o endereço. */
 export const useNovo = (open: Partial<Record<Novo, (params: URLSearchParams) => void>>) => {

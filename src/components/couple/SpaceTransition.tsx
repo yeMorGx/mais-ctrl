@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { HALF, holeClip, holeScale, PIECES, piecePath } from "@/lib/spaceMorph";
+import type { Space } from "@/components/dashboard/shell/sections";
 import { CORAL } from "./CoupleLove";
 
-type Space = "solo" | "couple";
 const WHITE = "#F5F3EF";
 const OUT = [0.22, 1, 0.36, 1] as const;
 const INOUT = [0.65, 0, 0.35, 1] as const;
@@ -14,10 +14,10 @@ const MAX_WAIT_MS = 3000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Tela de passagem entre Meu espaço e Couple. Na ida a logo vira coração; na volta o coração vira logo.
+ * Tela de passagem entre os espaços. Para o Couple a logo vira coração; na volta o coração vira logo. Entre Meu espaço e Negócio a logo só gira.
  * `onCover` troca o conteúdo com a tela já coberta; `onDone` avisa que terminou.
  */
-export const SpaceTransition = ({ to, onCover, onOpen, onDone }: { to: Space | null; onCover: (s: Space) => void; /** A tela nova começa a aparecer. */ onOpen: () => void; onDone: () => void }) => {
+export const SpaceTransition = ({ to, from, onCover, onOpen, onDone }: { to: Space | null; /** Espaço de onde a pessoa saiu. */ from: Space; onCover: (s: Space) => void; /** A tela nova começa a aparecer. */ onOpen: () => void; onDone: () => void }) => {
   // Guarda onde foi o último toque: a tela de passagem se abre a partir do botão.
   const tap = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
@@ -25,14 +25,15 @@ export const SpaceTransition = ({ to, onCover, onOpen, onDone }: { to: Space | n
     window.addEventListener("pointerdown", save, true);
     return () => window.removeEventListener("pointerdown", save, true);
   }, []);
-  return to ? createPortal(<Curtain key={to} to={to} from={tap.current} onCover={onCover} onOpen={onOpen} onDone={onDone} />, document.body) : null;
+  return to ? createPortal(<Curtain key={to} to={to} was={from} from={tap.current} onCover={onCover} onOpen={onOpen} onDone={onDone} />, document.body) : null;
 };
 
-const Curtain = ({ to, from, onCover, onOpen, onDone }: { to: Space; from: { x: number; y: number } | null; onCover: (s: Space) => void; onOpen: () => void; onDone: () => void }) => {
+const Curtain = ({ to, was, from, onCover, onOpen, onDone }: { to: Space; was: Space; from: { x: number; y: number } | null; onCover: (s: Space) => void; onOpen: () => void; onDone: () => void }) => {
   const still = useReducedMotion();
   const qc = useQueryClient();
   const love = to === "couple";
-  const [start, end] = love ? [0, 1] : [1, 0];
+  // A tela já trocou quando a passagem termina: vale o espaço de quando ela começou.
+  const [start] = useState(was === "couple" ? 1 : 0), end = love ? 1 : 0;
   const root = useRef<HTMLDivElement>(null);
   const calls = useRef({ onCover, onOpen, onDone });
   calls.current = { onCover, onOpen, onDone };
@@ -53,7 +54,7 @@ const Curtain = ({ to, from, onCover, onOpen, onDone }: { to: Space; from: { x: 
     const play = <T extends { stop: () => void }>(a: T) => { running.push(a); return a; };
     const ready = async () => {
       const limit = Date.now() + MAX_WAIT_MS;
-      while (!off && Date.now() < limit && qc.isFetching({ predicate: (q) => String(q.queryKey[0]).startsWith("couple") && q.state.data === undefined })) await sleep(60);
+      while (!off && Date.now() < limit && qc.isFetching({ predicate: (q) => /^(couple|business)/.test(String(q.queryKey[0])) && q.state.data === undefined })) await sleep(60);
     };
 
     (async () => {
@@ -120,7 +121,7 @@ const Curtain = ({ to, from, onCover, onOpen, onDone }: { to: Space; from: { x: 
         </motion.svg>
       </motion.div>
       <motion.p className="absolute left-0 right-0 top-[calc(50%+92px)] text-center text-[15px] font-medium text-white/75" style={{ opacity: seen }}>
-        {love ? "Abrindo o Couple" : "Voltando ao Meu espaço"}
+        {love ? "Abrindo o Couple" : to === "business" ? "Abrindo o Negócio" : "Voltando ao Meu espaço"}
       </motion.p>
     </div>
   );

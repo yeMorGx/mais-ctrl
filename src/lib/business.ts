@@ -92,6 +92,9 @@ export const cashOf = (d: BizData, today: string) => {
     - sumOf(d.swaps.filter((s) => counts(s.settled_on)), signed));
 };
 
+/** Saldo inicial que faz o caixa de hoje valer `cash`. O histórico continua como está. */
+export const rebalance = (d: BizData, today: string, cash: number) => cents(Number(d.profile.start_balance) + cash - cashOf(d, today));
+
 export const withdrawable = (d: BizData, today: string) => {
   const cash = cashOf(d, today), until = billsUntil(today), bills = sumOf(openBills(d, today, until), (b) => b.amount);
   const reserve = Number(d.profile.reserve), owed = Math.max(0, swapBalance(d.swaps));

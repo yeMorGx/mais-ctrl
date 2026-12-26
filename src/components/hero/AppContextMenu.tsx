@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useCouple } from "@/hooks/useCouple";
 import { addToCouple, readCtx, type CoupleOffer } from "@/lib/coupleOffer";
-import { COUPLE_SECTIONS, couplePath, pathTo, placeOf } from "@/components/dashboard/shell/sections";
+import { COUPLE_SECTIONS, homeOf, placeOf } from "@/components/dashboard/shell/sections";
 
 /**
  * Menu do botão direito da plataforma, no lugar do menu do navegador.
@@ -112,9 +112,7 @@ export function AppContextMenu() {
     { key: "back", label: "Voltar", icon: ArrowLeft, hint: "Alt+←", run: () => window.history.back() },
     { key: "forward", label: "Avançar", icon: ArrowRight, hint: "Alt+→", run: () => window.history.forward() },
     { key: "reload", label: "Recarregar", icon: RotateCw, hint: "F5", run: () => window.location.reload() },
-    place?.space === "couple"
-      ? { key: "home", label: "Nosso mês", icon: Home, run: () => navigate(couplePath("month")) }
-      : { key: "home", label: "Visão geral", icon: Home, run: () => navigate(pathTo("overview")) },
+    { key: "home", label: place?.space === "couple" ? "Nosso mês" : "Visão geral", icon: Home, run: () => navigate(homeOf(place?.space ?? "solo")) },
     { key: "link", label: "Copiar link desta tela", icon: Link2, run: () => copy(window.location.href, "Link copiado") },
   ];
 

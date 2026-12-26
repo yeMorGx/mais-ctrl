@@ -4,6 +4,7 @@ import { Eye, EyeOff, GripVertical, MoreHorizontal, type LucideIcon } from "luci
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { arrange, dockOf, orderOf, putInDock, type MenuPref } from "@/lib/menuPref";
 import { cn } from "@/lib/utils";
+import type { Space } from "./sections";
 
 export type EditItem = { key: string; label: string; short?: string; icon: LucideIcon };
 type Group = { id: string; title?: string; items: EditItem[] };
@@ -12,11 +13,15 @@ type Props = {
   /** Menu padrão do espaço, com tudo que a pessoa pode abrir. */
   groups: Group[]; home: string; standardDock: string[];
   pref: MenuPref; onChange: (p: MenuPref) => void;
-  accent?: string; couple: boolean;
+  accent?: string; space: Space;
+};
+
+const REACH: Record<Space, string> = {
+  solo: "Vale para o Meu espaço, em todos os seus aparelhos.", couple: "Muda só o seu menu do Couple, não o do seu par.", business: "Vale para o Negócio, em todos os seus aparelhos.",
 };
 
 /** Arruma o menu lateral e a barra do celular do espaço aberto. Cada mudança já aparece no menu. */
-export const MenuEditor = ({ open, onClose, couple, ...p }: Props) => {
+export const MenuEditor = ({ open, onClose, space, ...p }: Props) => {
   const [tab, setTab] = useState<"menu" | "dock">(() => (window.innerWidth < 1024 ? "dock" : "menu"));
   const changed = Object.values(p.pref).some((v) => v?.length);
   return (
@@ -24,7 +29,7 @@ export const MenuEditor = ({ open, onClose, couple, ...p }: Props) => {
       <DialogContent className="flex max-h-[88svh] w-[calc(100%-1.5rem)] max-w-[460px] flex-col gap-0 overflow-hidden rounded-[20px] p-0">
         <div className="px-6 pb-4 pt-6">
           <DialogTitle className="text-[19px] font-semibold">Personalizar menu</DialogTitle>
-          <DialogDescription className="mt-1 text-[14px]">{couple ? "Muda só o seu menu do Couple, não o do seu par." : "Vale para o Meu espaço, em todos os seus aparelhos."}</DialogDescription>
+          <DialogDescription className="mt-1 text-[14px]">{REACH[space]}</DialogDescription>
           <div className="mt-4 grid grid-cols-2 rounded-xl bg-secondary p-1" role="group" aria-label="O que arrumar">
             {([["menu", "Menu"], ["dock", "Barra do celular"]] as const).map(([key, label]) => (
               <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}
@@ -42,7 +47,7 @@ export const MenuEditor = ({ open, onClose, couple, ...p }: Props) => {
   );
 };
 
-type Inner = Omit<Props, "open" | "onClose" | "couple">;
+type Inner = Omit<Props, "open" | "onClose" | "space">;
 
 const MenuList = ({ groups, home, pref, onChange }: Inner) => {
   const order = orderOf(groups, pref), hidden = pref.hidden ?? [];

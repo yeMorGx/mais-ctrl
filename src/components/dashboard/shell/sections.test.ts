@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COUPLE_SECTIONS, SECTIONS, assetPath, couplePath, newAddress, pathTo, placeOf, type CoupleSectionKey, type Section, type SectionKey } from "./sections";
+import { BUSINESS_SECTIONS, COUPLE_SECTIONS, SECTIONS, assetPath, businessPath, couplePath, lastSpace, newAddress, pathTo, placeOf, type BusinessSectionKey, type CoupleSectionKey, type Section, type SectionKey } from "./sections";
 
 describe("endereços do painel", () => {
   it("cada tela e cada divisão tem um endereço só dela, que volta para ela mesma", () => {
@@ -14,6 +14,17 @@ describe("endereços do painel", () => {
       expect(seen.has(couplePath(key))).toBe(false);
       expect(placeOf(couplePath(key))).toEqual({ space: "couple", section: key });
     }
+  });
+  it("Negócio tem endereço próprio e não toma os outros", () => {
+    for (const k of Object.keys(BUSINESS_SECTIONS) as BusinessSectionKey[]) expect(placeOf(businessPath(k))).toEqual({ space: "business", section: k });
+    expect(businessPath("home")).toBe("/negocio");
+    expect(placeOf("/demo/negocio/teto/")).toEqual({ space: "business", section: "ceiling" });
+    expect(placeOf("/negocio/nada")).toBeNull();
+  });
+  it("último espaço: valor estranho volta ao Meu espaço", () => {
+    localStorage.setItem("ctrl.space", "business"); expect(lastSpace()).toBe("business");
+    localStorage.setItem("ctrl.space", "x"); expect(lastSpace()).toBe("solo");
+    localStorage.removeItem("ctrl.space");
   });
   it("não toma conta de páginas que não são do painel", () => {
     for (const p of ["/", "/pricing", "/auth", "/share/invite/1", "/cartoes/nada", "/investimentos/ativo/%E0%A4%A", "/mais2/x"]) expect(placeOf(p)).toBeNull();

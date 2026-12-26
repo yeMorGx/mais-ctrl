@@ -11,7 +11,7 @@ const names = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is
 /** O valor vem da conta da pessoa: qualquer coisa fora do formato é ignorada. */
 export const parseMenu = (raw: unknown): MenuPrefs => {
   const out: MenuPrefs = {};
-  for (const space of ["solo", "couple"] as const) {
+  for (const space of ["solo", "couple", "business"] as const) {
     const p = (raw as Record<string, Record<string, unknown>> | null | undefined)?.[space];
     if (p && typeof p === "object") out[space] = { order: names(p.order), hidden: names(p.hidden), dock: names(p.dock) };
   }

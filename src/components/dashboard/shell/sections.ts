@@ -1,10 +1,10 @@
 import {
-  Bike, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CreditCard, Gem, Gift, Globe, Headphones, Heart, Home, Landmark, LineChart, ListChecks,
+  ArrowLeftRight, Bike, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CreditCard, FileText, Gauge, Gem, Gift, Globe, HandCoins, Headphones, Heart, Home, Landmark, LineChart, ListChecks,
   MapPin, MessageSquare, Receipt, Repeat, Settings, Share2, ShoppingBag, Sparkles, Star, Ticket, TrendingUp, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 import { isDemo } from "@/demo/install";
 
-/** Uma tela do painel (Meu espaço ou Couple). `subs` são as divisões internas (ex.: Cartões → Faturas | Parcelas). */
+/** Uma tela do painel (Meu espaço, Couple ou Negócio). `subs` são as divisões internas (ex.: Cartões → Faturas | Parcelas). */
 export type Section = {
   key: string;
   /** Endereço da tela no site. */
@@ -82,11 +82,25 @@ export const COUPLE_SECTIONS = {
 
 export type CoupleSectionKey = keyof typeof COUPLE_SECTIONS;
 
-export type Space = "solo" | "couple";
+/** Telas do Negócio: o espaço de quem é MEI ou dono de empresa pequena. */
+export const BUSINESS_SECTIONS = {
+  home: { key: "home", path: "/negocio", label: "Visão geral", icon: Home },
+  receive: { key: "receive", path: "/negocio/receber", label: "A receber", icon: HandCoins, hint: "Quem te deve, quanto e quando." },
+  pay: { key: "pay", path: "/negocio/pagar", label: "A pagar", icon: CalendarClock, hint: "Contas, impostos e assinaturas do negócio." },
+  draw: { key: "draw", path: "/negocio/retirada", label: "Retirada", icon: ArrowLeftRight, hint: "O dinheiro que sai do negócio e entra na sua vida pessoal." },
+  ceiling: { key: "ceiling", path: "/negocio/teto", label: "Teto do MEI", icon: Gauge, hint: "Quanto você já faturou no ano e até onde pode ir." },
+  accountant: { key: "accountant", path: "/negocio/contador", label: "Contador", icon: FileText, hint: "Todo mês fechado em um resumo só." },
+  setup: { key: "setup", path: "/negocio/cadastro", label: "Cadastro", icon: Building2, hint: "Nome, caixa, reserva e o que você já faturou." },
+} satisfies Record<string, Section>;
+
+export type BusinessSectionKey = keyof typeof BUSINESS_SECTIONS;
+
+export type Space = "solo" | "couple" | "business";
 /** Onde a pessoa está, lido do endereço. */
 export type Place =
   | { space: "solo"; section: SectionKey; sub?: string; asset?: string }
-  | { space: "couple"; section: CoupleSectionKey };
+  | { space: "couple"; section: CoupleSectionKey }
+  | { space: "business"; section: BusinessSectionKey };
 
 /* ---------- endereços ---------- */
 
@@ -100,6 +114,7 @@ export const pathTo = (section: SectionKey, sub?: string) => {
   return inSite(extra ? `${s.path}/${extra}` : s.path);
 };
 export const couplePath = (section: CoupleSectionKey) => inSite(COUPLE_SECTIONS[section].path);
+export const businessPath = (section: BusinessSectionKey) => inSite(BUSINESS_SECTIONS[section].path);
 /** +Invest: página de um ativo. */
 export const assetPath = (symbol: string) => inSite(`${ASSET}/${encodeURIComponent(symbol)}`);
 
@@ -113,6 +128,7 @@ const PLACES = new Map<string, Place>([
   // Endereço que Configurações já teve: segue abrindo.
   ["/conta/configuracoes", { space: "solo", section: "account", sub: "settings" }],
   ...Object.values(COUPLE_SECTIONS).map((s): [string, Place] => [s.path, { space: "couple", section: s.key as CoupleSectionKey }]),
+  ...Object.values(BUSINESS_SECTIONS).map((s): [string, Place] => [s.path, { space: "business", section: s.key as BusinessSectionKey }]),
 ]);
 
 /** Todas as rotas do painel, para o roteador. */
@@ -121,8 +137,10 @@ export const PANEL_ROUTES = ["/demo", ...[...PLACES.keys(), `${ASSET}/:symbol`].
 const SPACE_KEY = "ctrl.space";
 /** Último espaço aberto neste aparelho. */
 export const lastSpace = (): Space => {
-  try { return localStorage.getItem(SPACE_KEY) === "couple" ? "couple" : "solo"; } catch { return "solo"; }
+  try { const s = localStorage.getItem(SPACE_KEY); return s === "couple" || s === "business" ? s : "solo"; } catch { return "solo"; }
 };
+/** Tela inicial de cada espaço. */
+export const homeOf = (s: Space) => (s === "couple" ? couplePath("month") : s === "business" ? businessPath("home") : pathTo("overview"));
 export const saveSpace = (s: Space) => { try { localStorage.setItem(SPACE_KEY, s); } catch { /* modo privado */ } };
 
 /** Tela de um endereço, ou null quando ele não é do painel. */

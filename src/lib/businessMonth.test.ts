@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthCsv, monthSummary } from "./businessMonth";
+import { monthCsv, monthPdf, monthSummary, olderNote } from "./businessMonth";
 import { sampleBusiness } from "./businessSample";
 import { textPdf } from "./textPdf";
 
@@ -39,4 +39,24 @@ describe("PDF de texto", () => {
     expect(pdf.slice(start, start + 4)).toBe("xref");
     [...pdf.slice(start).matchAll(/^(\d{10}) 00000 n/gm)].forEach((m, i) => expect(pdf.slice(Number(m[1])).startsWith(`${i + 1} 0 obj`)).toBe(true));
   });
+});
+
+describe("aviso de despesas antigas", () => {
+  const today = "2026-06-18", d = sampleBusiness(today);
+  it("aparece no mês que tem valor informado no cadastro, com o dia em que as despesas começam", () => {
+    const month = Object.keys(d.profile.billed_months)[0], [y, m, day] = d.profile.start_on.split("-");
+    expect(olderNote(d, month)).toBe(`Inclui o valor informado no cadastro. As despesas de antes de ${day}/${m}/${y} não estão aqui.`);
+  });
+  it("vai também no PDF", async () => {
+    const month = Object.keys(d.profile.billed_months)[0];
+    const plain = { ...d, profile: { ...d.profile, billed_months: {} } };
+    const text = (x: typeof d) => new Promise<string>((done) => {
+      const r = new FileReader();
+      r.onload = () => done(r.result as string);
+      r.readAsText(monthPdf(x, month), "latin1");
+    });
+    expect(await text(d)).toContain("As despesas de antes de");
+    expect(await text(plain)).not.toContain("As despesas de antes de");
+  });
+  it("não aparece no mês sem valor informado", () => { expect(olderNote(d, "2030-01")).toBeNull(); });
 });

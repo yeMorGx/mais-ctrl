@@ -5002,8 +5002,6 @@
   "Total de despesas": "Total expenses",
   "Retirada": "Withdrawal",
   "Ficou no negócio": "Stayed in the business",
-  "Inclui o valor informado no cadastro. As despesas de antes de": "Includes the amount entered at setup. Expenses from before",
-  "não estão aqui.": "are not here.",
   "Mandar o resumo": "Send the summary",
   "Vai o resumo, a planilha de lançamentos e": "This sends the summary, the spreadsheet of entries and",
   "1 comprovante": "1 receipt",
@@ -5127,7 +5125,7 @@
   "já veio do negócio em": "already came from the business in",
   ", sem somar na renda": ", not added to income",
   "e conta como renda": "and counts as income",
-  "Quanto vai retirar": "How much you will withdraw",
+  "Quanto vai retirar": "Amount to withdraw",
   "Dia da retirada": "Withdrawal date",
   "Tudo que está livre": "Everything that's free",
   "Hoje não há valor livre para retirar.": "There is nothing free to withdraw today.",
@@ -5349,7 +5347,9 @@
   "Negócio: contas trocadas": "Business: mixed-up payments",
   "Acertado em": "Settled on",
   "Negócio: meses enviados ao contador": "Business: months sent to the accountant",
-  "{0} · Negócio · +Ctrl": "{0} · Business · +Ctrl"
+  "{0} · Negócio · +Ctrl": "{0} · Business · +Ctrl",
+  "Inclui o valor informado no cadastro. As despesas de antes de {0} não estão aqui.": "Includes the amount entered at setup. Expenses from before {0} are not here.",
+  "EEEE, dd/MM": "EEEE, MMM d"
  },
  "files": {
   "src/lib/runPoster.ts": {
@@ -5816,7 +5816,8 @@
    "ontem": "yesterday"
   },
   "src/components/business/CeilingTab.tsx": {
-   "Até": "Up to"
+   "Até": "Up to",
+   "{0} a {1}": "{0} to {1}"
   },
   "src/components/business/EntryDialog.tsx": {
    "Conta": "Bill"

@@ -4,7 +4,7 @@ import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { serif } from "@/components/story/chapters";
 import { useToast } from "@/hooks/use-toast";
 import { addMonths } from "@/lib/business";
-import { monthCsv, monthPdf, monthSummary, monthTitle } from "@/lib/businessMonth";
+import { monthCsv, monthPdf, monthSummary, monthTitle, olderNote } from "@/lib/businessMonth";
 import { isNativeApp } from "@/lib/native";
 import { download, sendFiles } from "@/lib/shareFiles";
 import { cn } from "@/lib/utils";
@@ -83,7 +83,7 @@ export const AccountantTab = ({ biz, d, today }: TabProps) => {
           <div className="mt-8 flex flex-wrap gap-x-11 gap-y-5">
             {([["Resultado", s.result], ["Retirada", s.draws], ["Ficou no negócio", s.kept]] as const).map(([label, value]) => <p key={label} className="text-[13px] text-[#57534b]">{label}<span className="mt-1 block text-[22px] font-semibold tabular-nums text-[#171614]">{brl(value)}</span></p>)}
           </div>
-          {!!d.profile.billed_months[month] && <p className="mt-6 text-[13px] text-[#57534b]">Inclui o valor informado no cadastro. As despesas de antes de {fmt(d.profile.start_on, "dd/MM/yyyy")} não estão aqui.</p>}
+          {olderNote(d, month) && <p className="mt-6 text-[13px] text-[#57534b]">{olderNote(d, month)}</p>}
         </article>
         <div className="flex min-w-0 flex-col gap-3">
           <section className={card}>

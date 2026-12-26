@@ -3,6 +3,7 @@ import { ptBR } from "date-fns/locale";
 import { cents, dateOf, sumOf, type BizData, type BizEntry } from "./business";
 import { billedIn } from "./businessCeiling";
 import { textPdf, type PdfRow } from "./textPdf";
+import { tv } from "@/i18n/values";
 
 type Line = { label: string; amount: number };
 export type MonthSummary = {
@@ -43,8 +44,12 @@ export const monthCsv = (d: BizData, month: string) => {
 
 export const monthTitle = (month: string) => { const s = format(dateOf(`${month}-01`), "MMMM 'de' yyyy", { locale: ptBR }); return s[0].toUpperCase() + s.slice(1); };
 
+/** No mês com faturamento informado no cadastro, as despesas antigas não existem aqui e o resultado parece maior do que foi. */
+export const olderNote = (d: BizData, month: string) => Number(d.profile.billed_months[month] ?? 0)
+  ? `Inclui o valor informado no cadastro. As despesas de antes de ${format(dateOf(d.profile.start_on), "dd/MM/yyyy", { locale: ptBR })} não estão aqui.` : null;
+
 export const monthPdf = (d: BizData, month: string) => {
-  const s = monthSummary(d, month), line = (l: Line): PdfRow => ({ text: l.label, right: brl(l.amount), rule: true });
+  const s = monthSummary(d, month), note = olderNote(d, month), line = (l: Line): PdfRow => ({ text: tv(l.label), right: brl(l.amount), rule: true });
   const rows: PdfRow[] = [
     { text: monthTitle(month), size: 24, bold: true },
     { text: `${d.profile.name}${d.profile.kind === "mei" ? ", MEI" : ""}. Resumo para o contador.`, size: 11 },
@@ -52,6 +57,7 @@ export const monthPdf = (d: BizData, month: string) => {
     { text: "O que saiu", bold: true, gap: 20, rule: true }, ...s.outs.map(line), { text: "Total de despesas", right: brl(s.spent), bold: true },
     { text: "Resultado", right: brl(s.result), bold: true, gap: 20 }, { text: "Retirada do dono", right: brl(s.draws) }, { text: "Ficou no negócio", right: brl(s.kept), bold: true },
     { text: "O faturamento conta na data em que o cliente pagou. Valores anotados pelo dono no +Ctrl.", size: 9, gap: 24 },
+    ...(note ? [{ text: note, size: 9 }] : []),
   ];
   return new Blob([textPdf(rows) as BlobPart], { type: "application/pdf" });
 };

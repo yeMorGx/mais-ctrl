@@ -1,5 +1,5 @@
 /** Preço do combustível por cidade, a partir da pesquisa semanal da ANP (CSV aberto). Sem rede: só lê e resume. */
-export type FuelKind = "gasolina" | "etanol" | "diesel" | "gnv";
+export type FuelKind = "gasolina" | "aditivada" | "etanol" | "diesel" | "gnv";
 export type Station = { state: string; city: string; id: string; name: string; address: string; brand: string; fuel: FuelKind; day: string; price: number };
 export type Cheap = { name: string; address: string; brand: string; price: number; day: string };
 export type FuelRow = {
@@ -7,8 +7,8 @@ export type FuelRow = {
   avg_price: number; stations: number; first_day: string; last_day: string; prices: number[]; cheapest: Cheap[];
 };
 
-// Aditivada e diesel comum ficam de fora: a referência é o produto que a maioria dos carros usa.
-const PRODUCT: Record<string, FuelKind> = { GASOLINA: "gasolina", ETANOL: "etanol", "DIESEL S10": "diesel", GNV: "gnv" };
+// Diesel comum fica de fora: a referência é o S10. A premium (Podium, V-Power Racing) a ANP não pesquisa.
+const PRODUCT: Record<string, FuelKind> = { GASOLINA: "gasolina", "GASOLINA ADITIVADA": "aditivada", ETANOL: "etanol", "DIESEL S10": "diesel", GNV: "gnv" };
 
 export const cityKey = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
 const LOWER = new Set(["de", "da", "do", "das", "dos", "e"]);

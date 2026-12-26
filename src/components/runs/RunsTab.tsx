@@ -59,8 +59,6 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
   if (!profile) {
     return (
       <div className={cn(card, "mx-auto max-w-2xl sm:p-8")}>
-        <h2 className="text-[1.6rem] font-semibold leading-tight tracking-tight">Veja quanto sobra depois do combustível</h2>
-        <p className="mb-7 mt-2 text-[15px] text-muted-foreground">No fim do dia você anota os ganhos, os km e as horas. A conta sai na hora, com o preço do combustível da sua cidade.</p>
         <RunsSetup profile={null} income={usual} onSave={(d) => run(runs.saveProfile(d), "Cadastro salvo")} />
       </div>
     );
@@ -77,7 +75,7 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
   const daysLeft = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate();
   const station = profile.fuel ? fuel.of(profile.fuel) : null;
   const [gas, ethanol] = [fuel.of("gasolina"), fuel.of("etanol")];
-  const flex = gas && ethanol && gas.city_key === ethanol.city_key && (profile.fuel === "gasolina" || profile.fuel === "etanol") ? { gas, ethanol } : null;
+  const flex = gas && ethanol && gas.city_key === ethanol.city_key && (profile.fuel === "gasolina" || profile.fuel === "aditivada" || profile.fuel === "etanol") ? { gas, ethanol } : null;
   const monthDays = days.filter((d) => monthOf(new Date(`${d.work_date}T12:00:00`)) === month), monthCosts = costs.filter((c) => c.spent_on.slice(0, 7) === month.slice(0, 7));
 
   const removeDay = async (d: RunDay) => (await confirm({ title: `Excluir o dia ${fmt(d.work_date, "d/MM")}?`, description: "Os ganhos, os km e as horas desse dia são apagados.", confirmLabel: "Excluir" })) && run(runs.removeDay(d.id), "Dia excluído");
@@ -252,9 +250,9 @@ export const RunsTab = ({ subscriptions }: { subscriptions: MonthSubscription[] 
       <CostDialog open={cost} onClose={() => setCost(false)} bike={profile.vehicle === "bicicleta"} onSave={(c) => run(runs.addCost(c), "Gasto anotado")} />
       {sharing && current && <Suspense fallback={null}><ShareRun day={current} onClose={() => setSharing(false)} /></Suspense>}
       <Dialog open={setup} onOpenChange={setSetup}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[560px]">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto overflow-x-hidden sm:max-w-[560px]">
           <DialogHeader><DialogTitle>Meu cadastro</DialogTitle><DialogDescription>As mudanças valem para os próximos dias. Os dias já fechados não mudam.</DialogDescription></DialogHeader>
-          {setup && <RunsSetup profile={profile} income={usual} onCancel={() => setSetup(false)} onSave={async (d) => { const ok = await run(runs.saveProfile(d), "Cadastro salvo"); if (ok) setSetup(false); return ok; }} />}
+          {setup && <RunsSetup profile={profile} income={usual} onSave={(d) => run(runs.saveProfile(d), "Cadastro salvo")} />}
         </DialogContent>
       </Dialog>
     </>

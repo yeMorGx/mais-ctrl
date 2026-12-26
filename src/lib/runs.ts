@@ -1,9 +1,9 @@
 /** Corridas e entregas: quanto sobra para quem roda. Contas puras, sem banco. Dias são sempre "aaaa-mm-dd". */
 export type Work = "passageiro" | "comida" | "encomenda" | "loja";
 export type Vehicle = "carro" | "moto" | "bicicleta";
-export type Fuel = "gasolina" | "etanol" | "diesel" | "gnv";
+export type Fuel = "gasolina" | "aditivada" | "etanol" | "diesel" | "gnv";
 export const FUELS: { value: Fuel; label: string }[] = [
-  { value: "gasolina", label: "Gasolina" }, { value: "etanol", label: "Etanol" }, { value: "diesel", label: "Diesel" }, { value: "gnv", label: "GNV" },
+  { value: "gasolina", label: "Gasolina" }, { value: "aditivada", label: "Gasolina aditivada" }, { value: "etanol", label: "Etanol" }, { value: "diesel", label: "Diesel" }, { value: "gnv", label: "GNV" },
 ];
 /** Valor fechado do dia ou da rota; quantidade × valor; diária + quantidade × valor. */
 export type PayKind = "total" | "unit" | "daily";
@@ -11,6 +11,8 @@ export type PayKind = "total" | "unit" | "daily";
 export type RunProfile = {
   user_id: string; works: Work[]; sources: string[]; vehicle: Vehicle; fuel: Fuel | null; km_per_liter: number | null;
   state: string | null; city_key: string | null;
+  /** Código de vehicles.ts ou o nome que a pessoa digitou. */
+  model?: string | null;
   /** A renda já cadastrada no +Ctrl é este mesmo dinheiro: não somar de novo. */
   same_income: boolean;
   /** Combustível e gastos são pagos num cartão cadastrado: já estão na fatura. */

@@ -6,9 +6,9 @@ const line = (city: string, id: string, product: string, date: string, price: st
 const csv = (...l: string[]) => [HEAD, ...l].join("\r\n");
 
 describe("ANP", () => {
-  it("lê preço, data e endereço, e ignora a aditivada", () => {
+  it("lê preço, data e endereço, e separa a aditivada da comum", () => {
     const list = readStations(csv(line("SAO PAULO", "1", "GASOLINA", "15/12/2026", "5,49"), line("SAO PAULO", "1", "GASOLINA ADITIVADA", "15/12/2026", "5,99")));
-    expect(list).toEqual([{ state: "SP", city: "SAO PAULO", id: "1", name: "Posto 1 Ltda", address: "Rua das Flores, 10 - Vila da Penha", brand: "Branca", fuel: "gasolina", day: "2026-12-15", price: 5.49 }]);
+    expect(list).toEqual([{ state: "SP", city: "SAO PAULO", id: "1", name: "Posto 1 Ltda", address: "Rua das Flores, 10 - Vila da Penha", brand: "Branca", fuel: "gasolina", day: "2026-12-15", price: 5.49 }, expect.objectContaining({ id: "1", fuel: "aditivada", price: 5.99 })]);
   });
   it("ponto e vírgula entre aspas não troca as colunas", () => {
     expect(readStations(csv(line("SAO PAULO", "1", "ETANOL", "15/12/2026", "4,29", '"LOTE 1; QUADRA 2"')))[0]).toMatchObject({ fuel: "etanol", price: 4.29 });

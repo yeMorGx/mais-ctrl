@@ -192,7 +192,7 @@ const SEED: Record<string, Row[]> = {
 /* ---- corridas e entregas: doze semanas de exemplo ---- */
 const RUN_DAYS = Array.from({ length: 84 }, (_, i) => i).filter((i) => ![1, 3].includes(new Date(`${addDays(-i)}T12:00:00`).getDay()) && i % 11 !== 5);
 Object.assign(SEED, {
-  driver_profiles: [{ user_id: DEMO_USER_ID, works: ["passageiro", "encomenda", "loja"], sources: ["uber", "99", "mercadolivre", "loja"], vehicle: "carro", fuel: "gasolina", km_per_liter: 11, state: "SP", city_key: "SAO PAULO", same_income: false, costs_on_card: false }],
+  driver_profiles: [{ user_id: DEMO_USER_ID, works: ["passageiro", "encomenda", "loja"], sources: ["uber", "99", "mercadolivre", "loja"], vehicle: "carro", model: "onix-10-2019", fuel: "gasolina", km_per_liter: 11, state: "SP", city_key: "SAO PAULO", same_income: false, costs_on_card: false }],
   driver_days: RUN_DAYS.map((i) => {
     const wd = new Date(`${addDays(-i)}T12:00:00`).getDay();
     return { ...base(1000 + i), work_date: addDays(-i), km: i === 0 ? 142 : 90 + ((i * 17) % 60), minutes: i === 0 ? 490 : 380 + ((i * 23) % 120) - (wd === 6 ? 60 : 0), fuel: "gasolina", fuel_price: 6.38, fuel_typed: false, km_per_liter: 11 };
@@ -205,7 +205,7 @@ Object.assign(SEED, {
     return [{ ...row, id: uuid(2000 + i), source: "uber", amount: 168 + ((i * 13) % 40) + (wd === 6 ? 45 : 0) }, { ...row, id: uuid(3000 + i), source: "99", amount: 58 + ((i * 7) % 30) }];
   }),
   driver_costs: [{ ...base(4000), spent_on: addDays(-6), category: "Óleo", amount: 118, note: null }, { ...base(4001), spent_on: addDays(-13), category: "Lavagem", amount: 45, note: null }],
-  fuel_prices: ([["SAO PAULO", "São Paulo", "gasolina", 6.38], ["SAO PAULO", "São Paulo", "etanol", 4.29], ["SANTOS", "Santos", "gasolina", 6.42], ["*", "", "gasolina", 6.35], ["*", "", "etanol", 4.31], ["*", "", "diesel", 6.02], ["*", "", "gnv", 4.79]] as const).map(([city_key, city, fuel, avg]) => {
+  fuel_prices: ([["SAO PAULO", "São Paulo", "gasolina", 6.38], ["SAO PAULO", "São Paulo", "aditivada", 6.59], ["SAO PAULO", "São Paulo", "etanol", 4.29], ["SANTOS", "Santos", "gasolina", 6.42], ["*", "", "gasolina", 6.35], ["*", "", "aditivada", 6.56], ["*", "", "etanol", 4.31], ["*", "", "diesel", 6.02], ["*", "", "gnv", 4.79]] as const).map(([city_key, city, fuel, avg]) => {
     const prices = Array.from({ length: 120 }, (_, i) => Math.round((avg + Math.sin(i * 2.4) * 0.34 + Math.cos(i * 5.1) * 0.3 + (i % 29 === 0 ? 0.9 : 0)) * 20) / 20 - 0.01).sort((a, b) => a - b);
     return { state: "SP", city_key, city, fuel, avg_price: avg, stations: 120, first_day: addDays(-9), last_day: addDays(-5), prices: city ? prices : [],
       cheapest: city ? ["Posto Modelo", "Auto Posto Exemplo", "Posto da Avenida", "Posto Bom Dia", "Auto Posto Central"].map((name, i) => ({ name, address: ["Rua das Flores, 120 - Centro", "Avenida Um, 900 - Vila Nova", "Avenida Dois, 41 - Jardim Azul", "Rua do Sol, 77 - Mooca", "Rua da Estação, 5 - Lapa"][i], brand: "Branca", price: prices[i], day: addDays(-7) })) : [] };

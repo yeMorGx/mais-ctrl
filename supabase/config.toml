@@ -71,3 +71,6 @@ verify_jwt = false
 
 [functions.expand-map-link]
 verify_jwt = true
+
+[functions.fuel-prices]
+verify_jwt = false

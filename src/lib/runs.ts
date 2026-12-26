@@ -34,7 +34,7 @@ export type RunCost = { id: string; spent_on: string; category: string; amount: 
 
 export const WORKS: { id: Work; label: string; hint: string }[] = [
   { id: "passageiro", label: "Levo passageiros", hint: "Uber, 99, inDrive" },
-  { id: "comida", label: "Entrego comida", hint: "iFood, Rappi, 99Food" },
+  { id: "comida", label: "Entrego comida", hint: "iFood, Rappi, 99Food, Keeta" },
   { id: "encomenda", label: "Entrego encomendas", hint: "Mercado Livre, Shopee, Amazon, Loggi" },
   { id: "loja", label: "Sou motoboy de loja", hint: "Diária, taxa por entrega ou os dois" },
 ];
@@ -42,16 +42,17 @@ export const WORKS: { id: Work; label: string; hint: string }[] = [
 export type Source = { id: string; label: string; works: Work[]; kind: PayKind; /** O dinheiro costuma cair depois: começa em "A receber". */ later?: boolean; /** Pede o nome (a loja, a transportadora). */ named?: boolean; logo?: string };
 export const SOURCES: Source[] = [
   { id: "uber", label: "Uber", works: ["passageiro"], kind: "total", logo: "/brands/app/uber.png" },
-  { id: "99", label: "99", works: ["passageiro"], kind: "total" },
-  { id: "indrive", label: "inDrive", works: ["passageiro"], kind: "total" },
+  { id: "99", label: "99", works: ["passageiro"], kind: "total", logo: "/brands/app/99.png" },
+  { id: "indrive", label: "inDrive", works: ["passageiro"], kind: "total", logo: "/brands/app/indrive.png" },
   { id: "ifood", label: "iFood", works: ["comida"], kind: "total", logo: "/brands/app/ifood.png" },
-  { id: "rappi", label: "Rappi", works: ["comida"], kind: "total" },
-  { id: "99food", label: "99Food", works: ["comida"], kind: "total" },
-  { id: "mercadolivre", label: "Mercado Livre", works: ["encomenda"], kind: "total", later: true },
-  { id: "shopee", label: "Shopee", works: ["encomenda"], kind: "unit", later: true },
-  { id: "amazon", label: "Amazon", works: ["encomenda"], kind: "total", later: true },
-  { id: "loggi", label: "Loggi", works: ["encomenda"], kind: "total", later: true },
-  { id: "lalamove", label: "Lalamove", works: ["encomenda"], kind: "total" },
+  { id: "rappi", label: "Rappi", works: ["comida"], kind: "total", logo: "/brands/app/rappi.png" },
+  { id: "99food", label: "99Food", works: ["comida"], kind: "total", logo: "/brands/app/99food.png" },
+  { id: "keeta", label: "Keeta", works: ["comida"], kind: "total", logo: "/brands/app/keeta.png" },
+  { id: "mercadolivre", label: "Mercado Livre", works: ["encomenda"], kind: "total", later: true, logo: "/brands/app/mercado-livre.png" },
+  { id: "shopee", label: "Shopee", works: ["encomenda"], kind: "unit", later: true, logo: "/brands/app/shopee.png" },
+  { id: "amazon", label: "Amazon", works: ["encomenda"], kind: "total", later: true, logo: "/brands/app/amazon.png" },
+  { id: "loggi", label: "Loggi", works: ["encomenda"], kind: "total", later: true, logo: "/brands/app/loggi.png" },
+  { id: "lalamove", label: "Lalamove", works: ["encomenda"], kind: "total", logo: "/brands/app/lalamove.png" },
   { id: "transportadora", label: "Transportadora", works: ["encomenda"], kind: "unit", later: true, named: true },
   { id: "loja", label: "Loja ou restaurante", works: ["loja"], kind: "daily", later: true, named: true },
   { id: "outro", label: "Outro", works: ["passageiro", "comida", "encomenda", "loja"], kind: "total", named: true },

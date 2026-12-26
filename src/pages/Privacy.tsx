@@ -23,12 +23,13 @@ const sections: LegalSection[] = [
           <li>perguntas do cadastro: o que você quer organizar, as assinaturas que marcou, a forma de pagamento, se divide contas e quando quer ser avisado. Se você responder, também guardamos a <B>faixa de renda</B> e se você costuma guardar ou investir (você pode escolher "Prefiro não dizer"). Essas respostas ficam na sua conta, protegidas para que só você acesse pelo app, e servem só para montar e personalizar o seu painel;</li>
           <li>o que você cadastra no painel: assinaturas, cartões e faturas, parcelas, financiamentos, empréstimos, dívidas, categorias e datas de vencimento;</li>
           <li>+Share e +Couple: e-mail das pessoas que você convida e os dados que vocês compartilham;</li>
+          <li>+Driver, se você usar: com o que você trabalha, veículo, combustível, cidade, ganhos, km, horas e gastos do trabalho;</li>
           <li>conversas com a Ctrl AI, mensagens ao suporte e respostas da pesquisa de feedback;</li>
           <li>afiliados: dados para pagamento das comissões, como a chave Pix.</li>
         </UL>
         <p><B>Se você conectar um banco pelo Open Finance:</B> nome da instituição, contas, saldos e transações que o banco enviar. A conexão só acontece se você autorizar, e você pode desconectar quando quiser.</p>
         <p><B>Pagamentos:</B> o Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
-        <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho, a não ser que você ligue a localização para o seu par. Nesse caso, guardamos só a sua última posição, e o par só vê enquanto os dois estiverem ligados e por até 24 horas. Ao parar, ela é apagada na hora. Se você puser a casa no mapa, o endereço fica salvo no espaço do casal, o seu par também vê, e você tira quando quiser. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, ou de 1 km quando vocês escolhem uma distância de até 5 km, apagada depois de cerca de duas semanas.</p>
+        <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho, a não ser que você ligue a localização para o seu par. Nesse caso, guardamos só a sua última posição, e o par só vê enquanto os dois estiverem ligados e por até 24 horas. Ao parar, ela é apagada na hora. Se você puser a casa no mapa, o endereço fica salvo no espaço do casal, o seu par também vê, e você tira quando quiser. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, ou de 1 km quando vocês escolhem uma distância de até 5 km, apagada depois de cerca de duas semanas. No +Driver, a localização serve só para mostrar os postos mais perto: o ponto fica no seu aparelho e não é guardado na sua conta.</p>
         <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura, e a página em que você estava ao enviar um feedback.</p>
       </>
     ),
@@ -58,7 +59,7 @@ const sections: LegalSection[] = [
           <li><B>Vercel:</B> hospedagem do site;</li>
           <li><B>Stripe:</B> pagamentos do Premium;</li>
           <li><B>Pluggy:</B> conexão com bancos pelo Open Finance, se você usar;</li>
-          <li><B>Komoot (Photon) e OpenFreeMap:</B> busca de endereços e mapa dos Lugares do Couple, só quando você usa essa parte;</li>
+          <li><B>Komoot (Photon) e OpenFreeMap:</B> busca de endereços, mapa dos Lugares do Couple e mapa de postos do +Driver, só quando você usa essa parte;</li>
           <li><B>Apify e Google Maps:</B> sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;</li>
           <li><B>Resend:</B> envio de e-mails;</li>
           <li><B>Twilio:</B> envio de notificações por mensagem;</li>
@@ -154,7 +155,7 @@ const Privacy = () => (
   <LegalPage
     kicker="Política de Privacidade"
     title="O que fazemos com os seus dados"
-    updated="25 de dezembro de 2026"
+    updated="26 de dezembro de 2026"
     summary={[
       "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
       "Não vendemos seus dados e não usamos cookies de publicidade.",

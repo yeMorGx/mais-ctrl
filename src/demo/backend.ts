@@ -215,8 +215,6 @@ Object.assign(SEED, {
 });
 
 const FUNCTIONS: Record<string, (body: any) => unknown> = {
-  // A demonstração não manda o print a lugar nenhum: devolve sempre este exemplo.
-  "read-earnings": () => ({ state: "ok", example: true, date: null, earnings: [{ source: "uber", amount: 164.9, units: null }], km: 118, minutes: 435 }),
   "check-subscription": () => ({ subscribed: true, plan: "premium", status: "active" }),
   "market-quotes": () => {
     const at = new Date().toISOString();
@@ -285,10 +283,12 @@ const json = (body: unknown, status = 200, count?: number) => new Response(body 
   status, headers: { "Content-Type": "application/json", ...(count !== undefined ? { "Content-Range": `0-${Math.max(count - 1, 0)}/${count}` } : {}) },
 });
 
+/** O que a pessoa muda na conta de exemplo, até recarregar. */
+const extraMeta: Record<string, unknown> = {};
 const session = () => {
   const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, "");
   const exp = Math.floor(Date.now() / 1000) + 36000;
-  const user = { id: DEMO_USER_ID, aud: "authenticated", role: "authenticated", email: "marina@exemplo.com", user_metadata: { full_name: "Marina Souza" }, app_metadata: {}, created_at: `${monthStart(-7)}T12:00:00Z` };
+  const user = { id: DEMO_USER_ID, aud: "authenticated", role: "authenticated", email: "marina@exemplo.com", user_metadata: { full_name: "Marina Souza", ...extraMeta }, app_metadata: {}, created_at: `${monthStart(-7)}T12:00:00Z` };
   return { user, s: { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: DEMO_USER_ID, exp, role: "authenticated" })}.demo`, refresh_token: "demo", token_type: "bearer", expires_in: 36000, expires_at: exp, user } };
 };
 
@@ -298,8 +298,8 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
   const body = bodyText ? JSON.parse(bodyText) : undefined;
 
   if (url.pathname.startsWith("/auth/v1/")) {
-    const { user, s } = session();
-    if (url.pathname.endsWith("/user")) return json(user);
+    const { s } = session();
+    if (url.pathname.endsWith("/user")) { if (method === "PUT") Object.assign(extraMeta, body?.data); return json(session().user); }
     if (url.pathname.endsWith("/token")) return json(s);
     return json({});
   }

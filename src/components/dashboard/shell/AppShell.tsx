@@ -3,7 +3,7 @@ import { usePrivacy, usePrivacyMode } from "@/hooks/usePrivacy";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  Bell, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, Megaphone, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, User, Wallet,
+  Bell, ChevronsUpDown, Crown, Heart, HelpCircle, Settings, Lock, LogOut, Megaphone, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Shield, SlidersHorizontal, User, Wallet,
 } from "lucide-react";
 import { format, isToday, isTomorrow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -26,6 +26,10 @@ import { useTickerHidden } from "@/lib/tickerPref";
 import type { Novo } from "@/components/couple/useNovo";
 import { CORAL } from "@/components/couple/CoupleLove";
 import { COUPLE_SECTIONS, SECTIONS, couplePath, pathTo, type CoupleSectionKey, type Place, type Section, type SectionKey, type Space } from "./sections";
+import { onEditMenu, useMenuPrefs } from "@/hooks/useMenuPrefs";
+import { arrange, dockOf } from "@/lib/menuPref";
+import { MenuEditor } from "./MenuEditor";
+import { PageEntrance } from "./PageEntrance";
 
 export type ShellUser = {
   name: string;
@@ -54,7 +58,7 @@ export type NewAction = "subscription" | "fixed" | "installment" | "debt" | "tas
 
 /** Item do menu lateral, da barra do celular e da busca. */
 type Item = Pick<Section, "label" | "icon"> & { key: string; to: string; /** Etiqueta em destaque. */ badge?: string; short?: string; count?: number; locked?: boolean };
-type Group = { title?: string; items: Item[] };
+type Group = { id: string; title?: string; items: Item[] };
 
 type Props = {
   place: Place;
@@ -79,6 +83,10 @@ type Props = {
   onSpaceChange: (space: Space) => void;
   onNew: (what: NewAction) => void;
   onSignOut: () => void;
+  /** Endereço aberto: cada um tem a sua animação de entrada. */
+  page: string;
+  /** A troca de espaço ainda cobre a tela. */
+  covered: boolean;
   children: ReactNode;
 };
 
@@ -93,20 +101,20 @@ const soloGroups = (access: ShellAccess, isPremium: boolean, counts: Props["coun
   const item = (key: SectionKey): Item => ({
     ...SECTIONS[key], to: pathTo(key), count: counts[key], locked: key === "analysis" && !isPremium, short: key === "overview" ? "Início" : undefined,
   });
-  const groups: { title: string; items: SectionKey[] }[] = [
-    { title: "Dinheiro", items: ["overview", "subscriptions", "fixed", "cards", "bills", "statement", "purchases", "debts", ...(access.canRuns ? (["runs"] as SectionKey[]) : []), "tasks"] },
-    { title: "Ferramentas", items: ["ctrl-ai", "investments", "analysis", ...(access.canShare ? (["share"] as SectionKey[]) : [])] },
-    ...(admin.length ? [{ title: "Equipe +Ctrl", items: admin }] : []),
+  const groups: { id: string; title: string; items: SectionKey[] }[] = [
+    { id: "money", title: "Dinheiro", items: ["overview", "subscriptions", "fixed", "cards", "bills", "statement", "purchases", "debts", ...(access.canRuns ? (["runs"] as SectionKey[]) : []), "tasks"] },
+    { id: "tools", title: "Ferramentas", items: ["ctrl-ai", "investments", "analysis", ...(access.canShare ? (["share"] as SectionKey[]) : [])] },
+    ...(admin.length ? [{ id: "team", title: "Equipe +Ctrl", items: admin }] : []),
   ];
-  return groups.map((g) => ({ title: g.title, items: g.items.map(item) }));
+  return groups.map((g) => ({ id: g.id, title: g.title, items: g.items.map(item) }));
 };
 
 /** Barra de baixo do celular. O resto fica em "Mais". */
 const COUPLE_TABS: CoupleSectionKey[] = ["month", "bills", "wishes", "places"];
 const coupleGroups = (ready: boolean): Group[] => {
   const item = (key: CoupleSectionKey): Item => ({ ...COUPLE_SECTIONS[key], to: couplePath(key) });
-  if (!ready) return [{ items: [{ ...item("month"), label: "Criar o Couple" }] }];
-  return [{ title: "Dinheiro", items: (["month", "bills", "dreams", "wealth"] as const).map(item) }, { title: "A dois", items: (["calendar", "wishes", "places", "outings", "dates"] as const).map(item) }, { title: "Ajustes", items: [item("settings")] }];
+  if (!ready) return [{ id: "start", items: [{ ...item("month"), label: "Criar o Couple" }] }];
+  return [{ id: "money", title: "Dinheiro", items: (["month", "bills", "dreams", "wealth"] as const).map(item) }, { id: "two", title: "A dois", items: (["calendar", "wishes", "places", "outings", "dates"] as const).map(item) }, { id: "settings", title: "Ajustes", items: [item("settings")] }];
 };
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -127,11 +135,20 @@ export const AppShell = (p: Props) => {
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem("ctrl.sidebar") === "min"; } catch { return false; }
   });
-  const groups = love ? coupleGroups(p.coupleReady) : soloGroups(access, user.isPremium, p.counts);
+  const [editing, setEditing] = useState(false);
+  const { prefs, change, save } = useMenuPrefs();
+  const pref = prefs[space];
+  const homeKey = love ? "month" : "overview";
+  /** Menu padrão, com tudo que a pessoa pode abrir. */
+  const all = love ? coupleGroups(p.coupleReady) : soloGroups(access, user.isPremium, p.counts);
+  const everything = all.flatMap((g) => g.items);
+  const groups = arrange(all, pref, homeKey);
   const news: Item = { key: "changelog", label: "Novidades", icon: Megaphone, to: "/changelog", badge: p.unread ? "Novo" : undefined };
   const active: string = place.section;
-  const tabs: string[] = love ? COUPLE_TABS : MOBILE_TABS;
-  const tabItems = groups.flatMap((g) => g.items).filter((i) => tabs.includes(i.key));
+  const standardDock: string[] = love ? COUPLE_TABS : MOBILE_TABS;
+  const tabs = dockOf(everything.map((i) => i.key), pref, standardDock);
+  const tabItems = tabs.map((k) => everything.find((i) => i.key === k)!);
+  const canEdit = !love || p.coupleReady;
   const accent = love ? CORAL : undefined;
   const home = love ? couplePath("month") : pathTo("overview");
   const menuName = love ? "Couple" : "Painel";
@@ -155,6 +172,8 @@ export const AppShell = (p: Props) => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  useEffect(() => onEditMenu(() => { setMoreOpen(false); setEditing(true); }), []);
 
   const tickerHidden = useTickerHidden();
   usePrivacyMode();
@@ -193,7 +212,7 @@ export const AppShell = (p: Props) => {
 
           <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3" aria-label={menuName}>
             {groups.map((g, i) => (
-              <div key={i}>
+              <div key={g.id}>
                 {g.title && !collapsed && (
                   <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[.09em] text-muted-foreground/70">{g.title}</p>
                 )}
@@ -206,6 +225,14 @@ export const AppShell = (p: Props) => {
               </div>
             ))}
           </nav>
+
+          {canEdit && !collapsed && (
+            <div className="px-3 pb-2 pt-1">
+              <button type="button" onClick={() => setEditing(true)} className="flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground">
+                <SlidersHorizontal className="h-4 w-4 shrink-0" strokeWidth={1.8} /> Personalizar menu
+              </button>
+            </div>
+          )}
 
           {!love && !user.isPremium && !collapsed && <PlanNote user={user} />}
 
@@ -249,7 +276,7 @@ export const AppShell = (p: Props) => {
           </header>
 
           <main className="min-w-0 flex-1 pb-24 lg:pb-0">
-            <div className="mx-auto w-full max-w-[1560px] px-3 py-5 sm:px-4 lg:px-6 lg:py-7">{children}</div>
+            <PageEntrance id={p.page} hold={p.covered} className="mx-auto w-full max-w-[1560px] px-3 py-5 sm:px-4 lg:px-6 lg:py-7">{children}</PageEntrance>
           </main>
         </div>
 
@@ -261,7 +288,7 @@ export const AppShell = (p: Props) => {
               <Link key={item.key} to={item.to} onClick={followed} aria-current={on ? "page" : undefined} style={on ? { color: accent } : undefined}
                 className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", on ? "text-primary" : "text-muted-foreground")}>
                 <item.icon className="h-5 w-5" strokeWidth={on ? 2.2 : 1.8} />
-                {item.short ?? item.label}
+                <span className="max-w-full truncate px-0.5">{item.short ?? item.label}</span>
               </Link>
             );
           })}
@@ -281,11 +308,11 @@ export const AppShell = (p: Props) => {
                 <SpaceToggle space={space} onChange={(s) => { onSpaceChange(s); setMoreOpen(false); }} />
                 <NavItem item={news} active={false} accent={accent} onClick={followed} large />
               </div>
-              {groups.map((g, i) => {
+              {groups.map((g) => {
                 const items = g.items.filter((i) => !tabs.includes(i.key));
                 if (!items.length) return null;
                 return (
-                  <div key={i}>
+                  <div key={g.id}>
                     {g.title && <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[.09em] text-muted-foreground/70">{g.title}</p>}
                     <ul className="space-y-0.5">
                       {items.map((item) => (
@@ -295,6 +322,11 @@ export const AppShell = (p: Props) => {
                   </div>
                 );
               })}
+              {canEdit && (
+                <button type="button" onClick={() => { setMoreOpen(false); setEditing(true); }} className="flex h-12 w-full items-center gap-3 rounded-xl bg-secondary/60 px-3 text-left text-[15px] font-medium">
+                  <SlidersHorizontal className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} /> Personalizar menu
+                </button>
+              )}
               <div>
                 <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[.09em] text-muted-foreground/70">Conta</p>
                 <ul className="space-y-0.5">
@@ -325,6 +357,9 @@ export const AppShell = (p: Props) => {
           </SheetContent>
         </Sheet>
 
+        <MenuEditor open={editing} onClose={() => { setEditing(false); void save(); }} groups={all} home={homeKey} standardDock={standardDock}
+          pref={pref ?? {}} onChange={(next) => change({ ...prefs, [space]: next })} accent={accent} couple={love} />
+
         <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
           <CommandInput placeholder={love ? "Buscar conta, sonho ou tela" : "Buscar assinatura ou tela"} />
           <CommandList>
@@ -350,7 +385,7 @@ export const AppShell = (p: Props) => {
               );
             })}
             <CommandGroup heading="Ir para">
-              {[...groups.flatMap((g) => g.items), news].map((item) => (
+              {[...everything, news].map((item) => (
                 <CommandItem key={item.key} value={`tela ${item.label}`} onSelect={() => go(item.to)}>
                   <item.icon className="mr-2 h-4 w-4" /> {item.label}
                 </CommandItem>

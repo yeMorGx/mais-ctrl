@@ -72,7 +72,7 @@ export const MarketTicker = ({ items, note, bar, pill, ctx }: { items: TickerIte
   const fade = bar ? "from-background" : "from-card";
   const shape = bar ? "border-b border-border bg-background py-1.5" : pill ? "rounded-full bg-card py-2" : "rounded-2xl bg-card py-2.5";
   return (
-    <div className={cn("group relative overflow-hidden", shape)} data-ctx={ctx}
+    <div className={cn("group relative overflow-hidden", shape)} data-still="" data-ctx={ctx}
       role="marquee" aria-label="Cotações" title={bar || pill ? note : undefined}>
       <div className={cn("pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-linear-to-r to-transparent", fade)} />
       <div className={cn("pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-linear-to-l to-transparent", fade)} />

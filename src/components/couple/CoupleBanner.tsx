@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Camera, Heart, ImagePlus, MoveVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -64,18 +64,6 @@ export const CoupleBanner = ({ couple, people, demo }: { couple: Couple; people:
   );
 };
 
-/** Número que conta do zero até o valor ao aparecer. */
-const CountUp = ({ to }: { to: number }) => {
-  const still = useReducedMotion();
-  const [n, setN] = useState(still ? to : 0);
-  useEffect(() => {
-    if (still) return setN(to);
-    const run = animate(0, to, { duration: 1.4, delay: 0.2, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) });
-    return () => run.stop();
-  }, [to, still]);
-  return <>{n.toLocaleString("pt-BR")}</>;
-};
-
 /** Dias juntos e um anel que enche até o próximo aniversário de namoro. */
 const Together = ({ days, years, until }: { days: number; years: number; until: number }) => {
   const still = useReducedMotion();
@@ -97,7 +85,7 @@ const Together = ({ days, years, until }: { days: number; years: number; until: 
       </span>
       <span className="min-w-0">
         <span className="flex items-baseline gap-1.5">
-          <span className="text-[1.6rem] font-semibold leading-none tracking-tight tabular-nums"><CountUp to={days} /></span>
+          <span className="text-[1.6rem] font-semibold leading-none tracking-tight tabular-nums">{days.toLocaleString("pt-BR")}</span>
           <span className="text-[13px] font-medium text-white/80">{days === 1 ? "dia juntos" : "dias juntos"}</span>
         </span>
         <span className="mt-1.5 block text-[12.5px] leading-tight text-white/65">

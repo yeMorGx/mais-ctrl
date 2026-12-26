@@ -1,5 +1,6 @@
-import { EyeOff, Globe } from "lucide-react";
+import { EyeOff, Globe, SlidersHorizontal } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { editMenu } from "@/hooks/useMenuPrefs";
 import { usePrivacy } from "@/hooks/usePrivacy";
 import { LANGS, lang, setLang } from "@/i18n/lang";
 import { Box, Panel, SettingRow } from "./parts";
@@ -7,7 +8,7 @@ import { Box, Panel, SettingRow } from "./parts";
 export const PrefsPanel = () => {
   const { hidden, setHidden } = usePrivacy();
   return (
-    <Panel title="Preferências" hint="Valem só neste aparelho.">
+    <Panel title="Preferências" hint="Idioma e valores escondidos valem só neste aparelho.">
       <Box className="space-y-3">
         <SettingRow icon={Globe} label="Idioma">
           <div className="flex rounded-full bg-secondary p-1" role="group" aria-label="Idioma">
@@ -21,6 +22,9 @@ export const PrefsPanel = () => {
         </SettingRow>
         <SettingRow icon={EyeOff} label="Esconder valores" hint="Borra o dinheiro no painel. Passe o mouse ou toque para ver." htmlFor="hide-values">
           <Switch id="hide-values" checked={hidden} onCheckedChange={setHidden} />
+        </SettingRow>
+        <SettingRow icon={SlidersHorizontal} label="Menu" hint="Ordem das telas no menu e na barra do celular.">
+          <button type="button" onClick={editMenu} className="h-9 rounded-full bg-secondary px-4 text-sm font-medium transition-colors hover:bg-secondary/70">Personalizar</button>
         </SettingRow>
       </Box>
     </Panel>

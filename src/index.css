@@ -829,3 +829,9 @@ html.hide-money .recharts-wrapper:not(:hover) svg [data-money] { visibility: hid
 .print-scan { position: absolute; inset-inline: 0; top: 0; height: 40%; border-bottom: 2px solid #1FD18A; background: linear-gradient(to bottom, transparent, rgb(31 209 138 / .35)); animation: print-scan 1.5s ease-in-out infinite alternate; }
 @keyframes print-scan { from { transform: translateY(-100%); } to { transform: translateY(150%); } }
 @media (prefers-reduced-motion: reduce) { .print-scan { animation: none; transform: translateY(60%); } }
+
+/* Números que giram ao abrir uma tela (src/lib/entrance.ts): o valor de verdade fica no lugar, transparente, até o giro acabar. */
+::highlight(ctrl-roll) { color: transparent; }
+[data-roll] { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; user-select: none; }
+[data-roll] > span { position: absolute; overflow: hidden; white-space: pre; text-indent: 0; -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+[data-roll] > span > span { display: block; will-change: transform; }

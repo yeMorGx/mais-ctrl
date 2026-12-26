@@ -17,7 +17,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Tela de passagem entre Meu espaço e Couple. Na ida a logo vira coração; na volta o coração vira logo.
  * `onCover` troca o conteúdo com a tela já coberta; `onDone` avisa que terminou.
  */
-export const SpaceTransition = ({ to, onCover, onDone }: { to: Space | null; onCover: (s: Space) => void; onDone: () => void }) => {
+export const SpaceTransition = ({ to, onCover, onOpen, onDone }: { to: Space | null; onCover: (s: Space) => void; /** A tela nova começa a aparecer. */ onOpen: () => void; onDone: () => void }) => {
   // Guarda onde foi o último toque: a tela de passagem se abre a partir do botão.
   const tap = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
@@ -25,17 +25,17 @@ export const SpaceTransition = ({ to, onCover, onDone }: { to: Space | null; onC
     window.addEventListener("pointerdown", save, true);
     return () => window.removeEventListener("pointerdown", save, true);
   }, []);
-  return to ? createPortal(<Curtain key={to} to={to} from={tap.current} onCover={onCover} onDone={onDone} />, document.body) : null;
+  return to ? createPortal(<Curtain key={to} to={to} from={tap.current} onCover={onCover} onOpen={onOpen} onDone={onDone} />, document.body) : null;
 };
 
-const Curtain = ({ to, from, onCover, onDone }: { to: Space; from: { x: number; y: number } | null; onCover: (s: Space) => void; onDone: () => void }) => {
+const Curtain = ({ to, from, onCover, onOpen, onDone }: { to: Space; from: { x: number; y: number } | null; onCover: (s: Space) => void; onOpen: () => void; onDone: () => void }) => {
   const still = useReducedMotion();
   const qc = useQueryClient();
   const love = to === "couple";
   const [start, end] = love ? [0, 1] : [1, 0];
   const root = useRef<HTMLDivElement>(null);
-  const calls = useRef({ onCover, onDone });
-  calls.current = { onCover, onDone };
+  const calls = useRef({ onCover, onOpen, onDone });
+  calls.current = { onCover, onOpen, onDone };
 
   const shape = useMotionValue(still ? end : start); // 0 = logo, 1 = coração
   const turn = useMotionValue(love && !still ? -90 : 0);
@@ -64,6 +64,7 @@ const Curtain = ({ to, from, onCover, onDone }: { to: Space; from: { x: number; 
         calls.current.onCover(to);
         await sleep(350); await ready();
         if (off) return;
+        calls.current.onOpen();
         await play(animate(el, { opacity: 0 }, { duration: 0.2 }));
         if (!off) calls.current.onDone();
         return;
@@ -101,6 +102,7 @@ const Curtain = ({ to, from, onCover, onDone }: { to: Space; from: { x: number; 
       const hole = love ? "heart" : "star";
       const [W, H] = [window.innerWidth, window.innerHeight];
       el.style.pointerEvents = "none";
+      calls.current.onOpen();
       await play(animate(0, holeScale(hole, W, H), { duration: 0.65, ease: [0.7, 0, 0.7, 0.2], onUpdate: (s) => { el.style.clipPath = holeClip(hole, s, W, H); } }));
       if (!off) calls.current.onDone();
     })();

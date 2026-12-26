@@ -120,10 +120,11 @@ const Panel = ({ place }: { place: Place }) => {
 
   // A troca passa pela tela de carregamento: o conteúdo muda quando ela já cobriu tudo.
   const [moving, setMoving] = useState<{ to: Space; path: string } | null>(null);
+  const [covered, setCovered] = useState(false);
   /** Vai para uma tela. Se ela é do outro espaço, passa pela tela de carregamento. */
   const travel = (path: string) => {
     const to = placeOf(path.split("?")[0])?.space ?? space;
-    if (to !== space) { if (!moving) setMoving({ to, path }); return; }
+    if (to !== space) { if (!moving) { setMoving({ to, path }); setCovered(true); } return; }
     navigate(path);
     window.scrollTo({ top: 0 });
   };
@@ -600,12 +601,14 @@ const Panel = ({ place }: { place: Place }) => {
         onNavigate={travel}
         onSpaceChange={changeSpace}
         onSignOut={signOut}
+        page={pathname}
+        covered={covered}
       >
         {place.space === "couple" ? <CoupleSpace section={place.section} /> : renderSection()}
       </AppShell>
       <WhereSender />
       <CoupleOffer hidden={space === "couple" || !!moving} onOpen={travel} />
-      <SpaceTransition to={moving?.to ?? null} onCover={applySpace} onDone={() => setMoving(null)} />
+      <SpaceTransition to={moving?.to ?? null} onCover={applySpace} onOpen={() => setCovered(false)} onDone={() => setMoving(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
       {isDemo && <DemoInvite waiting={demoNotice.open} />}
       {!isDemo && <LaunchGate userId={user?.id} since={user?.created_at} premium={isPremium} hidden={authLoading || subLoading || ticketBusy || showSuccessAnimation} onState={setNews} />}

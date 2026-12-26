@@ -1,6 +1,6 @@
-# Corridas: ganhos de motorista de app, entregador e motoboy
+# Corridas e entregas: ganhos de motorista de app, entregador e motoboy
 
-Situação: desenho escrito em 25/12/2026, aguardando aprovação do Gabriel. Nada foi programado.
+Situação: aprovado pelo Gabriel em 25/12/2026, com um pedido: servir também para quem entrega encomenda (Mercado Livre, Shopee) e para motoboy de loja.
 
 ## Para que serve
 Mostrar a quem roda quanto sobrou de verdade depois do combustível e dos gastos, e ajudar a decidir se uma corrida compensa. Hoje a renda do +Ctrl só aceita pagamento em dia fixo do mês, o que não serve para quem recebe todo dia, de vários apps.
@@ -11,15 +11,27 @@ Mostrar a quem roda quanto sobrou de verdade depois do combustível e dos gastos
 - Pesquisar os concorrentes e fazer melhor. Usar o preço da gasolina por API.
 - Nada de roxo. Destaque verde #1FD18A. Textos concretos, sem frase de efeito.
 
+## Para quem
+| Trabalho | Como recebe | O que muda na tela |
+|---|---|---|
+| Passageiro (Uber, 99, inDrive) | valor por corrida, no app | total do dia por app |
+| Comida (iFood, Rappi, 99Food) | valor por entrega, no app | total do dia por app |
+| Encomenda (Mercado Livre, Shopee, Amazon, Loggi, Lalamove) | por rota, por pacote ou diária; muitas vezes cai dias depois | valor da rota **ou** pacotes × valor; fica em "A receber" até cair |
+| Motoboy de loja | diária mais uma taxa por entrega, combinada com cada loja | diária + entregas × taxa, com o nome da loja; também fica em "A receber" |
+
+As fontes sobre valores e datas de pagamento divergem e nenhuma é oficial. Por isso a tela não sugere valor nem prazo: a pessoa digita, e o +Ctrl repete na próxima vez o que ela usou por último.
+Uma pessoa pode juntar vários trabalhos no mesmo dia.
+
 ## O que será feito
 
-### 1. Tela Corridas (site e app, inclusive iPhone)
+### 1. Tela Corridas e entregas (site e app, inclusive iPhone)
 Fica no menu Dinheiro, em `/corridas`. Só aparece para quem ligar a função. No lançamento, só para admin.
 
-- **Começo:** tipo de veículo (carro, moto, bicicleta), modelo pela FIPE (opcional), quantos km faz por litro, combustível, cidade e apps que usa. Bicicleta não pede combustível. O que a pessoa pular pode ser preenchido depois.
+- **Começo:** em que trabalha, tipo de veículo (carro, moto, bicicleta), quantos km faz por litro, combustível, cidade e de onde vem o dinheiro. Bicicleta não pede combustível. O que a pessoa pular pode ser preenchido depois.
 - **Fechar o dia:** ganho por app, horas e km. Pode digitar ou mandar um ou mais prints dos ganhos. A IA preenche, a pessoa confere e só então salva. O print não é guardado.
 - **Hoje:** quanto sobrou, valor por hora, valor por km e em que km a gasolina foi paga.
-- **Gastos do trabalho:** óleo, pneu, lavagem, aluguel do veículo, alimentação, outros.
+- **A receber:** o que já foi trabalhado e ainda não caiu, por empresa ou loja. Um toque em "Recebi" marca tudo daquela empresa.
+- **Gastos do trabalho:** manutenção, óleo, pneu, lavagem, aluguel do veículo, pedágio, alimentação, ajudante, desconto ou multa (pacote extraviado, por exemplo), outros.
 - **Mês:** quanto falta para as contas do mês e quantos dias de trabalho isso dá na média da pessoa; dia da semana que mais rende por hora.
 - **Postos:** os mais baratos da pesquisa da ANP na cidade, com endereço e data da coleta.
 
@@ -56,30 +68,29 @@ O aviso não diz que o semáforo é seguro ou "sem perigo": não há como garant
 - Turno que passa da meia-noite conta no dia em que começou.
 - Sem km ou horas, a tela esconde o valor por km ou por hora, em vez de mostrar zero.
 
-**Na Visão geral:** a sobra do mês entra como renda. Se a pessoa já cadastrou renda de autônomo, perguntamos se é o mesmo dinheiro, para não somar duas vezes. Gasto lançado em Corridas não entra de novo nos gastos do mês. Financiamento, seguro e IPVA continuam onde já estão no +Ctrl.
+**Na Visão geral:** a sobra do mês entra como renda; o que está a receber aparece como ainda não caído. Se o combustível é pago num cartão cadastrado no +Ctrl, ele já está na fatura: a pessoa marca isso e a Visão geral não desconta de novo. Se a pessoa já cadastrou renda de autônomo, perguntamos se é o mesmo dinheiro, para não somar duas vezes. Gasto lançado em Corridas não entra de novo nos gastos do mês. Financiamento, seguro e IPVA continuam onde já estão no +Ctrl.
 
 **Corrida lida não vira ganho sozinha:** o app vê a oferta, mas não tem como saber com certeza se ela foi feita nem o valor final. As ofertas lidas servem para o histórico e a comparação. O ganho do dia vem do print ou do que a pessoa digita.
 
 ## Dados de fora
 | Dado | Fonte | Como |
 |---|---|---|
-| Preço do combustível e postos | ANP, `ultimas-4-semanas-gasolina-etanol.csv` e `-diesel-gnv.csv` | Função agendada uma vez por semana. Conferido em 25/12/2026: 413 cidades, 5.953 postos, coleta até 18/12/2026 |
-| Modelo e valor do veículo | FIPE (`parallelum`) | 500 consultas por dia sem cadastro; marcas e modelos ficam guardados no nosso banco. Não traz km por litro |
+| Preço do combustível e postos | ANP, `ultimas-4-semanas-gasolina-etanol.csv` e `-diesel-gnv.csv` | Função agendada duas vezes por semana (a ANP não publica sempre no mesmo dia). Conferido em 25/12/2026: 413 cidades, 5.953 postos, coleta até 18/12/2026 |
 | Leitura do print | IA que o +Ctrl já usa (`AI_API_URL`, `AI_MODEL`) | Nova função `read-earnings`, com login e limite por dia |
 
 Cidade fora da pesquisa usa a média do estado, e a tela diz isso. A pessoa sempre pode trocar o preço pelo que pagou. Se a ANP falhar, vale o último preço, com a data à vista.
 
-Ficam de fora: API da Uber (acesso restrito, e os termos proíbem juntar os dados com os de concorrentes) e previsão de chuva (o Open-Meteo cobra para uso comercial).
+Ficam de fora: tabela FIPE (não traz km por litro, então não ajuda na conta), API da Uber (acesso restrito, e os termos proíbem juntar os dados com os de concorrentes) e previsão de chuva (o Open-Meteo cobra para uso comercial).
 
 ## Banco (Supabase)
 Todas as tabelas de pessoa com acesso só da própria pessoa.
 - `driver_profiles`: veículo, consumo, combustível, cidade, apps, metas, mínimos do semáforo, aceite do risco (data e versão).
 - `driver_days`: um por pessoa e dia, com km, minutos, preço e consumo usados.
-- `driver_earnings`: ganho por app em cada dia e a origem (digitado ou print).
+- `driver_earnings`: ganho por app, empresa ou loja em cada dia: valor fechado, por pacote ou diária + entregas; a data em que caiu; a origem (digitado ou print).
 - `driver_costs`: gastos do trabalho.
-- `driver_offers`: ofertas lidas, sem endereço nem dado de passageiro. Apagadas depois de 12 meses.
-- `fuel_prices` e `fuel_stations`: dados da ANP, só leitura.
-- `screen_rules`: regras de leitura por app e versão, só leitura.
+- `driver_offers` (etapa 3): ofertas lidas, sem endereço nem dado de passageiro. Apagadas depois de 12 meses.
+- `fuel_prices`: por cidade e combustível, a média, a lista de preços e os postos mais baratos da ANP. Só leitura.
+- `screen_rules` (etapa 3): regras de leitura por app e versão, só leitura.
 
 `driver_*` entra na exportação de dados e na exclusão de conta.
 
@@ -93,7 +104,7 @@ Sobre onde pôr o semáforo:
 - **App separado (proposta):** isola os dois riscos. O custo é instalar mais um app.
 
 ## Ordem
-1. Tela Corridas com digitação, contas e gasolina da ANP.
+1. Tela Corridas e entregas com digitação, a receber, contas e gasolina da ANP.
 2. Print do dia.
 3. App do semáforo, primeiro só com a Uber; depois 99 e iFood.
 

@@ -364,7 +364,8 @@ const Panel = ({ place }: { place: Place }) => {
   const isAdmin = userRoles.includes("admin") || isOwner;
 
   const canBusiness = canSeeBusiness(isAdmin);
-  const business = useBusiness(canBusiness && space === "business");
+  const business = useBusiness(canBusiness && space === "business"), bizKind = business.data?.profile.kind;
+  useEffect(() => { if (bizKind) try { localStorage.setItem("ctrl.negocio.kind", bizKind); } catch { /* modo privado */ } }, [bizKind]);
 
   // Nome da tela na aba do navegador
   const here = place.space === "couple" ? COUPLE_SECTIONS[place.section] : place.space === "business" ? BUSINESS_SECTIONS[place.section] : (SECTIONS[place.section] as Section);
@@ -415,10 +416,13 @@ const Panel = ({ place }: { place: Place }) => {
   const today = isoDay(new Date()), biz = business.data;
   const bizDue = biz ? openBills(biz, today, addDays(today, 7)) : [];
   // Enquanto carrega ou se falhar, mostra o menu inteiro em vez de "Cadastrar o negócio".
-  const bizMenu = !biz ? (canBusiness && !business.loading && !business.failed ? null : { name: "", about: "", mei: true, receive: 0, pay: 0, items: () => [] }) : {
-    name: biz.profile.name, about: [biz.profile.kind === "mei" && "MEI", biz.profile.trade].filter(Boolean).join(", "), mei: biz.profile.kind === "mei",
+  const lastKind = (() => { try { return localStorage.getItem("ctrl.negocio.kind") === "pj" ? "pj" as const : "mei" as const; } catch { return "mei" as const; } })();
+  // Enquanto carrega, o menu é o da última vez, para não trocar na frente da pessoa.
+  const bizMenu = !biz ? (canBusiness && !business.loading && !business.failed ? null : { name: "", about: "", kind: lastKind, contracts: 0, receive: 0, pay: 0, items: () => [] }) : {
+    name: biz.profile.name, about: [biz.profile.kind === "mei" ? "MEI" : biz.profile.kind === "pj" && "PJ", biz.profile.trade].filter(Boolean).join(", "), kind: biz.profile.kind, contracts: biz.contracts.filter((c) => !c.ends_on || c.ends_on >= today).length,
     receive: openReceivables(biz, today).all.length, pay: openBills(biz, today).length,
     items: () => [
+      ...(biz.profile.kind === "pj" ? biz.contracts : []).map((c) => ({ id: c.id, name: c.client, section: "contracts" as const })),
       ...openReceivables(biz, today).all.map((e) => ({ id: e.id, name: e.title, section: "receive" as const })),
       ...biz.fixed.filter((f) => !f.end_month).map((f) => ({ id: f.id, name: f.name, section: "pay" as const })), ...biz.entries.filter((e) => e.kind === "out" && !e.paid_on).map((e) => ({ id: e.id, name: e.title, section: "pay" as const })),
     ],
@@ -629,7 +633,7 @@ const Panel = ({ place }: { place: Place }) => {
       >
         {place.space === "couple" ? <CoupleSpace section={place.section} />
           : place.space !== "business" ? renderSection()
-          : canBusiness ? <BusinessSpace section={place.section} />
+          : canBusiness ? <BusinessSpace section={place.section} subscriptions={subscriptions} />
           : rolesLoading ? <p className="py-20 text-center text-muted-foreground">Carregando...</p> : <Navigate to={pathTo("overview")} replace />}
       </AppShell>
       <WhereSender />

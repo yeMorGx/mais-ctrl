@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, Bike, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CreditCard, FileText, Gauge, Gem, Gift, Globe, HandCoins, Headphones, Heart, Home, Landmark, LineChart, ListChecks,
+  ArrowLeftRight, Bike, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, CreditCard, FileText, Gauge, Gem, Gift, Globe, HandCoins, Headphones, Heart, Home, Landmark, LineChart, ListChecks, Percent, Scale, ScrollText, TreePalm,
   MapPin, MessageSquare, Receipt, Repeat, Settings, Share2, ShoppingBag, Sparkles, Star, Ticket, TrendingUp, UserRound, Users, type LucideIcon,
 } from "lucide-react";
 import { isDemo } from "@/demo/install";
@@ -86,9 +86,13 @@ export type CoupleSectionKey = keyof typeof COUPLE_SECTIONS;
 export const BUSINESS_SECTIONS = {
   home: { key: "home", path: "/negocio", label: "Visão geral", icon: Home },
   receive: { key: "receive", path: "/negocio/receber", label: "A receber", icon: HandCoins, hint: "Quem te deve, quanto e quando." },
+  contracts: { key: "contracts", path: "/negocio/contratos", label: "Contratos", icon: ScrollText, hint: "Quem te contrata, por quanto e até quando." },
   pay: { key: "pay", path: "/negocio/pagar", label: "A pagar", icon: CalendarClock, hint: "Contas, impostos e assinaturas do negócio." },
   draw: { key: "draw", path: "/negocio/retirada", label: "Retirada", icon: ArrowLeftRight, hint: "O dinheiro que sai do negócio e entra na sua vida pessoal." },
   ceiling: { key: "ceiling", path: "/negocio/teto", label: "Teto do MEI", icon: Gauge, hint: "Quanto você já faturou no ano e até onde pode ir." },
+  timeoff: { key: "timeoff", path: "/negocio/ferias", label: "Férias e 13º", icon: TreePalm, hint: "Quanto guardar de cada nota e quantos dias já estão pagos." },
+  tax: { key: "tax", path: "/negocio/imposto", label: "Imposto", icon: Percent, hint: "Quanto sai de cada nota e o que faz isso mudar." },
+  compare: { key: "compare", path: "/negocio/pj-ou-clt", label: "PJ ou CLT", icon: Scale, hint: "Compare duas propostas de trabalho." },
   accountant: { key: "accountant", path: "/negocio/contador", label: "Contador", icon: FileText, hint: "Todo mês fechado em um resumo só." },
   setup: { key: "setup", path: "/negocio/cadastro", label: "Cadastro", icon: Building2, hint: "Nome, caixa, reserva e o que você já faturou." },
 } satisfies Record<string, Section>;

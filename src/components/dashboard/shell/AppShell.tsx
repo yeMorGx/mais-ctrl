@@ -26,6 +26,7 @@ import { useTickerHidden } from "@/lib/tickerPref";
 import type { Novo } from "@/components/couple/useNovo";
 import { CORAL } from "@/components/couple/CoupleLove";
 import { BUSINESS_SECTIONS, COUPLE_SECTIONS, SECTIONS, businessPath, couplePath, homeOf, pathTo, type BusinessSectionKey, type CoupleSectionKey, type Place, type Section, type SectionKey, type Space } from "./sections";
+import type { BizProfile } from "@/lib/business";
 import { onEditMenu, useMenuPrefs } from "@/hooks/useMenuPrefs";
 import { arrange, dockOf } from "@/lib/menuPref";
 import { MenuEditor } from "./MenuEditor";
@@ -76,7 +77,7 @@ type Props = {
   /** Contas e sonhos do casal, para a busca do Couple. */
   coupleItems: () => { id: string; name: string; section: CoupleSectionKey }[];
   /** Negócio: null enquanto não há cadastro. `items`: clientes e contas, para a busca. */
-  business: { name: string; /** "MEI, confeitaria" */ about: string; mei: boolean; receive: number; pay: number; items: () => { id: string; name: string; section: BusinessSectionKey }[] } | null;
+  business: { name: string; /** "MEI, confeitaria" */ about: string; kind: BizProfile["kind"]; contracts: number; receive: number; pay: number; items: () => { id: string; name: string; section: BusinessSectionKey }[] } | null;
   /** Sino do Couple. */
   coupleBell: ReactNode;
   /** Há lançamento que a pessoa ainda não viu. */
@@ -114,8 +115,8 @@ const soloGroups = (access: ShellAccess, isPremium: boolean, counts: Props["coun
 
 /** Barra de baixo do celular. O resto fica em "Mais". */
 const COUPLE_TABS: CoupleSectionKey[] = ["month", "bills", "wishes", "places"];
-/** Quem não é MEI não tem Teto: entra A pagar. */
-const BUSINESS_TABS: BusinessSectionKey[] = ["home", "receive", "draw", "ceiling", "pay"];
+/** Cada pessoa vê as quatro primeiras que existem no menu dela: o PJ não tem Teto, o MEI não tem Contratos. */
+const BUSINESS_TABS: BusinessSectionKey[] = ["home", "contracts", "timeoff", "tax", "receive", "draw", "ceiling", "pay"];
 const coupleGroups = (ready: boolean): Group[] => {
   const item = (key: CoupleSectionKey): Item => ({ ...COUPLE_SECTIONS[key], to: couplePath(key) });
   if (!ready) return [{ id: "start", items: [{ ...item("month"), label: "Criar o Couple" }] }];
@@ -124,12 +125,16 @@ const coupleGroups = (ready: boolean): Group[] => {
 
 const businessGroups = (b: Props["business"]): Group[] => {
   const item = (key: BusinessSectionKey): Item => ({
-    ...BUSINESS_SECTIONS[key], to: businessPath(key), short: key === "home" ? "Início" : key === "ceiling" ? "Teto" : undefined, count: key === "receive" ? b?.receive : key === "pay" ? b?.pay : undefined,
+    ...BUSINESS_SECTIONS[key], to: businessPath(key), short: key === "home" ? "Início" : key === "ceiling" ? "Teto" : key === "timeoff" ? "Férias" : undefined, count: key === "contracts" ? b?.contracts : key === "receive" ? b?.receive : key === "pay" ? b?.pay : undefined,
   });
   if (!b) return [{ id: "start", items: [{ ...item("home"), label: "Cadastrar o negócio" }] }];
+  if (b.kind === "pj") return [
+    { id: "money", title: "Dinheiro", items: (["home", "contracts", "receive", "pay", "draw"] as const).map(item) },
+    { id: "business", title: "Trabalho PJ", items: (["timeoff", "tax", "compare", "accountant", "setup"] as const).map(item) },
+  ];
   return [
     { id: "money", title: "Dinheiro", items: (["home", "receive", "pay", "draw"] as const).map(item) },
-    { id: "business", title: "Negócio", items: ([...(b.mei ? ["ceiling" as const] : []), "accountant", "setup"] as const).map(item) },
+    { id: "business", title: "Negócio", items: ([...(b.kind === "mei" ? ["ceiling" as const] : []), "accountant", "setup"] as const).map(item) },
   ];
 };
 
@@ -168,7 +173,7 @@ export const AppShell = (p: Props) => {
   const accent = love ? CORAL : undefined;
   const home = homeOf(space);
   const menuName = love ? "Couple" : biz ? "Negócio" : "Painel";
-  const searchHint = love ? "Buscar conta, sonho ou tela" : biz ? "Buscar cliente, conta ou tela" : "Buscar assinatura ou tela";
+  const searchHint = love ? "Buscar conta, sonho ou tela" : biz ? (p.business?.kind === "pj" ? "Buscar contrato, conta ou tela" : "Buscar cliente, conta ou tela") : "Buscar assinatura ou tela";
 
   // A cor do espaço fica no <html>: janelas e menus abrem fora daqui e também precisam dela.
   useLayoutEffect(() => {
@@ -288,7 +293,7 @@ export const AppShell = (p: Props) => {
                 <IconButton label={hidden ? "Mostrar valores" : "Esconder valores"} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff className="h-[18px] w-[18px] text-primary" /> : <Eye className="h-[18px] w-[18px]" />}</IconButton>
                 {love ? p.coupleBell : <DueBell items={p.dueSoon} seeAll={biz ? "Ver contas a pagar" : "Ver calendário de vencimentos"} onSeeAll={() => go(biz ? businessPath("pay") : pathTo("bills", "calendar"))} />}
                 {love ? p.coupleReady && <NewMenu options={COUPLE_NEW} onNew={([key, what]) => go(couplePath(key) + "?novo=" + what)} />
-                  : biz ? p.business && <NewMenu options={BUSINESS_NEW} onNew={([key, what]) => go(businessPath(key) + "?novo=" + what)} /> : <NewMenu options={SOLO_NEW} onNew={p.onNew} />}
+                  : biz ? p.business && <NewMenu options={p.business.kind === "pj" ? PJ_NEW : BUSINESS_NEW} onNew={([key, what]) => go(businessPath(key) + "?novo=" + what)} /> : <NewMenu options={SOLO_NEW} onNew={p.onNew} />}
               </div>
             </div>
           </header>
@@ -402,7 +407,7 @@ export const AppShell = (p: Props) => {
                 </CommandGroup>
               );
             })}
-            {biz && searchOpen && !!p.business && ([["receive", "Clientes"], ["pay", "Contas"]] as const).map(([key, heading]) => {
+            {biz && searchOpen && !!p.business && ([["contracts", "Contratos"], ["receive", "Clientes"], ["pay", "Contas"]] as const).map(([key, heading]) => {
               const found = p.business!.items().filter((i) => i.section === key), { icon: Icon } = BUSINESS_SECTIONS[key];
               return found.length > 0 && (
                 <CommandGroup key={key} heading={heading}>
@@ -639,6 +644,10 @@ const COUPLE_NEW: [[CoupleSectionKey, Novo], string][] = [
 
 const BUSINESS_NEW: [[BusinessSectionKey, Novo], string][] = [
   [["receive", "recebimento"], "Recebimento"], [["pay", "pagar"], "Conta a pagar"], [["draw", "retirada"], "Retirada"], [["draw", "trocada"], "Paguei com a conta errada"],
+];
+
+const PJ_NEW: typeof BUSINESS_NEW = [
+  [["contracts", "contrato"], "Contrato"], [["receive", "recebimento"], "Nota avulsa"], [["pay", "pagar"], "Conta a pagar"], [["draw", "retirada"], "Retirada"], [["timeoff", "guardar"], "Guardar para férias e 13º"],
 ];
 
 const NewMenu = <T,>({ options, onNew }: { options: [T, string][]; onNew: (what: T) => void }) => (

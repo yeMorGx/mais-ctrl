@@ -4,7 +4,7 @@ import { useConfirm } from "@/components/hero/ConfirmDialog";
 import { serif } from "@/components/story/chapters";
 import { useToast } from "@/hooks/use-toast";
 import { addMonths } from "@/lib/business";
-import { monthCsv, monthPdf, monthSummary, monthTitle, olderNote } from "@/lib/businessMonth";
+import { monthCsv, monthPdf, monthSummary, monthTitle, olderNote, pjMonth } from "@/lib/businessMonth";
 import { isNativeApp } from "@/lib/native";
 import { download, sendFiles } from "@/lib/shareFiles";
 import { cn } from "@/lib/utils";
@@ -33,7 +33,7 @@ export const AccountantTab = ({ biz, d, today }: TabProps) => {
   const [month, setMonth] = useState(() => (months[1] && has(months[1]) ? months[1] : now)), [busy, setBusy] = useState(false);
   /** Arquivos já montados, quando o aparelho pede um segundo toque para compartilhar. */
   const [ready, setReady] = useState<{ month: string; files: File[] } | null>(null);
-  const s = monthSummary(d, month), base = `${d.profile.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "negocio"}-${month}`;
+  const s = monthSummary(d, month), pj = pjMonth(d, month), base = `${d.profile.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "negocio"}-${month}`;
   const pdf = () => new File([monthPdf(d, month)], `${base}.pdf`, { type: "application/pdf" }), csv = () => new File([monthCsv(d, month)], `${base}.csv`, { type: "text/csv" });
   const receipts = d.entries.filter((e) => e.receipt_path && e.paid_on?.slice(0, 7) === month);
 
@@ -80,9 +80,14 @@ export const AccountantTab = ({ biz, d, today }: TabProps) => {
       <div className={COLS}>
         <article className="min-w-0 self-start rounded-[10px] bg-[#f5f3ef] px-5 py-7 text-[#171614] sm:px-12 sm:py-11">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 className="text-[2.3rem] font-normal leading-none tracking-[-.01em] sm:text-[2.75rem]" style={serif}>{monthTitle(month)}</h2><p className="mt-2.5 text-[14px] text-[#57534b]">{d.profile.name}{d.profile.kind === "mei" && ", MEI"}</p></div>
+            <div><h2 className="text-[2.3rem] font-normal leading-none tracking-[-.01em] sm:text-[2.75rem]" style={serif}>{monthTitle(month)}</h2><p className="mt-2.5 text-[14px] text-[#57534b]">{d.profile.name}{d.profile.kind === "mei" ? ", MEI" : pj && ", PJ"}</p></div>
             <p className="mt-1 text-[13px] text-[#57534b]">{month === now ? "Mês em andamento" : "Resumo para o contador"}</p>
           </div>
+          {pj && (
+            <div className="mt-7 flex flex-wrap gap-x-11 gap-y-5">
+              {([["Notas emitidas, pagas ou não", pj.issued], ["Pró-labore", pj.labore]] as const).map(([label, value]) => <p key={label} className="text-[13px] text-[#57534b]">{label}<span className="mt-1 block text-[22px] font-semibold tabular-nums text-[#171614]">{brl(value)}</span></p>)}
+            </div>
+          )}
           <div className="mt-7"><Table head="O que entrou" lines={s.ins} total={`Faturamento de ${monthName(month)}`} sum={s.billed} /></div>
           <div className="mt-7"><Table head="O que saiu" lines={s.outs} total="Total de despesas" sum={s.spent} /></div>
           <div className="mt-8 flex flex-wrap gap-x-11 gap-y-5">

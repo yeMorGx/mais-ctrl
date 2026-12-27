@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { monthCsv, monthPdf, monthSummary, olderNote } from "./businessMonth";
-import { sampleBusiness } from "./businessSample";
+import { monthCsv, monthPdf, monthSummary, olderNote, pjMonth } from "./businessMonth";
+import { sampleBusiness, samplePj } from "./businessSample";
 import { textPdf } from "./textPdf";
 
 const read = (rows: Parameters<typeof textPdf>[0]) => new TextDecoder("latin1").decode(textPdf(rows));
@@ -65,4 +65,29 @@ describe("aviso de despesas antigas", () => {
     expect(olderNote(x, "2026-07")).toBeNull();
   });
   it("não aparece no mês sem valor informado", () => { expect(olderNote(d, "2030-01")).toBeNull(); });
+});
+
+describe("linhas de PJ", () => {
+  const today = "2026-12-26", d = samplePj(today);
+  const text = (x: typeof d, month: string) => new Promise<string>((done) => {
+    const r = new FileReader();
+    r.onload = () => done(r.result as string);
+    r.readAsText(monthPdf(x, month), "latin1");
+  });
+  it("notas emitidas e pró-labore do mês", () => {
+    const issued = d.entries.filter((e) => e.kind === "in" && (e.sold_on ?? e.due_on).slice(0, 7) === "2026-11").reduce((n, e) => n + Number(e.amount), 0);
+    expect(issued).toBeGreaterThan(0);
+    expect(pjMonth(d, "2026-11")).toEqual({ issued, labore: Number(d.profile.pro_labore) });
+  });
+  it("quem é MEI não tem essas linhas", async () => {
+    const mei = sampleBusiness();
+    expect(pjMonth(mei, "2027-06")).toBeNull();
+    expect(await text(mei, "2027-06")).not.toContain("Notas emitidas");
+  });
+  it("vão no PDF", async () => {
+    const pdf = await text(d, "2026-11");
+    expect(pdf).toContain("Notas emitidas");
+    expect(pdf).toContain("Pr\u00f3-labore");
+    expect(pdf).toContain("Estúdio Lima, PJ");
+  });
 });

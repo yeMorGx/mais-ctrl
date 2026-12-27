@@ -62,7 +62,7 @@ const BY_NAME: [RegExp, LucideIcon][] = [
   [/balc[aã]o|loja|pedidos/i, Store],
 ];
 const BY_CATEGORY: Record<string, LucideIcon> = {
-  Clientes: User, "Vendas no balcão": Store, Insumos: ShoppingBag, Embalagens: Package, Aluguel: Home, "Luz e internet": Zap, Ferramentas: Hammer, Frete: Truck, "Divulgação": Megaphone, Impostos: Landmark,
+  Clientes: User, "Vendas no balcão": Store, Insumos: ShoppingBag, Embalagens: Package, Aluguel: Home, "Luz e internet": Zap, Ferramentas: Hammer, Frete: Truck, "Divulgação": Megaphone, Impostos: Landmark, Contador: FileText,
 };
 /** O nome da pessoa ajuda a achar a linha: "Escola Girassol" ganha o ícone de escola. */
 const iconOf = (title: string, category: string) => BY_NAME.find(([re]) => re.test(title))?.[1] ?? BY_CATEGORY[category] ?? FileText;
@@ -143,3 +143,19 @@ export const Attach = ({ biz, entry, className }: { biz: Business; entry: Pick<B
     </>
   );
 };
+
+export const AMBER_STRIPES = "repeating-linear-gradient(135deg,#a08a55 0 3px,transparent 3px 8px)";
+/** Botões de escolha única, em pílula. */
+export const Choice = <T extends string | number>({ label, value, onChange, options, className }: { label: string; value: T; onChange: (v: T) => void; options: [T, string][]; className?: string }) => (
+  <div role="group" aria-label={label} className={cn("flex flex-wrap gap-1.5", className)}>
+    {options.map(([v, text]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)} className={cn(btnS, "min-w-0 px-4", v === value && "bg-foreground text-background hover:bg-foreground")}>{text}</button>)}
+  </div>
+);
+export const RangeRow = ({ id, label, value, min, max, step, onChange, show }: { id: string; label: string; value: number; min: number; max: number; step: number; onChange: (n: number) => void; show: string }) => (
+  <div>
+    <div className="flex items-baseline justify-between gap-3"><label htmlFor={id} className="text-[14px] text-muted-foreground">{label}</label><span className="whitespace-nowrap text-[18px] font-semibold tabular-nums">{show}</span></div>
+    <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={show} onChange={(e) => onChange(Number(e.target.value))} className="biz-range" />
+  </div>
+);
+/** 6% ou 11,2%, sem zeros sobrando. */
+export const pct = (rate: number, digits = 2) => `${(rate * 100).toLocaleString("pt-BR", { maximumFractionDigits: digits })}%`;

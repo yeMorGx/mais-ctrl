@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cents, dateOf, sumOf, type BizData, type BizEntry } from "./business";
 import { billedIn } from "./businessCeiling";
+import { issuedIn, laboreFor } from "./businessPj";
 import { textPdf, type PdfRow } from "./textPdf";
 import { tv } from "@/i18n/values";
 
@@ -51,15 +52,20 @@ export const olderNote = (d: BizData, month: string) => {
   return month === start.slice(0, 7) && !start.endsWith("-01") ? `Só conta o que foi anotado a partir de ${day}.` : null;
 };
 
+/** O contador do PJ também precisa do que foi emitido no mês, pago ou não, e do pró-labore. */
+export const pjMonth = (d: BizData, month: string) => (d.profile.kind === "pj" ? { issued: issuedIn(d, month), labore: laboreFor(d.profile, month) } : null);
+
 export const monthPdf = (d: BizData, month: string) => {
-  const s = monthSummary(d, month), note = olderNote(d, month), line = (l: Line): PdfRow => ({ text: tv(l.label), right: brl(l.amount), rule: true });
+  const s = monthSummary(d, month), note = olderNote(d, month), pj = pjMonth(d, month), line = (l: Line): PdfRow => ({ text: tv(l.label), right: brl(l.amount), rule: true });
   const rows: PdfRow[] = [
     { text: monthTitle(month), size: 24, bold: true },
-    { text: `${d.profile.name}${d.profile.kind === "mei" ? ", MEI" : ""}. Resumo para o contador.`, size: 11 },
+    { text: `${d.profile.name}${d.profile.kind === "mei" ? ", MEI" : pj ? ", PJ" : ""}. Resumo para o contador.`, size: 11 },
+    ...(pj ? [{ text: "Para a guia do mês", bold: true, gap: 20, rule: true }, { text: "Notas emitidas", right: brl(pj.issued), rule: true }, { text: "Pró-labore", right: brl(pj.labore), rule: true }] : []),
     { text: "O que entrou", bold: true, gap: 20, rule: true }, ...s.ins.map(line), { text: "Faturamento do mês", right: brl(s.billed), bold: true },
     { text: "O que saiu", bold: true, gap: 20, rule: true }, ...s.outs.map(line), { text: "Total de despesas", right: brl(s.spent), bold: true },
     { text: "Resultado", right: brl(s.result), bold: true, gap: 20 }, { text: "Retirada do dono", right: brl(s.draws) }, { text: "Ficou no negócio", right: brl(s.kept), bold: true },
     { text: "O faturamento conta na data em que o cliente pagou. Valores anotados pelo dono no +Ctrl.", size: 9, gap: 24 },
+    ...(pj ? [{ text: "As notas emitidas contam na data da nota, pagas ou não.", size: 9 }] : []),
     ...(note ? [{ text: note, size: 9 }] : []),
   ];
   return new Blob([textPdf(rows) as BlobPart], { type: "application/pdf" });

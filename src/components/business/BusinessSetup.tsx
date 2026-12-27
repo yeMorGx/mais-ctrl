@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, BriefcaseBusiness, Check } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Check, RotateCcw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/cards/CardFields";
 import { DateInput } from "@/components/hero/DateInput";
 import { useToast } from "@/hooks/use-toast";
+import { businessPath } from "@/components/dashboard/shell/sections";
 import type { Business } from "@/hooks/useBusiness";
 import { Switch } from "@/components/ui/switch";
-import { addMonths, cashOf, fixedDue, rebalance, type BizData, type BizProfile } from "@/lib/business";
+import { addMonths, cashOf, fixedDue, lateMonths, rebalance, type BizData, type BizProfile } from "@/lib/business";
 import { keepPayroll } from "@/lib/businessPj";
 import { parseBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -50,13 +52,16 @@ const PJ_TEXT: Partial<Record<Step, [string, string]>> = {
 const PJ_STEPS: Step[] = ["name", "kind", "tax", "labore", "months", "cash", "income"];
 const SECTION: Partial<Record<Step, string>> = { name: "O negócio", cash: "Caixa e reserva", months: "Faturado antes do +Ctrl", labore: "Pró-labore", tax: "Imposto" };
 
-/** Sem cadastro, uma pergunta por vez. Com cadastro, tudo na mesma tela para mudar o que quiser. */
+/** Sem cadastro, uma pergunta por vez. Com cadastro, tudo na mesma tela, ou "Refazer cadastro" para responder de novo. */
 export const BusinessSetup = ({ biz, d: data, today }: { biz: Business; d: BizData | null; today: string }) => {
-  const act = useAct(), { toast } = useToast(), still = useReducedMotion();
+  const act = useAct(), { toast } = useToast(), still = useReducedMotion(), navigate = useNavigate();
   const p = data?.profile ?? null, start = p?.start_on ?? today, cash = data ? cashOf(data, today) : 0;
-  const [v, setV] = useState<Draft>(() => p
+  const saved = (): Draft => (p
     ? { name: p.name, trade: p.trade ?? "", kind: p.kind, opened_on: p.opened_on ?? "", cash: asText(cash) || "0,00", reserve: asText(p.reserve), months: Object.fromEntries(Object.entries(p.billed_months).map(([m, n]) => [m, asText(n) || "0,00"])), das: "", same: p.same_income, note: p.charge_note ?? "", mode: p.tax_mode ?? "fator_r", rate: p.tax_rate ? String(p.tax_rate).replace(".", ",") : "", labore: asText(p.pro_labore), other: Object.keys(p.payroll_months ?? {}).length > 0, payroll: Object.fromEntries(Object.entries(p.payroll_months ?? {}).map(([m, n]) => [m, asText(n) || "0,00"])) }
     : { name: "", trade: "", kind: null, opened_on: "", cash: "", reserve: "", months: {}, das: "", same: null, note: "", mode: null, rate: "", labore: "", other: false, payroll: {} });
+  const [v, setV] = useState<Draft>(saved);
+  /** redo: respondendo tudo de novo. dropDas: quem deixa de ser MEI não paga mais o DAS. */
+  const [redo, setRedo] = useState(false), [dropDas, setDropDas] = useState(true);
   const cashText = useRef(v.cash);
   const [at, setAt] = useState(0), [back, setBack] = useState(false), [error, setError] = useState<string | null>(null), [saving, setSaving] = useState(false);
   const title = useRef<HTMLHeadingElement>(null), moved = useRef(false);
@@ -64,7 +69,8 @@ export const BusinessSetup = ({ biz, d: data, today }: { biz: Business; d: BizDa
   const set = (x: Partial<Draft>) => { setV((o) => ({ ...o, ...x })); setError(null); };
   const pj = v.kind === "pj", last = start.slice(0, 7);
   const months = (pj ? Array.from({ length: 14 }, (_, i) => addMonths(last, i - 13)) : monthsUntil(start)).filter((m) => !v.opened_on || m >= v.opened_on.slice(0, 7));
-  const steps: Step[] = pj ? PJ_STEPS : v.kind === "outro" ? ["name", "kind", "cash", "income"] : ["name", "kind", "cash", "months", "das", "income"];
+  const steps: Step[] = pj ? PJ_STEPS : v.kind === "outro" ? ["name", "kind", "cash", "income"] : ["name", "kind", "cash", "months", ...(p ? [] : ["das" as const]), "income"];
+  const das = p?.kind === "mei" && v.kind && v.kind !== "mei" ? data!.fixed.find((f) => f.category === "Impostos" && /\bDAS\b/.test(f.name) && !f.end_month) : undefined;
 
   /** Meses em que o pró-labore ainda pesa no imposto. O atual segue o valor de cima. */
   const payrollMonths = Array.from({ length: 14 }, (_, i) => addMonths(today.slice(0, 7), i - 14)).filter((m) => !v.opened_on || m >= v.opened_on.slice(0, 7));
@@ -96,17 +102,25 @@ export const BusinessSetup = ({ biz, d: data, today }: { biz: Business; d: BizDa
     const told = x.other ? Object.fromEntries(payrollMonths.filter((m) => x.payroll[m]?.trim()).map((m) => [m, amountOf(x.payroll[m])!])) : {};
     // Só o PJ grava estas colunas: quem é MEI não depende delas.
     const extra = pj ? { pro_labore: labore, payroll_months: p?.kind === "pj" ? keepPayroll({ ...p, payroll_months: told }, labore, today) : told, tax_mode: x.mode!, tax_rate: x.mode === "fixed" ? rateOf(x.rate) : null } : {};
-    const das = !data && x.kind === "mei" ? amountOf(x.das)! : 0;
-    await act(async () => {
+    const dasAmount = !data && x.kind === "mei" ? amountOf(x.das)! : 0;
+    const ok = await act(async () => {
       await biz.saveProfile({ ...profile, ...extra });
       cashText.current = x.cash;
-      if (!das) return;
-      const f = { name: "DAS do MEI", category: "Impostos", amount: das, due_day: 20, business_day: true, subscription: false, end_month: null }, month = today.slice(0, 7);
+      if (das && dropDas) {
+        const month = today.slice(0, 7);
+        // O que já venceu continua em A pagar.
+        try { await biz.endFixed(das.id, lateMonths(data!, das, today).includes(month) ? month : addMonths(month, -1)); }
+        catch { toast({ title: "O DAS do MEI não foi encerrado", description: "O cadastro está pronto. Encerre o DAS em A pagar.", variant: "destructive" }); }
+      }
+      if (!dasAmount) return;
+      const f = { name: "DAS do MEI", category: "Impostos", amount: dasAmount, due_day: 20, business_day: true, subscription: false, end_month: null }, month = today.slice(0, 7);
       try { await biz.saveFixed({ ...f, start_month: fixedDue(f, month) >= today ? month : addMonths(month, 1) }); }
       catch { toast({ title: "O DAS não foi salvo", description: "O cadastro está pronto. Cadastre o DAS em A pagar.", variant: "destructive" }); }
     }, "Cadastro salvo");
     setSaving(false);
+    if (ok && redo) navigate(businessPath("home"));
   };
+  const restart = (on: boolean) => { const x = saved(); cashText.current = x.cash; setV(x); setDropDas(true); setError(null); setBack(false); setAt(0); setRedo(on); window.scrollTo({ top: 0 }); };
   const next = (patch: Partial<Draft> = {}) => {
     const x = { ...v, ...patch }; setV(x);
     const wrong = problem(steps[at], x);
@@ -129,6 +143,7 @@ export const BusinessSetup = ({ biz, d: data, today }: { biz: Business; d: BizDa
         <Option on={v.kind === "outro"} title="Tenho outro tipo de negócio" sub="Outra empresa, ou ainda sem CNPJ." onClick={() => set({ kind: "outro", opened_on: "" })} />
         {pj && <Field className="pt-3" label="Quando abriu a empresa" hint="No primeiro ano a conta do imposto é outra."><DateInput aria-label="Quando abriu a empresa" value={v.opened_on} max={today} onChange={(e) => set({ opened_on: e.target.value })} /></Field>}
         {v.kind === "mei" && <Field className="pt-3" label="Quando abriu o MEI" hint="No ano da abertura o teto é menor, proporcional aos meses."><DateInput aria-label="Quando abriu o MEI" value={v.opened_on} max={today} onChange={(e) => set({ opened_on: e.target.value })} /></Field>}
+        {das && <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 pt-3 text-[14.5px]"><span>Encerrar o DAS do MEI<span className="block text-[13px] text-muted-foreground">Sai de A pagar. O que já venceu continua lá.</span></span><Switch checked={dropDas} onCheckedChange={setDropDas} /></label>}
       </div>
     );
     if (s === "cash") return (
@@ -175,12 +190,12 @@ export const BusinessSetup = ({ biz, d: data, today }: { biz: Business; d: BizDa
     );
   };
 
-  if (p) {
+  if (p && !redo) {
     const all: Step[] = [...(v.kind === "mei" ? (["name", "kind", "cash", "months", "income", "note"] as Step[]) : pj ? [...PJ_STEPS, "note" as Step] : (["name", "kind", "cash", "income", "note"] as Step[]))];
     const submit = () => { const wrong = all.map((s) => problem(s, v)).find(Boolean); if (wrong) return setError(wrong); void save(v); };
     return (
       <form noValidate className="mx-auto max-w-3xl" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <Title title="Cadastro" sub={`Caixa contado desde ${fmt(p.start_on, "dd/MM/yyyy")}.`} />
+        <Title title="Cadastro" sub={`Caixa contado desde ${fmt(p.start_on, "dd/MM/yyyy")}.`}><button type="button" onClick={() => restart(true)} className={btnS}><RotateCcw className="h-4 w-4" /> Refazer cadastro</button></Title>
         <div className="space-y-3">
           {all.map((s) => <section key={s} className={card}><H2>{SECTION[s] ?? text(s)[0]}</H2><p className="mb-4 mt-1 text-[13.5px] text-muted-foreground">{text(s)[1]}</p>{fields(s, true)}</section>)}
           <FormError>{error}</FormError>
@@ -204,7 +219,7 @@ export const BusinessSetup = ({ biz, d: data, today }: { biz: Business; d: BizDa
       <div className="mt-6 space-y-4">
         <FormError>{error}</FormError>
         <div className="flex items-center justify-between gap-2">
-          {at > 0 ? <button type="button" onClick={() => { moved.current = true; setBack(true); setError(null); setAt(at - 1); }} className={btnS}><ArrowLeft className="h-4 w-4" /> Voltar</button> : <span />}
+          {at > 0 ? <button type="button" onClick={() => { moved.current = true; setBack(true); setError(null); setAt(at - 1); }} className={btnS}><ArrowLeft className="h-4 w-4" /> Voltar</button> : redo ? <button type="button" onClick={() => restart(false)} className={btnS}>Cancelar</button> : <span />}
           <button type="submit" disabled={saving} className={btnP}>{saving ? "Salvando..." : at === steps.length - 1 ? "Concluir" : "Continuar"}</button>
         </div>
       </div>

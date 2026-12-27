@@ -1,9 +1,10 @@
 import { isHoliday } from "./income";
 import { isoDay } from "./runs";
+import { savedIn, taxAhead, taxBills } from "./businessPj";
 
 /** Meu negócio: contas do caixa. Funções puras, sem banco. Datas em "aaaa-mm-dd", meses em "aaaa-mm". */
 export type BizProfile = {
-  user_id: string; name: string; trade: string | null; kind: "mei" | "outro"; opened_on: string | null;
+  user_id: string; name: string; trade: string | null; kind: "mei" | "pj" | "outro"; opened_on: string | null;
   /** Dia em que a pessoa informou o saldo. O caixa só conta o que veio a partir daí. */
   start_on: string; start_balance: number; reserve: number;
   /** Faturado em meses anteriores ao +Ctrl, digitado no cadastro. */
@@ -12,11 +13,29 @@ export type BizProfile = {
   charge_note: string | null;
   /** A renda já cadastrada no Meu espaço é este mesmo dinheiro. */
   same_income: boolean;
+  /** Só PJ: pró-labore de hoje e, por mês, os que foram diferentes. */
+  pro_labore?: number; payroll_months?: Record<string, number>;
+  /** Só PJ: Simples pelo fator R, ou uma alíquota passada pelo contador (em %). */
+  tax_mode?: "fator_r" | "fixed"; tax_rate?: number | null;
 };
+export type BizContract = {
+  id: string; client: string; contact: string | null; phone: string | null; amount: number;
+  /** Desde quando o valor é este. */
+  value_since: string | null; starts_on: string; /** Vazio: sem prazo para acabar. */ ends_on: string | null; notice_days: number | null;
+  /** Dia de emitir a nota e dia em que o cliente paga. */
+  issue_day: number; pay_day: number; /** O cliente paga também o mês de férias. */ paid_break: boolean;
+};
+/** Guardado para férias e 13º. Valor negativo é uso. `month`: o mês a que o dinheiro se refere; vazio, avulso. */
+export type BizSave = { id: string; month: string | null; saved_on: string; vacation: number; thirteenth: number };
+export type BizTax = "das" | "inss";
 export type BizEntry = {
   id: string; kind: "in" | "out"; title: string; detail: string | null; category: string; amount: number; sold_on: string | null;
   due_on: string; paid_on: string | null; phone: string | null; fixed_id: string | null; fixed_month: string | null;
   part: number | null; parts: number | null; receipt_path: string | null;
+  /** Nota de um contrato, e o mês do trabalho. */
+  contract_id?: string | null; contract_month?: string | null;
+  /** Pagamento de um imposto calculado pelo +Ctrl, e o mês das notas. */
+  tax?: BizTax | null; tax_month?: string | null;
 };
 export type BizFixed = {
   id: string; name: string; category: string; amount: number; due_day: number;
@@ -26,12 +45,12 @@ export type BizFixed = {
 export type BizDraw = { id: string; amount: number; drawn_on: string; note: string | null };
 export type BizSwap = { id: string; title: string; amount: number; swapped_on: string; /** Quem pagou a conta do outro. */ payer: "owner" | "business"; category: string; settled_on: string | null };
 export type BizSent = { month: string; sent_on: string };
-export type BizData = { profile: BizProfile; entries: BizEntry[]; fixed: BizFixed[]; draws: BizDraw[]; swaps: BizSwap[]; sent: BizSent[] };
-export type OpenBill = { key: string; title: string; detail: string | null; category: string; amount: number; due_on: string; late: boolean; entry?: BizEntry; fixed?: BizFixed; month?: string };
+export type BizData = { profile: BizProfile; entries: BizEntry[]; fixed: BizFixed[]; draws: BizDraw[]; swaps: BizSwap[]; sent: BizSent[]; contracts: BizContract[]; saves: BizSave[] };
+export type OpenBill = { key: string; title: string; detail: string | null; category: string; amount: number; due_on: string; late: boolean; entry?: BizEntry; fixed?: BizFixed; month?: string; tax?: BizTax };
 
 export const BIZ_CATEGORIES = {
   in: ["Clientes", "Vendas no balcão", "Outros"],
-  out: ["Insumos", "Embalagens", "Aluguel", "Luz e internet", "Ferramentas", "Frete", "Divulgação", "Impostos", "Outros"],
+  out: ["Insumos", "Embalagens", "Aluguel", "Luz e internet", "Ferramentas", "Contador", "Frete", "Divulgação", "Impostos", "Outros"],
 };
 
 export const cents = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -71,6 +90,7 @@ export const openBills = (d: BizData, today: string, until = billsUntil(today)):
       out.push({ key, title: f.name, detail: f.subscription ? "Assinatura" : "Conta fixa", category: f.category, amount: Number(f.amount), due_on, late: due_on < today, fixed: f, month });
     }
   }
+  out.push(...taxBills(d, today, until));
   return out.sort((a, b) => a.due_on.localeCompare(b.due_on) || a.title.localeCompare(b.title));
 };
 
@@ -103,8 +123,8 @@ export const rebalance = (d: BizData, today: string, cash: number) => cents(Numb
 export const withdrawable = (d: BizData, today: string) => {
   const cash = cashOf(d, today), until = billsUntil(today), bills = sumOf(openBills(d, today, until), (b) => b.amount);
   const reserve = Number(d.profile.reserve), owed = Math.max(0, swapBalance(d.swaps));
-  const rest = cents(cash - bills - reserve - owed);
-  return { cash, bills, until, reserve, owed, free: Math.max(0, rest), missing: rest < 0 ? cents(-rest) : 0 };
+  const saved = savedIn(d).total, tax = taxAhead(d, today, until), rest = cents(cash - bills - reserve - owed - saved - tax);
+  return { cash, bills, until, reserve, owed, saved, tax, free: Math.max(0, rest), missing: rest < 0 ? cents(-rest) : 0 };
 };
 
 /** O que foi retirado no mês, para somar à renda do Meu espaço. */

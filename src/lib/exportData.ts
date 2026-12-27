@@ -22,7 +22,9 @@ export const BLOCKS: Block[] = [
   { table: "driver_days", title: "Dias no +Driver", cols: [["work_date", "Data"], ["km", "Km"], ["minutes", "Minutos"], ["fuel", "Combustível"], ["fuel_price", "Preço do combustível"], ["km_per_liter", "Km por litro"]] },
   { table: "driver_earnings", title: "Ganhos no +Driver", cols: [["day_id", "Data"], ["source", "Origem"], ["label", "Nome"], ["amount", "Valor"], ["base", "Diária"], ["units", "Entregas"], ["unit_price", "Valor por entrega"], ["received_on", "Recebido em"]] },
   { table: "driver_costs", title: "Gastos no +Driver", cols: [["spent_on", "Data"], ["category", "Categoria"], ["amount", "Valor"], ["note", "Observações"]] },
-  { table: "business_profiles", title: "Negócio", cols: [NAME, ["trade", "Atividade"], ["kind", "Tipo"], ["opened_on", "Abertura"], ["start_on", "Saldo informado em"], ["start_balance", "Saldo"], ["reserve", "Reserva"], ["billed_months", "Faturado antes do +Ctrl"], ["charge_note", "Fim da mensagem de cobrança"]] },
+  { table: "business_profiles", title: "Negócio", cols: [NAME, ["trade", "Atividade"], ["kind", "Tipo"], ["opened_on", "Abertura"], ["start_on", "Saldo informado em"], ["start_balance", "Saldo"], ["reserve", "Reserva"], ["billed_months", "Faturado antes do +Ctrl"], ["charge_note", "Fim da mensagem de cobrança"], ["pro_labore", "Pró-labore"], ["payroll_months", "Pró-labore em outros meses"], ["tax_mode", "Imposto"], ["tax_rate", "Alíquota (%)"]] },
+  { table: "business_contracts", title: "Negócio: contratos", cols: [["client", "Cliente"], ["contact", "Contato"], ["phone", "Telefone"], ["amount", "Valor"], ["value_since", "Mesmo valor desde"], ["starts_on", "Começa em"], ["ends_on", "Termina em"], ["notice_days", "Aviso para sair (dias)"], ["issue_day", "Dia da nota"], ["pay_day", "Dia do pagamento"], ["paid_break", "Paga as férias"]] },
+  { table: "business_saves", title: "Negócio: férias e 13º", cols: [["saved_on", "Data"], ["vacation", "Férias"], ["thirteenth", "13º"]] },
   { table: "business_entries", title: "Negócio: o que entra e sai", cols: [["kind", "Tipo"], ["title", "Nome"], ["detail", "Detalhe"], ["category", "Categoria"], ["amount", "Valor"], ["sold_on", "Data da venda"], ["due_on", "Vencimento"], ["paid_on", "Pago em"], ["phone", "Telefone"]] },
   { table: "business_fixed", title: "Negócio: contas fixas", cols: [NAME, ["category", "Categoria"], ["amount", "Valor"], ["due_day", "Dia do vencimento"], ["start_month", "Começa em"], ["end_month", "Termina em"]] },
   { table: "business_draws", title: "Negócio: retiradas", cols: [["drawn_on", "Data"], ["amount", "Valor"], ["note", "Observações"]] },
@@ -72,7 +74,8 @@ const WORDS: Record<string, string> = {
 const RUN_WORDS: Record<string, Record<string, string>> = {
   source: Object.fromEntries(SOURCES.map((x) => [x.id, x.label])),
   fuel: Object.fromEntries(FUELS.map((x) => [x.value, x.label])),
-  kind: { in: "Entrou", out: "Saiu", mei: "MEI", outro: "Outro" },
+  kind: { in: "Entrou", out: "Saiu", mei: "MEI", pj: "PJ", outro: "Outro" },
+  tax_mode: { fator_r: "Simples, pelo fator R", fixed: "Alíquota informada" },
   payer: { owner: "Você", business: "O negócio" },
 };
 

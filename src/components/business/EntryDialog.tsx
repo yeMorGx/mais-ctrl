@@ -20,7 +20,7 @@ const PARTS = Array.from({ length: 24 }, (_, i) => ({ value: String(i + 1), labe
 export const EntryDialog = ({ biz, d, today, kind, open, entry, onClose, top }: TabProps & {
   kind: BizEntry["kind"]; open: boolean; entry: BizEntry | null; onClose: () => void; /** Troca entre conta avulsa e conta fixa. */ top?: ReactNode;
 }) => {
-  const act = useAct(), confirm = useConfirm(), { toast } = useToast(), money = kind === "in";
+  const act = useAct(), confirm = useConfirm(), { toast } = useToast(), money = kind === "in", pj = d.profile.kind === "pj";
   const draft = () => ({
     title: entry?.title ?? "", detail: entry?.detail ?? "", amount: asText(entry?.amount), category: entry?.category ?? BIZ_CATEGORIES[kind][0], due_on: entry?.due_on ?? today, sold_on: entry?.sold_on ?? today,
     paid: !!entry?.paid_on, paid_on: entry?.paid_on ?? today, phone: entry?.phone ?? "", parts: "1",
@@ -50,7 +50,7 @@ export const EntryDialog = ({ biz, d, today, kind, open, entry, onClose, top }: 
     if (ok) onClose();
   };
   const remove = async () => {
-    if (!entry || !(await confirm({ title: `Excluir ${entry.title}?`, description: entry.fixed_id ? "O pagamento é apagado e a conta do mês volta para A pagar." : entry.parts ? "Só esta parcela é apagada." : "O lançamento é apagado.", confirmLabel: "Excluir" }))) return;
+    if (!entry || !(await confirm({ title: `Excluir ${entry.title}?`, description: entry.fixed_id || entry.tax ? "O pagamento é apagado e a conta do mês volta para A pagar." : entry.contract_id ? "A nota é apagada e volta para a lista de notas a emitir." : entry.parts ? "Só esta parcela é apagada." : "O lançamento é apagado.", confirmLabel: "Excluir" }))) return;
     if (await act(() => biz.removeEntry(live!), "Excluído")) onClose();
   };
   const see = async () => {
@@ -68,7 +68,7 @@ export const EntryDialog = ({ biz, d, today, kind, open, entry, onClose, top }: 
         </DialogHeader>
         {!entry && top}
         <form noValidate className="space-y-4 pt-1" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-          <Field label={money ? "Cliente ou venda" : "O que é"} htmlFor="biz-title"><Input id="biz-title" maxLength={80} autoComplete="off" value={v.title} onChange={(e) => set({ title: e.target.value })} /></Field>
+          <Field label={!money ? "O que é" : pj ? "Cliente" : "Cliente ou venda"} htmlFor="biz-title"><Input id="biz-title" maxLength={80} autoComplete="off" value={v.title} onChange={(e) => set({ title: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Valor (R$)" htmlFor="biz-amount" hint={!entry && v.parts !== "1" ? "Total, somando as parcelas." : undefined}><Input id="biz-amount" inputMode="decimal" autoComplete="off" placeholder="0,00" value={v.amount} onChange={(e) => set({ amount: e.target.value })} /></Field>
             <Field label="Vencimento"><DateInput aria-label="Vencimento" value={v.due_on} onChange={(e) => set({ due_on: e.target.value })} /></Field>
@@ -76,8 +76,9 @@ export const EntryDialog = ({ biz, d, today, kind, open, entry, onClose, top }: 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Tipo"><HeroSelect aria-label="Tipo" value={v.category} onChange={(category) => set({ category })} options={BIZ_CATEGORIES[kind].map((c) => ({ value: c, label: tv(c) }))} /></Field>
             {!entry ? <Field label="Dividido em"><HeroSelect aria-label="Dividido em" value={v.parts} onChange={(parts) => set({ parts })} options={PARTS} /></Field>
-              : money ? <Field label="Dia da venda"><DateInput aria-label="Dia da venda" value={v.sold_on} onChange={(e) => set({ sold_on: e.target.value })} /></Field> : null}
+              : money && !pj ? <Field label="Dia da venda"><DateInput aria-label="Dia da venda" value={v.sold_on} onChange={(e) => set({ sold_on: e.target.value })} /></Field> : null}
           </div>
+          {money && pj && <Field label="Data da nota" hint="O imposto conta por esta data."><DateInput aria-label="Data da nota" value={v.sold_on} onChange={(e) => set({ sold_on: e.target.value })} /></Field>}
           <Field label="Detalhe" htmlFor="biz-detail"><Input id="biz-detail" maxLength={120} autoComplete="off" placeholder={money ? "Opcional: o que você vendeu" : "Opcional: de quem comprou"} value={v.detail} onChange={(e) => set({ detail: e.target.value })} /></Field>
           {money && <Field label="WhatsApp do cliente" htmlFor="biz-phone"><Input id="biz-phone" type="tel" inputMode="tel" maxLength={20} autoComplete="off" placeholder="Opcional, com DDD" value={v.phone} onChange={(e) => set({ phone: e.target.value })} /></Field>}
           <div className="rounded-2xl bg-secondary/60 px-4 py-3">

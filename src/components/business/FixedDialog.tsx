@@ -75,7 +75,7 @@ export const FixedDialog = ({ biz, d, today, open, fixed, onClose, top }: TabPro
   );
 };
 
-/** Paga a conta fixa de um mês com outro valor ou em outro dia. */
+/** Paga a conta fixa ou o imposto de um mês com outro valor ou em outro dia. */
 export const PayFixedDialog = ({ biz, d, today, bill, onClose }: TabProps & { bill: OpenBill | null; onClose: () => void }) => {
   const act = useAct();
   const [amount, setAmount] = useState(""), [on, setOn] = useState(today), [error, setError] = useState<string | null>(null), [saving, setSaving] = useState(false);
@@ -85,22 +85,21 @@ export const PayFixedDialog = ({ biz, d, today, bill, onClose }: TabProps & { bi
   const b = bill ?? last.current;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (bill) { setAmount(asText(bill.amount)); setOn(today); setError(null); setSaving(false); } }, [bill?.key]);
-  if (!b?.fixed || !b.month) return null;
-  const { fixed, month } = b;
+  if (!b?.month) return null;
   const submit = async () => {
     if (saving) return;
     const value = parseBRL(amount);
     if (!value) return setError("Informe o valor.");
     if (!on || on > today || on < d.profile.start_on) return setError(`Escolha um dia entre ${fmt(d.profile.start_on, "dd/MM/yyyy")} e hoje.`);
     setSaving(true);
-    const ok = await act(() => biz.payFixed(fixed, month, on, value), "Conta paga");
+    const ok = await act(() => biz.payBill(b, on, value), "Conta paga");
     setSaving(false);
     if (ok) onClose();
   };
   return (
     <Dialog open={!!bill} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="sm:max-w-[420px]">
-        <DialogHeader><DialogTitle>{fixed.name}</DialogTitle><DialogDescription>Conta de {monthName(month)}. O valor muda só neste mês.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{b.title}</DialogTitle><DialogDescription>{b.tax ? "O +Ctrl calculou este valor. Se a guia vier com outro, troque aqui." : <>Conta de {monthName(b.month)}. O valor muda só neste mês.</>}</DialogDescription></DialogHeader>
         <form noValidate className="space-y-4 pt-1" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Valor pago (R$)" htmlFor="pay-amount"><Input id="pay-amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => { setAmount(e.target.value); setError(null); }} /></Field>

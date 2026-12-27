@@ -37,13 +37,16 @@ describe("exportar dados", () => {
   });
   it("leva todas as tabelas do negócio, só as da pessoa", () => {
     const mine = BLOCKS.filter((b) => b.table.startsWith("business_"));
-    expect(mine.map((b) => b.table).sort()).toEqual(["business_draws", "business_entries", "business_fixed", "business_months", "business_profiles", "business_swaps"]);
+    expect(mine.map((b) => b.table).sort()).toEqual(["business_contracts", "business_draws", "business_entries", "business_fixed", "business_months", "business_profiles", "business_saves", "business_swaps"]);
     expect(mine.every((b) => b.owner === undefined)).toBe(true);
   });
   it("escreve os meses faturados e quem pagou em palavras", () => {
     expect(cell({ "2027-02": 6850, "2027-01": 7200.5 }, "billed_months")).toBe("01/2027: 7200,5, 02/2027: 6850");
     expect(cell("owner", "payer")).toBe("Você");
     expect(cell("in", "kind")).toBe("Entrou");
+    expect(cell("pj", "kind")).toBe("PJ");
+    expect(cell("fixed", "tax_mode")).toBe("Alíquota informada");
+    expect(cell({ "2027-01": 3400 }, "payroll_months")).toBe("01/2027: 3400");
   });
   it("deixa de fora o que está vazio", () => {
     const cols: [string, string][] = [["name", "Nome"]];

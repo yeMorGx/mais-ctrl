@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isDemo } from "@/demo/install";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { alreadyPaid, fixedDue, type BizData, type BizDraw, type BizEntry, type BizFixed, type BizProfile, type BizSwap } from "@/lib/business";
+import { payDateOf } from "@/lib/businessPj";
+import { alreadyPaid, fixedDue, type BizContract, type BizData, type BizDraw, type BizEntry, type BizFixed, type BizProfile, type BizSave, type BizSwap, type OpenBill } from "@/lib/business";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -34,11 +35,12 @@ export const useBusiness = (enabled = true) => {
       const profile = await db.from("business_profiles").select("*").eq("user_id", id).maybeSingle();
       if (profile.error) throw profile.error;
       if (!profile.data) return null;
-      const [entries, fixed, draws, swaps, sent] = await Promise.all([
+      const [entries, fixed, draws, swaps, sent, contracts, saves] = await Promise.all([
         readAll<BizEntry>("business_entries", id), readAll<BizFixed>("business_fixed", id), readAll<BizDraw>("business_draws", id),
         readAll<BizSwap>("business_swaps", id), readAll<BizData["sent"][number]>("business_months", id),
+        readAll<BizContract>("business_contracts", id), readAll<BizSave>("business_saves", id),
       ]);
-      return { profile: profile.data, entries, fixed, draws, swaps, sent };
+      return { profile: profile.data, entries, fixed, draws, swaps, sent, contracts, saves };
     },
   });
 
@@ -48,6 +50,16 @@ export const useBusiness = (enabled = true) => {
     await qc.invalidateQueries({ queryKey: key });
   };
   const mine = <T extends object>(row: T) => ({ ...row, user_id: user!.id });
+  /** Grava um lançamento que só pode existir uma vez. Devolve o id, ou null se ele já estava lá. */
+  const once = async (row: Partial<BizEntry>): Promise<string | null> => {
+    const id = crypto.randomUUID();
+    try { await run(db.from("business_entries").insert(mine({ id, ...row }))); return id; }
+    catch (error) {
+      if (!alreadyPaid(error)) throw error;
+      await qc.invalidateQueries({ queryKey: key });
+      return null;
+    }
+  };
 
   return {
     data: query.data ?? null, loading: enabled && query.isPending, failed: query.isError, retry: () => query.refetch(),
@@ -59,20 +71,20 @@ export const useBusiness = (enabled = true) => {
       if (e.receipt_path && !isDemo) await files().remove([e.receipt_path]);
     },
     /** Devolve o id do pagamento, ou null se a conta daquele mês já estava paga. */
-    payFixed: async (f: BizFixed, month: string, paidOn: string, amount: number): Promise<string | null> => {
-      const id = crypto.randomUUID(), due = fixedDue(f, month);
-      try {
-        await run(db.from("business_entries").insert(mine({
-          id, kind: "out", title: f.name, detail: null, category: f.category, amount, sold_on: null, due_on: due, paid_on: paidOn, phone: null,
-          fixed_id: f.id, fixed_month: month, part: null, parts: null, receipt_path: null,
-        })));
-        return id;
-      } catch (error) {
-        if (!alreadyPaid(error)) throw error;
-        await qc.invalidateQueries({ queryKey: key });
-        return null;
-      }
-    },
+    payBill: (b: OpenBill, paidOn: string, amount: number) => once({
+      kind: "out", title: b.title, category: b.category, amount, due_on: b.fixed ? fixedDue(b.fixed, b.month!) : b.due_on, paid_on: paidOn,
+      ...(b.fixed ? { fixed_id: b.fixed.id, fixed_month: b.month } : { tax: b.tax, tax_month: b.month }),
+    }),
+    /** Nota de um contrato: entra em A receber, com vencimento no dia em que o cliente paga. */
+    issueNote: (c: BizContract, month: string, on: string, detail: string) => once({
+      kind: "in", title: c.client, detail, category: "Clientes", amount: Number(c.amount), sold_on: on, due_on: payDateOf(c, month), paid_on: null, phone: c.phone, contract_id: c.id, contract_month: month,
+    }),
+    saveContract: ({ id, ...c }: Omit<BizContract, "id"> & { id?: string }) =>
+      run(id ? db.from("business_contracts").update(c).eq("id", id) : db.from("business_contracts").insert(mine(c))),
+    removeContract: (id: string) => run(db.from("business_contracts").delete().eq("id", id)),
+    /** Com `month`, cada mês tem uma linha só: guardar de novo troca o valor. */
+    addSave: (s: Omit<BizSave, "id">) => run(s.month ? db.from("business_saves").upsert(mine(s), { onConflict: "user_id,month" }) : db.from("business_saves").insert(mine(s))),
+    removeSave: (id: string) => run(db.from("business_saves").delete().eq("id", id)),
     saveFixed: ({ id, ...f }: Omit<BizFixed, "id"> & { id?: string }) =>
       run(id ? db.from("business_fixed").update(f).eq("id", id) : db.from("business_fixed").insert(mine(f))),
     endFixed: (id: string, lastMonth: string) => run(db.from("business_fixed").update({ end_month: lastMonth }).eq("id", id)),

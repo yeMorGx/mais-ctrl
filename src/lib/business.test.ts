@@ -7,7 +7,7 @@ const T = "2027-06-18", d = sampleBusiness();
 describe("caixa e valor para retirar", () => {
   it("caixa, contas e livre batem com a tela aprovada", () => {
     expect(cashOf(d, T)).toBe(4861.8);
-    expect(withdrawable(d, T)).toEqual({ cash: 4861.8, bills: 1310.45, until: "2027-06-30", reserve: 1200, owed: 134.6, free: 2216.75, missing: 0 });
+    expect(withdrawable(d, T)).toEqual({ cash: 4861.8, bills: 1310.45, until: "2027-06-30", reserve: 1200, owed: 134.6, saved: 0, tax: 0, free: 2216.75, missing: 0 });
     expect(openReceivables(d, T)).toMatchObject({ total: 4710, lateTotal: 740 });
   });
   it("falta dinheiro: livre é zero e diz quanto falta", () => {

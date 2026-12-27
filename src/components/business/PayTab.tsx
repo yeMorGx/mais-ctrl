@@ -32,13 +32,14 @@ export const PayTab = (t: TabProps) => {
     busy.current.add(b.key);
     let id: string | null = null;
     if (b.entry) await act(() => biz.editEntry(b.entry!.id, { paid_on: today }), `${b.title}: paga`, () => biz.editEntry(b.entry!.id, { paid_on: null }));
-    else await act(async () => { id = await biz.payFixed(b.fixed!, b.month!, today, b.amount); }, `${b.title}: paga`, async () => { if (id) await biz.removeEntry({ id, receipt_path: null }); });
+    else await act(async () => { id = await biz.payBill(b, today, b.amount); }, `${b.title}: paga`, async () => { if (id) await biz.removeEntry({ id, receipt_path: null }); });
     busy.current.delete(b.key);
   };
   /** Explica quando o vencimento andou por causa de fim de semana ou feriado. */
   const subOf = (b: OpenBill) => {
     if (b.late) return `Venceu em ${fmt(b.due_on, "dd/MM")}, ${daysBetween(b.due_on, today) === 1 ? "ontem" : `há ${daysBetween(b.due_on, today)} dias`}`;
     if (b.fixed && b.month && dayIn(b.month, b.fixed.due_day) !== b.due_on) return `O dia ${b.fixed.due_day} não é dia útil`;
+    if (b.tax) return dayIn(addMonths(b.month!, 1), 20) === b.due_on ? "Calculado pelo +Ctrl" : "O dia 20 não é dia útil";
     return b.entry?.parts ? `Parcela ${b.entry.part} de ${b.entry.parts}` : b.detail ?? tv(b.category);
   };
   const line = (b: OpenBill) => (

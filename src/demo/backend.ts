@@ -1,5 +1,5 @@
 import { fits } from "../../supabase/functions/_shared/nearby";
-import { sampleBusiness } from "@/lib/businessSample";
+import { sampleBusiness, samplePj } from "@/lib/businessSample";
 /**
  * Backend falso do /demo: responde ao Supabase em memória, com dados totalmente fictícios.
  * Nada sai do navegador e nada é gravado no banco. Recarregar a página volta ao começo.
@@ -190,11 +190,12 @@ const SEED: Record<string, Row[]> = {
   price_targets: [], asset_watchlist: [], investment_targets: [], financing_payments: [], loan_payments: [], extension_tokens: [],
 };
 
-/* ---- Meu negócio: confeitaria de exemplo ---- */
-const biz = sampleBusiness(addDays(0)), owned = <T extends object>(list: T[]): Row[] => list.map((x) => ({ ...x, user_id: DEMO_USER_ID }));
+/* ---- Meu negócio: confeitaria de exemplo, ou trabalho PJ com localStorage "ctrl.demo.negocio" = "pj" ---- */
+const asPj = () => { try { return localStorage.getItem("ctrl.demo.negocio") === "pj"; } catch { return false; } };
+const biz = asPj() ? samplePj(addDays(0)) : sampleBusiness(addDays(0)), owned = <T extends object>(list: T[]): Row[] => list.map((x) => ({ ...x, user_id: DEMO_USER_ID }));
 Object.assign(SEED, {
   business_profiles: [{ ...biz.profile, id: uuid(5000), user_id: DEMO_USER_ID }], business_entries: owned(biz.entries), business_fixed: owned(biz.fixed),
-  business_draws: owned(biz.draws), business_swaps: owned(biz.swaps), business_months: owned(biz.sent.map((s, i) => ({ id: uuid(5001 + i), ...s }))),
+  business_contracts: owned(biz.contracts), business_saves: owned(biz.saves), business_draws: owned(biz.draws), business_swaps: owned(biz.swaps), business_months: owned(biz.sent.map((s, i) => ({ id: uuid(5001 + i), ...s }))),
 });
 
 /* ---- corridas e entregas: doze semanas de exemplo ---- */
@@ -362,8 +363,9 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
     const inserted: Row[] = [];
     for (const r of list) {
       const keys = onConflict ? onConflict.split(",") : null;
-      // Como no banco: a mesma conta fixa não é paga duas vezes no mês.
-      if (table === "business_entries" && r.fixed_id && rows.some((x) => x.fixed_id === r.fixed_id && x.fixed_month === r.fixed_month)) return json({ code: "23505", message: "duplicate key" }, 409);
+      // Como no banco: a mesma conta fixa, nota de contrato ou imposto só entra uma vez no mês.
+      const twice = ([["fixed_id", "fixed_month"], ["contract_id", "contract_month"], ["tax", "tax_month"]] as const).some(([k, m]) => r[k] && rows.some((x) => x[k] === r[k] && x[m] === r[m]));
+      if (table === "business_entries" && twice) return json({ code: "23505", message: "duplicate key" }, 409);
       const hit = keys ? rows.find((x) => keys.every((k) => String(x[k]) === String(r[k]))) : undefined;
       if (hit) {
         if (prefer.includes("ignore-duplicates")) continue;

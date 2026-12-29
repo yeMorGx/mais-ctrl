@@ -53,6 +53,7 @@ export const SECTIONS = {
       { key: "plan", path: "plano", label: "Plano", within: "settings" },
       { key: "alerts", path: "avisos", label: "Avisos", within: "settings" },
       { key: "prefs", path: "preferencias", label: "Preferências", within: "settings" },
+      { key: "devices", path: "aparelhos", label: "Aparelhos", within: "settings" },
       { key: "security", path: "seguranca", label: "Segurança", within: "settings" },
       { key: "data", path: "dados", label: "Seus dados", within: "settings" },
       { key: "help", path: "ajuda", label: "Ajuda" },

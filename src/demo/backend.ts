@@ -320,6 +320,10 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
       const all = tableOf("couple_where"), both = all.length > 1;
       return json(all.map((w) => (both || w.user_id === DEMO_USER_ID ? { ...w, seen_at: now() } : { user_id: w.user_id, lat: null, lng: null, accuracy: null, seen_at: null })));
     }
+    if (url.pathname.endsWith("/my_devices")) return json([
+      { id: "demo-pc", agent: navigator.userAgent, created_at: now(), seen_at: now(), current: true },
+      { id: "demo-app", agent: "Mozilla/5.0 (Linux; Android 14; Galaxy S24; wv) Chrome/140 Mobile Safari/537.36", created_at: now(), seen_at: now(), current: false },
+    ]);
     if (url.pathname.endsWith("/couple_is_premium")) return json(true);
     if (url.pathname.endsWith("/save_driver_day")) {
       const days = tableOf("driver_days"), { _day, _earnings } = body as { _day: Row; _earnings: Row[] };

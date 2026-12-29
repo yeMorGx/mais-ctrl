@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
-import { Bell, ChevronLeft, ChevronRight, Crown, Database, Lock, SlidersHorizontal, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, Crown, Database, Lock, Smartphone, SlidersHorizontal, UserRound, type LucideIcon } from "lucide-react";
 import { SECTIONS, pathTo, type Section } from "@/components/dashboard/shell/sections";
 import { cn } from "@/lib/utils";
 import { AlertsPanel } from "./AlertsPanel";
 import { DataPanel } from "./DataPanel";
+import { DevicesPanel } from "./DevicesPanel";
 import { PlanPanel, type PlanInfo } from "./PlanPanel";
 import { PrefsPanel } from "./PrefsPanel";
 import { ProfilePanel } from "./ProfilePanel";
 import { SecurityPanel } from "./SecurityPanel";
 
-const ICONS: Record<string, LucideIcon> = { profile: UserRound, plan: Crown, alerts: Bell, prefs: SlidersHorizontal, security: Lock, data: Database };
+const ICONS: Record<string, LucideIcon> = { profile: UserRound, plan: Crown, alerts: Bell, prefs: SlidersHorizontal, devices: Smartphone, security: Lock, data: Database };
 const PARTS = (SECTIONS.account as Section).subs!.filter((s) => s.within === "settings");
 
 /**
@@ -42,6 +43,7 @@ export const SettingsPage = ({ sub, isPremium, plan, checking, onCheckPlan }: { 
         {part === "plan" && <PlanPanel plan={plan} checking={checking} onCheck={onCheckPlan} />}
         {part === "alerts" && <AlertsPanel />}
         {part === "prefs" && <PrefsPanel />}
+        {part === "devices" && <DevicesPanel />}
         {part === "security" && <SecurityPanel />}
         {part === "data" && <DataPanel />}
       </div>

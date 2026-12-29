@@ -28,7 +28,7 @@ export const useNow = (every = 30_000) => {
 };
 
 /** Os dois no mapa: cada um liga a sua, e só aparece quando os dois ligaram. */
-export const TogetherBar = ({ where, me, other, stay, onLocate, onSee }: { where: WhereStore; me: Person; other: Person; /** Onde o par está, ou os dois quando estão juntos: em casa, ou num lugar marcado. */ stay: string | null; /** Pede a localização ao navegador. Null se não veio. */ onLocate: () => Promise<Me | null>; onSee: () => void }) => {
+export const TogetherBar = ({ where, computer, map, me, other, stay, onLocate, onSee }: { where: WhereStore; /** No computador a localização não liga: quem manda é o celular. */ computer: boolean; /** O mapa está na tela. */ map: boolean; me: Person; other: Person; /** Onde o par está, ou os dois quando estão juntos: em casa, ou num lugar marcado. */ stay: string | null; /** Pede a localização ao navegador. Null se não veio. */ onLocate: () => Promise<Me | null>; onSee: () => void }) => {
   const { toast } = useToast();
   const now = useNow();
   const [asking, setAsking] = useState(false);
@@ -41,7 +41,7 @@ export const TogetherBar = ({ where, me, other, stay, onLocate, onSee }: { where
   const wants = params.get("ligar") === "1", idle = where.ready && (where.state === "none" || where.state === "asked");
   useEffect(() => {
     if (!wants || !where.ready) return;
-    if (idle) setAsking(true);
+    if (idle && !computer) setAsking(true);
     const next = new URLSearchParams(params);
     next.delete("ligar");
     setParams(next, { replace: true });
@@ -102,9 +102,9 @@ export const TogetherBar = ({ where, me, other, stay, onLocate, onSee }: { where
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
         {on ? <>
-          {state === "both" && mine && theirs && <button type="button" onClick={onSee} className={`${solid} flex-1 sm:flex-none`}>Ver nós dois</button>}
+          {state === "both" && map && mine && theirs && <button type="button" onClick={onSee} className={`${solid} flex-1 sm:flex-none`}>Ver nós dois</button>}
           <button type="button" disabled={busy} onClick={() => run(where.stop)} className={soft}>{state === "waiting" ? "Cancelar" : "Parar"}</button>
-        </> : <button type="button" onClick={() => setAsking(true)} className={`${solid} flex-1 sm:flex-none`}>{state === "asked" ? "Aceitar" : "Ligar a minha"}</button>}
+        </> : computer ? <p className="max-w-[230px] text-[14px] font-medium leading-snug">Para ligar a sua, abra Lugares no celular.</p> : <button type="button" onClick={() => setAsking(true)} className={`${solid} flex-1 sm:flex-none`}>{state === "asked" ? "Aceitar" : "Ligar a minha"}</button>}
       </div>
 
       <Dialog open={asking} onOpenChange={(open) => { if (!busy) setAsking(open); }}>

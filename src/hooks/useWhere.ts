@@ -5,10 +5,11 @@ import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
 import { supabase } from "@/integrations/supabase/client";
 import { fixRows, settle } from "@/lib/fixedPoint";
+import { onComputer } from "@/lib/devices";
 import { keepSharing, Phone, tellPartner } from "@/lib/deviceApp";
 import { phoneDo, refreshPhone, usePhone } from "@/hooks/usePhone";
 import { round, type Point } from "@/lib/places";
-import { shouldSend, spotOf, togetherOf, type Where } from "@/lib/where";
+import { minutesAgo, shouldSend, spotOf, STALE, togetherOf, type Where } from "@/lib/where";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -69,16 +70,16 @@ export const useWhere = (couple: Couple | null | undefined, every = 60_000) => {
   };
   /** A pessoa tocou em "Onde estou". */
   const found = (at: At) => { permitted = true; return send(at); };
-  return { ready: isSuccess, state: togetherOf(rows, me), mine: spotOf(mineRow), theirs: spotOf(theirRow), /** Os dois aparecem mesmo com o app fechado. */ always: !!mineRow?.always && !!theirRow?.always, theirsAlways: !!theirRow?.always, start, keep, stop, send, fix, found };
+  return { ready: isSuccess, state: togetherOf(rows, me), mine: spotOf(mineRow), theirs: spotOf(theirRow), /** O celular da pessoa está mandando sozinho. */ byPhone: !!mineRow?.always && !!mineRow.seen_at && minutesAgo(mineRow.seen_at, Date.now()) < STALE, /** Os dois aparecem mesmo com o app fechado. */ always: !!mineRow?.always && !!theirRow?.always, theirsAlways: !!theirRow?.always, start, keep, stop, send, fix, found };
 };
 export type WhereStore = ReturnType<typeof useWhere>;
 
 /** Mantém a posição de quem ligou em dia, em qualquer tela, enquanto o site está aberto. */
 export const useWhereSender = (couple: Couple | null | undefined) => {
-  const { state, send } = useWhere(couple);
+  const { state, send, byPhone } = useWhere(couple);
   const phone = usePhone();
-  // No app Android com a localização ligada, quem manda é o próprio celular.
-  const on = (state === "waiting" || state === "both") && !phone?.couple;
+  // Quem manda é o celular. O computador só mostra, e o navegador do celular espera quando o app já está mandando.
+  const on = (state === "waiting" || state === "both") && !phone?.couple && !byPhone && !onComputer();
   const last = useRef<(At & { at: number }) | null>(null);
   useEffect(() => {
     if (!on || isDemo || !("geolocation" in navigator)) return;

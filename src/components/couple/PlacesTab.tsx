@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/input";
 import { serif } from "@/components/story/chapters";
 import { useToast } from "@/hooks/use-toast";
 import { useMyPlace } from "@/hooks/useMyPlace";
+import { useDevices } from "@/hooks/useDevices";
 import { useWhere } from "@/hooks/useWhere";
+import { hasPhone, onComputer } from "@/lib/devices";
 import type { Suggestion } from "@/hooks/useNearby";
 import { googlePhoto, type LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
@@ -25,6 +27,7 @@ import { FormDialog, type Save } from "./CoupleDialogs";
 import { Nearby } from "./Nearby";
 import { Hearts, HeartsBurst, Moment, PremiumAsk } from "./gift";
 import { HomeDialog } from "./HomeDialog";
+import { MapOnPhone } from "./MapOnPhone";
 import type { House, Pin } from "./PlacesMap";
 import type { SaveLife } from "./life";
 import { brl, Face, monthName, Panel } from "./parts";
@@ -89,11 +92,18 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   // Com a tela do mapa aberta, a posição do par é conferida mais vezes.
   const where = useWhere(store.demo ? null : store.couple, 15_000);
   const { mine, theirs } = where;
+  // No computador, o mapa só aparece para quem tem o celular conectado. Sem ele, confere de tempos em tempos se conectou.
+  const [computer] = useState(onComputer);
+  const [linked, setLinked] = useState(false);
+  const gate = useDevices({ enabled: computer && !store.demo, every: linked ? false : 15_000 });
+  const phoneOn = hasPhone(gate.devices, Date.now());
+  useEffect(() => { if (phoneOn) setLinked(true); }, [phoneOn]);
+  const mapped = !computer || store.demo || phoneOn || gate.isError, waiting = !mapped && gate.isPending;
   const now = useNow();
   const [look, setLook] = useState(0);
   // Ligada, a pessoa vê no mapa a mesma posição que o par vê.
   const at = where.state === "none" || where.state === "asked" ? here : mine ?? here;
-  const locateMe = async () => { const got = await findMe(); if (got && (where.state === "both" || where.state === "waiting")) void where.found(got); return got; };
+  const locateMe = async () => { const got = await findMe(); if (got && !computer && (where.state === "both" || where.state === "waiting")) void where.found(got); return got; };
   const move = (p: Point) => { correct(p); if (at === mine && mine) void where.fix(p); toast({ title: "Ponto salvo", description: "Ele vale sempre que você estiver neste lugar." }); };
 
   // Em casa, ou num lugar que o casal marcou.
@@ -149,17 +159,17 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   return (
     <div className="space-y-5">
       <div>
-        <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={at} hereTag={mineStay && myStay(mineStay, me.id, other?.name ?? "seu par")} houses={houses} adjusting={adjusting} onAdjust={(p) => { if (adjusting) void save([{ op: "update", in: "homes", id: adjusting, row: p }], ""); }} onAdjusted={() => setAdjusting(null)} onHome={(home) => setHomeForm({ home })} pair={pair} look={look} asking={asking} onLocate={locateMe} onCorrect={move} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>
-        {me && other && <TogetherBar where={where} me={me} other={other} stay={side || (pair && inside) ? together : theirLine} onLocate={findMe} onSee={() => { setLook((n) => n + 1); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />}
+        {waiting ? <div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" /> : !mapped ? <MapOnPhone me={me} other={other} /> : <Suspense fallback={<div className="h-[470px] animate-pulse rounded-[24px] bg-card sm:h-[520px]" />}><PlacesMap pins={pins} photo={life.photo} here={at} hereTag={mineStay && myStay(mineStay, me.id, other?.name ?? "seu par")} houses={houses} adjusting={adjusting} onAdjust={(p) => { if (adjusting) void save([{ op: "update", in: "homes", id: adjusting, row: p }], ""); }} onAdjusted={() => setAdjusting(null)} onHome={(home) => setHomeForm({ home })} pair={pair} look={look} asking={asking} onLocate={locateMe} onCorrect={move} focus={placed} onOpen={setSeen} onMark={add} /></Suspense>}
+        {me && other && (mapped || where.state !== "none") && <TogetherBar where={where} computer={computer} map={mapped} me={me} other={other} stay={side || (pair && inside) ? together : theirLine} onLocate={findMe} onSee={() => { setLook((n) => n + 1); document.querySelector(".couple-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />}
         {homeForm && me && <HomeDialog homes={homes} home={homeForm.home} me={me} other={other} near={here ?? near} save={save} onLocate={findMe} onAdjust={adjust} onClose={() => setHomeForm(null)} />}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px] text-muted-foreground">
-          {loose.length > 0 && (
+          {mapped && loose.length > 0 && (
             <p className="flex flex-wrap items-center gap-2 text-[13.5px]">Fora do mapa:
               {loose.slice(0, 3).map((p) => <button key={p.id} type="button" onClick={() => setForm({ editing: p })} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3 font-medium text-foreground hover:bg-foreground/15"><MapPin className="h-3.5 w-3.5" style={{ color: CORAL }} />{p.name}</button>)}
               {loose.length > 3 && <span>{`e mais ${loose.length - 3}`}</span>}
             </p>
           )}
-          <p className="ml-auto"><a className="hover:underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a className="hover:underline" href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a className="hover:underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>
+          {mapped && <p className="ml-auto"><a className="hover:underline" href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a className="hover:underline" href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a className="hover:underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></p>}
         </div>
       </div>
       <Nearby coupleId={store.couple.id} near={myHome ?? near} atHome={!!myHome} here={here} checking={checking} asking={asking} onLocate={findMe} places={places} today={today} local={life.local} onWant={want} />

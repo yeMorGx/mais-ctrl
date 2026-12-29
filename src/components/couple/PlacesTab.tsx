@@ -106,7 +106,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
   const together = other ? ourStay(ours, me.id, other.name) : "";
   // Os dois na mesma casa, mesmo que o sinal separe um pouco os pontos.
   const inside = ours && "home" in ours && (side || (!!mineStay && !!theirsStay && "home" in theirsStay && theirsStay.home.id === ours.home.id)) ? ours.home : null;
-  const pair = where.state === "both" && mine && theirs && me && other ? { me, other, mine, theirs, tag: theirLine && !old ? theirLine : `${other.name}, ${seenText(theirs.seen_at, now)}`, together, inside, old } : null;
+  const pair = where.state === "both" && mine && theirs && me && other ? { me, other, mine, theirs, tag: theirLine && !old ? theirLine : `${other.name}, ${seenText(theirs.seen_at, now)}`, together, inside, old, live: where.always && minutesAgo(theirs.seen_at, now) < 5 } : null;
   const houses = homes.map((h): House => ({
     home: h, mine: h.member_id === null || h.member_id === me?.id,
     label: h.member_id === null ? "Nossa casa" : h.member_id === me?.id ? "Minha casa" : `Casa de ${other?.name ?? "seu par"}`,

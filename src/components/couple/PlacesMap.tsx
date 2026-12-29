@@ -22,7 +22,7 @@ import { Picture } from "./scenes";
 setWorkerUrl(workerUrl);
 
 /** Os dois com a localização ligada. */
-export type Pair = { me: Person; other: Person; mine: Spot; theirs: Spot; /** O que vai escrito embaixo do rosto do par, e dos dois quando estão juntos. */ tag: string; together: string; /** A casa em que os dois estão. */ inside: Home | null; old: boolean };
+export type Pair = { me: Person; other: Person; mine: Spot; theirs: Spot; /** O que vai escrito embaixo do rosto do par, e dos dois quando estão juntos. */ tag: string; together: string; /** A casa em que os dois estão. */ inside: Home | null; old: boolean; /** Os dois mandando a posição agora, mesmo com o app fechado. */ live?: boolean };
 /** Uma casa no mapa. `lit`: tem alguém lá agora. `mine`: a pessoa pode mudar. */
 export type House = { home: Home; label: string; lit: boolean; mine: boolean };
 export type PinState = "both" | "one" | "been";
@@ -173,7 +173,10 @@ const PlacesMap = ({ pins, photo, here, hereTag, pair, look, houses, adjusting, 
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#1C1210] to-transparent" />
       <div className="pointer-events-none absolute inset-x-4 top-4 sm:inset-x-6 sm:top-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-[2rem] leading-none text-[#FFE9E2] sm:text-[2.4rem]" style={serif}>Nosso mapa</h2>
+          <div>
+            <h2 className="text-[2rem] leading-none text-[#FFE9E2] sm:text-[2.4rem]" style={serif}>Nosso mapa</h2>
+            {pair?.live && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#2B0B08] px-3 py-1 text-[13px] font-medium text-[#FFE9E2]"><span aria-hidden className="h-2 w-2 rounded-full bg-[#FF8E78] motion-safe:animate-pulse" />Ao vivo</p>}
+          </div>
           {map && !busy && <Button size="sm" className="pointer-events-auto" onClick={() => setMarking(true)}><MapPinPlus className="mr-1.5 h-4 w-4" />Marcar no mapa</Button>}
         </div>
         {pins.length > 0 && !busy && (

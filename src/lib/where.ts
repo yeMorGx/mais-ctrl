@@ -1,7 +1,7 @@
 // Localização do casal: quem ligou, quando mandar uma posição nova e como ler a hora dela.
 import { km, type Point } from "./places";
 
-export type Where = { user_id: string; lat: number | null; lng: number | null; accuracy: number | null; seen_at: string | null };
+export type Where = { user_id: string; lat: number | null; lng: number | null; accuracy: number | null; seen_at: string | null; /** Aparece mesmo com o app fechado. */ always?: boolean };
 export type Spot = Point & { accuracy: number; seen_at: string };
 export const spotOf = (w?: Where | null): Spot | null => (w && w.lat !== null && w.lng !== null && w.seen_at ? { lat: Number(w.lat), lng: Number(w.lng), accuracy: Number(w.accuracy ?? 0), seen_at: w.seen_at } : null);
 

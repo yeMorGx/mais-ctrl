@@ -71,6 +71,11 @@ const sum = <T,>(list: T[], of: (x: T) => number) => list.reduce((t, x) => t + o
 /** Antes das 5h o turno ainda é o de ontem. */
 export const shiftDate = (now: Date) => isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < 5 ? 1 : 0)));
 
+/** Combustível por km rodado, em reais. Zero quando falta o preço ou o consumo. */
+export const fuelPerKm = (price: number | null | undefined, use: number | null | undefined) => (Number(price) > 0 && Number(use) > 0 ? Number(price) / Number(use) : 0);
+/** O que o GPS contou, no dia em que a pessoa começou. */
+export const gpsDay = (t: { km: number; ms: number }, now: Date) => ({ date: shiftDate(new Date(now.getTime() - t.ms)), km: t.km, minutes: Math.round(t.ms / 60_000) });
+
 export const earningTotal = (e: Pick<RunEarning, "kind" | "amount" | "base" | "units" | "unit_price">) =>
   cents(e.kind === "total" ? Number(e.amount) || 0 : (e.kind === "daily" ? Number(e.base) || 0 : 0) + (Number(e.units) || 0) * (Number(e.unit_price) || 0));
 

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { box, button, esc, FROM, greeting, p, shell, SITE, type Tone } from "../_shared/emailKit.ts";
+import { duePush, owedPush, pushAccess, sendPush, type Device, type Group, type Note } from "../_shared/push.ts";
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -89,6 +90,12 @@ const page = (name: string, bg: string, body: string, foot: string) => {
   });
 };
 
+// Nome de quem paga no +Driver, como em src/lib/runs.ts.
+const SOURCE: Record<string, string> = {
+  uber: 'Uber', '99': '99', indrive: 'inDrive', ifood: 'iFood', rappi: 'Rappi', '99food': '99Food', keeta: 'Keeta', mercadolivre: 'Mercado Livre',
+  shopee: 'Shopee', amazon: 'Amazon', loggi: 'Loggi', lalamove: 'Lalamove',
+};
+
 const whenText = (days: number) => (days === 0 ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`);
 
 serve(async (req) => {
@@ -131,6 +138,26 @@ serve(async (req) => {
     const { data: allPrefs } = await supabase.from('user_notification_preferences').select('*');
     const userPrefs = new Map(allPrefs?.map(p => [p.user_id, p]) || []);
 
+    // Celulares com o app. Sem a chave do Firebase, ninguém recebe por aqui e o resto segue igual.
+    const access = await pushAccess(Deno.env.get("FIREBASE_SERVICE_ACCOUNT"));
+    const devices = new Map<string, Device[]>();
+    if (access) {
+      const { data: rows } = await supabase.from('push_devices').select('token, user_id, lang');
+      for (const r of rows || []) devices.set(r.user_id, [...(devices.get(r.user_id) ?? []), r]);
+    }
+    const COLUMN: Record<Group, string> = { bills: 'push_bills', subscriptions: 'push_subscriptions', couple: 'push_couple', driver: 'push_driver' };
+    const pushTo = async (userId: string, group: Group, note: Note) => {
+      const mine = devices.get(userId);
+      const wanted = userPrefs.get(userId)?.[COLUMN[group]] ?? group !== 'driver';
+      if (!access || !mine || !wanted) return 0;
+      const { sent, gone } = await sendPush(access, mine, note);
+      if (gone.length) {
+        await supabase.from('push_devices').delete().in('token', gone);
+        devices.set(userId, mine.filter((d) => !gone.includes(d.token)));
+      }
+      return sent ? 1 : 0;
+    };
+
     const getUserPrefs = (userId: string) => {
       const prefs = userPrefs.get(userId);
       return {
@@ -164,11 +191,12 @@ serve(async (req) => {
 
     // Aviso genérico de vencimento: antecipado (dias escolhidos pelo usuário) ou "venceu ontem" (só se allowLate).
     // cancel: a pessoa quer cancelar antes de pagar (o lembrete pede para cancelar, não para pagar).
-    type Due = { userId: string; label: string; kind: string; days: number; dateIso: string; value?: number | null; allowLate?: boolean; foot?: string; cancel?: boolean };
+    type Due = { userId: string; label: string; kind: string; days: number; dateIso: string; value?: number | null; allowLate?: boolean; foot?: string; cancel?: boolean; id: string; group?: Group; path: string; paidPath?: string };
     const notifyDue = async (d: Due) => {
       const prefs = getUserPrefs(d.userId);
       const name = userProfiles.get(d.userId)?.full_name || 'Cliente';
       const amount = d.value != null && Number(d.value) > 0 ? ` (${brl(Number(d.value))})` : '';
+      if (prefs.reminder_days.includes(d.days) || (d.allowLate && !d.cancel && d.days === -1)) totalNotifications += await pushTo(d.userId, d.group ?? 'bills', duePush({ ...d, group: d.group ?? 'bills' }));
       if (d.cancel && prefs.reminder_days.includes(d.days)) {
         const html = page(name, '#FEF3C7',
           `<p style="margin: 0; font-size: 16px;"><strong>✋ Hora de cancelar: ${esc(d.label)}</strong></p>
@@ -211,6 +239,7 @@ serve(async (req) => {
       if (getUserPrefs(sub.user_id).reminder_days.includes(days)) {
         const name = userProfiles.get(sub.user_id)?.full_name || 'Cliente';
         const planName = sub.plan === 'basic' ? '+Básico' : '+Premium';
+        totalNotifications += await pushTo(sub.user_id, 'subscriptions', duePush({ id: `plano-${sub.user_id}`, label: planName, days, dateIso: BR_DAY.format(new Date(sub.current_period_end)), group: 'subscriptions', path: '/conta/plano' }));
         const html = page(name, '#FEF3C7',
           `<p style="margin: 0; font-size: 18px;"><strong>⚠️ Atenção!</strong></p>
            <p style="margin: 10px 0 0 0;">Sua assinatura <strong>${planName}</strong> expira em <strong>${days} dia(s)</strong>.</p>
@@ -232,7 +261,7 @@ serve(async (req) => {
       const dateIso = trialIso && daysFromToday(trialIso) >= 0 ? trialIso : s.renewal_date;
       const changes = s.next_value != null && Number(s.next_value) !== Number(s.value);
       await notifyDue({
-        userId: s.user_id, label: s.name, kind: 'Assinatura', days: daysFromToday(dateIso), dateIso,
+        id: s.id, group: 'subscriptions', path: '/assinaturas', userId: s.user_id, label: s.name, kind: 'Assinatura', days: daysFromToday(dateIso), dateIso,
         value: changes ? s.next_value : s.value, allowLate: !s.plan_to_cancel, cancel: !!s.plan_to_cancel,
         foot: changes ? `O valor muda: passa de ${brl(Number(s.value))} para ${brl(Number(s.next_value))}. Se não quiser continuar nesse preço, cancele antes.` : undefined,
       });
@@ -242,7 +271,7 @@ serve(async (req) => {
     logStep("Checking shared subscriptions expiring");
     const { data: sharedSubs } = await supabase.from('shared_subscriptions').select('id, user_id, name, renewal_date').eq('is_active', true);
     for (const s of sharedSubs || []) {
-      await notifyDue({ userId: s.user_id, label: `${s.name} (compartilhada)`, kind: 'Assinatura compartilhada', days: daysFromToday(s.renewal_date), dateIso: s.renewal_date,
+      await notifyDue({ id: s.id, group: 'subscriptions', path: '/divididas', userId: s.user_id, label: `${s.name} (compartilhada)`, kind: 'Assinatura compartilhada', days: daysFromToday(s.renewal_date), dateIso: s.renewal_date,
         foot: 'Como você é o responsável por esta assinatura compartilhada, lembre-se de efetuar o pagamento.' });
     }
 
@@ -250,7 +279,7 @@ serve(async (req) => {
     logStep("Checking card bills");
     const { data: bills } = await supabase.from('credit_card_bills').select('id, user_id, card_name, amount, due_date').eq('is_paid', false).not('due_date', 'is', null);
     for (const b of bills || []) {
-      await notifyDue({ userId: b.user_id, label: `Fatura do ${b.card_name}`, kind: 'Fatura do cartão', days: daysFromToday(b.due_date), dateIso: b.due_date, value: b.amount, allowLate: true });
+      await notifyDue({ id: b.id, path: '/cartoes', paidPath: `/cartoes?pagar=${b.id}`, userId: b.user_id, label: `Fatura do ${b.card_name}`, kind: 'Fatura do cartão', days: daysFromToday(b.due_date), dateIso: b.due_date, value: b.amount, allowLate: true });
     }
 
     // 5. Parcelas de cartão (vencem todo mês no due_day, até a última parcela)
@@ -262,7 +291,7 @@ serve(async (req) => {
       if (i.current_installment != null && i.total_installments != null && i.current_installment > i.total_installments) continue;
       const next = nextMonthlyDue(i.due_day);
       const parc = i.current_installment && i.total_installments ? ` · parcela ${i.current_installment}/${i.total_installments}` : '';
-      await notifyDue({ userId: i.user_id, label: `${i.name}${i.card_name ? ` (${i.card_name})` : ''}${parc}`, kind: 'Parcela', days: next.days, dateIso: next.iso, value: i.installment_value });
+      await notifyDue({ id: i.id, path: '/cartoes/parcelas', userId: i.user_id, label: `${i.name}${i.card_name ? ` (${i.card_name})` : ''}${parc}`, kind: 'Parcela', days: next.days, dateIso: next.iso, value: i.installment_value });
     }
 
     // 6. Dívidas que eu devo (com data de pagamento e ainda não pagas)
@@ -271,7 +300,7 @@ serve(async (req) => {
       .select('id, user_id, debt_name, person_name, total_value, is_installment, installment_value, payment_date')
       .eq('type', 'i_owe').eq('is_paid', false).eq('alert_enabled', true).not('payment_date', 'is', null);
     for (const d of debts || []) {
-      await notifyDue({ userId: d.user_id, label: `Dívida: ${d.debt_name || d.person_name}`, kind: 'Dívida', days: daysFromToday(d.payment_date), dateIso: d.payment_date,
+      await notifyDue({ id: d.id, path: '/dividas', userId: d.user_id, label: `Dívida: ${d.debt_name || d.person_name}`, kind: 'Dívida', days: daysFromToday(d.payment_date), dateIso: d.payment_date,
         value: d.is_installment ? d.installment_value : d.total_value, allowLate: true });
     }
 
@@ -281,12 +310,27 @@ serve(async (req) => {
     for (const l of loans || []) {
       if (l.paid_installments != null && l.total_installments != null && l.paid_installments >= l.total_installments) continue;
       const next = nextMonthlyDue(l.due_day);
-      await notifyDue({ userId: l.user_id, label: `Empréstimo: ${l.name}`, kind: 'Empréstimo', days: next.days, dateIso: next.iso, value: l.installment_value });
+      await notifyDue({ id: l.id, path: '/dividas/emprestimos', userId: l.user_id, label: `Empréstimo: ${l.name}`, kind: 'Empréstimo', days: next.days, dateIso: next.iso, value: l.installment_value });
     }
     const { data: financings } = await supabase.from('financings').select('id, user_id, name, installment_value, due_day').eq('status', 'active').eq('alert_enabled', true).not('due_day', 'is', null);
     for (const f of financings || []) {
       const next = nextMonthlyDue(f.due_day);
-      await notifyDue({ userId: f.user_id, label: `Financiamento: ${f.name}`, kind: 'Financiamento', days: next.days, dateIso: next.iso, value: f.installment_value });
+      await notifyDue({ id: f.id, path: '/dividas/financiamentos', userId: f.user_id, label: `Financiamento: ${f.name}`, kind: 'Financiamento', days: next.days, dateIso: next.iso, value: f.installment_value });
+    }
+
+    // 8. +Driver: o que foi trabalhado há uma semana e ainda não caiu. Só para quem ligou, e só no celular.
+    const drivers = [...devices.keys()].filter((id) => userPrefs.get(id)?.push_driver);
+    if (drivers.length) {
+      const weekAgo = BR_DAY.format(new Date(Date.now() - 7 * 86_400_000));
+      const { data: owed } = await supabase.from('driver_earnings').select('user_id, source, label, amount, driver_days!inner(work_date)')
+        .is('received_on', null).eq('driver_days.work_date', weekAgo).in('user_id', drivers);
+      const groups = new Map<string, { userId: string; who: string; amount: number }>();
+      for (const e of owed || []) {
+        const who = e.label || SOURCE[e.source] || 'pagador', key = `${e.user_id}|${who}`;
+        const g = groups.get(key) ?? { userId: e.user_id, who, amount: 0 };
+        g.amount += Number(e.amount); groups.set(key, g);
+      }
+      for (const g of groups.values()) totalNotifications += await pushTo(g.userId, 'driver', owedPush(g.who, g.amount, 7));
     }
 
     logStep("Function completed", { totalNotifications });

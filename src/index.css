@@ -843,3 +843,8 @@ html.hide-money .recharts-wrapper:not(:hover) svg [data-money] { visibility: hid
 .biz-range::-moz-range-track { height: 8px; border-radius: 99px; background: #333; }
 .biz-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 99px; background: #1FD18A; border: 5px solid #121212; box-shadow: 0 0 0 2px #1FD18A; }
 .biz-range:focus-visible { outline: 2px solid #1FD18A; outline-offset: 2px; }
+
+/* +Driver contando: a faixa da estrada anda. */
+.drive-road { animation: drive-road 1.1s linear infinite; }
+@keyframes drive-road { to { stroke-dashoffset: -21; } }
+@media (prefers-reduced-motion: reduce) { .drive-road { animation: none; } }

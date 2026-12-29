@@ -59,6 +59,8 @@ import {
 import { useAffiliate } from "@/hooks/useAffiliate";
 import { useCouple } from "@/hooks/useCouple";
 import { useWhereSender } from "@/hooks/useWhere";
+import { PayFromNotice } from "@/components/phone/PayFromNotice";
+import { phoneAsked, PhoneWelcome } from "@/components/phone/PhoneWelcome";
 import type { CoupleData } from "@/hooks/useCoupleMoney";
 import { CoupleBell } from "@/components/couple/CoupleBell";
 import { CoupleOffer } from "@/components/couple/CoupleOffer";
@@ -98,6 +100,7 @@ const Panel = ({ place }: { place: Place }) => {
   const [ticketBusy, setTicketBusy] = useState(true);
   const [news, setNews] = useState<NewsState>(isDemo ? "none" : "wait");
   const demoNotice = useDemoNotice();
+  const [phoneReady, setPhoneReady] = useState(phoneAsked);
   const { space } = place;
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
@@ -106,7 +109,8 @@ const Panel = ({ place }: { place: Place }) => {
   const [searchParams] = useSearchParams();
   const { pathname, search, state } = useLocation();
   const current: { section: SectionKey; sub?: string } = place.space === "solo" ? place : { section: "overview" };
-  const couple = useCouple(space === "couple");
+  const couple = useCouple(space === "couple" || !phoneReady);
+  const mate = couple.data?.status === "active";
   const unread = useUnreadLaunch(user?.id, user?.created_at);
   const { affiliate } = useAffiliate();
 
@@ -599,7 +603,7 @@ const Panel = ({ place }: { place: Place }) => {
           ticketId={userSubscription?.id}
           endDate={userSubscription?.current_period_end}
           name={dashProfile?.full_name || user.email?.split("@")[0] || ""}
-          blocked={showSuccessAnimation || demoNotice.open}
+          blocked={showSuccessAnimation || demoNotice.open || !phoneReady}
           onBusy={setTicketBusy}
         />
       )}
@@ -637,11 +641,13 @@ const Panel = ({ place }: { place: Place }) => {
           : rolesLoading ? <p className="py-20 text-center text-muted-foreground">Carregando...</p> : <Navigate to={pathTo("overview")} replace />}
       </AppShell>
       <WhereSender />
+      <PayFromNotice userId={user?.id} />
+      {user && !phoneReady && !showSuccessAnimation && <PhoneWelcome couple={mate} onDone={() => setPhoneReady(true)} />}
       <CoupleOffer hidden={space !== "solo" || !!moving} onOpen={travel} />
       <SpaceTransition to={moving?.to ?? null} from={space} onCover={applySpace} onOpen={() => setCovered(false)} onDone={() => setMoving(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
       {isDemo && <DemoInvite waiting={demoNotice.open} />}
-      {!isDemo && <LaunchGate userId={user?.id} since={user?.created_at} premium={isPremium} hidden={authLoading || subLoading || ticketBusy || showSuccessAnimation} onState={setNews} />}
+      {!isDemo && <LaunchGate userId={user?.id} since={user?.created_at} premium={isPremium} hidden={authLoading || subLoading || ticketBusy || showSuccessAnimation || !phoneReady} onState={setNews} />}
       <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || news !== "none" || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} onOpen={setFreeYearOpen} />
       <PrivacyNews userId={user?.id} hidden={authLoading || subLoading || freeYearOpen || news !== "none" || (PRIVACY_NEWS_ROLLOUT === "admins" && !isAdmin)} />
       <AddSubscriptionDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={refetch} />

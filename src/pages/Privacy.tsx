@@ -29,7 +29,7 @@ const sections: LegalSection[] = [
         </UL>
         <p><B>Se você conectar um banco pelo Open Finance:</B> nome da instituição, contas, saldos e transações que o banco enviar. A conexão só acontece se você autorizar, e você pode desconectar quando quiser.</p>
         <p><B>Pagamentos:</B> o Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
-        <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho, a não ser que você ligue a localização para o seu par. Nesse caso, guardamos só a sua última posição, e o par só vê enquanto os dois estiverem ligados e por até 24 horas. Ao parar, ela é apagada na hora. Se você puser a casa no mapa, o endereço fica salvo no espaço do casal, o seu par também vê, e você tira quando quiser. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, ou de 1 km quando vocês escolhem uma distância de até 5 km, apagada depois de cerca de duas semanas. No +Driver, a localização serve só para mostrar os postos mais perto: o ponto fica no seu aparelho e não é guardado na sua conta.</p>
+        <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho, a não ser que você ligue a localização para o seu par. Nesse caso, guardamos só a sua última posição, e o par só vê enquanto os dois estiverem ligados e por até 24 horas. Ao parar, ela é apagada na hora. Se você puser a casa no mapa, o endereço fica salvo no espaço do casal, o seu par também vê, e você tira quando quiser. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, ou de 1 km quando vocês escolhem uma distância de até 5 km, apagada depois de cerca de duas semanas. No +Driver, a localização mostra os postos mais perto e, no app Android, conta os km do dia quando você manda contar: os pontos ficam no seu aparelho, e só os km e as horas que você salvar vão para a sua conta. No app Android, você pode escolher que a localização continue com o app fechado, no mapa do Couple e no +Driver. Enquanto estiver ligada, um aviso fica na barra do celular, e dá para parar por ele.</p>
         <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura, e a página em que você estava ao enviar um feedback.</p>
       </>
     ),
@@ -58,6 +58,7 @@ const sections: LegalSection[] = [
         <UL>
           <li><B>Supabase:</B> banco de dados, login e funções do servidor;</li>
           <li><B>Vercel:</B> hospedagem do site;</li>
+          <li><B>Firebase (Google):</B> entrega os avisos do app Android. Recebe um código do seu aparelho e o texto do aviso, como o nome da conta, o valor e o dia;</li>
           <li><B>Stripe:</B> pagamentos do Premium;</li>
           <li><B>Pluggy:</B> conexão com bancos pelo Open Finance, se você usar;</li>
           <li><B>Komoot (Photon) e OpenFreeMap:</B> busca de endereços, mapa dos Lugares do Couple e mapa de postos do +Driver, só quando você usa essa parte;</li>
@@ -156,7 +157,7 @@ const Privacy = () => (
   <LegalPage
     kicker="Política de Privacidade"
     title="O que fazemos com os seus dados"
-    updated="26 de dezembro de 2026"
+    updated="29 de dezembro de 2026"
     summary={[
       "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
       "Não vendemos seus dados e não usamos cookies de publicidade.",

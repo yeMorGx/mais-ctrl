@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { tellPartner } from "@/lib/deviceApp";
 import { logCoupleActivity, type Couple } from "@/hooks/useCouple";
 import type { CoupleBill, CoupleBillMonth, CoupleIncome, CoupleMoney, CoupleSplit, Contribution, Dream, Pair, Settlement } from "@/lib/couple";
 
@@ -93,6 +94,7 @@ export const useCoupleMoney = (couple: Couple, demo?: CoupleDemo) => {
         const { error } = await (c.op === "insert" ? t.insert({ ...own, ...c.row, couple_id: couple.id }) : c.op === "update" ? t.update(c.row).eq("id", c.id) : t.delete().eq("id", c.id));
         if (error) throw error;
       }
+      for (const c of changes) if (c.op === "insert" && c.in === "bills") { tellPartner({ what: "bill", id: String(c.row.id) }); break; }
       if (log) await logCoupleActivity(couple.id, user!.id, log.action, undefined, undefined, { name: log.name, amount: log.amount });
     } finally {
       qc.invalidateQueries({ queryKey: key });

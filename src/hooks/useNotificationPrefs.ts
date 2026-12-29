@@ -3,9 +3,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
-export type NotificationPrefs = { email_enabled: boolean; sms_enabled: boolean; whatsapp_enabled: boolean; phone_number: string | null; reminder_days: number[] };
+// Colunas novas ainda fora dos tipos gerados.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as any;
+export type NotificationPrefs = { email_enabled: boolean; sms_enabled: boolean; whatsapp_enabled: boolean; phone_number: string | null; reminder_days: number[]; push_bills: boolean; push_subscriptions: boolean; push_couple: boolean; push_driver: boolean };
 /** O mesmo que o servidor usa para quem nunca mexeu nos avisos. */
-const DEFAULTS: NotificationPrefs = { email_enabled: true, sms_enabled: false, whatsapp_enabled: false, phone_number: null, reminder_days: [7, 3, 2, 1] };
+const DEFAULTS: NotificationPrefs = { email_enabled: true, sms_enabled: false, whatsapp_enabled: false, phone_number: null, reminder_days: [7, 3, 2, 1], push_bills: true, push_subscriptions: true, push_couple: true, push_driver: false };
 
 /** Avisos de vencimento. Cada mudança é salva na hora; se falhar, a tela volta ao que está salvo. */
 export const useNotificationPrefs = () => {
@@ -16,8 +19,8 @@ export const useNotificationPrefs = () => {
   const query = useQuery({
     queryKey: key, enabled: !!user?.id,
     queryFn: async (): Promise<NotificationPrefs> => {
-      const { data, error } = await supabase.from("user_notification_preferences")
-        .select("email_enabled, sms_enabled, whatsapp_enabled, phone_number, reminder_days").eq("user_id", user!.id).maybeSingle();
+      const { data, error } = await db.from("user_notification_preferences")
+        .select("email_enabled, sms_enabled, whatsapp_enabled, phone_number, reminder_days, push_bills, push_subscriptions, push_couple, push_driver").eq("user_id", user!.id).maybeSingle();
       if (error) throw error;
       return data ? { ...data, reminder_days: data.reminder_days ?? DEFAULTS.reminder_days } : DEFAULTS;
     },
@@ -31,7 +34,7 @@ export const useNotificationPrefs = () => {
     if (loaded) qc.setQueryData<NotificationPrefs>(key, { ...loaded, ...patch });
     // Em fila: dois toques seguidos chegam ao banco na ordem certa.
     const run = queue.current.catch(() => {}).then(async () => {
-      const { error } = await supabase.from("user_notification_preferences").upsert({ user_id: user!.id, ...row }, { onConflict: "user_id" });
+      const { error } = await db.from("user_notification_preferences").upsert({ user_id: user!.id, ...row }, { onConflict: "user_id" });
       if (error) throw error;
     });
     queue.current = run;

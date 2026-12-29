@@ -23,6 +23,15 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run android:sync
+      # O repositório é público: o arquivo do Firebase vem de um segredo. Sem ele o APK sai igual, só que sem notificação.
+      - name: Preparar o Firebase
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GS" ]; then echo "$GS" | base64 -d > android/app/google-services.json; else echo "::warning::Sem GOOGLE_SERVICES_JSON_BASE64: este APK não recebe notificação."; fi
+      - name: Testar as contas de km e de localização
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Preparar a chave definitiva
         id: key
         env:
@@ -54,8 +63,13 @@ jobs:
       - name: Apagar a chave do runner
         if: always()
         run: rm -f "$RUNNER_TEMP/maisctrl.jks"
+      # O app instalado lê este arquivo no site para saber que saiu versão nova. Publicar junto com o APK em public/downloads.
+      - name: Escrever a versão
+        run: node scripts/versao-apk.mjs "$RUNNER_TEMP/maisctrl.apk" "$((100 + GITHUB_RUN_NUMBER))" "$RUNNER_TEMP/versao.json"
       - uses: actions/upload-artifact@v4
         with:
           name: maisctrl-apk
-          path: ${{ runner.temp }}/maisctrl.apk
+          path: |
+            ${{ runner.temp }}/maisctrl.apk
+            ${{ runner.temp }}/versao.json
           retention-days: 14

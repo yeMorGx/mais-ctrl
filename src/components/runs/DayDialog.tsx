@@ -22,8 +22,8 @@ const fromSaved = (e: RunEarning): Line => ({ key: e.id, source: e.source, label
 const FRESH = "border-primary/60 bg-primary/10 text-primary in-[.app-theme]:border-primary/60 in-[.app-theme]:bg-primary/10";
 
 /** Lançar os ganhos do dia: quanto entrou de cada lugar, km e horas. Mostra a sobra enquanto a pessoa digita. */
-export const DayDialog = ({ open, onClose, editing, start, profile, days, fuelOf, prints, onSave, onDelete }: {
-  /** Mostra o envio do print. */ prints?: boolean; open: boolean; onClose: () => void; editing: RunDay | null; /** Quem pagou, quando a pessoa já tocou em um na tela. */ start?: string | null; profile: RunProfile; days: RunDay[]; fuelOf: (f: RunProfile["fuel"]) => FuelPrice | null;
+export const DayDialog = ({ open, onClose, editing, start, profile, days, fuelOf, prints, gps, onSave, onDelete }: {
+  /** Mostra o envio do print. */ prints?: boolean; /** O que o GPS contou, ao encerrar o dia no app. */ gps?: { date: string; km: number; minutes: number } | null; open: boolean; onClose: () => void; editing: RunDay | null; /** Quem pagou, quando a pessoa já tocou em um na tela. */ start?: string | null; profile: RunProfile; days: RunDay[]; fuelOf: (f: RunProfile["fuel"]) => FuelPrice | null;
   onSave: (d: DayDraft, e: EarningDraft[]) => Promise<boolean>; onDelete: (d: RunDay) => Promise<boolean>;
 }) => {
   const [date, setDate] = useState("");
@@ -63,8 +63,14 @@ export const DayDialog = ({ open, onClose, editing, start, profile, days, fuelOf
   };
   useEffect(() => {
     if (!open) return;
-    const on = editing?.work_date ?? shiftDate(new Date());
-    load(editing ?? days.find((d) => d.work_date === on) ?? null, on);
+    const on = editing?.work_date ?? gps?.date ?? shiftDate(new Date()), saved = editing ?? days.find((d) => d.work_date === on) ?? null;
+    load(saved, on);
+    if (gps) {
+      // Segundo turno do mesmo dia: soma com o que já estava salvo.
+      const km = Math.round(((Number(saved?.km) || 0) + gps.km) * 10) / 10, min = Math.min(1440, (saved?.minutes ?? 0) + gps.minutes);
+      setF((v) => ({ ...v, km: text(km), h: min >= 60 ? String(Math.floor(min / 60)) : "", min: text(min % 60), freshKm: km > 0, freshTime: min > 0 }));
+      touched.current = true;
+    }
     // Preenche só quando a janela abre.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -130,11 +136,11 @@ export const DayDialog = ({ open, onClose, editing, start, profile, days, fuelOf
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="flex max-h-[94dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[500px]">
         <DialogHeader className="px-6 pb-4 pt-6">
-          <DialogTitle>{f.loaded ? `Dia ${fmt(f.loaded.work_date, "d/MM")}` : "Lançar ganhos"}</DialogTitle>
-          <DialogDescription>{f.loaded ? "Esse dia já tem ganhos. Salvar troca o que está lá." : "Coloque o total do dia de uma vez. Quem passa da meia-noite usa o dia em que começou."}</DialogDescription>
+          <DialogTitle>{gps ? "Quanto você ganhou hoje?" : f.loaded ? `Dia ${fmt(f.loaded.work_date, "d/MM")}` : "Lançar ganhos"}</DialogTitle>
+          <DialogDescription>{gps ? (f.loaded ? "Os km e as horas do GPS foram somados ao que esse dia já tinha. Corrija se precisar." : "Os km e as horas vieram do GPS. Corrija se precisar.") : f.loaded ? "Esse dia já tem ganhos. Salvar troca o que está lá." : "Coloque o total do dia de uma vez. Quem passa da meia-noite usa o dia em que começou."}</DialogDescription>
         </DialogHeader>
         <form noValidate id="runs-day" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-6" onInput={() => { touched.current = true; }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          {!editing && <div onInput={(e) => e.stopPropagation()}><Field label="Dia"><DateInput aria-label="Dia" value={date} max={today} onChange={(e) => changeDate(e.target.value)} /></Field></div>}
+          {!editing && !gps && <div onInput={(e) => e.stopPropagation()}><Field label="Dia"><DateInput aria-label="Dia" value={date} max={today} onChange={(e) => changeDate(e.target.value)} /></Field></div>}
 
           {prints && <PrintReader onRead={fillFrom} />}
 
@@ -181,8 +187,8 @@ export const DayDialog = ({ open, onClose, editing, start, profile, days, fuelOf
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Km rodados" htmlFor="runs-km"><Input id="runs-km" type="number" step="0.01" min={0} placeholder="0" className={cn(f.freshKm && FRESH)} value={f.km} onChange={(e) => { setF({ ...f, km: e.target.value, freshKm: false }); setError(null); }} /></Field>
-            <Field label="Tempo na rua">
+            <Field label={gps && f.freshKm ? "Km rodados, pelo GPS" : "Km rodados"} htmlFor="runs-km"><Input id="runs-km" type="number" step="0.01" min={0} placeholder="0" className={cn(f.freshKm && FRESH)} value={f.km} onChange={(e) => { setF({ ...f, km: e.target.value, freshKm: false }); setError(null); }} /></Field>
+            <Field label={gps && f.freshTime ? "Tempo na rua, pelo GPS" : "Tempo na rua"}>
               <div className="grid grid-cols-2 gap-2">
                 <Input aria-label="Horas" type="number" inputMode="numeric" min={0} max={24} placeholder="h" className={cn(f.freshTime && FRESH)} value={f.h} onChange={(e) => { setF({ ...f, h: e.target.value, freshTime: false }); setError(null); }} />
                 <Input aria-label="Minutos" type="number" inputMode="numeric" min={0} max={59} placeholder="min" className={cn(f.freshTime && FRESH)} value={f.min} onChange={(e) => { setF({ ...f, min: e.target.value, freshTime: false }); setError(null); }} />
@@ -205,7 +211,7 @@ export const DayDialog = ({ open, onClose, editing, start, profile, days, fuelOf
               <p className="text-[13px] text-muted-foreground">{r.fuel > 0 ? `Sobra, fora ${brl(r.fuel)} de combustível` : "Total do dia"}</p>
               <p className={cn("text-[1.6rem] font-semibold leading-tight tracking-tight tabular-nums", r.net < 0 && "text-warning")}>{brl(r.net)}</p>
             </div>
-            <Button type="submit" form="runs-day" disabled={saving} className="h-12 shrink-0 px-6 text-[15px] font-semibold">{saving ? "Salvando..." : "Salvar"}</Button>
+            <Button type="submit" form="runs-day" disabled={saving} className="h-12 shrink-0 px-6 text-[15px] font-semibold">{saving ? "Salvando..." : gps ? "Salvar o dia" : "Salvar"}</Button>
           </div>
         </div>
       </DialogContent>

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { box, FROM, greeting, p, shell } from "../_shared/emailKit.ts";
+import { pushAccess, sendPush } from "../_shared/push.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 // Normalize a phone number to E.164. If input already has '+', trust the
@@ -29,6 +30,7 @@ interface TestNotificationRequest {
     email: boolean;
     sms: boolean;
     whatsapp: boolean;
+    push?: boolean;
   };
   email: string;
   phone_number: string;
@@ -206,6 +208,19 @@ serve(async (req) => {
         results.push({ channel: 'whatsapp', success: false, error: errorMsg });
         logStep("WhatsApp failed", { error: errorMsg });
       }
+    }
+
+    // Teste no celular: só nos aparelhos da própria pessoa.
+    if (channels.push) {
+      const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+      const { data: devices } = await db.from("push_devices").select("token, lang").eq("user_id", claimsData.claims.sub);
+      const access = devices?.length ? await pushAccess(Deno.env.get("FIREBASE_SERVICE_ACCOUNT")) : null;
+      const { sent } = access ? await sendPush(access, devices!, {
+        pt: { title: "Tudo certo por aqui", body: "Os avisos do MaisCtrl vão aparecer assim." },
+        en: { title: "All set", body: "MaisCtrl alerts will show up like this." },
+        path: "/conta/avisos", tag: "teste",
+      }) : { sent: 0 };
+      results.push({ channel: "push", success: sent > 0 });
     }
 
     logStep("All tests completed", { results });

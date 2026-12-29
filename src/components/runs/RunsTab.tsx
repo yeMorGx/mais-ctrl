@@ -17,8 +17,12 @@ import { byWeekday, dayResult, daysToPay, isoDay, monthResult, receivables, type
 import { modelOf } from "@/lib/vehicles";
 import { cn } from "@/lib/utils";
 import { tv } from "@/i18n/values";
+import { gpsDay } from "@/lib/runs";
+import { Phone } from "@/lib/deviceApp";
+import { phoneDo, usePhone } from "@/hooks/usePhone";
 import { CostDialog } from "./CostDialog";
 import { DayDialog } from "./DayDialog";
+import { DriveNow } from "./DriveNow";
 import { Road } from "./Road";
 import { RunsSetup } from "./RunsSetup";
 import { Stations } from "./Stations";
@@ -34,6 +38,7 @@ const link = "inline-flex items-center gap-1.5 text-[13.5px] font-medium text-mu
 
 /** +Driver (corridas e entregas): quanto sobrou no dia, o que falta receber, o mês e os postos mais baratos. */
 export const RunsTab = ({ subscriptions, prints }: { subscriptions: MonthSubscription[]; /** Pode preencher o dia com um print. */ prints: boolean }) => {
+  const phone = usePhone();
   const runs = useRuns();
   const { profile, days, costs } = runs;
   const fuel = useFuelPrices(profile?.state ?? null, profile?.city_key ?? null);
@@ -43,7 +48,7 @@ export const RunsTab = ({ subscriptions, prints }: { subscriptions: MonthSubscri
   const { toast } = useToast();
   const [month, setMonth] = useState(() => monthOf(new Date()));
   const [shown, setShown] = useState<string | null>(null);
-  const [day, setDay] = useState<{ open: boolean; editing: RunDay | null; start?: string }>({ open: false, editing: null });
+  const [day, setDay] = useState<{ open: boolean; editing: RunDay | null; start?: string; gps?: ReturnType<typeof gpsDay> }>({ open: false, editing: null });
   const [cost, setCost] = useState(false);
   const [setup, setSetup] = useState<{ first: "color" | null } | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -87,7 +92,8 @@ export const RunsTab = ({ subscriptions, prints }: { subscriptions: MonthSubscri
 
   return (
     <>
-      <section className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-5 rounded-[20px] bg-card px-6 py-5">
+      {/* Rodando, o cartão da contagem já mostra o veículo. */}
+      {!phone?.drive && <section className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-5 rounded-[20px] bg-card px-6 py-5">
         <div className="flex min-w-0 flex-1 basis-[300px] items-center gap-5">
           <button type="button" aria-label="Mudar a cor do veículo" title="Mudar a cor" onClick={() => setSetup({ first: "color" })} className="group relative w-[136px] shrink-0 sm:w-[190px]">
             <Ride vehicle={profile.vehicle} model={profile.model} color={profile.color} />
@@ -102,7 +108,8 @@ export const RunsTab = ({ subscriptions, prints }: { subscriptions: MonthSubscri
           <Button type="button" variant="outline" onClick={() => setSetup({ first: null })} className="h-12 px-5 text-[15px]"><Settings2 className="mr-2 h-4 w-4" />Meu cadastro</Button>
           {close}
         </div>
-      </section>
+      </section>}
+      <DriveNow profile={profile} days={days} fuelOf={fuel.of} onEnd={(trip) => setDay({ open: true, editing: null, gps: gpsDay(trip, new Date()) })} />
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-3">
           <section className={cn(card, "sm:p-8")}>
@@ -273,8 +280,8 @@ export const RunsTab = ({ subscriptions, prints }: { subscriptions: MonthSubscri
         </div>
       </div>
 
-      <DayDialog prints={prints} open={day.open} editing={day.editing} start={day.start} onClose={() => setDay((d) => ({ ...d, open: false }))} profile={profile} days={days} fuelOf={fuel.of} onDelete={removeDay}
-        onSave={async (d, e) => { const ok = await run(runs.saveDay(d, e), "Dia salvo"); if (ok) { setShown(d.work_date); setMonth(`${d.work_date.slice(0, 7)}-01`); } return ok; }} />
+      <DayDialog prints={prints} open={day.open} editing={day.editing} start={day.start} gps={day.gps} onClose={() => setDay((d) => ({ ...d, open: false }))} profile={profile} days={days} fuelOf={fuel.of} onDelete={removeDay}
+        onSave={async (d, e) => { const ok = await run(runs.saveDay(d, e), "Dia salvo"); if (ok && day.gps) void phoneDo(Phone.clearDrive()); if (ok) { setShown(d.work_date); setMonth(`${d.work_date.slice(0, 7)}-01`); } return ok; }} />
       <CostDialog open={cost} onClose={() => setCost(false)} bike={profile.vehicle === "bicicleta"} onSave={(c) => run(runs.addCost(c), "Gasto anotado")} />
       {sharing && current && <Suspense fallback={null}><ShareRun day={current} onClose={() => setSharing(false)} /></Suspense>}
       <Dialog open={!!setup} onOpenChange={(open) => { if (!open) setSetup(null); }}>

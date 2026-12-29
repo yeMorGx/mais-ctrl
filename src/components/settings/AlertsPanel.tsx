@@ -10,16 +10,18 @@ import { useNotificationPrefs, type NotificationPrefs } from "@/hooks/useNotific
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { PhoneAlerts, PhoneChannel, usePhoneAlerts } from "./PhoneAlerts";
 import { Box, Panel, SettingRow } from "./parts";
 
 const DAYS = [7, 3, 2, 1];
-const CHANNEL: Record<string, string> = { email: "E-mail", sms: "SMS", whatsapp: "WhatsApp" };
+const CHANNEL: Record<string, string> = { email: "E-mail", sms: "SMS", whatsapp: "WhatsApp", push: "Neste celular" };
 type Result = { channel: string; success: boolean };
 
 export const AlertsPanel = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const { prefs, failed, save } = useNotificationPrefs();
+  const phone = usePhoneAlerts();
   const [testing, setTesting] = useState(false);
   const [results, setResults] = useState<Result[]>([]);
 
@@ -36,7 +38,7 @@ export const AlertsPanel = () => {
       const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
       const { data, error } = await supabase.functions.invoke("send-test-notification", {
         body: {
-          channels: { email: prefs.email_enabled, sms: prefs.sms_enabled, whatsapp: prefs.whatsapp_enabled },
+          channels: { email: prefs.email_enabled, sms: prefs.sms_enabled, whatsapp: prefs.whatsapp_enabled, push: phone.on },
           email: user.email, phone_number: prefs.phone_number ?? "", name: profile?.full_name || "Cliente",
         },
       });
@@ -48,12 +50,13 @@ export const AlertsPanel = () => {
 
   if (failed) return <Panel title="Avisos"><Box><p className="text-sm text-muted-foreground">Não deu para carregar agora.</p></Box></Panel>;
   const noPhone = !!prefs && !prefs.phone_number;
-  const any = !!prefs && (prefs.email_enabled || prefs.sms_enabled || prefs.whatsapp_enabled);
+  const any = !!prefs && (prefs.email_enabled || prefs.sms_enabled || prefs.whatsapp_enabled || phone.on);
   const phoneHint = noPhone ? <Link to={pathTo("account", "profile")} className="text-primary hover:underline">Cadastre o telefone no Perfil</Link> : prefs?.phone_number;
 
   return (
     <Panel title="Avisos" hint="Lembretes do que vai vencer. Saem uma vez por dia, às 8h.">
       <Box className="space-y-3">
+        <PhoneChannel phone={phone} />
         <SettingRow icon={Mail} label="E-mail" hint={<span className="block truncate">{user?.email}</span>} htmlFor="alert-email">
           <Switch id="alert-email" disabled={!prefs} checked={!!prefs?.email_enabled} onCheckedChange={(v) => change({ email_enabled: v })} />
         </SettingRow>
@@ -64,6 +67,7 @@ export const AlertsPanel = () => {
           <Switch id="alert-whatsapp" disabled={!prefs || (noPhone && !prefs.whatsapp_enabled)} checked={!!prefs?.whatsapp_enabled} onCheckedChange={(v) => change({ whatsapp_enabled: v })} />
         </SettingRow>
       </Box>
+      <PhoneAlerts phone={phone} prefs={prefs} onChange={change} />
       <Box>
         <p id="alert-days" className="text-[15px] font-medium">Quantos dias antes</p>
         <div role="group" aria-labelledby="alert-days" className="mt-3 flex flex-wrap gap-2">

@@ -4,7 +4,9 @@ import { isDemo } from "@/demo/install";
 import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
 import { supabase } from "@/integrations/supabase/client";
-import { settle } from "@/lib/fixedPoint";
+import { fixRows, settle } from "@/lib/fixedPoint";
+import { keepSharing, Phone, tellPartner } from "@/lib/deviceApp";
+import { phoneDo, refreshPhone, usePhone } from "@/hooks/usePhone";
 import { round, type Point } from "@/lib/places";
 import { shouldSend, spotOf, togetherOf, type Where } from "@/lib/where";
 
@@ -31,15 +33,24 @@ export const useWhere = (couple: Couple | null | undefined, every = 60_000) => {
     },
   });
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: ["couple-where", id] }), [qc, id]);
-  const start = async (at: At) => {
+  const phone = usePhone();
+  const mineRow = rows.find((r) => r.user_id === me), theirRow = rows.find((r) => r.user_id !== me);
+  /** `always`: continua com o app fechado. Só no app Android. Devolve falso quando o celular não deixou. */
+  const start = async (at: At, always?: { name: string }) => {
     permitted = true;
     const { error } = await db.from("couple_where").upsert({ user_id: me, couple_id: id, with_id: other, ...clean(at) }, { onConflict: "user_id" });
     if (error) throw error;
-    await refresh();
+    if (!theirRow) tellPartner({ what: "where" });
+    const kept = always ? await keepSharing(always.name).catch(() => false) : true;
+    await Promise.all([refresh(), refreshPhone()]);
+    return kept;
   };
+  /** Quem já está ligado passa a aparecer com o app fechado. */
+  const keep = async (name: string) => { const kept = await keepSharing(name).catch(() => false); await Promise.all([refresh(), refreshPhone()]); return kept; };
   const stop = async () => {
     const { error } = await db.from("couple_where").delete().eq("user_id", me);
     if (error) throw error;
+    if (phone?.couple) await phoneDo(Phone.stopCouple());
     // Some da tela sem esperar a próxima consulta.
     qc.setQueryData<Where[]>(["couple-where", id], (all) => all?.filter((r) => r.user_id !== me).map((r) => ({ ...r, lat: null, lng: null, accuracy: null, seen_at: null })));
     await refresh();
@@ -52,19 +63,22 @@ export const useWhere = (couple: Couple | null | undefined, every = 60_000) => {
   }, [me, refresh]);
   /** A pessoa arrastou o ponto. Vale na tela na hora, sem esperar o banco. */
   const fix = (p: Point) => {
+    if (phone) void Phone.fixes({ list: fixRows() }).catch(() => undefined);
     qc.setQueryData<Where[]>(["couple-where", id], (all) => all?.map((r) => (r.user_id === me && r.lat !== null ? { ...r, ...p, accuracy: 0 } : r)));
     return send({ ...p, accuracy: 0 });
   };
   /** A pessoa tocou em "Onde estou". */
   const found = (at: At) => { permitted = true; return send(at); };
-  return { ready: isSuccess, state: togetherOf(rows, me), mine: spotOf(rows.find((r) => r.user_id === me)), theirs: spotOf(rows.find((r) => r.user_id !== me)), start, stop, send, fix, found };
+  return { ready: isSuccess, state: togetherOf(rows, me), mine: spotOf(mineRow), theirs: spotOf(theirRow), /** Os dois aparecem mesmo com o app fechado. */ always: !!mineRow?.always && !!theirRow?.always, theirsAlways: !!theirRow?.always, start, keep, stop, send, fix, found };
 };
 export type WhereStore = ReturnType<typeof useWhere>;
 
 /** Mantém a posição de quem ligou em dia, em qualquer tela, enquanto o site está aberto. */
 export const useWhereSender = (couple: Couple | null | undefined) => {
   const { state, send } = useWhere(couple);
-  const on = state === "waiting" || state === "both";
+  const phone = usePhone();
+  // No app Android com a localização ligada, quem manda é o próprio celular.
+  const on = (state === "waiting" || state === "both") && !phone?.couple;
   const last = useRef<(At & { at: number }) | null>(null);
   useEffect(() => {
     if (!on || isDemo || !("geolocation" in navigator)) return;

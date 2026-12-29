@@ -34,5 +34,7 @@ export const settle = (now: Signal): Signal => {
   const f = read().find((x) => covers(x, now));
   return f ? { ...f.point, accuracy: 0 } : now;
 };
+/** Os acertos em números, para o app Android fazer a mesma conta com o site fechado: ponto certo, e o que o aparelho dizia. */
+export const fixRows = () => read().map((f) => [f.point.lat, f.point.lng, f.from.lat, f.from.lng, f.from.accuracy]);
 /** A pessoa arrastou o próprio ponto. Sem sinal ainda, espera o primeiro desta visita. */
 export const dragTo = (p: Point) => { if (last) keep(p, last); else loose = p; };

@@ -3,6 +3,7 @@ import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
+import { leavePhone } from "@/lib/deviceApp";
 import { getAuthRedirectUrl } from "@/lib/authRedirect";
 
 export const useAuth = () => {
@@ -103,6 +104,7 @@ export const useAuth = () => {
 
   const signOut = async () => {
     try {
+      await leavePhone();
       const { error } = await supabase.auth.signOut();
       
       // Ignorar erros de sessão não encontrada (já está deslogado)

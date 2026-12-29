@@ -32,6 +32,7 @@ const UiPreview = import.meta.env.DEV ? lazy(() => import("./pages/UiPreview")) 
 // Tela cheia e pesada, aberta uma vez por ano: fica fora do pacote principal.
 const Recap = lazy(() => import("./pages/Recap"));
 import { NativeBridge } from "./components/NativeBridge";
+import { UpdateBar } from "./components/phone/UpdateBar";
 import { AppThemeScope } from "./components/AppThemeScope";
 import { I18nProvider } from "@heroui/react";
 import { ConfirmProvider } from "./components/hero/ConfirmDialog";
@@ -58,6 +59,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <FeedbackWidget />
+          <UpdateBar />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />

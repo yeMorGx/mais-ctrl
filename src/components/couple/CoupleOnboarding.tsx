@@ -1,5 +1,6 @@
-import { COUPLE_SECTIONS } from "@/components/dashboard/shell/sections";
+import { COUPLE_SECTIONS, pathTo } from "@/components/dashboard/shell/sections";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Heart, Copy, Mail, Loader2, Check } from "lucide-react";
 import { publicOrigin } from "@/lib/native";
 import { format } from "date-fns";
@@ -11,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useCoupleCreate, type Couple } from "@/hooks/useCouple";
+import { usePremiumCheck } from "@/hooks/usePremiumStatus";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,6 +27,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
   const { toast } = useToast();
   const qc = useQueryClient();
   const create = useCoupleCreate();
+  const premium = usePremiumCheck();
   const [coupleName, setCoupleName] = useState("");
   const [inviteeEmail, setInviteeEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -140,11 +143,17 @@ export const CoupleOnboarding = ({ couple }: Props) => {
           placeholder={`${firstName} & ...`}
           footer={`desde ${format(new Date(), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}`}
         />
-        <form
+        {/* Sem saber o plano, mostra o formulário: quem decide é o servidor. */}
+        {premium === false ? (
+          <div className="space-y-4 text-center">
+            <p className="text-sm text-muted-foreground">Criar o espaço é do Premium. Um de vocês assina e os dois usam. Se o seu par já criou, é só entrar pelo convite.</p>
+            <Button asChild className="h-12 w-full text-base"><Link to={pathTo("account", "plan")}>Ver o Premium</Link></Button>
+          </div>
+        ) : <form
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (name && !create.isPending) create.mutate(name);
+            if (name && !create.isPending) create.mutate(name, { onError: () => toast({ title: "Não deu para criar o espaço", description: "Confira a internet e o seu plano, e tente de novo.", variant: "destructive" }) });
           }}
         >
           <label htmlFor="couple-name" className="text-sm font-medium">Como vocês querem se chamar?</label>
@@ -159,7 +168,7 @@ export const CoupleOnboarding = ({ couple }: Props) => {
           <Button type="submit" className="h-12 w-full text-base" disabled={!name || create.isPending}>
             {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Criar nosso espaço <Heart className="ml-1 h-4 w-4" fill="currentColor" /></>}
           </Button>
-        </form>
+        </form>}
       </>,
     );
   }

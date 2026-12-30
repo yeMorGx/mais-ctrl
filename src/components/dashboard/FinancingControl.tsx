@@ -188,7 +188,7 @@ export function FinancingControl() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       const parsed = financingSchema.safeParse(formData);
-      if (!parsed.success) throw new Error(parsed.error.errors[0]?.message || "Dados inválidos");
+      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message || "Dados inválidos");
 
       const payload = {
         ...parsed.data,

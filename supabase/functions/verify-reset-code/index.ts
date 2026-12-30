@@ -14,59 +14,32 @@ serve(async (req) => {
   }
 
   try {
-    const { email, code, newPassword } = await req.json();
+    const body = await req.json();
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const code = typeof body?.code === "string" ? body.code.trim() : "";
+    const newPassword = typeof body?.newPassword === "string" ? body.newPassword : "";
 
-    if (!email || !code || !newPassword) {
-      throw new Error("Email, código e nova senha são obrigatórios");
-    }
+    const refuse = (error: string) =>
+      new Response(JSON.stringify({ error }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    if (!email || !code || !newPassword) return refuse("Email, código e nova senha são obrigatórios");
+    if (newPassword.length < 8) return refuse("A senha precisa de pelo menos 8 caracteres");
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Find valid code
-    const { data: resetCode, error: findError } = await supabase
-      .from("password_reset_codes")
-      .select("*")
-      .eq("email", email.toLowerCase())
-      .eq("code", code)
-      .eq("used", false)
-      .gt("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    // Cada chamada gasta uma das 5 tentativas do código. Só devolve a pessoa quando ele confere.
+    const { data: userId, error: checkError } = await supabase.rpc("check_reset_code", { _email: email, _code: code });
+    if (checkError) throw checkError;
+    if (!userId) return refuse("Código inválido ou expirado");
 
-    if (findError) {
-      console.error("Error finding code:", findError);
-      throw findError;
-    }
-
-    if (!resetCode) {
-      return new Response(
-        JSON.stringify({ error: "Código inválido ou expirado" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    // Get user by email
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .eq("email", email.toLowerCase())
-      .single();
-
-    if (!profile) {
-      throw new Error("Usuário não encontrado");
-    }
+    const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle();
 
     // Update password
-    const { error: updateError } = await supabase.auth.admin.updateUserById(
-      profile.id,
-      { password: newPassword }
-    );
+    const { error: updateError } = await supabase.auth.admin.updateUserById(userId, { password: newPassword });
 
     if (updateError) {
       console.error("Error updating password:", updateError);
@@ -74,10 +47,11 @@ serve(async (req) => {
     }
 
     // Mark code as used
-    await supabase
+    const { error: usedError } = await supabase
       .from("password_reset_codes")
       .update({ used: true })
-      .eq("id", resetCode.id);
+      .eq("email", email);
+    if (usedError) console.error("Error marking code as used:", usedError);
 
     // Send password changed notification
     try {
@@ -91,18 +65,18 @@ serve(async (req) => {
           html: shell({
             title: "Sua senha foi alterada",
             preheader: "A senha da sua conta MaisCtrl acabou de ser alterada.",
-            content: `${greeting(profile.full_name || "Cliente")}
+            content: `${greeting(profile?.full_name || "Cliente")}
               ${p("A senha da sua conta foi alterada com sucesso. A nova senha já está valendo.")}
               ${box("danger", "Não foi você?", "Se você não fez essa alteração, entre em contato com o suporte agora.")}`,
           }),
         });
-        console.log("Password change notification sent to:", email);
+        console.log("Password change notification sent");
       }
     } catch (notifError) {
       console.error("Failed to send password change notification:", notifError);
     }
 
-    console.log("Password reset successfully for:", email);
+    console.log("Password reset successfully");
 
     return new Response(
       JSON.stringify({ message: "Senha redefinida com sucesso" }),

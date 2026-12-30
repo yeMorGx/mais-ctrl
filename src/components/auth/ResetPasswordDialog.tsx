@@ -11,7 +11,7 @@ import { passwordStrength } from "./password";
 type Step = "email" | "code" | "password";
 
 const COPY: Record<Step, string> = {
-  email: "Digite o e-mail da sua conta. Vamos mandar um código de 4 números.",
+  email: "Digite o e-mail da sua conta. Vamos mandar um código de 6 números.",
   code: "Digite o código que chegou no seu e-mail. Ele vale por 10 minutos.",
   password: "Escolha a nova senha.",
 };
@@ -36,6 +36,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
       const { error } = await supabase.functions.invoke("send-reset-code", { body: { email } });
       if (error) throw error;
       toast.success("Código enviado para o seu e-mail");
+      setCode("");
       setStep("code");
     } catch (e) {
       console.error("Error sending reset code:", e);
@@ -91,15 +92,15 @@ export const ResetPasswordDialog = ({ open, onOpenChange, initialEmail = "" }: {
           {step === "code" && (
             <>
               <div className="flex justify-center">
-                <InputOTP maxLength={4} value={code} onChange={setCode}>
-                  <InputOTPGroup className="gap-2">
-                    {[0, 1, 2, 3].map((i) => (
-                      <InputOTPSlot key={i} index={i} className="h-14 w-14 rounded-xl border border-white/10 bg-white/4 text-xl first:rounded-xl last:rounded-xl" />
+                <InputOTP maxLength={6} value={code} onChange={setCode}>
+                  <InputOTPGroup className="gap-1.5">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <InputOTPSlot key={i} index={i} className="h-14 w-[min(2.75rem,11.5vw)] rounded-xl border border-white/10 bg-white/4 text-xl first:rounded-xl last:rounded-xl" />
                     ))}
                   </InputOTPGroup>
                 </InputOTP>
               </div>
-              <PrimaryButton onClick={() => setStep("password")} disabled={code.length !== 4}>Continuar</PrimaryButton>
+              <PrimaryButton onClick={() => setStep("password")} disabled={code.length !== 6}>Continuar</PrimaryButton>
               <div className="flex justify-between">
                 <TextButton onClick={() => setStep("email")}>Trocar e-mail</TextButton>
                 <TextButton onClick={sendCode} disabled={loading}>Reenviar código</TextButton>

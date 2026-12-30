@@ -78,7 +78,7 @@
     "react-i18next": "^16.0.0",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^2.1.9",
-    "react-router-dom": "^6.30.1",
+    "react-router-dom": "^7.18.8",
     "recharts": "^2.15.4",
     "remark-gfm": "^4.0.1",
     "simple-icons": "^16.41.0",

@@ -12,7 +12,7 @@ const ANNUAL_PRICE_ID = "price_1UpD4HRx6z0kwL9SeqXFYPeK";
 const BASIC_MONTHLY_PRICE_ID = "price_1UnyyQRx6z0kwL9SZJnC7Y6p";
 const BASIC_ANNUAL_PRICE_ID = "price_1UnyyRRx6z0kwL9SH1kmueK5";
 
-/* dias de teste grátis no Premium anual */
+/* dias de teste grátis no Premium anual. Só o texto: quem aplica é o servidor (_shared/checkoutPlans.ts) */
 const TRIAL_DAYS = 14;
 
 /* mesma tipografia da landing: serifa nos títulos e preços, Geist no texto */
@@ -63,10 +63,9 @@ const Pricing = () => {
       const priceId = isPremium
         ? (isAnnual ? ANNUAL_PRICE_ID : MONTHLY_PRICE_ID)
         : (isAnnual ? BASIC_ANNUAL_PRICE_ID : BASIC_MONTHLY_PRICE_ID);
-      const trialDays = isPremium && isAnnual ? TRIAL_DAYS : 0;
 
       const { data, error } = await supabase.functions.invoke('create-checkout', {
-        body: { priceId, trialDays }
+        body: { priceId }
       });
 
       if (error) throw error;

@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { box, code as codeBox, p, shell } from "../_shared/emailKit.ts";
+import { isEmail } from "../_shared/emailGuard.ts";
+import { newResetCode } from "../_shared/resetCode.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,51 +27,37 @@ serve(async (req) => {
   }
 
   try {
-    const { email } = await req.json();
+    const body = await req.json();
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
 
-    if (!email) {
-      throw new Error("Email is required");
+    if (!isEmail(email)) {
+      return new Response(JSON.stringify({ error: "E-mail inválido" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Check if user exists
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("email")
-      .eq("email", email.toLowerCase())
-      .maybeSingle();
+    // O banco guarda o código, cancela os anteriores e conta os pedidos de cada e-mail.
+    const code = newResetCode();
+    const { data: result, error: createError } = await supabase.rpc("create_reset_code", { _email: email, _code: code });
+    if (createError) throw createError;
 
-    if (!profiles) {
-      // Don't reveal if email exists or not for security
+    if (result === "limit") {
       return new Response(
-        JSON.stringify({ message: "Se o email existir, um código foi enviado" }),
-        {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        JSON.stringify({ error: "Muitos pedidos de código. Tente de novo mais tarde." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    // Generate 4-digit code
-    const code = Math.floor(1000 + Math.random() * 9000).toString();
-    // Do not log the reset code — it would expose a credential in logs.
-
-    // Store code in database (expires in 10 minutes)
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    const { error: insertError } = await supabase
-      .from("password_reset_codes")
-      .insert({
-        email: email.toLowerCase(),
-        code,
-        expires_at: expiresAt.toISOString(),
-      });
-
-    if (insertError) {
-      console.error("Error inserting code:", insertError);
-      throw insertError;
+    if (result !== "ok") {
+      // Mesma resposta de quando existe, para não revelar quem tem conta.
+      return new Response(
+        JSON.stringify({ message: "Código enviado com sucesso" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // Send email with Resend
@@ -86,7 +74,7 @@ serve(async (req) => {
       throw emailError;
     }
 
-    console.log("Email sent successfully to:", email);
+    console.log("Reset code email sent");
 
     return new Response(
       JSON.stringify({ message: "Código enviado com sucesso" }),

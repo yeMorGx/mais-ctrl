@@ -50,7 +50,7 @@ export const UpdateBar = () => {
         <ArrowDownToLine className="h-5 w-5 shrink-0" aria-hidden />
         <div className="min-w-0 flex-1" aria-live="polite">
           <p className="text-[15px] font-semibold leading-tight">{step === "failed" ? "Não deu para atualizar por aqui" : "Nova versão disponível"}</p>
-          <p className="mt-0.5 text-[13px] leading-snug">{step === "loading" ? `Baixando, ${percent}%` : step === "installing" ? "Confirme a instalação na tela do Android." : step === "allow" ? "Permita que o MaisCtrl instale o próprio app e volte aqui." : step === "failed" ? "Baixe pelo site e abra o arquivo." : "Seus dados continuam como estão."}</p>
+          <p className="mt-0.5 text-[13px] leading-snug">{step === "loading" ? `Baixando, ${percent}%` : step === "installing" ? "Confirme a instalação na tela do Android." : step === "allow" ? "Permita que o +Ctrl instale o próprio app e volte aqui." : step === "failed" ? "Baixe pelo site e abra o arquivo." : "Seus dados continuam como estão."}</p>
         </div>
         {!busy && <button type="button" onClick={step === "failed" ? site : start} className="h-11 shrink-0 rounded-full bg-[#04170E] px-5 text-[14.5px] font-semibold text-white">{step === "failed" ? "Abrir o site" : step === "allow" ? "Permitir" : "Atualizar"}</button>}
       </div>

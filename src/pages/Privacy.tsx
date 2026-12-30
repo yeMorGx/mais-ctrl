@@ -7,7 +7,7 @@ const sections: LegalSection[] = [
     title: "Quem cuida dos seus dados",
     body: (
       <>
-        <p>O responsável pelos dados tratados no MaisCtrl (o "controlador", na LGPD) é <Pending>nome completo ou razão social e CPF/CNPJ</Pending>.</p>
+        <p>O responsável pelos dados tratados no +Ctrl (o "controlador", na LGPD) é <Pending>nome completo ou razão social e CPF/CNPJ</Pending>.</p>
         <p>Para qualquer assunto de privacidade, fale com <Pending>e-mail de privacidade que alguém lê</Pending> ou use a <Link to="/support" className="underline underline-offset-2">página de suporte</Link>.</p>
       </>
     ),
@@ -114,12 +114,12 @@ const sections: LegalSection[] = [
     title: "A +Ctrl Extension",
     body: (
       <>
-        <p>A extensão do navegador é opcional. Quando você termina uma compra em uma loja compatível, ela pergunta se você quer registrar no MaisCtrl. Nada sai do seu navegador antes de você clicar em Registrar.</p>
+        <p>A extensão do navegador é opcional. Quando você termina uma compra em uma loja compatível, ela pergunta se você quer registrar no +Ctrl. Nada sai do seu navegador antes de você clicar em Registrar.</p>
         <UL>
           <li>recebemos a loja, o item, o valor, a data, o tipo (compra ou assinatura), a categoria, o número do pedido e o endereço da página sem os parâmetros;</li>
           <li>não recebemos número de cartão, CPF, endereço, senha nem o conteúdo da página;</li>
           <li>para sugerir o nome do produto, a extensão guarda só no seu navegador o último produto que você abriu em uma loja compatível;</li>
-          <li>a extensão só funciona nas lojas compatíveis e no site do MaisCtrl;</li>
+          <li>a extensão só funciona nas lojas compatíveis e no site do +Ctrl;</li>
           <li>a chave dela só registra compras, e você pode revogar quando quiser em Compras online.</li>
         </UL>
       </>
@@ -146,7 +146,7 @@ const sections: LegalSection[] = [
   {
     id: "menores",
     title: "Menores de idade",
-    body: <p>O MaisCtrl é para maiores de 18 anos. Se soubermos que uma conta é de menor de idade, ela será encerrada.</p>,
+    body: <p>O +Ctrl é para maiores de 18 anos. Se soubermos que uma conta é de menor de idade, ela será encerrada.</p>,
   },
   {
     id: "mudancas",

@@ -50,7 +50,7 @@ export const drawPoster = async (r: Recap, name: string, values: boolean, host: 
 
   mark(c, M + 30, 112, 60, INK);
   c.fillStyle = INK;
-  text(c, "MaisCtrl", M + 78, 130, 50, 700, 400);
+  text(c, "+Ctrl", M + 78, 130, 50, 700, 400);
   c.textAlign = "right"; text(c, name ? `O ano de ${name}` : "Meu ano", W - M, 128, 40, 600, 480); c.textAlign = "left";
 
   // O ano ocupa a largura toda.

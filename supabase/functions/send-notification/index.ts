@@ -74,7 +74,7 @@ interface NotificationRequest {
 }
 
 // Modelo visual compartilhado (supabase/functions/_shared/emailKit.ts).
-const getBaseTemplate = (content: string, preheader: string) => shell({ title: 'MaisCtrl', preheader, content });
+const getBaseTemplate = (content: string, preheader: string) => shell({ title: '+Ctrl', preheader, content });
 
 const createButton = (text: string, url: string = `${SITE}/dashboard`) => button(text, url);
 const createInfoBox = (_icon: string, title: string, content: string) => box('info', title, content);
@@ -88,12 +88,12 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
   
   const templates: Record<NotificationType, { subject: string; content: string; preheader: string }> = {
     welcome: {
-      subject: '🎉 Bem-vindo ao MaisCtrl! Sua jornada começa agora',
+      subject: '🎉 Bem-vindo ao +Ctrl! Sua jornada começa agora',
       preheader: 'Comece a organizar suas assinaturas de forma inteligente',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Que alegria ter você conosco! 🎉 O <strong style="color: #8B5CF6;">MaisCtrl</strong> foi criado para simplificar sua vida financeira.
+          Que alegria ter você conosco! 🎉 O <strong style="color: #8B5CF6;">+Ctrl</strong> foi criado para simplificar sua vida financeira.
         </p>
         
         ${createSuccessBox('🚀', 'Conta criada com sucesso!', 'Sua conta está pronta. Agora você pode começar a organizar todas as suas assinaturas em um só lugar.')}
@@ -116,12 +116,12 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
     },
     
     subscription_created: {
-      subject: '💎 Parabéns! Você agora é Premium no MaisCtrl',
+      subject: '💎 Parabéns! Você agora é Premium no +Ctrl',
       preheader: 'Aproveite todos os recursos exclusivos do plano Premium',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Você acaba de desbloquear o melhor do <strong style="color: #8B5CF6;">MaisCtrl</strong>! 
+          Você acaba de desbloquear o melhor do <strong style="color: #8B5CF6;">+Ctrl</strong>! 
           Sua assinatura <strong style="color: #10B981;">Premium</strong> está ativa.
         </p>
         
@@ -142,7 +142,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Explorar Recursos Premium')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Obrigado por confiar no MaisCtrl! Estamos aqui para ajudar você.
+          Obrigado por confiar no +Ctrl! Estamos aqui para ajudar você.
         </p>
       `,
     },
@@ -213,7 +213,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Sua senha foi alterada com sucesso no <strong style="color: #8B5CF6;">MaisCtrl</strong>.
+          Sua senha foi alterada com sucesso no <strong style="color: #8B5CF6;">+Ctrl</strong>.
         </p>
         
         ${createSuccessBox('✅', 'Alteração realizada!', 'Sua nova senha já está ativa e você pode usá-la para fazer login.')}
@@ -239,7 +239,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
       content: `
         <h2 style="color: #ffffff; font-size: 24px; font-weight: 600; margin-bottom: 20px;">Até logo, ${name}! 👋</h2>
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Sua conta no <strong style="color: #8B5CF6;">MaisCtrl</strong> foi excluída com sucesso.
+          Sua conta no <strong style="color: #8B5CF6;">+Ctrl</strong> foi excluída com sucesso.
         </p>
         
         ${createInfoBox('🗑️', 'Dados removidos', 'Todos os seus dados foram permanentemente excluídos de nossos servidores, incluindo:')}
@@ -255,7 +255,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createInfoBox('💜', 'Sentiremos sua falta!', 'Se mudar de ideia, você sempre pode criar uma nova conta. Estaremos aqui esperando!')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Agradecemos por ter usado o MaisCtrl. Desejamos tudo de bom! 🙏
+          Agradecemos por ter usado o +Ctrl. Desejamos tudo de bom! 🙏
         </p>
       `,
     },
@@ -279,10 +279,10 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           💡 <em>Dica: Verifique se há saldo suficiente para evitar cobranças indesejadas.</em>
         </p>
         
-        ${createButton('Ver Detalhes no MaisCtrl')}
+        ${createButton('Ver Detalhes no +Ctrl')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Você pode gerenciar seus alertas nas configurações do MaisCtrl.
+          Você pode gerenciar seus alertas nas configurações do +Ctrl.
         </p>
       `,
     },
@@ -355,7 +355,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           Seu período de teste <strong style="color: #8B5CF6;">Premium</strong> chegou ao fim.
         </p>
         
-        ${createInfoBox('📋', 'Trial Finalizado', 'Sua conta agora está no plano gratuito. Você ainda pode usar o MaisCtrl com recursos básicos.')}
+        ${createInfoBox('📋', 'Trial Finalizado', 'Sua conta agora está no plano gratuito. Você ainda pode usar o +Ctrl com recursos básicos.')}
         
         <p style="color: #E5E7EB; font-size: 15px; margin: 25px 0 15px;">
           No plano gratuito você tem:
@@ -371,7 +371,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Assinar Premium')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Obrigado por experimentar o MaisCtrl Premium!
+          Obrigado por experimentar o +Ctrl Premium!
         </p>
       `,
     },
@@ -403,7 +403,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
         ${createButton('Ver no Debto')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Mantenha suas finanças organizadas com o MaisCtrl!
+          Mantenha suas finanças organizadas com o +Ctrl!
         </p>
       `,
     },

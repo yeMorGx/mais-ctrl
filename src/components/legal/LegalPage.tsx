@@ -36,7 +36,7 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <Link to="/" className="flex items-center gap-2.5">
             <LogoMark className="h-7 w-7" />
-            <span className="text-lg font-semibold tracking-tight">MaisCtrl</span>
+            <span className="text-lg font-semibold tracking-tight">+Ctrl</span>
           </Link>
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm transition-colors hover:text-white" style={{ color: "rgba(244,241,234,.55)" }}>
             <ArrowLeft className="h-4 w-4" /> Voltar ao site

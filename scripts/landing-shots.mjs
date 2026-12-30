@@ -25,6 +25,9 @@ const SHOTS = [
 
 /** Roda dentro da página, antes do app. */
 const mock = (en) => {
+  // Para a página, hoje é sempre dia 25 do mês atual: as fotos saem iguais em qualquer dia, sem conta atrasada.
+  const Real = Date, t = new Real(), shift = new Real(t.getFullYear(), t.getMonth(), 25, 10) - t;
+  window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + shift); } static now() { return Real.now() + shift; } };
   const uid = "00000000-0000-4000-8000-000000000001", L = (a, b) => (en ? a : b);
   const pad = (n) => String(n).padStart(2, "0");
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

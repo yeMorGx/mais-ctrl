@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
         html: shell({
           title: subject, preheader: list.map((r) => r.title).slice(0, 3).join(", "),
           content: `${greeting((profile.full_name || "Cliente").split(" ")[0])}${reminderContent(list, esc)}${button("Abrir o calendário", `${SITE}/mais2/calendario`)}`,
-          footer: "Você recebe este aviso porque usa o calendário do Couple. Para parar, desligue os e-mails em Conta, Avisos, dentro do MaisCtrl.",
+          footer: "Você recebe este aviso porque usa o calendário do Couple. Para parar, desligue os e-mails em Conta, Avisos, dentro do +Ctrl.",
         }),
       }).then((r) => !r.error, () => false);
       if (ok) sent++;

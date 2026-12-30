@@ -311,13 +311,13 @@ export function AndroidPhoneMockup({ className = "" }: AndroidPhoneMockupProps) 
       ref={containerRef}
       className={`relative h-[560px] w-full touch-pan-y select-none sm:h-[620px] ${className}`}
       role="img"
-      aria-label="Mockup 3D de um celular Android com o aplicativo MaisCtrl"
+      aria-label="Mockup 3D de um celular Android com o aplicativo +Ctrl"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
       {webglUnavailable && (
         <div className="absolute inset-0 grid place-items-center rounded-4xl border border-border/70 bg-card/80 p-8 text-center text-sm text-muted-foreground">
           <div>
-            <p className="font-semibold text-foreground">MaisCtrl para Android</p>
+            <p className="font-semibold text-foreground">+Ctrl para Android</p>
             <p className="mt-2">Ative a aceleração gráfica para visualizar o mockup 3D.</p>
           </div>
         </div>

@@ -18,7 +18,7 @@ public class WakeReceiver extends BroadcastReceiver {
             s.set("updating", "");
             Notices.channels(c);
             Notices.manager(c).notify(Notices.UPDATED, new NotificationCompat.Builder(c, Notices.ALERTS).setSmallIcon(R.drawable.ic_aviso).setColor(0xFF1FD18A).setAutoCancel(true)
-                .setContentTitle(s.say("MaisCtrl atualizado", "MaisCtrl updated")).setContentText(s.say("Toque para abrir a nova versão.", "Tap to open the new version.")).setContentIntent(Notices.open(c, "/dashboard", 14)).build());
+                .setContentTitle(s.say("+Ctrl atualizado", "+Ctrl updated")).setContentText(s.say("Toque para abrir a nova versão.", "Tap to open the new version.")).setContentIntent(Notices.open(c, "/dashboard", 14)).build());
         }
     }
 }

@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     h("div", { alignItems: "center", justifyContent: "space-between" },
       h("div", { alignItems: "center", gap: 16 },
         img(`${origin}/assets/app-icon.svg`, 48, 12),
-        h("div", { fontSize: 32, fontWeight: 700, letterSpacing: -0.5 }, "MaisCtrl"),
+        h("div", { fontSize: 32, fontWeight: 700, letterSpacing: -0.5 }, "+Ctrl"),
       ),
       h("div", { fontSize: 24, fontWeight: 600, color: MINT, backgroundColor: "rgba(31,209,138,.12)", padding: "10px 22px", borderRadius: 999 }, "+Premium"),
     ),

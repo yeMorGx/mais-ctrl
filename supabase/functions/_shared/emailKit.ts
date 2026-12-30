@@ -1,11 +1,11 @@
-// Modelo único dos e-mails do MaisCtrl enviados pelas funções (Resend).
+// Modelo único dos e-mails do +Ctrl enviados pelas funções (Resend).
 // Visual: fundo claro, cartão branco, topo preto com o ícone do logo, botão verde.
 // Os e-mails de login (confirmar cadastro, senha, etc.) usam os arquivos de supabase/templates.
 
 /** Endereço do site que abre de verdade (links e imagem do logo). Pode ser trocado por PUBLIC_SITE_URL. */
 export const SITE = (Deno.env.get("PUBLIC_SITE_URL") || "https://mais-ctrl.vercel.app").replace(/\/$/, "");
 export const LOGO_URL = `${SITE}/email/logo-mark.png`;
-export const FROM = "MaisCtrl <noreply@maisctrl.com>";
+export const FROM = "+Ctrl <noreply@maisctrl.com>";
 
 export const esc = (s: unknown) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
@@ -90,11 +90,11 @@ export const shell = (opts: { title: string; preheader: string; content: string;
   <tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${C.card};border-radius:20px;overflow:hidden;">
       <tr><td align="center" style="background:#0A0A0A;padding:28px 32px;">
-        <img src="${LOGO_URL}" width="44" height="44" alt="MaisCtrl" style="display:block;margin:0 auto;border:0;">
+        <img src="${LOGO_URL}" width="44" height="44" alt="+Ctrl" style="display:block;margin:0 auto;border:0;">
       </td></tr>
       <tr><td style="padding:32px 32px 12px 32px;">${lighten(opts.content)}</td></tr>
       <tr><td style="border-top:1px solid ${C.line};padding:18px 32px;">
-        <p style="margin:0;font-size:12px;line-height:1.6;color:${C.faint};">${opts.footer ?? "Você recebeu este e-mail porque tem uma conta no MaisCtrl."}</p>
+        <p style="margin:0;font-size:12px;line-height:1.6;color:${C.faint};">${opts.footer ?? "Você recebeu este e-mail porque tem uma conta no +Ctrl."}</p>
       </td></tr>
     </table>
   </td></tr>

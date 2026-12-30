@@ -60,10 +60,10 @@
   },
   "download": {
     "back": "Back to home",
-    "eyebrow": "MaisCtrl for Android",
+    "eyebrow": "+Ctrl for Android",
     "title": "Your financial control,",
     "titleHighlight": "always with you",
-    "description": "Take your subscriptions, alerts and financial decisions wherever you go. Download MaisCtrl for Android.",
+    "description": "Take your subscriptions, alerts and financial decisions wherever you go. Download +Ctrl for Android.",
     "cta": "Download Android app",
     "comingSoon": "Android coming soon",
     "webCta": "Use in browser",
@@ -71,27 +71,27 @@
     "releaseMeta": "Version {{version}} · build {{build}} · updated {{date}}",
     "changelogLabel": "Build changelog",
     "changelogTitle": "What’s new in this version",
-    "changelogDescription": "See what changed in this MaisCtrl Android build.",
+    "changelogDescription": "See what changed in this +Ctrl Android build.",
     "changeTypes": {
       "feature": "New",
       "improvement": "Improvement",
       "fix": "Fix"
     },
     "pendingNote": "The installation link will be available as soon as the app is published.",
-    "cardLabel": "MaisCtrl Android app preview",
+    "cardLabel": "+Ctrl Android app preview",
     "cardEyebrow": "Your money, clearer",
     "panelTitle": "Everything in your pocket",
     "panelSubtitle": "Control without the clutter",
     "feature1": "Track your subscriptions",
     "feature2": "Get billing reminders",
     "feature3": "Understand your spending in seconds",
-    "securityNote": "Installation will happen through an official MaisCtrl channel.",
+    "securityNote": "Installation will happen through an official +Ctrl channel.",
     "installTitle": "How to install on Android",
     "installStep1": "Download the APK using the button above.",
     "installStep2": "Open the downloaded file and allow installs from this source when Android asks.",
-    "installStep3": "Confirm the installation and open MaisCtrl.",
+    "installStep3": "Confirm the installation and open +Ctrl.",
     "testWarning": "This is a test version outside the Play Store. Install it only if you trust this device and file.",
-    "footer": "© 2025 MaisCtrl. Financial control with clarity."
+    "footer": "© 2025 +Ctrl. Financial control with clarity."
   },
   "features": {
     "management": {

@@ -64,7 +64,7 @@ serve(async (req) => {
           subject: 'Sua senha foi alterada',
           html: shell({
             title: "Sua senha foi alterada",
-            preheader: "A senha da sua conta MaisCtrl acabou de ser alterada.",
+            preheader: "A senha da sua conta +Ctrl acabou de ser alterada.",
             content: `${greeting(profile?.full_name || "Cliente")}
               ${p("A senha da sua conta foi alterada com sucesso. A nova senha já está valendo.")}
               ${box("danger", "Não foi você?", "Se você não fez essa alteração, entre em contato com o suporte agora.")}`,

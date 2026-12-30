@@ -155,7 +155,7 @@ public class PhonePlugin extends Plugin {
         }).start();
     }
 
-    /** `needs`: a pessoa precisa permitir que o MaisCtrl instale o próprio APK. A tela de ajuste já foi aberta. */
+    /** `needs`: a pessoa precisa permitir que o +Ctrl instale o próprio APK. A tela de ajuste já foi aberta. */
     @PluginMethod public void update(PluginCall call) {
         Context app = getContext().getApplicationContext();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !app.getPackageManager().canRequestPackageInstalls()) {

@@ -38,7 +38,7 @@ const Auth = () => {
   return (
     <AuthShell
       title="Entrar"
-      subtitle="Acesse seu painel do MaisCtrl."
+      subtitle="Acesse seu painel do +Ctrl."
       footer={
         <>
           Ainda não tem conta?{" "}

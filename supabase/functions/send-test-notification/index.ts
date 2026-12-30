@@ -216,8 +216,8 @@ serve(async (req) => {
       const { data: devices } = await db.from("push_devices").select("token, lang").eq("user_id", claimsData.claims.sub);
       const access = devices?.length ? await pushAccess(Deno.env.get("FIREBASE_SERVICE_ACCOUNT")) : null;
       const { sent } = access ? await sendPush(access, devices!, {
-        pt: { title: "Tudo certo por aqui", body: "Os avisos do MaisCtrl vão aparecer assim." },
-        en: { title: "All set", body: "MaisCtrl alerts will show up like this." },
+        pt: { title: "Tudo certo por aqui", body: "Os avisos do +Ctrl vão aparecer assim." },
+        en: { title: "All set", body: "+Ctrl alerts will show up like this." },
         path: "/conta/avisos", tag: "teste",
       }) : { sent: 0 };
       results.push({ channel: "push", success: sent > 0 });

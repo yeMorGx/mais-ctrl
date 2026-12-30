@@ -9,7 +9,7 @@ const T = {
     alt: "1 year of +Premium free", hi: "Hi",
     body: "Subscribe to Premium before the app launches on Google Play and the App Store, and you get <strong style=\"color:#FFFFFF;\">1 year free</strong> when it launches.",
     cta: "See Premium plans",
-    footer: "You get this reminder once a week. To stop it, turn off email notifications in Settings inside MaisCtrl.",
+    footer: "You get this reminder once a week. To stop it, turn off email notifications in Settings inside +Ctrl.",
   },
   pt: {
     subject: "Assine o Premium agora e ganhe 1 ano grátis no lançamento do app",
@@ -17,7 +17,7 @@ const T = {
     alt: "1 ano de +Premium grátis", hi: "Olá",
     body: "Assine o Premium antes do app chegar ao Google Play e à App Store e ganhe <strong style=\"color:#FFFFFF;\">1 ano grátis</strong> no lançamento.",
     cta: "Ver planos Premium",
-    footer: "Você recebe este lembrete uma vez por semana. Para parar, desligue os e-mails em Configurações, dentro do MaisCtrl.",
+    footer: "Você recebe este lembrete uma vez por semana. Para parar, desligue os e-mails em Configurações, dentro do +Ctrl.",
   },
 } as const;
 

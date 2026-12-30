@@ -93,7 +93,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
         <div className="rounded-[20px] bg-card p-8 text-center">
           <p className="text-lg font-semibold">Importe o extrato do seu banco</p>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            No app ou no site do banco, procure Extrato e exporte em OFX (ou CSV). Aqui o MaisCtrl organiza por mês e categoria e mostra quanto você gasta de verdade.
+            No app ou no site do banco, procure Extrato e exporte em OFX (ou CSV). Aqui o +Ctrl organiza por mês e categoria e mostra quanto você gasta de verdade.
           </p>
           <div className="mt-5 flex justify-center">{importButton}</div>
           <p className="mt-4 text-xs text-muted-foreground">O arquivo é lido no seu navegador. Só os lançamentos que você confirmar são salvos.</p>
@@ -192,7 +192,7 @@ export const StatementTab = ({ demo }: { demo?: StatementTx[] }) => {
                   <li key={s} className="flex items-center justify-between gap-3 rounded-xl bg-secondary/60 px-4 py-2.5 text-sm">
                     <span className="truncate">{s} <span className="text-muted-foreground">· {items.filter((t) => t.source === s).length} lançamentos</span></span>
                     <Button variant="ghost" size="sm" className="shrink-0 text-destructive"
-                      onClick={async () => { if (await confirm({ title: `Remover "${s}"?`, description: "Apaga os lançamentos desse extrato do MaisCtrl. O arquivo no seu computador não muda.", confirmLabel: "Remover" })) st.removeSource(s); }}>
+                      onClick={async () => { if (await confirm({ title: `Remover "${s}"?`, description: "Apaga os lançamentos desse extrato do +Ctrl. O arquivo no seu computador não muda.", confirmLabel: "Remover" })) st.removeSource(s); }}>
                       Remover
                     </Button>
                   </li>

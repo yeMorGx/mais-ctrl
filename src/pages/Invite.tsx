@@ -112,7 +112,7 @@ export default function Invite() {
         <header className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <LogoMark className="h-7 w-7" />
-            <span className="text-lg font-semibold tracking-tight">MaisCtrl</span>
+            <span className="text-lg font-semibold tracking-tight">+Ctrl</span>
           </Link>
           <span className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: "rgba(31,209,138,.12)", color: MINT }}>
             +Share

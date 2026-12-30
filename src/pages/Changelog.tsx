@@ -62,7 +62,7 @@ const Changelog = () => {
     <div className="nw nw-page">
       <div className="nw-wrap" style={{ paddingTop: "var(--nw-top)" }}>
         <header className="flex items-center gap-4 pt-[calc(20px+env(safe-area-inset-top))]">
-          <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 text-xl font-semibold tracking-tight"><LogoMark className="h-7 w-7 brightness-0 invert" />MaisCtrl</Link>
+          <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2.5 text-xl font-semibold tracking-tight"><LogoMark className="h-7 w-7 brightness-0 invert" />+Ctrl</Link>
           <LanguageSwitcher className="ml-auto text-sm text-white/70 hover:text-white" />
           <Link to={user ? "/dashboard" : "/auth"} className="nw-btn" style={{ background: "#F4F1EA", color: "#0A0A0A" }}>{user ? "Abrir painel" : "Entrar"}</Link>
         </header>

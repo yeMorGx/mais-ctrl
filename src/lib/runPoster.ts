@@ -55,7 +55,7 @@ export const drawRun = async (day: RunDay, o: RunPosterOptions): Promise<Blob> =
   const { hero, rest, r } = posterFacts(day, o.values);
   c.textBaseline = "alphabetic"; c.fillStyle = BONE;
   mark(c, M + 30, 142, 60, BONE);
-  text(c, "MaisCtrl", M + 78, 160, 50, 700, 400);
+  text(c, "+Ctrl", M + 78, 160, 50, 700, 400);
   c.textAlign = "right"; text(c, o.date, W - M, 158, 40, 600, 460); c.textAlign = "left";
   if (hero) {
     text(c, hero.value, M - 8, 420, 230, 800, W - M * 2, -0.05);

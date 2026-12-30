@@ -216,9 +216,9 @@ export const AppShell = (p: Props) => {
           )}
         >
           <div className={cn("flex h-16 items-center", collapsed ? "justify-center" : "justify-between px-5")}>
-            <Link to={home} className="flex items-center gap-2.5" aria-label={love ? "MaisCtrl Couple" : "MaisCtrl"}>
+            <Link to={home} className="flex items-center gap-2.5" aria-label={love ? "+Ctrl Couple" : "+Ctrl"}>
               <LogoMark className="h-7 w-7" />
-              {!collapsed && <span className="text-[17px] font-semibold tracking-tight">MaisCtrl{love && <span style={{ color: CORAL }}> Couple</span>}</span>}
+              {!collapsed && <span className="text-[17px] font-semibold tracking-tight">+Ctrl{love && <span style={{ color: CORAL }}> Couple</span>}</span>}
             </Link>
             {!collapsed && (
               <button type="button" onClick={() => setCollapsed(true)} aria-label="Recolher menu"
@@ -276,9 +276,9 @@ export const AppShell = (p: Props) => {
           <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
             {space === "solo" && !tickerHidden && <GlobalTicker premium={user.isPremium} />}
             <div className="mx-auto flex h-16 w-full max-w-[1560px] items-center gap-3 px-3 sm:px-4 lg:px-6">
-              <Link to={home} className="flex items-center gap-2 lg:hidden" aria-label={love ? "MaisCtrl Couple" : "MaisCtrl"}>
+              <Link to={home} className="flex items-center gap-2 lg:hidden" aria-label={love ? "+Ctrl Couple" : "+Ctrl"}>
                 <LogoMark className="h-6 w-6" />
-                <span className="text-[15px] font-semibold tracking-tight">{biz ? "Negócio" : "MaisCtrl"}{love && <span style={{ color: CORAL }}> Couple</span>}</span>
+                <span className="text-[15px] font-semibold tracking-tight">{biz ? "Negócio" : "+Ctrl"}{love && <span style={{ color: CORAL }}> Couple</span>}</span>
               </Link>
 
               <button type="button" onClick={() => setSearchOpen(true)}

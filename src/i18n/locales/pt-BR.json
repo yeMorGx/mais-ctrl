@@ -60,10 +60,10 @@
   },
   "download": {
     "back": "Voltar para o início",
-    "eyebrow": "MaisCtrl para Android",
+    "eyebrow": "+Ctrl para Android",
     "title": "Seu controle financeiro,",
     "titleHighlight": "sempre com você",
-    "description": "Leve suas assinaturas, alertas e decisões financeiras para onde você estiver. Baixe o MaisCtrl no Android.",
+    "description": "Leve suas assinaturas, alertas e decisões financeiras para onde você estiver. Baixe o +Ctrl no Android.",
     "cta": "Baixar app Android",
     "comingSoon": "Android em breve",
     "webCta": "Usar no navegador",
@@ -71,27 +71,27 @@
     "releaseMeta": "Versão {{version}} · build {{build}} · atualizado em {{date}}",
     "changelogLabel": "Changelog da build",
     "changelogTitle": "Novidades desta versão",
-    "changelogDescription": "Veja o que mudou nesta build do MaisCtrl para Android.",
+    "changelogDescription": "Veja o que mudou nesta build do +Ctrl para Android.",
     "changeTypes": {
       "feature": "Novidade",
       "improvement": "Melhoria",
       "fix": "Correção"
     },
     "pendingNote": "O link de instalação será liberado assim que o app for publicado.",
-    "cardLabel": "Prévia do aplicativo MaisCtrl para Android",
+    "cardLabel": "Prévia do aplicativo +Ctrl para Android",
     "cardEyebrow": "Seu dinheiro, mais claro",
     "panelTitle": "Tudo no seu bolso",
     "panelSubtitle": "Controle sem complicação",
     "feature1": "Acompanhe suas assinaturas",
     "feature2": "Receba lembretes de cobrança",
     "feature3": "Entenda seus gastos em segundos",
-    "securityNote": "A instalação será feita por um canal oficial do MaisCtrl.",
+    "securityNote": "A instalação será feita por um canal oficial do +Ctrl.",
     "installTitle": "Como instalar no Android",
     "installStep1": "Baixe o APK pelo botão acima.",
     "installStep2": "Abra o arquivo baixado e permita a instalação desta fonte quando o Android solicitar.",
-    "installStep3": "Confirme a instalação e abra o MaisCtrl.",
+    "installStep3": "Confirme a instalação e abra o +Ctrl.",
     "testWarning": "Esta é uma versão de teste fora da Play Store. Instale apenas se você confia neste dispositivo e neste arquivo.",
-    "footer": "© 2025 MaisCtrl. Controle financeiro com clareza."
+    "footer": "© 2025 +Ctrl. Controle financeiro com clareza."
   },
   "features": {
     "management": {

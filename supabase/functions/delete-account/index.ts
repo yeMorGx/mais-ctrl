@@ -105,9 +105,9 @@ serve(async (req) => {
           from: FROM, to: [user.email], subject: "Sua conta foi excluída",
           html: shell({
             title: "Sua conta foi excluída", preheader: "Seus dados foram apagados.",
-            content: greeting(name) + p("Sua conta no MaisCtrl foi excluída e os seus dados foram apagados. Se você tinha um plano pago, a cobrança foi cancelada.")
+            content: greeting(name) + p("Sua conta no +Ctrl foi excluída e os seus dados foram apagados. Se você tinha um plano pago, a cobrança foi cancelada.")
               + p("Se não foi você, fale com o suporte.", { muted: true }) + button("Falar com o suporte", `${SITE}/support`, "dark"),
-            footer: "Você recebeu este e-mail porque tinha uma conta no MaisCtrl.",
+            footer: "Você recebeu este e-mail porque tinha uma conta no +Ctrl.",
           }),
         });
       }

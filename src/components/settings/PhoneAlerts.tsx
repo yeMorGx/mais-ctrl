@@ -20,7 +20,7 @@ export const usePhoneAlerts = () => {
     setBusy(true);
     try {
       if (on && !(await phoneDo(Phone.ask({ what: "notifications" }))).notifications) {
-        toast({ title: "Os avisos estão bloqueados", description: "Permita as notificações do MaisCtrl nos ajustes do celular." });
+        toast({ title: "Os avisos estão bloqueados", description: "Permita as notificações do +Ctrl nos ajustes do celular." });
         await Phone.settings();
       } else if (await savePush(on)) setOff(!on);
       else toast({ title: "Não deu para salvar", description: "Confira a internet e tente de novo.", variant: "destructive" });

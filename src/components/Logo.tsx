@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   linkTo?: string;
-  /** Hide the "MaisCtrl" wordmark and show only the symbol */
+  /** Hide the "+Ctrl" wordmark and show only the symbol */
   markOnly?: boolean;
   /** Hide the wordmark on small screens while keeping it on larger layouts */
   hideWordmarkOnMobile?: boolean;
@@ -42,7 +42,7 @@ export const Logo = ({
         <span
           className={`${hideWordmarkOnMobile ? "hidden sm:inline" : ""} font-display font-bold tracking-tight text-foreground ${s.text}`}
         >
-          MaisCtrl
+          +Ctrl
         </span>
       )}
     </div>
@@ -50,7 +50,7 @@ export const Logo = ({
 
   if (linkTo) {
     return (
-      <Link to={linkTo} aria-label="MaisCtrl">
+      <Link to={linkTo} aria-label="+Ctrl">
         {content}
       </Link>
     );

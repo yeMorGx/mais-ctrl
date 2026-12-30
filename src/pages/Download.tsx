@@ -55,13 +55,13 @@ const Qr = () => {
 const STEPS = [
   { t: "Baixe o arquivo", d: "Toque em Baixar. O Android pode avisar que o arquivo vem de fora da Play Store. Toque em Baixar mesmo assim." },
   { t: "Permita a instalação", d: "Abra o arquivo. Se aparecer “Instalar apps desconhecidos”, permita para o navegador que você usou e volte." },
-  { t: "Instale e entre", d: "Toque em Instalar e abra o MaisCtrl. Ele aparece junto com os seus outros apps." },
+  { t: "Instale e entre", d: "Toque em Instalar e abra o +Ctrl. Ele aparece junto com os seus outros apps." },
 ];
 
 const IOS_STEPS = [
   { t: "Abra no Safari", d: "No iPhone, entre em mais-ctrl.vercel.app pelo Safari." },
   { t: "Toque em Compartilhar", d: "É o quadrado com a seta pra cima. Em alguns iPhones ele fica dentro do menu “…”." },
-  { t: "Adicione à Tela de Início", d: "Toque em “Adicionar à Tela de Início” e depois em Adicionar. O MaisCtrl aparece junto com os seus outros apps." },
+  { t: "Adicione à Tela de Início", d: "Toque em “Adicionar à Tela de Início” e depois em Adicionar. O +Ctrl aparece junto com os seus outros apps." },
 ];
 
 const FAQ = [
@@ -101,7 +101,7 @@ const Download = () => {
   }, []);
   useSmoothScroll();
 
-  useEffect(() => { document.title = platform === "ios" ? "MaisCtrl no iPhone" : "Baixar o MaisCtrl para Android"; }, [platform]);
+  useEffect(() => { document.title = platform === "ios" ? "+Ctrl no iPhone" : "Baixar o +Ctrl para Android"; }, [platform]);
   // no celular, a barra de baixar só aparece depois que o botão do topo sai da tela
   const [bar, setBar] = useState(false);
   useEffect(() => {

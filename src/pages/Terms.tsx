@@ -7,17 +7,17 @@ const sections: LegalSection[] = [
     title: "Quem oferece o serviço",
     body: (
       <>
-        <p>O MaisCtrl (também escrito +Ctrl) é oferecido por <Pending>nome completo ou razão social e CPF/CNPJ do responsável</Pending>, aqui chamado de "nós".</p>
-        <p>Ao criar uma conta ou usar o MaisCtrl pelo site ou pelo app Android, você concorda com estes termos e com a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>. Se não concordar, não use o serviço.</p>
+        <p>O +Ctrl (também escrito MaisCtrl) é oferecido por <Pending>nome completo ou razão social e CPF/CNPJ do responsável</Pending>, aqui chamado de "nós".</p>
+        <p>Ao criar uma conta ou usar o +Ctrl pelo site ou pelo app Android, você concorda com estes termos e com a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>. Se não concordar, não use o serviço.</p>
       </>
     ),
   },
   {
     id: "o-servico",
-    title: "O que o MaisCtrl faz",
+    title: "O que o +Ctrl faz",
     body: (
       <>
-        <p>O MaisCtrl é uma ferramenta de organização financeira pessoal. Com ele você pode:</p>
+        <p>O +Ctrl é uma ferramenta de organização financeira pessoal. Com ele você pode:</p>
         <UL>
           <li>cadastrar assinaturas, cartões, faturas, parcelas, financiamentos, empréstimos e dívidas;</li>
           <li>receber avisos antes dos vencimentos;</li>
@@ -26,7 +26,7 @@ const sections: LegalSection[] = [
           <li>conectar contas bancárias pelo Open Finance, se quiser;</li>
           <li>conversar com a Ctrl AI sobre os seus números.</li>
         </UL>
-        <p><B>O MaisCtrl não é banco, não movimenta dinheiro e não faz pagamentos por você.</B> Ele mostra e organiza informações. Pagar, cancelar ou contratar continua sendo feito por você, direto com cada empresa.</p>
+        <p><B>O +Ctrl não é banco, não movimenta dinheiro e não faz pagamentos por você.</B> Ele mostra e organiza informações. Pagar, cancelar ou contratar continua sendo feito por você, direto com cada empresa.</p>
       </>
     ),
   },
@@ -86,7 +86,7 @@ const sections: LegalSection[] = [
     title: "O que não é permitido",
     body: (
       <UL>
-        <li>usar o MaisCtrl para algo ilegal ou para enganar outras pessoas;</li>
+        <li>usar o +Ctrl para algo ilegal ou para enganar outras pessoas;</li>
         <li>tentar acessar contas ou dados de outras pessoas;</li>
         <li>atrapalhar o funcionamento do serviço, sobrecarregar os servidores ou explorar falhas;</li>
         <li>usar convites do +Share ou do +Couple para enviar mensagens a quem não pediu;</li>
@@ -106,7 +106,7 @@ const sections: LegalSection[] = [
     title: "Disponibilidade e responsabilidade",
     body: (
       <>
-        <p>Trabalhamos para manter o MaisCtrl no ar e seus dados seguros, mas o serviço pode ficar fora do ar por manutenção ou por falhas de fornecedores (hospedagem, bancos, Open Finance).</p>
+        <p>Trabalhamos para manter o +Ctrl no ar e seus dados seguros, mas o serviço pode ficar fora do ar por manutenção ou por falhas de fornecedores (hospedagem, bancos, Open Finance).</p>
         <p>Nada nestes termos limita direitos que a lei garante a você como consumidor.</p>
       </>
     ),
@@ -140,13 +140,13 @@ const sections: LegalSection[] = [
 const Terms = () => (
   <LegalPage
     kicker="Termos de Serviço"
-    title="As regras de uso do MaisCtrl"
+    title="As regras de uso do +Ctrl"
     updated="16 de dezembro de 2026"
     summary={[
       "O plano grátis cobre até 5 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano.",
       "O Premium renova sozinho e você cancela quando quiser, no próprio painel.",
       "Desistiu em até 7 dias depois de pagar? Devolvemos o valor inteiro.",
-      "O MaisCtrl organiza informações. Ele não é banco e não paga contas por você.",
+      "O +Ctrl organiza informações. Ele não é banco e não paga contas por você.",
       "A Ctrl AI pode errar e não dá recomendação de investimento.",
     ]}
     sections={sections}

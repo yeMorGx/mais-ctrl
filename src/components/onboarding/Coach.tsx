@@ -6,7 +6,7 @@ import { BrandBadge } from "@/components/story/brands";
 import { CORAL, INK, MINT, PAPER, brl } from "@/components/story/chapters";
 import type { Payment, PickedSub } from "./data";
 
-/** A "voz" do MaisCtrl no onboarding: bolha de conversa que reage a cada resposta. */
+/** A "voz" do +Ctrl no onboarding: bolha de conversa que reage a cada resposta. */
 export const Coach = ({ id, text, children, source, autoScroll = true }: { id: string; text: ReactNode; children?: ReactNode; source?: string; autoScroll?: boolean }) => {
   const [typing, setTyping] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
@@ -28,7 +28,7 @@ export const Coach = ({ id, text, children, source, autoScroll = true }: { id: s
         <LogoMark className="h-5 w-5 invert" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="mb-1.5 text-xs font-medium" style={{ color: "rgba(244,241,234,.5)" }}>MaisCtrl</p>
+        <p className="mb-1.5 text-xs font-medium" style={{ color: "rgba(244,241,234,.5)" }}>+Ctrl</p>
         <AnimatePresence mode="wait">
           {typing ? (
             <motion.div key="dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}

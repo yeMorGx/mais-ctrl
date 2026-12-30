@@ -152,7 +152,7 @@ export function PlanTicketGate({ userId, plan, subscriptionKey, ticketId, endDat
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-2">
           <LogoMark className="h-6 w-6 brightness-0 invert" />
-          <span className="text-sm font-semibold tracking-tight">MaisCtrl</span>
+          <span className="text-sm font-semibold tracking-tight">+Ctrl</span>
         </span>
         <span className="text-[10px] font-medium uppercase tracking-[0.24em]" style={{ color: MINT }}>
           Passe de acesso

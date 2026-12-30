@@ -62,11 +62,11 @@ export const MonthScreen = () => (
 );
 
 const NOTES = [
-  { app: "WhatsApp", t: "MaisCtrl: ChatGPT Plus renova em 3 dias", b: "R$ 119,90 no cartão Nubank, dia 8.", when: "agora", hot: true },
-  { app: "E-mail", t: "MaisCtrl: Spotify renova hoje", b: "R$ 21,90 no cartão Inter.", when: "07:00" },
+  { app: "WhatsApp", t: "+Ctrl: ChatGPT Plus renova em 3 dias", b: "R$ 119,90 no cartão Nubank, dia 8.", when: "agora", hot: true },
+  { app: "E-mail", t: "+Ctrl: Spotify renova hoje", b: "R$ 21,90 no cartão Inter.", when: "07:00" },
 ];
 
-/** 02: tela de bloqueio com os avisos do MaisCtrl. */
+/** 02: tela de bloqueio com os avisos do +Ctrl. */
 export const NoticeScreen = ({ play = true }: { play?: boolean }) => (
   <div className="relative -mb-5 pb-5" style={{ background: "linear-gradient(170deg,#163428 0%,#0E1412 55%,#1d1210 100%)" }}>
     <div className="flex items-baseline justify-between px-5 pt-6">
@@ -167,9 +167,9 @@ export const InstallmentsScreen = ({ scrubbed = false }: { scrubbed?: boolean })
 );
 
 const HERO_NOTES = [
-  { app: "WhatsApp", t: "MaisCtrl: ChatGPT Plus renova em 3 dias", b: "R$ 119,90 no cartão Nubank, dia 8.", when: "agora", brand: "ChatGPT Plus", x: 0 },
-  { app: "E-mail", t: "MaisCtrl: Spotify renova hoje", b: "R$ 21,90 no cartão Inter.", when: "07:00", brand: "Spotify", x: 56 },
-  { app: "E-mail", t: "MaisCtrl: dezembro tem R$ 240,50 em assinaturas", b: "5 cobranças. A próxima é a Netflix, dia 3.", when: "dia 1", brand: "Netflix", x: 20 },
+  { app: "WhatsApp", t: "+Ctrl: ChatGPT Plus renova em 3 dias", b: "R$ 119,90 no cartão Nubank, dia 8.", when: "agora", brand: "ChatGPT Plus", x: 0 },
+  { app: "E-mail", t: "+Ctrl: Spotify renova hoje", b: "R$ 21,90 no cartão Inter.", when: "07:00", brand: "Spotify", x: 56 },
+  { app: "E-mail", t: "+Ctrl: dezembro tem R$ 240,50 em assinaturas", b: "5 cobranças. A próxima é a Netflix, dia 3.", when: "dia 1", brand: "Netflix", x: 20 },
 ];
 
 /** Avisos soltos, sem aparelho: chegam um por um no topo da página. */

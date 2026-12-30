@@ -15,7 +15,7 @@ export const FooterBig = () => (
     <div className="mx-auto max-w-7xl">
       <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
-          <Link to="/" className="flex items-center gap-2"><LogoMark className="h-7 w-7" /><span className="text-lg font-semibold">MaisCtrl</span></Link>
+          <Link to="/" className="flex items-center gap-2"><LogoMark className="h-7 w-7" /><span className="text-lg font-semibold">+Ctrl</span></Link>
           <p className="mt-4 max-w-xs text-sm" style={{ color: "rgba(244,241,234,.5)" }}>Controle de assinaturas, cartões, parcelas e dívidas.</p>
         </div>
         {COLS.map((c) => (
@@ -31,13 +31,13 @@ export const FooterBig = () => (
       </div>
 
       <div className="mt-16 flex flex-col justify-between gap-2 border-t pt-6 text-xs md:flex-row" style={{ borderColor: "rgba(244,241,234,.1)", color: "rgba(244,241,234,.4)" }}>
-        <span className="flex items-center gap-3">© {new Date().getFullYear()} MaisCtrl <LanguageSwitcher className="text-xs" /></span>
+        <span className="flex items-center gap-3">© {new Date().getFullYear()} +Ctrl <LanguageSwitcher className="text-xs" /></span>
         <span>Marcas citadas pertencem aos seus donos e não têm parceria com o +Ctrl.</span>
       </div>
     </div>
     <p aria-hidden className="pointer-events-none mt-6 select-none whitespace-nowrap text-center leading-[0.78] tracking-tighter"
-      style={{ ...serif, fontSize: "clamp(5rem, 22vw, 22rem)", background: `linear-gradient(180deg, ${PAPER}26, transparent 85%)`, WebkitBackgroundClip: "text", color: "transparent" }}>
-      MaisCtrl
+      style={{ ...serif, fontSize: "clamp(8rem, 34vw, 34rem)", background: `linear-gradient(180deg, ${PAPER}26, transparent 85%)`, WebkitBackgroundClip: "text", color: "transparent" }}>
+      +Ctrl
     </p>
   </footer>
 );

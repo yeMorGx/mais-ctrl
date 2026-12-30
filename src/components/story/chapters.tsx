@@ -98,7 +98,7 @@ export const Nav = () => (
       style={sans}
     >
       <LogoMark className="h-7 w-7" />
-      <span className="text-lg font-semibold tracking-tight">MaisCtrl</span>
+      <span className="text-lg font-semibold tracking-tight">+Ctrl</span>
     </Link>
     <Link
       to="/auth"
@@ -643,7 +643,7 @@ export const Finale = () => (
         className="mt-32 flex flex-col gap-4 border-t pt-8 text-sm md:flex-row md:items-center md:justify-between"
         style={{ borderColor: "rgba(244,241,234,.14)", color: "rgba(244,241,234,.55)" }}
       >
-        <span>© {new Date().getFullYear()} MaisCtrl</span>
+        <span>© {new Date().getFullYear()} +Ctrl</span>
         <nav className="flex gap-6">
           <Link to="/pricing">Planos</Link>
           <Link to="/support">Suporte</Link>

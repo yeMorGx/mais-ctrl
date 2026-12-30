@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
       preheader: "Aceite o convite para entrar no espaço do casal.",
       content: `
         <h1 style="margin:0 0 14px 0;font-size:24px;line-height:1.3;font-weight:700;color:#141414;">Você foi convidado(a) para o Couple</h1>
-        ${p(`${who} está criando um espaço compartilhado${name} no MaisCtrl para organizar as finanças do casal: contas, sonhos, investimentos e patrimônio, tudo em um lugar.`)}
+        ${p(`${who} está criando um espaço compartilhado${name} no +Ctrl para organizar as finanças do casal: contas, sonhos, investimentos e patrimônio, tudo em um lugar.`)}
         ${p("Aceite o convite para entrar no espaço:")}
         ${button("Aceitar convite", link)}
         <p style="margin:0 0 16px 0;font-size:12px;line-height:1.6;color:#8A8A86;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="${safeLink}" style="color:#0E9F68;word-break:break-all;">${safeLink}</a></p>`,
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: FROM,
         to: [email],
-        subject: "Você foi convidado(a) para o Couple no MaisCtrl",
+        subject: "Você foi convidado(a) para o Couple no +Ctrl",
         html,
       }),
     });

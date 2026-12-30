@@ -99,7 +99,7 @@ const Onboarding = () => {
           {i > 0 && !(fromInvite && step === "account") ? (
             <button onClick={back} aria-label="Voltar" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10"><ArrowLeft className="h-5 w-5" /></button>
           ) : (
-            <Link to="/" aria-label="MaisCtrl" className="grid h-10 w-10 place-items-center"><LogoMark className="h-7 w-7" /></Link>
+            <Link to="/" aria-label="+Ctrl" className="grid h-10 w-10 place-items-center"><LogoMark className="h-7 w-7" /></Link>
           )}
           <div className="h-2.5 flex-1 overflow-hidden rounded-full" style={{ background: "rgba(244,241,234,.08)" }}>
             <motion.div className="h-full rounded-full" style={{ background: MINT }} initial={false} animate={{ width: `${Math.max(4, progress * 100)}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
@@ -480,7 +480,7 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
   );
 };
 
-/* ---------- respostas do MaisCtrl (calculadas só com o que a pessoa respondeu + pesquisas citadas) ---------- */
+/* ---------- respostas do +Ctrl (calculadas só com o que a pessoa respondeu + pesquisas citadas) ---------- */
 
 const Two = ({ children, side }: { children: ReactNode; side: ReactNode }) => (
   <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">

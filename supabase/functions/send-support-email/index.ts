@@ -35,18 +35,18 @@ const getAdminEmailTemplate = (rawName: string, rawEmail: string, rawSubject: st
       ${facts([['Nome', escapeHtml(rawName)], ['E-mail', escapeHtml(rawEmail)], ['Assunto', escapeHtml(rawSubject)]])}
       <div style="margin:0 0 18px 0;padding:16px 18px;border-radius:12px;background:#F1F1EE;font-size:15px;line-height:1.65;color:#3F3F3D;">${message}</div>
       ${box('success', 'Para responder', 'Basta responder a este e-mail. A resposta vai direto para quem escreveu.')}`,
-    footer: `MaisCtrl Suporte. Recebido em ${when}.`,
+    footer: `+Ctrl Suporte. Recebido em ${when}.`,
   });
 };
 
 // Sem nome nem assunto: quem preenche o formulário pode ter posto o e-mail de outra pessoa.
 const getConfirmationEmailTemplate = () => shell({
   title: 'Recebemos sua mensagem',
-  preheader: 'Sua mensagem chegou ao suporte do MaisCtrl.',
+  preheader: 'Sua mensagem chegou ao suporte do +Ctrl.',
   content: `${greeting("tudo bem?")}
     ${p('Recebemos a sua mensagem e vamos responder o mais rápido possível, neste mesmo e-mail.')}
     ${p('Não precisa enviar de novo. Se quiser acrescentar algo, responda a este e-mail.', { muted: true })}`,
-  footer: 'Você recebeu este e-mail porque enviou uma mensagem para o suporte do MaisCtrl.',
+  footer: 'Você recebeu este e-mail porque enviou uma mensagem para o suporte do +Ctrl.',
 });
 
 const handler = async (req: Request): Promise<Response> => {
@@ -89,7 +89,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send email to admin
     await resend.emails.send({
-      from: "MaisCtrl Suporte <suporte@maisctrl.com>",
+      from: "+Ctrl Suporte <suporte@maisctrl.com>",
       to: ["maisctrlsuporte@gmail.com"],
       replyTo: email,
       subject: `[Suporte] ${subject}`,
@@ -98,7 +98,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send confirmation email to user
     await resend.emails.send({
-      from: "MaisCtrl Suporte <suporte@maisctrl.com>",
+      from: "+Ctrl Suporte <suporte@maisctrl.com>",
       to: [email],
       subject: "Recebemos sua mensagem",
       html: getConfirmationEmailTemplate(),

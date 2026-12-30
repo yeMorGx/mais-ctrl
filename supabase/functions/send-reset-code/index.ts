@@ -15,7 +15,7 @@ const getEmailTemplate = (code: string) => shell({
   preheader: "Use o código para redefinir a sua senha. Ele expira em 10 minutos.",
   content: `
     <h1 style="margin:0 0 14px 0;font-size:22px;line-height:1.3;font-weight:700;color:#141414;">Redefinição de senha</h1>
-    ${p("Você pediu para redefinir a sua senha. Digite este código no MaisCtrl para continuar:")}
+    ${p("Você pediu para redefinir a sua senha. Digite este código no +Ctrl para continuar:")}
     ${codeBox(code)}
     ${box("warning", "O código expira em 10 minutos", "Passado esse prazo, peça um novo código.")}
     ${p("Se você não pediu a redefinição, ignore este e-mail. Sua senha continua a mesma.", { muted: true })}`,
@@ -63,7 +63,7 @@ serve(async (req) => {
     // Send email with Resend
     const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
     const { error: emailError } = await resend.emails.send({
-      from: "MaisCtrl Segurança <noreply@maisctrl.com>",
+      from: "+Ctrl Segurança <noreply@maisctrl.com>",
       to: [email],
       subject: "Seu código para redefinir a senha",
       html: getEmailTemplate(code),

@@ -63,13 +63,13 @@ serve(async (req) => {
       const paidAt = (invoice.status_transitions?.paid_at ?? invoice.created) * 1000;
       if (!isFreeYearClaim({ amountPaid: invoice.amount_paid, alreadyClaimed: !!existing, paidAt, cutoff: parseCutoff(cut?.value) })) return;
 
-      // Quem pagou: o e-mail da conta do MaisCtrl é o que liga a cobrança à pessoa.
+      // Quem pagou: o e-mail da conta do +Ctrl é o que liga a cobrança à pessoa.
       const customer = await stripe.customers.retrieve(invoice.customer as string) as Stripe.Customer;
       const { data: profile, error: pErr } = customer.email
         ? await supabase.from("profiles").select("id").eq("email", customer.email.trim().toLowerCase()).maybeSingle()
         : { data: null, error: null };
       if (pErr) throw pErr;
-      if (!profile) { logStep("Free-year: pagamento sem conta MaisCtrl", { customer: customer.id }); return; }
+      if (!profile) { logStep("Free-year: pagamento sem conta +Ctrl", { customer: customer.id }); return; }
 
       const { error } = await supabase.from("free_year_claims").upsert({
         stripe_subscription_id: subId, user_id: profile.id, stripe_customer_id: customer.id,

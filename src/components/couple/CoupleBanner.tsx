@@ -4,6 +4,7 @@ import { Camera, Heart, ImagePlus, MoveVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useConfirm } from "@/components/hero/ConfirmDialog";
+import { useAuth } from "@/hooks/useAuth";
 import type { Couple } from "@/hooks/useCouple";
 import { shrink, useCoupleCover } from "@/hooks/useCoupleCover";
 import type { Person } from "@/hooks/useCoupleMoney";
@@ -11,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { coupleTime, togetherFor } from "@/lib/couple";
 import { cn } from "@/lib/utils";
 import { CORAL, FloatingHearts } from "./CoupleLove";
+import { HugButton } from "./HugButton";
 import { Face, FormError } from "./parts";
 
 /** Mesma proporção da janela de ajuste (aspect-[2.64]): o que foi enquadrado lá é o que aparece aqui. */
@@ -24,6 +26,8 @@ export const CoupleBanner = ({ couple, people, demo }: { couple: Couple; people:
   const [local, setLocal] = useState<{ url: string | null; y: number }>({ url: null, y: 50 });
   const url = demo ? local.url : cover.url;
   const y = demo ? local.y : couple.cover_y ?? 50;
+  const { user } = useAuth();
+  const other = people.find((p) => p.id !== user?.id);
   const names = people.map((p) => p.name).join(" e ");
   const since = togetherFor(couple.started_at, couple.created_at, new Date());
   const time = coupleTime(couple.started_at, couple.created_at, new Date());
@@ -41,6 +45,7 @@ export const CoupleBanner = ({ couple, people, demo }: { couple: Couple; people:
       ) : <FloatingHearts count={9} />}
 
       <div className="absolute right-3 top-3 z-10 flex gap-2 sm:right-4 sm:top-4 [&_button]:border-transparent [&_button]:bg-black/45 [&_button]:text-white [&_button]:backdrop-blur-md [&_button:hover]:bg-black/65">
+        {other && <HugButton to={other.name} demo={demo} />}
         <Button variant="outline" size={url ? "icon" : "sm"} className="h-10 rounded-full" aria-label={url ? "Trocar ou ajustar a foto" : undefined} onClick={() => setOpen(true)}>
           {url ? <Camera className="h-4 w-4" /> : <><ImagePlus className="mr-2 h-4 w-4" />Colocar foto</>}
         </Button>

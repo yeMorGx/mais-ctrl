@@ -55,6 +55,7 @@ export const BLOCKS: Block[] = [
   { table: "couple_wishes", owner: "member_id", title: "Seus desejos no Couple", cols: [["title", "Nome"], ["price", "Preço"], ["details", "Observações"], ["url", "Site"], ["given_at", "Ganhou em"]] },
   { table: "couple_places", owner: "", title: "Lugares do Couple", cols: [NAME, ["address", "Endereço"], ["url", "Link"], ["instagram", "Instagram"], ["price", "Preço"], ["note", "Observações"], ["visited_on", "Visitado em"], ["rating", "Nota"]] },
   { table: "couple_homes", owner: "", title: "Casa no mapa do Couple", cols: [["address", "Endereço"]] },
+  { table: "user_work", title: "Seu trabalho no mapa", cols: [["lat", "Latitude"], ["lng", "Longitude"]] },
   { table: "couple_outings", owner: "", title: "Encontros do Couple", cols: [["title", "Nome"], ["scheduled_on", "Data"], ["amount", "Valor"]] },
   { table: "couple_events", owner: "", title: "Compromissos do Couple", cols: [["title", "Nome"], ["starts_on", "Data"], ["at_time", "Hora"], ["place", "Endereço"], ["note", "Observações"]] },
   { table: "couple_dates", owner: "", title: "Datas do Couple", cols: [["title", "Nome"], ["day", "Data"]] },
@@ -109,7 +110,7 @@ const readAll = async (b: Block, userId: string) => {
     let q = (supabase as any).from(b.table).select("*").range(from, from + PAGE - 1);
     const owner = b.owner ?? "user_id";
     if (owner) q = q.eq(owner, userId);
-    if (b.table !== "investment_targets") q = q.order("id");
+    if (!["investment_targets", "user_work"].includes(b.table)) q = q.order("id");
     const { data, error } = await q;
     // O Negócio pode ir ao ar antes de as tabelas dele existirem no banco.
     if (b.table.startsWith("business_") && (error?.code === "PGRST205" || error?.code === "42P01")) return rows;

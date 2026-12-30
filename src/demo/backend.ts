@@ -325,6 +325,7 @@ export const handle = async (url: URL, init: RequestInit | undefined, input: Req
       { id: "demo-app", agent: "Mozilla/5.0 (Linux; Android 14; Galaxy S24; wv) Chrome/140 Mobile Safari/537.36", created_at: now(), seen_at: now(), current: false },
     ]);
     if (url.pathname.endsWith("/couple_is_premium")) return json(true);
+    if (url.pathname.endsWith("/couple_hug")) return json("sent");
     if (url.pathname.endsWith("/save_driver_day")) {
       const days = tableOf("driver_days"), { _day, _earnings } = body as { _day: Row; _earnings: Row[] };
       let day = days.find((d) => d.work_date === _day.work_date);

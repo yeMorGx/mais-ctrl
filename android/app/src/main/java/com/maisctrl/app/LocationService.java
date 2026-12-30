@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -175,6 +176,13 @@ public class LocationService extends Service implements LocationListener {
         offer();
     }
 
+    /** Quanto resta de bateria. Nulo carregando: aí não há o que avisar. */
+    private Object battery() {
+        BatteryManager b = (BatteryManager) getSystemService(BATTERY_SERVICE);
+        int level = b == null ? -1 : b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        return level < 0 || level > 100 || b.isCharging() ? JSONObject.NULL : level;
+    }
+
     private void offer() {
         long now = System.currentTimeMillis();
         if (last == null || sending || !store.coupleOn() || now - lastAt > FRESH) return;
@@ -186,7 +194,7 @@ public class LocationService extends Service implements LocationListener {
             String answer = null;
             try {
                 answer = call("couple_where_ping", new JSONObject().put("_token", token)
-                    .put("_lat", Math.round(next.lat * 1e6) / 1e6).put("_lng", Math.round(next.lng * 1e6) / 1e6).put("_accuracy", Math.round(next.accuracy)));
+                    .put("_lat", Math.round(next.lat * 1e6) / 1e6).put("_lng", Math.round(next.lng * 1e6) / 1e6).put("_accuracy", Math.round(next.accuracy)).put("_battery", battery()));
             } catch (Exception offline) { /* tenta de novo no próximo sinal */ }
             final String got = answer;
             main.post(() -> {

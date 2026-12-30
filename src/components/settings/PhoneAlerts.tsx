@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { NotificationPrefs } from "@/hooks/useNotificationPrefs";
 import { phoneDo, usePhone } from "@/hooks/usePhone";
 import { Phone, pushOff, savePush } from "@/lib/deviceApp";
+import { CoupleAlerts, TellPartner } from "./CoupleAlerts";
 import { Box, SettingRow } from "./parts";
 
 /** Avisos na barra do celular. Só existe no app Android; no site, some. */
@@ -38,7 +39,7 @@ export const PhoneChannel = ({ phone }: { phone: PhoneStore }) => phone.state &&
 const WHAT = [
   { key: "push_bills", icon: CalendarClock, label: "Contas e faturas", hint: "Antes de vencer, às 8h" },
   { key: "push_subscriptions", icon: Repeat, label: "Renovação de assinatura", hint: "E fim de teste grátis" },
-  { key: "push_couple", icon: Heart, label: "Couple", hint: "Pedido para aparecer no mapa, conta nova" },
+  { key: "push_couple", icon: Heart, label: "+Couple", hint: "Datas, contas, carinhos e o mapa" },
   { key: "push_driver", icon: Fuel, label: "+Driver", hint: "Pagamento que devia ter caído" },
 ] as const;
 
@@ -57,14 +58,16 @@ export const PhoneAlerts = ({ phone, prefs, onChange }: { phone: PhoneStore; pre
               <Switch id={w.key} disabled={!prefs || !phone.on} checked={!!prefs?.[w.key]} onCheckedChange={(v) => onChange({ [w.key]: v })} />
             </SettingRow>
           ))}
+          <CoupleAlerts prefs={prefs} off={!phone.on} onChange={onChange} />
         </Box>
       </div>
       <div>
-        <h3 className="mb-3 text-[15px] text-muted-foreground">Localização no mapa do Couple e no +Driver</h3>
+        <h3 className="mb-3 text-[15px] text-muted-foreground">Localização no mapa do +Couple e no +Driver</h3>
         <Box className="space-y-3">
           <Allow icon={MapPin} label="Localização" hint={s.location ? "Você liga e para em cada tela" : "Sem ela, o mapa e a contagem de km não funcionam"} done={s.location} onClick={ask("location")} />
           {s.location && <Allow icon={MapPin} label="Permitir o tempo todo" hint="Volta sozinha quando o celular reinicia" done={s.background} onClick={ask("background")} />}
           <Allow icon={BatteryCharging} label="Fora da economia de bateria" hint="Para o celular não fechar o app sozinho" done={s.battery} onClick={ask("battery")} />
+          <TellPartner prefs={prefs} onChange={onChange} />
           <button type="button" onClick={() => Phone.settings()} className="min-h-10 text-sm font-medium text-primary hover:underline">Abrir os ajustes do celular</button>
         </Box>
       </div>

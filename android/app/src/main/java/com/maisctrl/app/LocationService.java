@@ -248,10 +248,22 @@ public class LocationService extends Service implements LocationListener {
             if (!store.get("couple.quit").isEmpty()) quit();
             listen();
             offer();
-            if (store.driving()) { redraw(); tell(); }
+            if (store.driving()) { redraw(); tell(); watchShift(); } else movedShiftAt = 0;
             main.postDelayed(this, BEAT);
         }
     };
+
+    /** Parado por 2 horas com a contagem ligada: avisa uma vez, até voltar a andar. */
+    private double shiftMeters;
+    private long movedShiftAt;
+    private boolean warned;
+
+    private void watchShift() {
+        Trip t = store.trip();
+        long now = System.currentTimeMillis();
+        if (!t.running() || movedShiftAt == 0 || t.meters - shiftMeters > 300) { shiftMeters = t.meters; movedShiftAt = now; warned = false; return; }
+        if (!warned && now - movedShiftAt > 2 * 60 * 60_000L) { warned = true; Notices.manager(this).notify(Notices.STILL, Notices.still(this, store)); }
+    }
 
     private void redraw() { if (front != 0) show(store.coupleOn() || !store.get("couple.quit").isEmpty(), store.driving()); }
     private void tell() { Watcher w = watcher; if (w != null) w.changed(); }

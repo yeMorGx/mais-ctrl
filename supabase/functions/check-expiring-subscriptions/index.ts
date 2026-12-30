@@ -191,7 +191,7 @@ serve(async (req) => {
 
     // Aviso genérico de vencimento: antecipado (dias escolhidos pelo usuário) ou "venceu ontem" (só se allowLate).
     // cancel: a pessoa quer cancelar antes de pagar (o lembrete pede para cancelar, não para pagar).
-    type Due = { userId: string; label: string; kind: string; days: number; dateIso: string; value?: number | null; allowLate?: boolean; foot?: string; cancel?: boolean; id: string; group?: Group; path: string; paidPath?: string };
+    type Due = { userId: string; label: string; kind: string; days: number; dateIso: string; value?: number | null; allowLate?: boolean; foot?: string; cancel?: boolean; trial?: boolean; id: string; group?: Group; path: string; paidPath?: string };
     const notifyDue = async (d: Due) => {
       const prefs = getUserPrefs(d.userId);
       const name = userProfiles.get(d.userId)?.full_name || 'Cliente';
@@ -262,7 +262,7 @@ serve(async (req) => {
       const changes = s.next_value != null && Number(s.next_value) !== Number(s.value);
       await notifyDue({
         id: s.id, group: 'subscriptions', path: '/assinaturas', userId: s.user_id, label: s.name, kind: 'Assinatura', days: daysFromToday(dateIso), dateIso,
-        value: changes ? s.next_value : s.value, allowLate: !s.plan_to_cancel, cancel: !!s.plan_to_cancel,
+        value: changes ? s.next_value : s.value, allowLate: !s.plan_to_cancel, cancel: !!s.plan_to_cancel, trial: dateIso === trialIso,
         foot: changes ? `O valor muda: passa de ${brl(Number(s.value))} para ${brl(Number(s.next_value))}. Se não quiser continuar nesse preço, cancele antes.` : undefined,
       });
     }

@@ -1,7 +1,7 @@
 import { coupleCtx, fromPurchase } from "@/lib/coupleOffer";
 import { tv } from "@/i18n/values";
 import { useMemo, useState } from "react";
-import { Loader2, Plug, Plus, Repeat, Sparkles, Trash2 } from "lucide-react";
+import { Loader2, Plug, Plus, Repeat, Sparkles, Trash2, Truck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,8 +30,8 @@ const monthChip = (m: string) => `${cap(new Date(`${m}-15T12:00:00`).toLocaleDat
 const fmtDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 const AUTO = "__auto";
-type Draft = { store: string; item: string; amount: string; date: string; category: string; subscription: boolean };
-const emptyDraft = (): Draft => ({ store: "", item: "", amount: "", date: isoDay(), category: "", subscription: false });
+type Draft = { store: string; item: string; amount: string; date: string; category: string; subscription: boolean; arrives: string };
+const emptyDraft = (): Draft => ({ store: "", item: "", amount: "", date: isoDay(), category: "", subscription: false, arrives: "" });
 
 type SubInitial = { name: string; value: number; frequency: "monthly" | "annual" };
 
@@ -65,7 +65,7 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
       await pu.add({
         store: draft.store.trim().slice(0, 60), item: draft.item.trim().slice(0, 200), amount: Math.round(amount * 100) / 100,
         purchased_on: draft.date, kind: draft.subscription ? "subscription" : "purchase", billing_cycle: draft.subscription ? "monthly" : null,
-        category: draft.category || categorize(`${draft.store} ${draft.item}`, -amount),
+        category: draft.category || categorize(`${draft.store} ${draft.item}`, -amount), arrives_on: draft.arrives || null,
       });
       setMonth(draft.date.slice(0, 7));
       setDraft(null);
@@ -144,11 +144,17 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{p.store} · {p.item}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {tv(p.category)}{p.kind === "subscription" ? " · assinatura" : ""}{p.source === "extension" ? " · extensão" : ""}
+                        {tv(p.category)}{p.kind === "subscription" ? " · assinatura" : ""}{p.source === "extension" ? " · extensão" : ""}{p.arrives_on ? ` · chega ${fmtDay(p.arrives_on)}` : ""}
                       </span>
                     </span>
                     <span className="text-sm font-semibold tabular-nums">{brl(p.amount)}</span>
                     <span className="flex">
+                      {p.kind === "purchase" && (
+                        <label className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary" title="Quando chega">
+                          <Truck className="h-4 w-4" />
+                          <input type="date" aria-label="Quando chega" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={p.arrives_on ?? ""} onClick={(e) => e.currentTarget.showPicker?.()} onChange={(e) => attempt(() => pu.setArrival(p.id, e.target.value || null))} />
+                        </label>
+                      )}
                       {p.kind === "subscription" && (
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label="Adicionar às assinaturas" title="Adicionar às assinaturas" onClick={() => toSubscription(p)}>
                           <Repeat className="h-4 w-4" />
@@ -183,6 +189,7 @@ export const PurchasesTab = ({ demo }: { demo?: Purchase[] }) => {
                 <Field id="pu-amount" label="Valor (R$)"><Input id="pu-amount" type="number" step="0.01" min={0} value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} placeholder="129,90" /></Field>
                 <Field id="pu-date" label="Data"><DateInput id="pu-date" aria-label="Data da compra" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></Field>
               </div>
+              <Field id="pu-arrives" label="Chega em (opcional)"><DateInput id="pu-arrives" aria-label="Data de chegada" value={draft.arrives} onChange={(e) => setDraft({ ...draft, arrives: e.target.value })} /></Field>
               <Field id="pu-cat" label="Categoria">
                 <HeroSelect id="pu-cat" aria-label="Categoria" value={draft.category || AUTO} onChange={(v) => setDraft({ ...draft, category: v === AUTO ? "" : v })}
                   options={[{ value: AUTO, label: "Automática" }, ...CATEGORIES.map((c) => ({ value: c, label: c }))]} />

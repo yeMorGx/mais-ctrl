@@ -1,3 +1,4 @@
+import { PaidToggle } from "./PaidToggle";
 import { coupleCtx, fromSubscription } from "@/lib/coupleOffer";
 import { useState, useEffect, useCallback } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
@@ -512,6 +513,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                       </p>
                       <p className="text-[11px] text-muted-foreground">{isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}</p>
                     </div>
+                    {!isOwnerRow && partner.status === "active" && <PaidToggle subscription={subscription.id} partner={partner.id} canMark={isMine || isMe} />}
                     <span className="text-sm font-semibold tabular-nums">{brl(Number(partner.value || 0))}</span>
                   </div>
                 );

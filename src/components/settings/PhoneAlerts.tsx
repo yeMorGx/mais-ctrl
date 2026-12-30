@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { NotificationPrefs } from "@/hooks/useNotificationPrefs";
 import { phoneDo, usePhone } from "@/hooks/usePhone";
 import { Phone, pushOff, savePush } from "@/lib/deviceApp";
+import { AppAlerts } from "./AppAlerts";
 import { CoupleAlerts, TellPartner } from "./CoupleAlerts";
 import { Box, SettingRow } from "./parts";
 
@@ -40,7 +41,7 @@ const WHAT = [
   { key: "push_bills", icon: CalendarClock, label: "Contas e faturas", hint: "Antes de vencer, às 8h" },
   { key: "push_subscriptions", icon: Repeat, label: "Renovação de assinatura", hint: "E fim de teste grátis" },
   { key: "push_couple", icon: Heart, label: "+Couple", hint: "Datas, contas, carinhos e o mapa" },
-  { key: "push_driver", icon: Fuel, label: "+Driver", hint: "Pagamento que devia ter caído" },
+  { key: "push_driver", icon: Fuel, label: "+Driver", hint: "Pagamentos, meta e resumo do dia" },
 ] as const;
 
 /** O que avisar no celular, e as permissões que mantêm a localização ligada. */
@@ -59,6 +60,7 @@ export const PhoneAlerts = ({ phone, prefs, onChange }: { phone: PhoneStore; pre
             </SettingRow>
           ))}
           <CoupleAlerts prefs={prefs} off={!phone.on} onChange={onChange} />
+          <AppAlerts prefs={prefs} off={!phone.on} onChange={onChange} />
         </Box>
       </div>
       <div>

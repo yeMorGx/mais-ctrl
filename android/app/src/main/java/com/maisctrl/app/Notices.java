@@ -16,7 +16,7 @@ import java.util.Locale;
 /** Os avisos do app na barra do celular. */
 final class Notices {
     static final String ALERTS = "avisos", LOCATION = "localizacao";
-    static final int COUPLE = 1, DRIVE = 2, UPDATED = 3;
+    static final int COUPLE = 1, DRIVE = 2, UPDATED = 3, STILL = 4;
 
     private Notices() {}
 
@@ -35,6 +35,14 @@ final class Notices {
     static PendingIntent open(Context c, String path, int code) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("com.maisctrl.app://abrir" + path), c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Contagem de km ligada e o carro parado há muito tempo. */
+    static Notification still(Context c, Store s) {
+        return new NotificationCompat.Builder(c, ALERTS).setSmallIcon(R.drawable.ic_aviso).setColor(0xFF1FD18A).setAutoCancel(true)
+            .setContentTitle(s.say("Esqueceu de encerrar o turno?", "Forgot to end your shift?"))
+            .setContentText(s.say("A contagem de km está ligada e você está parado há 2 horas.", "Mileage is still counting and you have not moved for 2 hours."))
+            .setContentIntent(open(c, "/corridas?encerrar=1", 14)).build();
     }
 
     private static PendingIntent act(Context c, String action) {

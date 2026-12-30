@@ -23,7 +23,7 @@ export const usePurchases = (enabled = true) => {
     queryFn: async () => {
       const { data, error } = await db
         .from("web_purchases")
-        .select("id, store, item, amount, purchased_on, kind, billing_cycle, category, url, source")
+        .select("id, store, item, amount, purchased_on, kind, billing_cycle, category, url, source, arrives_on")
         .order("purchased_on", { ascending: false })
         .limit(5000);
       if (error) throw error;
@@ -50,11 +50,17 @@ export const usePurchases = (enabled = true) => {
     const id = crypto.randomUUID();
     const { error } = await db.from("web_purchases").insert({
       id, user_id: user.id, store: p.store, item: p.item, amount: p.amount, purchased_on: p.purchased_on, kind: p.kind,
-      billing_cycle: p.billing_cycle, category: p.category, source: "manual", hash: crypto.randomUUID(),
+      billing_cycle: p.billing_cycle, category: p.category, arrives_on: p.arrives_on ?? null, source: "manual", hash: crypto.randomUUID(),
     });
     if (error) throw error;
     qc.invalidateQueries({ queryKey: purchasesKey });
     offerToCouple(fromPurchase({ id, ...p }));
+  };
+
+  const setArrival = async (id: string, arrives_on: string | null) => {
+    const { error } = await db.from("web_purchases").update({ arrives_on }).eq("id", id);
+    if (error) throw error;
+    qc.invalidateQueries({ queryKey: purchasesKey });
   };
 
   const remove = async (id: string) => {
@@ -79,5 +85,5 @@ export const usePurchases = (enabled = true) => {
     qc.invalidateQueries({ queryKey: keysKey });
   };
 
-  return { purchases: list.data ?? [], isLoading: list.isLoading, failed: list.isError, keys: keys.data ?? [], add, remove, connect, revoke };
+  return { purchases: list.data ?? [], isLoading: list.isLoading, failed: list.isError, keys: keys.data ?? [], add, setArrival, remove, connect, revoke };
 };

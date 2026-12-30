@@ -10,6 +10,8 @@ export type Purchase = {
   billing_cycle: "monthly" | "yearly" | null;
   category: string;
   url: string | null;
+  /** Quando deve chegar, se a pessoa informou. */
+  arrives_on?: string | null;
   source: "extension" | "manual";
 };
 

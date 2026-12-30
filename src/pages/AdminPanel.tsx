@@ -17,6 +17,7 @@ import { AdminFeedbacks } from "@/components/admin/AdminFeedbacks";
 import { AdminLaunches } from "@/components/admin/launches/AdminLaunches";
 import { AdminSiteSettings } from "@/components/admin/AdminSiteSettings";
 import { AdminAffiliates } from "@/components/admin/AdminAffiliates";
+import { AdminPush } from "@/components/admin/AdminPush";
 import { AdminLinks } from "@/components/admin/AdminLinks";
 import { Logo } from "@/components/Logo";
 
@@ -79,6 +80,8 @@ const AdminPanel = () => {
         return <AdminAffiliates />;
       case "links":
         return <AdminLinks />;
+      case "push":
+        return <AdminPush />;
       case "feedbacks":
         return <AdminFeedbacks />;
       case "changelog":

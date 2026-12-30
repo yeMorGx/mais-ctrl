@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "alerts:build": "esbuild supabase/functions/_src/main.ts --bundle --format=esm --target=es2022 --alias:@=./src --external:https://* --outfile=supabase/functions/app-alerts/index.js",
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",

@@ -8,13 +8,14 @@ const money = (v: number, lang: "pt" | "en") => `R$ ${Number(v).toLocaleString(l
 const day = (iso: string, lang: "pt" | "en") => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", { day: "numeric", month: "long", timeZone: "UTC" });
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export type DuePush = { id: string; label: string; days: number; dateIso: string; value?: number | null; group: Group; path: string; cancel?: boolean; /** Tela que marca como pago. */ paidPath?: string };
+export type DuePush = { id: string; label: string; days: number; dateIso: string; value?: number | null; group: Group; path: string; cancel?: boolean; /** Fim do teste grátis. */ trial?: boolean; /** Tela que marca como pago. */ paidPath?: string };
 /** Algo que vence, renova ou venceu ontem. */
 export const duePush = (d: DuePush): Note => {
   const pt = d.days === 0 ? "hoje" : d.days === 1 ? "amanhã" : `em ${d.days} dias`, en = d.days === 0 ? "today" : d.days === 1 ? "tomorrow" : `in ${d.days} days`;
   const sub = d.group === "subscriptions";
   const title = d.days < 0 ? [`${d.label} venceu ontem`, `${d.label} was due yesterday`]
     : d.cancel ? [`Cancele ${d.label}: cobra ${pt}`, `Cancel ${d.label}: it charges ${en}`]
+    : d.trial ? [`Teste grátis de ${d.label} acaba ${pt}`, `${d.label} free trial ends ${en}`]
     : sub ? [`${d.label} renova ${pt}`, `${d.label} renews ${en}`]
     : [`${d.label} vence ${pt}`, `${d.label} is due ${en}`];
   const has = d.value != null && Number(d.value) > 0;

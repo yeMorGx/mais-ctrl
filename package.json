@@ -92,6 +92,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.7.1",
     "@eslint/js": "^9.32.0",
+    "@peculiar/x509": "^1.14.0",
     "@tailwindcss/typography": "^0.5.16",
     "@types/chrome": "^0.3.10",
     "@types/node": "^22.16.5",

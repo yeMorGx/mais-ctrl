@@ -26,8 +26,10 @@ Deno.serve(async (req) => {
     const { messages } = await req.json();
 
     // Check plan + usage limit
-    const { data: sub } = await supabase.from("user_subscriptions").select("plan,status").eq("user_id", user.id).maybeSingle();
-    const isPremium = sub?.plan === "premium" && sub?.status === "active";
+    const { data: sub } = await supabase.from("user_subscriptions").select("plan,status,current_period_end").eq("user_id", user.id).maybeSingle();
+    // Cancelado continua valendo até o fim do período pago.
+    const isPremium = (sub?.plan === "lifetime" && sub.status === "active")
+      || (sub?.plan === "premium" && (sub.status === "active" || (sub.status === "canceled" && new Date(sub.current_period_end ?? 0) > new Date())));
     const month = new Date().toISOString().slice(0, 7);
 
     if (!isPremium) {

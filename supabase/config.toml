@@ -83,3 +83,6 @@ verify_jwt = false
 
 [functions.app-alerts]
 verify_jwt = false
+
+[functions.apple-subscription]
+verify_jwt = false

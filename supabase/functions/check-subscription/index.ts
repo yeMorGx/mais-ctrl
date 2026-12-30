@@ -35,6 +35,9 @@ serve(async (req) => {
     }
   );
 
+  // O plano só é gravado com a chave de serviço: a regra do banco não deixa a pessoa mudar o próprio plano.
+  const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
+
   try {
     logStep("Function started");
 
@@ -82,7 +85,7 @@ serve(async (req) => {
     // Premium granted manually by an admin (no Stripe subscription behind it) is also preserved.
     // This covers both full premium grants and admin-configured trials (status = 'trialing').
     const adminGrantedPremium =
-      currentSub?.plan === 'premium' &&
+      (currentSub?.plan === 'premium' || currentSub?.plan === 'basic') &&
       (currentSub?.status === 'active' || currentSub?.status === 'trialing') &&
       !currentSub?.stripe_subscription_id &&
       (!currentSub?.current_period_end || new Date(currentSub.current_period_end) > new Date());
@@ -100,6 +103,16 @@ serve(async (req) => {
       });
     }
 
+    // Comprado na App Store: quem renova, cancela e encerra é a função apple-subscription.
+    const { data: apple } = await admin.from('apple_subscriptions').select('plan, auto_renew, is_trial, expires_at')
+      .eq('user_id', user.id).is('revoked_at', null).gt('expires_at', new Date().toISOString()).limit(1).maybeSingle();
+    if (apple) {
+      return new Response(JSON.stringify({
+        subscribed: true, plan: apple.plan, status: apple.auto_renew ? 'active' : 'canceled', subscription_end: apple.expires_at,
+        is_trialing: apple.is_trial, is_canceled: !apple.auto_renew, trial_end: apple.is_trial ? apple.expires_at : null,
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
 
@@ -111,7 +124,7 @@ serve(async (req) => {
         logStep("Admin-granted premium preserved (no Stripe customer)");
         return new Response(JSON.stringify({
           subscribed: true,
-          plan: 'premium',
+          plan: currentSub!.plan,
           subscription_end: currentSub?.current_period_end ?? null,
           is_trialing: currentSub?.status === 'trialing',
           trial_end: currentSub?.status === 'trialing' ? currentSub?.current_period_end ?? null : null,
@@ -119,7 +132,7 @@ serve(async (req) => {
       }
       
       // Update user subscription to free
-      await supabaseClient
+      await admin
         .from('user_subscriptions')
         .update({ 
           plan: 'free',
@@ -166,14 +179,14 @@ serve(async (req) => {
         logStep("Admin-granted premium preserved (no Stripe subscription)");
         return new Response(JSON.stringify({
           subscribed: true,
-          plan: 'premium',
+          plan: currentSub!.plan,
           subscription_end: currentSub?.current_period_end ?? null,
           is_trialing: currentSub?.status === 'trialing',
           trial_end: currentSub?.status === 'trialing' ? currentSub?.current_period_end ?? null : null,
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       
-      await supabaseClient
+      await admin
         .from('user_subscriptions')
         .update({ 
           plan: 'free',
@@ -232,7 +245,7 @@ serve(async (req) => {
     const wasPremium = prevSub?.plan === subPlan && prevSub?.status === 'active';
 
     // Update user subscription status
-    const { error: updateError } = await supabaseClient
+    const { error: updateError } = await admin
       .from('user_subscriptions')
       .update({
         plan: subPlan,

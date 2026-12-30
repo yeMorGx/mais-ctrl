@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.2';
 import { box, facts, greeting, p, shell } from "../_shared/emailKit.ts";
+import { supportInput } from "../_shared/emailGuard.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -10,12 +11,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-interface SupportEmailRequest {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}
+// Quem abusa do formulário para aqui: por e-mail e no total, por hora.
+const PER_EMAIL = 3;
+const PER_HOUR = 40;
 
 function escapeHtml(s: string): string {
   return String(s ?? '')
@@ -41,12 +39,12 @@ const getAdminEmailTemplate = (rawName: string, rawEmail: string, rawSubject: st
   });
 };
 
-const getConfirmationEmailTemplate = (rawName: string, rawSubject: string) => shell({
+// Sem nome nem assunto: quem preenche o formulário pode ter posto o e-mail de outra pessoa.
+const getConfirmationEmailTemplate = () => shell({
   title: 'Recebemos sua mensagem',
   preheader: 'Sua mensagem chegou ao suporte do MaisCtrl.',
-  content: `${greeting(rawName)}
+  content: `${greeting("tudo bem?")}
     ${p('Recebemos a sua mensagem e vamos responder o mais rápido possível, neste mesmo e-mail.')}
-    ${facts([['Assunto', escapeHtml(rawSubject)]])}
     ${p('Não precisa enviar de novo. Se quiser acrescentar algo, responda a este e-mail.', { muted: true })}`,
   footer: 'Você recebeu este e-mail porque enviou uma mensagem para o suporte do MaisCtrl.',
 });
@@ -57,14 +55,22 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { name, email, subject, message }: SupportEmailRequest = await req.json();
-
-    console.log("Sending support email from:", email);
+    const refuse = (status: number, error: string) =>
+      new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    const input = supportInput(await req.json().catch(() => null));
+    if (!input) return refuse(400, "Confira o nome, o e-mail, o assunto e a mensagem.");
+    const { name, email, subject, message } = input;
 
     // Store in database
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    const recent = () => supabase.from('support_contacts').select('id', { count: 'exact', head: true }).gte('created_at', hourAgo);
+    const [mine, all] = await Promise.all([recent().eq('email', email), recent()]);
+    if (mine.error || all.error) throw mine.error ?? all.error;
+    if ((mine.count ?? 0) >= PER_EMAIL || (all.count ?? 0) >= PER_HOUR) return refuse(429, "Muitas mensagens em pouco tempo. Tente de novo mais tarde.");
 
     const { error: dbError } = await supabase
       .from('support_contacts')
@@ -95,7 +101,7 @@ const handler = async (req: Request): Promise<Response> => {
       from: "MaisCtrl Suporte <suporte@maisctrl.com>",
       to: [email],
       subject: "Recebemos sua mensagem",
-      html: getConfirmationEmailTemplate(name, subject),
+      html: getConfirmationEmailTemplate(),
     });
 
     console.log("Emails sent successfully");

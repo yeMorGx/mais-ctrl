@@ -23,6 +23,9 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+    // A contagem de perguntas é do servidor: a pessoa só lê a dela.
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
     const { messages } = await req.json();
 
     // Check plan + usage limit
@@ -111,10 +114,11 @@ REGRAS DE CONTEÚDO:
     ]);
 
     if (!isPremium) {
-      const { data: existing } = await supabase.from("ai_usage").select("count").eq("user_id", user.id).eq("month", month).maybeSingle();
-      await supabase.from("ai_usage").upsert({
+      const { data: existing } = await admin.from("ai_usage").select("count").eq("user_id", user.id).eq("month", month).maybeSingle();
+      const { error: usageError } = await admin.from("ai_usage").upsert({
         user_id: user.id, month, count: (existing?.count || 0) + 1,
       }, { onConflict: "user_id,month" });
+      if (usageError) console.error("ai_usage", usageError.message);
     }
 
     return new Response(JSON.stringify({ content }), {

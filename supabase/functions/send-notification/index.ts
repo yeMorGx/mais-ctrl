@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { box, button, FROM, list, shell, SITE } from "../_shared/emailKit.ts";
+import { canEmail } from "../_shared/emailGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -523,6 +524,9 @@ serve(async (req) => {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const isServiceRole = !!serviceRoleKey && token === serviceRoleKey;
 
+    let trusted = isServiceRole;
+    let caller: string | undefined;
+
     if (!isServiceRole) {
       const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
       const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -536,6 +540,9 @@ serve(async (req) => {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
+      caller = claimsData.claims.email as string | undefined;
+      const { data: isAdmin } = await supabaseClient.rpc('has_role', { _user_id: claimsData.claims.sub, _role: 'admin' });
+      trusted = isAdmin === true;
     }
 
 
@@ -546,10 +553,17 @@ serve(async (req) => {
     const raw: NotificationRequest = await req.json();
     const { type, email } = raw;
 
-    logStep("Notification request", { type, email });
+    logStep("Notification request", { type });
 
     if (!type || !email) {
       throw new Error("Missing required fields: type and email");
+    }
+
+    if (!canEmail({ trusted, caller, to: email })) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     // Sanitize all user-controlled fields before they enter HTML templates
@@ -570,7 +584,7 @@ serve(async (req) => {
       throw new Error(`Failed to send email: ${error.message}`);
     }
 
-    logStep("Email sent successfully", { type, email });
+    logStep("Email sent successfully", { type });
 
     return new Response(
       JSON.stringify({ success: true, message: "Notification sent" }),

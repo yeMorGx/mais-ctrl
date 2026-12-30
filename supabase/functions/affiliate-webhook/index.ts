@@ -40,32 +40,29 @@ serve(async (req) => {
 
     const webhookSecret = Deno.env.get("STRIPE_AFFILIATE_WEBHOOK_SECRET");
     
+    if (!webhookSecret) {
+      logStep("ERROR: STRIPE_AFFILIATE_WEBHOOK_SECRET is not set");
+      return new Response(JSON.stringify({ error: "Webhook secret not configured" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!signature) {
+      return new Response(JSON.stringify({ error: "Missing stripe-signature header" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     let event: Stripe.Event;
-    
-    if (webhookSecret && signature) {
-      // Verify webhook signature
-      try {
-        event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
-        logStep("Webhook signature verified");
-      } catch (err) {
-        logStep("Webhook signature verification failed", { error: String(err) });
-        return new Response(JSON.stringify({ error: "Invalid signature" }), {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    } else {
-      // Fallback for development/testing (not recommended for production)
-      logStep("WARNING: Processing without signature verification");
-      try {
-        event = JSON.parse(body) as Stripe.Event;
-      } catch (err) {
-        logStep("Failed to parse webhook body", { error: String(err) });
-        return new Response(JSON.stringify({ error: "Invalid payload" }), {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+    try {
+      event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
+    } catch (err) {
+      logStep("Webhook signature verification failed", { error: String(err) });
+      return new Response(JSON.stringify({ error: "Invalid signature" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     logStep("Received webhook event", { type: event.type, id: event.id });

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { trialDaysOf } from "../_shared/checkoutPlans.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,10 +19,12 @@ serve(async (req) => {
   );
 
   try {
-    const { priceId, trialDays = 0 } = await req.json();
-    
-    if (!priceId) {
-      throw new Error("Price ID is required");
+    const { priceId } = await req.json();
+
+    // Os dias grátis saem daqui, nunca do que o navegador manda.
+    const trialDays = trialDaysOf(priceId);
+    if (trialDays === null) {
+      throw new Error("Plano inválido");
     }
 
     const authHeader = req.headers.get("Authorization")!;

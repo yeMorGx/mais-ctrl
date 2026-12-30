@@ -22,7 +22,7 @@ export type AssetRow = { id: string; name: string; ticker: string | null; qty: n
 export type PurchaseRow = { id: string; store: string; item: string | null; amount: number; purchased_on: string; arrives_on: string | null; kind: string };
 export type UserData = {
   id: string; sources: MonthSources; activity: CardActivity; cards: { id: string; name: string; closing_day: number | null; due_day: number | null; credit_limit: number | null }[];
-  income: IncomeSetup | null; tasks: { title: string; due_date: string | null; completed: boolean }[]; owed: { person_name: string; amount: number; day: string | null }[];
+  income: IncomeSetup | null; tasks: { title: string; due_date: string | null; completed: boolean; reminder_enabled?: boolean; reminder_date?: string | null }[]; owed: { person_name: string; amount: number; day: string | null }[];
   purchases: PurchaseRow[]; bankLast: string | null; seenOn: string | null; share: ShareGroup[]; assets: AssetRow[]; record: number; goals: Goals;
   runs: { work_date: string; km: number; earned: number; spent: number }[]; lastOil: string | null; driverOn: boolean; fuelDrop: { from: number; to: number } | null;
 };
@@ -126,6 +126,11 @@ export const scheduled = (u: UserData, today: string, slot: "morning" | "evening
 
   const tasks = u.tasks.filter((t) => !t.completed && t.due_date?.slice(0, 10) === today);
   if (tasks.length) add("me_task", note([tasks.length === 1 ? "Tarefa de hoje" : `${tasks.length} tarefas hoje`, tasks.map((t) => t.title).slice(0, 3).join(", ")], [tasks.length === 1 ? "Today's task" : `${tasks.length} tasks today`, tasks.map((t) => t.title).slice(0, 3).join(", ")], "/tarefas", "tarefa"));
+  // O lembrete marcado para antes do prazo. A tarefa que já é de hoje entrou no aviso de cima.
+  for (const t of u.tasks.filter((t) => !t.completed && t.reminder_enabled && t.reminder_date?.slice(0, 10) === today && t.due_date?.slice(0, 10) !== today).slice(0, 3)) {
+    const [, m, d] = t.due_date?.slice(0, 10).split("-") ?? [];
+    add("me_task", note([`Lembrete: ${t.title}`, d ? `É para ${d}/${m}.` : "Você pediu para lembrar hoje."], [`Reminder: ${t.title}`, d ? `Due on ${m}/${d}.` : "You asked to be reminded today."], "/tarefas", `lembrete-${t.title.slice(0, 40)}`));
+  }
   for (const d of u.owed.filter((o) => o.day === today).slice(0, 3))
     add("me_debt", note([`Dia de cobrar ${d.person_name}`, `${brl(d.amount)} a receber hoje.`], [`Time to collect from ${d.person_name}`, `${brl(d.amount, "en")} due to you today.`], "/dividas", `cobrar-${d.person_name.slice(0, 40)}`));
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,8 @@ import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore } from "@/hooks/useCoupleMoney";
 import { useToast } from "@/hooks/use-toast";
 import { dreamProgress, type Dream } from "@/lib/couple";
+import { cleanUrl, siteOf } from "@/lib/coupleLife";
+import { readProduct, type Product } from "@/lib/shareLink";
 import { CORAL } from "./CoupleLove";
 import { FormDialog, type Save } from "./CoupleDialogs";
 import { brl, day, Face, monthName, Panel, PersonPick } from "./parts";
@@ -32,9 +34,9 @@ const DreamPhoto = ({ src, name, pct }: { src: string; name: string; pct: number
 
 /** Sonhos: quanto já foi guardado, por quem, e quanto falta por mês. */
 export const DreamsTab = ({ store, life, today, save }: { store: CoupleStore; life: LifeStore; today: string; save: Save }) => {
-  const [form, setForm] = useState<{ editing: Dream | null } | null>(null);
+  const [form, setForm] = useState<{ editing: Dream | null; from?: Product } | null>(null);
   const [saving, setSaving] = useState<Dream | null>(null);
-  useNovo({ sonho: () => setForm({ editing: null }) });
+  useNovo({ sonho: (params) => { const text = params.get("compartilhado"); setForm({ editing: null, from: text ? readProduct(text) : undefined }); } });
   const [history, setHistory] = useState<string | null>(null);
   const confirm = useConfirm();
   const { toast } = useToast();
@@ -89,6 +91,7 @@ export const DreamsTab = ({ store, life, today, save }: { store: CoupleStore; li
                 })}
               </div>
               <p className="mt-4 text-[14px] text-muted-foreground">{p.done ? "Vocês chegaram lá." : p.perMonth ? <>Guardando <b className="font-semibold text-foreground">{brl(p.perMonth)}</b> por mês, dá tempo.</> : <>Faltam <b className="font-semibold text-foreground">{brl(p.missing)}</b>.</>}</p>
+              {d.url && <a href={d.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 self-start text-[14px] font-medium text-primary hover:underline">Ver em {siteOf(d.url)}<ExternalLink className="h-3.5 w-3.5" /></a>}
               <div className="mt-auto flex gap-2 pt-5">
                 <Button className="flex-1" variant={p.done ? "outline" : "default"} onClick={() => setSaving(d)}>Guardar</Button>
                 {p.saved > 0 && <Button variant="outline" onClick={() => setHistory(d.id)}>Aportes</Button>}
@@ -105,7 +108,7 @@ export const DreamsTab = ({ store, life, today, save }: { store: CoupleStore; li
         </button>
       </div>
 
-      <DreamForm life={life} open={!!form} editing={form?.editing ?? null} onClose={() => setForm(null)} onSave={save} today={today} />
+      <DreamForm life={life} open={!!form} editing={form?.editing ?? null} from={form?.from} onClose={() => setForm(null)} onSave={save} today={today} />
       <SaveForm store={store} dream={saving} today={today} onClose={() => setSaving(null)} onSave={save} />
       <Dialog open={!!history} onOpenChange={(o) => { if (!o) setHistory(null); }}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[420px]">
@@ -128,24 +131,25 @@ export const DreamsTab = ({ store, life, today, save }: { store: CoupleStore; li
   );
 };
 
-const DreamForm = ({ life, open, editing, onClose, onSave, today }: { life: LifeStore; open: boolean; editing: Dream | null; onClose: () => void; onSave: Save; today: string }) => {
-  const [f, setF] = useState({ name: "", target: "", deadline: "" });
+const DreamForm = ({ life, open, editing, from, onClose, onSave, today }: { life: LifeStore; open: boolean; editing: Dream | null; from?: Product; onClose: () => void; onSave: Save; today: string }) => {
+  const [f, setF] = useState({ name: "", target: "", deadline: "", url: "" });
   const [photo, setPhoto] = useState<Picked | null>(null);
   const [removed, setRemoved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setError(null); setPhoto(null); setRemoved(false); setF(editing ? { name: editing.name, target: String(editing.target_amount), deadline: editing.deadline ?? "" } : { name: "", target: "", deadline: "" }); } }, [open, editing]);
+  useEffect(() => { if (open) { setError(null); setPhoto(null); setRemoved(false); setF(editing ? { name: editing.name, target: String(editing.target_amount), deadline: editing.deadline ?? "", url: editing.url ?? "" } : { name: from?.name ?? "", target: from?.price ? String(from.price) : "", deadline: "", url: from?.link ?? "" }); } }, [open, editing, from]);
   const set = (p: Partial<typeof f>) => { setF({ ...f, ...p }); setError(null); };
   const submit = async () => {
-    const target = Number(f.target.replace(",", "."));
+    const target = Number(f.target.replace(",", ".")), url = cleanUrl(f.url);
     if (!f.name.trim()) return setError("Dê um nome ao sonho.");
     if (!(target > 0)) return setError("Informe quanto custa.");
+    if (f.url.trim() && !url) return setError("Esse link não parece um site. Copie o endereço inteiro.");
     if (f.deadline && !editing && f.deadline < today) return setError("O prazo precisa ser no futuro.");
     setBusy(true);
     const before = editing?.image_url ?? null;
     let path = removed ? null : before;
     try { if (photo) path = await life.upload(photo.blob, "sonho"); } catch { setBusy(false); return setError("Não deu para enviar a foto. Confira a internet e tente de novo."); }
-    const row = { name: f.name.trim().slice(0, 80), target_amount: target, deadline: f.deadline || null, image_url: path };
+    const row = { name: f.name.trim().slice(0, 80), target_amount: target, deadline: f.deadline || null, image_url: path, url };
     const ok = await onSave([editing ? { op: "update", in: "dreams", id: editing.id, row } : { op: "insert", in: "dreams", row: { ...row, current_amount: 0 } }], editing ? "Sonho atualizado" : "Sonho criado", { action: editing ? "editou o sonho" : "criou o sonho", name: row.name });
     if (path !== before) void life.dropPhoto(ok ? before : path);
     setBusy(false);
@@ -163,6 +167,7 @@ const DreamForm = ({ life, open, editing, onClose, onSave, today }: { life: Life
         <Field label="Quanto custa (R$)" htmlFor="cd-target"><Input id="cd-target" type="number" step="0.01" min={0} placeholder="0,00" value={f.target} onChange={(e) => set({ target: e.target.value })} /></Field>
         <Field label="Prazo (opcional)" htmlFor="cd-deadline"><DateInput id="cd-deadline" aria-label="Prazo" value={f.deadline} onChange={(e) => set({ deadline: e.target.value })} /></Field>
       </div>
+      <Field label="Link da loja (opcional)" htmlFor="cd-url"><Input id="cd-url" inputMode="url" maxLength={2000} placeholder="loja.com.br/produto" value={f.url} onChange={(e) => set({ url: e.target.value })} /></Field>
     </FormDialog>
   );
 };

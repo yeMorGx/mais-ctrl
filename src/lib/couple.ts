@@ -7,7 +7,7 @@ export type * from "../../supabase/functions/_shared/coupleMoney";
 export const COUPLE_CATEGORIES = ["Moradia", "Contas da casa", "Mercado", "Restaurante", "Transporte", "Saúde", "Assinaturas", "Lazer", "Filhos e pets", "Outros"];
 export const SPLIT_LABEL: Record<SplitMode, string> = { equal: "Meio a meio", income: "Pela renda", custom: "Outra divisão" };
 
-export type Dream = { id: string; name: string; target_amount: number; current_amount: number; deadline: string | null; image_url: string | null; created_by?: string };
+export type Dream = { id: string; name: string; target_amount: number; current_amount: number; deadline: string | null; image_url: string | null; url?: string | null; created_by?: string };
 export type Contribution = { id: string; dream_id: string; member_id: string; amount: number; contributed_on: string };
 /** Guardado, por pessoa, e quanto falta por mês até o prazo (contando o mês atual). */
 export const dreamProgress = (d: Dream, list: Contribution[], pair: Pair, today: string) => {

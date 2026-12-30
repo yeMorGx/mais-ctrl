@@ -79,6 +79,7 @@ const App = () => (
             <Route path="/affiliates" element={<Affiliates />} />
             <Route path="/affiliate" element={<Affiliate />} />
             <Route path="/compartilhar" element={<ShareInto />} />
+            <Route path="/demo/compartilhar" element={<ShareInto />} />
             <Route path="/download" element={<Download />} />
             <Route path="/recap" element={<Suspense fallback={<div className="fixed inset-0 bg-[#0A0A0A]" />}><Recap /></Suspense>} />
             <Route path="/premium/:code" element={<PremiumLink />} />

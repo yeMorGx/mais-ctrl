@@ -41,6 +41,29 @@ export const readShared = (text: string): Shared => {
   return { link: insta || link, from, name: line.slice(0, 80) };
 };
 
+/** Um produto compartilhado do app de uma loja. As lojas não deixam ler a página, então o nome e o preço saem só do texto. */
+export type Product = { link: string | null; name: string; price: number | null; store: string | null };
+const STORES: [RegExp, string][] = [
+  [/(^|\.)(mercadolivre\.com(\.br)?|mercadolibre\.com|meli\.la)$/, "Mercado Livre"], [/(^|\.)(shopee\.com\.br|shope\.ee)$/, "Shopee"], [/(^|\.)(amazon\.com(\.br)?|amzn\.(to|eu)|a\.co)$/, "Amazon"],
+  [/(^|\.)(magazineluiza\.com\.br|magalu\.com(\.br)?)$/, "Magalu"], [/(^|\.)shein\.com(\.br)?$/, "Shein"], [/(^|\.)aliexpress\.com$/, "AliExpress"], [/(^|\.)americanas\.com\.br$/, "Americanas"],
+  [/(^|\.)casasbahia\.com\.br$/, "Casas Bahia"], [/(^|\.)netshoes\.com\.br$/, "Netshoes"], [/(^|\.)kabum\.com\.br$/, "KaBuM!"], [/(^|\.)centauro\.com\.br$/, "Centauro"], [/(^|\.)temu\.com$/, "Temu"],
+];
+const PRICE = /R\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?/;
+/** Frases que a loja põe em volta do nome. */
+const FILLER = [
+  /(olha|veja|confira)?\s*(só\s+)?\b(o que|isso|est[ea] produto|ess[ea] produto)\b[^\n]{0,30}?\b(no|na)\s+(mercado livre|shopee|amazon|magalu|shein|aliexpress)\b[!.:]*/gi,
+  /compre\s+(agora\s+)?(no|na)\s+[^\n!.]{2,30}(agora)?[!.]*/gi, /^\s*(confira|olha só|olha|veja)\b[\s:,!]*/gim, /([|–-]|\s(no|na))\s*(mercado livre|shopee( brasil)?|amazon(\.com\.br)?|magalu|shein|aliexpress)\s*[!.]*\s*$/gim,
+];
+export const readProduct = (text: string): Product => {
+  const link = text.match(LINK)?.[0] ?? null, price = text.match(PRICE);
+  let store: string | null = null;
+  try { const host = link ? new URL(link).hostname : ""; store = STORES.find(([r]) => r.test(host))?.[1] ?? null; } catch { /* link quebrado: segue sem loja */ }
+  let words = text.replace(new RegExp(LINK, "gi"), "\n").replace(/\s*\b(por|a partir de|de)?\s*R\$\s*[\d.]+(,\d{2})?/gi, " ");
+  for (const f of FILLER) words = words.replace(f, " ");
+  const name = words.split("\n").map((l) => l.replace(/\s+/g, " ").replace(/^[\s|:;,.!–-]+|[\s|:;,.–-]+$/g, "")).find((l) => /[\p{L}\d]{2}/u.test(l)) ?? "";
+  return { link, name: name.slice(0, 80).trim(), price: price ? Number(`${price[1].replace(/\./g, "")}.${price[2] ?? "00"}`) : null, store };
+};
+
 export type MapPlace = { name: string; query: string; at: Point | null; around: Point | null };
 const point = (lat?: string, lng?: string): Point | null => {
   const a = Number(lat), b = Number(lng);

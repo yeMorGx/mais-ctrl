@@ -47,6 +47,70 @@ var pushAccess = async (secret) => {
   }
 };
 
+// supabase/functions/_shared/spread.ts
+var BANDS = {
+  early: [8 * 60, 9 * 60],
+  morning: [9 * 60 + 30, 11 * 60 + 30],
+  lunch: [12 * 60, 13 * 60 + 30],
+  afternoon: [14 * 60 + 30, 16 * 60 + 30],
+  dusk: [17 * 60 + 30, 19 * 60],
+  night: [19 * 60 + 30, 20 * 60 + 30]
+};
+var ORDER = Object.keys(BANDS);
+var KIND_BAND = {
+  // O que é para fazer ou lembrar hoje.
+  me_salary: "early",
+  me_today: "early",
+  me_task: "early",
+  me_arrives: "early",
+  in_exdate: "early",
+  me_summary: "morning",
+  me_debt: "morning",
+  me_invoice: "morning",
+  me_lastpart: "morning",
+  me_over: "morning",
+  in_dividend: "morning",
+  in_contrib: "morning",
+  sh_remind: "morning",
+  me_bestday: "lunch",
+  me_pricier: "lunch",
+  me_closed: "lunch",
+  me_limit: "lunch",
+  sh_late: "lunch",
+  dr_fuel: "lunch",
+  dr_bestday: "lunch",
+  me_return: "afternoon",
+  me_similar: "afternoon",
+  me_statement: "afternoon",
+  me_more: "afternoon",
+  me_less: "afternoon",
+  sh_pending: "afternoon",
+  in_maturity: "afternoon",
+  dr_oil: "afternoon",
+  ac_recap: "afternoon",
+  sh_due: "dusk",
+  me_away: "dusk",
+  me_tip: "night",
+  me_unused: "night"
+};
+var bandOf = (kind) => KIND_BAND[kind] ?? "morning";
+var chance = (text) => {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ h >>> 16, 73244475);
+  h = Math.imul(h ^ h >>> 16, 73244475);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
+};
+var at = (today, minute) => new Date(Date.parse(`${today}T00:00:00-03:00`) + minute * 6e4).toISOString();
+var sendAt = (band, seed, today, now = /* @__PURE__ */ new Date()) => {
+  const [from, to] = BANDS[band], when = at(today, from + Math.floor(chance(`${seed}:${today}:${band}`) * (to - from)));
+  return when > now.toISOString() ? when : now.toISOString();
+};
+var plan = (list, bandFor, join, user, source, today, now = /* @__PURE__ */ new Date()) => ORDER.flatMap((band) => {
+  const note2 = join(list.filter((a) => bandFor(a) === band), band);
+  return note2 ? [{ user_id: user, key: `${source}:${band}:${today}`, note: note2, send_at: sendAt(band, `${user}:${source}`, today, now) }] : [];
+});
+
 // src/lib/fixedExpenses.ts
 var ym = (iso) => iso.slice(0, 7);
 var fixedIn = (row, months, month) => {
@@ -143,52 +207,52 @@ var monthCharges = (src, month) => {
   const ym2 = month.slice(0, 7);
   const [year, m] = [Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1];
   const last = new Date(year, m + 1, 0).getDate();
-  const at = (day) => new Date(year, m, Math.min(Math.max(day || 1, 1), last));
+  const at2 = (day) => new Date(year, m, Math.min(Math.max(day || 1, 1), last));
   const dayOf = (iso) => Number(iso.slice(8, 10));
   const list = [];
   for (const b of src.bills) {
     if (b.reference_month.slice(0, 7) !== ym2) continue;
-    const due = b.due_date?.slice(0, 7) === ym2 ? at(dayOf(b.due_date)) : at(last);
+    const due = b.due_date?.slice(0, 7) === ym2 ? at2(dayOf(b.due_date)) : at2(last);
     list.push({ id: `c-${b.id}`, name: b.card_name, kind: "card", value: Number(b.amount) || 0, dueDate: due, paid: b.is_paid });
   }
   const billed = new Set(src.bills.filter((b) => b.card_id && b.reference_month.slice(0, 7) === ym2).map((b) => b.card_id));
   const inBill = (cardId) => !!cardId && billed.has(cardId);
   for (const f of src.fixed) {
     const now = inBill(f.card_id) ? null : fixedIn(f, src.fixedMonths, month);
-    if (now) list.push({ id: `g-${f.id}`, name: f.name, kind: "fixed", value: now.amount, dueDate: at(f.due_day), paid: now.paid });
+    if (now) list.push({ id: `g-${f.id}`, name: f.name, kind: "fixed", value: now.amount, dueDate: at2(f.due_day), paid: now.paid });
   }
   for (const s of src.subscriptions) {
     if (!s.renewal_date || inBill(s.card_id)) continue;
     const value = subscriptionIn({ website: null, card_id: null, next_value: null, ...s, created_at: null }, month);
     if (value == null) continue;
-    const dueDate = at(dayOf(s.renewal_date));
+    const dueDate = at2(dayOf(s.renewal_date));
     if (s.trial_end_date && new Date(s.trial_end_date) > dueDate) continue;
     list.push({ id: `s-${s.id}`, name: s.name, website: s.website, kind: "subscription", value, dueDate, paid: src.payments.some((p) => p.subscription_id === s.id && p.month.slice(0, 7) === ym2) });
   }
   for (const i of src.installments) {
     const n = numberIn(i, month);
     if (n < 1 || n > i.total_installments || inBill(i.card_id)) continue;
-    list.push({ id: `i-${i.id}`, name: i.name, kind: "installment", value: Number(i.installment_value) || 0, dueDate: at(i.due_day), paid: n <= paidCount(i) });
+    list.push({ id: `i-${i.id}`, name: i.name, kind: "installment", value: Number(i.installment_value) || 0, dueDate: at2(i.due_day), paid: n <= paidCount(i) });
   }
   for (const f of src.financings) {
     const n = numberIn(f, month);
     if (n < 1 || n > f.term_months) continue;
-    list.push({ id: `f-${f.id}`, name: f.name, kind: "financing", value: Number(f.installment_value) || 0, dueDate: at(f.due_day), paid: n < f.current_installment });
+    list.push({ id: `f-${f.id}`, name: f.name, kind: "financing", value: Number(f.installment_value) || 0, dueDate: at2(f.due_day), paid: n < f.current_installment });
   }
   for (const l of src.loans) {
     const n = numberIn(l, month);
     if (n < 1 || n > l.total_installments) continue;
-    list.push({ id: `l-${l.id}`, name: l.name, kind: "loan", value: Number(l.installment_value) || 0, dueDate: at(l.due_day), paid: n <= l.paid_installments });
+    list.push({ id: `l-${l.id}`, name: l.name, kind: "loan", value: Number(l.installment_value) || 0, dueDate: at2(l.due_day), paid: n <= l.paid_installments });
   }
   for (const d of src.debts) {
     const when = d.is_paid ? d.paid_at ?? d.payment_date : d.payment_date;
     if (when?.slice(0, 7) !== ym2) continue;
-    list.push({ id: `d-${d.id}`, name: d.debt_name || d.person_name, kind: "debt", value: Number(d.is_installment && d.installment_value ? d.installment_value : d.total_value) || 0, dueDate: at(dayOf(when)), paid: d.is_paid });
+    list.push({ id: `d-${d.id}`, name: d.debt_name || d.person_name, kind: "debt", value: Number(d.is_installment && d.installment_value ? d.installment_value : d.total_value) || 0, dueDate: at2(dayOf(when)), paid: d.is_paid });
   }
   const names = new Set(src.subscriptions.map((s) => plain(s.name)));
   for (const p of src.purchases) {
     if (p.purchased_on.slice(0, 7) !== ym2 || p.kind === "subscription" && names.has(plain(p.store))) continue;
-    list.push({ id: `p-${p.id}`, name: p.store, kind: "purchase", value: p.amount, dueDate: at(dayOf(p.purchased_on)), paid: true });
+    list.push({ id: `p-${p.id}`, name: p.store, kind: "purchase", value: p.amount, dueDate: at2(dayOf(p.purchased_on)), paid: true });
   }
   return list.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
 };
@@ -306,6 +370,10 @@ var scheduled = (u, today, slot, off = []) => {
   if (day === 5 && earns > 0 && sum(now) > earns) add("me_over", note(["As contas passam da renda", `${brl(sum(now))} neste m\xEAs, ${brl(sum(now) - earns)} a mais do que entra.`], ["Bills exceed income", `${brl(sum(now), "en")} this month, ${brl(sum(now) - earns, "en")} more than you earn.`], "/dashboard", "renda"));
   const tasks = u.tasks.filter((t) => !t.completed && t.due_date?.slice(0, 10) === today);
   if (tasks.length) add("me_task", note([tasks.length === 1 ? "Tarefa de hoje" : `${tasks.length} tarefas hoje`, tasks.map((t) => t.title).slice(0, 3).join(", ")], [tasks.length === 1 ? "Today's task" : `${tasks.length} tasks today`, tasks.map((t) => t.title).slice(0, 3).join(", ")], "/tarefas", "tarefa"));
+  for (const t of u.tasks.filter((t2) => !t2.completed && t2.reminder_enabled && t2.reminder_date?.slice(0, 10) === today && t2.due_date?.slice(0, 10) !== today).slice(0, 3)) {
+    const [, m, d] = t.due_date?.slice(0, 10).split("-") ?? [];
+    add("me_task", note([`Lembrete: ${t.title}`, d ? `\xC9 para ${d}/${m}.` : "Voc\xEA pediu para lembrar hoje."], [`Reminder: ${t.title}`, d ? `Due on ${m}/${d}.` : "You asked to be reminded today."], "/tarefas", `lembrete-${t.title.slice(0, 40)}`));
+  }
   for (const d of u.owed.filter((o) => o.day === today).slice(0, 3))
     add("me_debt", note([`Dia de cobrar ${d.person_name}`, `${brl(d.amount)} a receber hoje.`], [`Time to collect from ${d.person_name}`, `${brl(d.amount, "en")} due to you today.`], "/dividas", `cobrar-${d.person_name.slice(0, 40)}`));
   for (const card of u.cards) {
@@ -482,7 +550,7 @@ var quotes = async (symbols) => {
   return map;
 };
 var agenda = async (db, slot, today, dry, devices) => {
-  const out = [], month = `${today.slice(0, 7)}-01`, since = new Date(Date.parse(today) - 62 * 864e5).toISOString().slice(0, 10);
+  const out = [], queue = [], month = `${today.slice(0, 7)}-01`, since = new Date(Date.parse(today) - 62 * 864e5).toISOString().slice(0, 10);
   for (const ids of chunks([...devices.keys()], 100)) {
     const mine = (t, cols = "*", order = "id") => read(db, t, "user_id", ids, cols, order).then((r) => group(r, "user_id"));
     const [prefs, profiles, subs, payments, bills, installments, purchases, fixed, fixedMonths, financings, loans, debts, cards, dash, tasks, invest, state, days, earnings, costs, drivers, plans, emails, ownShare, inShare] = await Promise.all([
@@ -580,7 +648,8 @@ var agenda = async (db, slot, today, dry, devices) => {
       const price = dp && fuel.find((f) => f.city_key === dp.city_key && f.state === dp.state && f.fuel === dp.fuel);
       const seen = Number(state.get(id)?.[0]?.fuel ?? 0);
       if (price && seen > 0 && Number(price.avg_price) <= seen * 0.98) u.fuelDrop = { from: seen, to: Number(price.avg_price) };
-      const note2 = together(scheduled(u, today, slot, off), slot);
+      const alerts = scheduled(u, today, slot, off), note2 = slot === "morning" ? null : together(alerts, slot);
+      if (slot === "morning") queue.push(...plan(alerts, (a) => bandOf(a.kind), together, id, "app", today));
       const keep = slot === "close" && u.assets.length ? { record: Math.max(u.record, u.assets.reduce((s, a) => s + a.value, 0)) } : slot === "morning" && price ? { fuel: Number(price.avg_price) } : null;
       if (keep && !dry) await db.from("alert_state").upsert({ user_id: id, ...keep }, { onConflict: "user_id" });
       if (!note2) continue;
@@ -591,7 +660,7 @@ var agenda = async (db, slot, today, dry, devices) => {
       out.push({ user: id, note: note2 });
     }
   }
-  return out;
+  return { out, queue };
 };
 var justNow = async (db, devices) => {
   const out = [];
@@ -608,6 +677,9 @@ var justNow = async (db, devices) => {
     const note2 = newsNote(list);
     if (note2) out.push({ user, note: note2, skip: kind === "ac_login" ? list[list.length - 1].data.token : void 0 });
   }
+  const queued = await db.rpc("claim_push_queue");
+  if (queued.error) throw queued.error;
+  out.push(...(queued.data ?? []).map((q) => ({ user: q.user_id, note: q.note })));
   const campaigns = await db.rpc("claim_push_campaigns");
   if (campaigns.error) throw campaigns.error;
   for (const c of campaigns.data ?? []) {
@@ -643,8 +715,12 @@ Deno.serve(async (req) => {
     if (!access) return json({ error: "Falta o acesso do Firebase" }, 500);
     const devices = group(await every(db, "push_devices", "token, lang, user_id, seen_at", "token"), "user_id");
     const today = (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-    const notes = slot ? await agenda(db, slot, today, dry, devices) : dry ? [] : await justNow(db, devices);
-    if (dry) return json({ dry, count: notes.length });
+    const { out: notes, queue } = slot ? await agenda(db, slot, today, dry, devices) : { out: dry ? [] : await justNow(db, devices), queue: [] };
+    if (dry) return json({ dry, count: notes.length + queue.length });
+    for (const part of chunks(queue, 500)) {
+      const { error } = await db.from("push_queue").upsert(part, { onConflict: "user_id,key", ignoreDuplicates: true });
+      if (error) throw error;
+    }
     let sent = 0;
     const gone = [];
     for (const part of chunks(notes, 20)) await Promise.all(part.map(async ({ user, note: note2, skip }) => {
@@ -653,8 +729,9 @@ Deno.serve(async (req) => {
       gone.push(...r.gone);
     }));
     if (gone.length) await db.from("push_devices").delete().in("token", gone);
+    if (slot === "morning") await db.from("push_queue").delete().lt("created_at", new Date(Date.now() - 7 * 864e5).toISOString());
     if (slot === "morning") await db.from("user_news").delete().lt("created_at", new Date(Date.now() - 30 * 864e5).toISOString());
-    return json({ success: true, sent });
+    return json({ success: true, sent, queued: queue.length });
   } catch (e) {
     console.error("[APP-ALERTS]", e instanceof Error ? e.message : JSON.stringify(e));
     return json({ error: "N\xE3o deu para enviar os avisos" }, 500);

@@ -30,6 +30,15 @@ describe("meu espaço", () => {
     const list = run({ tasks: [{ title: "Ligar", due_date: "2027-01-12", completed: false }], owed: [{ person_name: "Ana", amount: 50, day: "2027-01-12" }] }, "2027-01-12");
     expect(kinds(list)).toEqual(expect.arrayContaining(["me_task", "me_debt"]));
   });
+  it("avisa o lembrete da tarefa no dia marcado, sem repetir a que já é de hoje", () => {
+    const task = { title: "Renovar CNH", due_date: "2027-01-20", completed: false, reminder_enabled: true, reminder_date: "2027-01-12T00:00:00+00:00" };
+    const at = (t: object) => run({ tasks: [{ ...task, ...t }] }, "2027-01-12").filter((a) => a.kind === "me_task");
+    expect(at({})[0]?.note.pt).toMatchObject({ title: "Lembrete: Renovar CNH", body: "É para 20/01." });
+    expect(at({ due_date: null })[0]?.note.pt.body).toBe("Você pediu para lembrar hoje.");
+    expect(at({ due_date: "2027-01-12" })).toHaveLength(1);
+    expect(at({ due_date: "2027-01-12" })[0].note.pt.title).toBe("Tarefa de hoje");
+    for (const off of [{ completed: true }, { reminder_enabled: false }, { reminder_date: null }, { reminder_date: "2027-01-13T00:00:00+00:00" }]) expect(at(off), JSON.stringify(off)).toHaveLength(0);
+  });
   it("avisa a chegada da compra e o prazo de desistência", () => {
     const purchases = [{ id: "p", store: "Loja", item: "Tênis", amount: 90, purchased_on: "2027-01-02", arrives_on: "2027-01-12", kind: "purchase" }];
     expect(kinds(run({ purchases }, "2027-01-12"))).toContain("me_arrives");

@@ -2,7 +2,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { box, button, esc, FROM, greeting, p, shell, SITE, type Tone } from "../_shared/emailKit.ts";
-import { duePush, owedPush, pushAccess, sendPush, type Device, type Group, type Note } from "../_shared/push.ts";
+import { duePush, owedPush, type Group, type Note } from "../_shared/push.ts";
+import { dueBand, sendAt, type Band, type Queued } from "../_shared/spread.ts";
 
 const logStep = (step: string, details?: any) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -138,24 +139,15 @@ serve(async (req) => {
     const { data: allPrefs } = await supabase.from('user_notification_preferences').select('*');
     const userPrefs = new Map(allPrefs?.map(p => [p.user_id, p]) || []);
 
-    // Celulares com o app. Sem a chave do Firebase, ninguém recebe por aqui e o resto segue igual.
-    const access = await pushAccess(Deno.env.get("FIREBASE_SERVICE_ACCOUNT"));
-    const devices = new Map<string, Device[]>();
-    if (access) {
-      const { data: rows } = await supabase.from('push_devices').select('token, user_id, lang');
-      for (const r of rows || []) devices.set(r.user_id, [...(devices.get(r.user_id) ?? []), r]);
-    }
+    // Quem tem o app no celular. O aviso vai para a fila, com a hora em que deve sair, e a função app-alerts envia.
+    const { data: rows } = await supabase.from('push_devices').select('user_id');
+    const devices = new Set((rows || []).map((r) => r.user_id as string)), today = BR_DAY.format(new Date()), queue: Queued[] = [];
     const COLUMN: Record<Group, string> = { bills: 'push_bills', subscriptions: 'push_subscriptions', couple: 'push_couple', driver: 'push_driver' };
-    const pushTo = async (userId: string, group: Group, note: Note) => {
-      const mine = devices.get(userId);
+    const pushTo = (userId: string, group: Group, note: Note, band: Band) => {
       const wanted = userPrefs.get(userId)?.[COLUMN[group]] ?? group !== 'driver';
-      if (!access || !mine || !wanted) return 0;
-      const { sent, gone } = await sendPush(access, mine, note);
-      if (gone.length) {
-        await supabase.from('push_devices').delete().in('token', gone);
-        devices.set(userId, mine.filter((d) => !gone.includes(d.token)));
-      }
-      return sent ? 1 : 0;
+      if (!devices.has(userId) || !wanted) return 0;
+      queue.push({ user_id: userId, key: `${note.tag}:${today}`, note, send_at: sendAt(band, `${userId}:${note.tag}`, today) });
+      return 1;
     };
 
     const getUserPrefs = (userId: string) => {
@@ -196,7 +188,7 @@ serve(async (req) => {
       const prefs = getUserPrefs(d.userId);
       const name = userProfiles.get(d.userId)?.full_name || 'Cliente';
       const amount = d.value != null && Number(d.value) > 0 ? ` (${brl(Number(d.value))})` : '';
-      if (prefs.reminder_days.includes(d.days) || (d.allowLate && !d.cancel && d.days === -1)) totalNotifications += await pushTo(d.userId, d.group ?? 'bills', duePush({ ...d, group: d.group ?? 'bills' }));
+      if (prefs.reminder_days.includes(d.days) || (d.allowLate && !d.cancel && d.days === -1)) totalNotifications += pushTo(d.userId, d.group ?? 'bills', duePush({ ...d, group: d.group ?? 'bills' }), dueBand(d.days));
       if (d.cancel && prefs.reminder_days.includes(d.days)) {
         const html = page(name, '#FEF3C7',
           `<p style="margin: 0; font-size: 16px;"><strong>✋ Hora de cancelar: ${esc(d.label)}</strong></p>
@@ -239,7 +231,7 @@ serve(async (req) => {
       if (getUserPrefs(sub.user_id).reminder_days.includes(days)) {
         const name = userProfiles.get(sub.user_id)?.full_name || 'Cliente';
         const planName = sub.plan === 'basic' ? '+Básico' : '+Premium';
-        totalNotifications += await pushTo(sub.user_id, 'subscriptions', duePush({ id: `plano-${sub.user_id}`, label: planName, days, dateIso: BR_DAY.format(new Date(sub.current_period_end)), group: 'subscriptions', path: '/conta/plano' }));
+        totalNotifications += pushTo(sub.user_id, 'subscriptions', duePush({ id: `plano-${sub.user_id}`, label: planName, days, dateIso: BR_DAY.format(new Date(sub.current_period_end)), group: 'subscriptions', path: '/conta/plano' }), dueBand(days));
         const html = page(name, '#FEF3C7',
           `<p style="margin: 0; font-size: 18px;"><strong>⚠️ Atenção!</strong></p>
            <p style="margin: 10px 0 0 0;">Sua assinatura <strong>${planName}</strong> expira em <strong>${days} dia(s)</strong>.</p>
@@ -319,7 +311,7 @@ serve(async (req) => {
     }
 
     // 8. +Driver: o que foi trabalhado há uma semana e ainda não caiu. Só para quem ligou, e só no celular.
-    const drivers = [...devices.keys()].filter((id) => userPrefs.get(id)?.push_driver);
+    const drivers = [...devices].filter((id) => userPrefs.get(id)?.push_driver);
     if (drivers.length) {
       const weekAgo = BR_DAY.format(new Date(Date.now() - 7 * 86_400_000));
       const { data: owed } = await supabase.from('driver_earnings').select('user_id, source, label, amount, driver_days!inner(work_date)')
@@ -330,7 +322,14 @@ serve(async (req) => {
         const g = groups.get(key) ?? { userId: e.user_id, who, amount: 0 };
         g.amount += Number(e.amount); groups.set(key, g);
       }
-      for (const g of groups.values()) totalNotifications += await pushTo(g.userId, 'driver', owedPush(g.who, g.amount, 7));
+      for (const g of groups.values()) totalNotifications += pushTo(g.userId, 'driver', owedPush(g.who, g.amount, 7), 'lunch');
+    }
+
+    // Duas contas com a mesma etiqueta no mesmo dia viram um aviso só, como já acontecia no celular.
+    const unique = [...new Map(queue.map((q) => [`${q.user_id}|${q.key}`, q])).values()];
+    for (let i = 0; i < unique.length; i += 500) {
+      const { error } = await supabase.from('push_queue').upsert(unique.slice(i, i + 500), { onConflict: 'user_id,key', ignoreDuplicates: true });
+      if (error) logStep('Queue failed', { error: error.message });
     }
 
     logStep("Function completed", { totalNotifications });

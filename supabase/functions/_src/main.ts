@@ -1,8 +1,10 @@
 // Carrega os dados e envia. Só o agendador chama (header x-cron-secret).
-// ?slot=morning|open|close|evening: avisos do horário; sem slot: o que acabou de acontecer e os avisos do painel. ?dry=1 mostra sem enviar.
+// ?slot=morning: calcula os avisos do dia e põe na fila, cada um com a sua hora. open|close|evening: avisos do horário.
+// Sem slot: o que acabou de acontecer, os avisos do painel e os da fila que já chegaram na hora. ?dry=1 mostra sem enviar.
 // Gerar o arquivo publicado: npm run alerts:build
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { pushAccess, sendPush, type Device, type Note } from "../_shared/push";
+import { bandOf, plan, type Queued } from "../_shared/spread";
 import { blank, newsNote, pushWanted, scheduled, together, type News, type UserData } from "./rules";
 import { readSetup } from "../../../src/lib/income";
 
@@ -54,8 +56,8 @@ const quotes = async (symbols: string[]) => {
   return map;
 };
 
-const agenda = async (db: Db, slot: Slot, today: string, dry: boolean, devices: Map<string, Row[]>): Promise<Out[]> => {
-  const out: Out[] = [], month = `${today.slice(0, 7)}-01`, since = new Date(Date.parse(today) - 62 * 864e5).toISOString().slice(0, 10);
+const agenda = async (db: Db, slot: Slot, today: string, dry: boolean, devices: Map<string, Row[]>): Promise<{ out: Out[]; queue: Queued[] }> => {
+  const out: Out[] = [], queue: Queued[] = [], month = `${today.slice(0, 7)}-01`, since = new Date(Date.parse(today) - 62 * 864e5).toISOString().slice(0, 10);
   for (const ids of chunks([...devices.keys()], 100)) {
     const mine = (t: string, cols = "*", order = "id") => read(db, t, "user_id", ids, cols, order).then((r) => group(r, "user_id"));
     const [prefs, profiles, subs, payments, bills, installments, purchases, fixed, fixedMonths, financings, loans, debts, cards, dash, tasks, invest, state, days, earnings, costs, drivers, plans, emails, ownShare, inShare] = await Promise.all([
@@ -127,7 +129,8 @@ const agenda = async (db: Db, slot: Slot, today: string, dry: boolean, devices: 
       const seen = Number(state.get(id)?.[0]?.fuel ?? 0);
       if (price && seen > 0 && Number(price.avg_price) <= seen * 0.98) u.fuelDrop = { from: seen, to: Number(price.avg_price) };
 
-      const note = together(scheduled(u, today, slot, off), slot);
+      const alerts = scheduled(u, today, slot, off), note = slot === "morning" ? null : together(alerts, slot);
+      if (slot === "morning") queue.push(...plan(alerts, (a) => bandOf(a.kind), together, id, "app", today));
       const keep = slot === "close" && u.assets.length ? { record: Math.max(u.record, u.assets.reduce((s, a) => s + a.value, 0)) } : slot === "morning" && price ? { fuel: Number(price.avg_price) } : null;
       if (keep && !dry) await db.from("alert_state").upsert({ user_id: id, ...keep }, { onConflict: "user_id" });
       if (!note) continue;
@@ -136,7 +139,7 @@ const agenda = async (db: Db, slot: Slot, today: string, dry: boolean, devices: 
       out.push({ user: id, note });
     }
   }
-  return out;
+  return { out, queue };
 };
 
 const justNow = async (db: Db, devices: Map<string, Row[]>): Promise<Out[]> => {
@@ -152,6 +155,10 @@ const justNow = async (db: Db, devices: Map<string, Row[]>): Promise<Out[]> => {
     const note = newsNote(list as unknown as News[]);
     if (note) out.push({ user, note, skip: kind === "ac_login" ? list[list.length - 1].data.token : undefined });
   }
+
+  const queued = await db.rpc("claim_push_queue");
+  if (queued.error) throw queued.error;
+  out.push(...((queued.data ?? []) as Row[]).map((q) => ({ user: q.user_id as string, note: q.note as Note })));
 
   const campaigns = await db.rpc("claim_push_campaigns");
   if (campaigns.error) throw campaigns.error;
@@ -183,8 +190,10 @@ Deno.serve(async (req) => {
     if (!access) return json({ error: "Falta o acesso do Firebase" }, 500);
     const devices = group(await every(db, "push_devices", "token, lang, user_id, seen_at", "token"), "user_id");
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-    const notes = slot ? await agenda(db, slot, today, dry, devices) : dry ? [] : await justNow(db, devices);
-    if (dry) return json({ dry, count: notes.length });
+    const { out: notes, queue } = slot ? await agenda(db, slot, today, dry, devices) : { out: dry ? [] : await justNow(db, devices), queue: [] };
+    if (dry) return json({ dry, count: notes.length + queue.length });
+    // Se o agendador repetir, a chave igual fica como está.
+    for (const part of chunks(queue, 500)) { const { error } = await db.from("push_queue").upsert(part, { onConflict: "user_id,key", ignoreDuplicates: true }); if (error) throw error; }
     let sent = 0;
     const gone: string[] = [];
     for (const part of chunks(notes, 20)) await Promise.all(part.map(async ({ user, note, skip }) => {
@@ -192,8 +201,9 @@ Deno.serve(async (req) => {
       sent += r.sent; gone.push(...r.gone);
     }));
     if (gone.length) await db.from("push_devices").delete().in("token", gone);
+    if (slot === "morning") await db.from("push_queue").delete().lt("created_at", new Date(Date.now() - 7 * 864e5).toISOString());
     if (slot === "morning") await db.from("user_news").delete().lt("created_at", new Date(Date.now() - 30 * 864e5).toISOString());
-    return json({ success: true, sent });
+    return json({ success: true, sent, queued: queue.length });
   } catch (e) {
     console.error("[APP-ALERTS]", e instanceof Error ? e.message : JSON.stringify(e));
     return json({ error: "Não deu para enviar os avisos" }, 500);

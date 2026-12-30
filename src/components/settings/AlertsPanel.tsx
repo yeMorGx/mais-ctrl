@@ -54,7 +54,7 @@ export const AlertsPanel = () => {
   const phoneHint = noPhone ? <Link to={pathTo("account", "profile")} className="text-primary hover:underline">Cadastre o telefone no Perfil</Link> : prefs?.phone_number;
 
   return (
-    <Panel title="Avisos" hint="Lembretes do que vai vencer. Saem uma vez por dia, às 8h.">
+    <Panel title="Avisos" hint="Lembretes do que vai vencer. No celular, chegam espalhados ao longo do dia. Os outros saem às 8h.">
       <Box className="space-y-3">
         <PhoneChannel phone={phone} />
         <SettingRow icon={Mail} label="E-mail" hint={<span className="block truncate">{user?.email}</span>} htmlFor="alert-email">

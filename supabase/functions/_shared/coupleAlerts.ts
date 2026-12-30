@@ -31,7 +31,7 @@ const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const years = (n: number) => [`${n} ${n === 1 ? "ano" : "anos"}`, `${n} ${n === 1 ? "year" : "years"}`];
 const note = (pt: [string, string], en: [string, string], path: string, tag: string): Note => ({ pt: { title: pt[0], body: pt[1] }, en: { title: en[0], body: en[1] }, path, tag });
 
-/** Os avisos de hoje cedo para uma pessoa, do mais importante para o menos. */
+/** Os avisos de hoje para uma pessoa, do mais importante para o menos. */
 export const dailyFor = (c: CoupleDay, user: string, today: string, off: string[] = []): Alert[] => {
   const other = user === c.owner ? c.partner : c.owner, name = c.names[other] || "Seu par", list: Alert[] = [];
   const add = (kind: Kind, n: Note) => { if (!off.includes(kind)) list.push({ kind, note: n }); };
@@ -131,13 +131,13 @@ export const dailyFor = (c: CoupleDay, user: string, today: string, off: string[
   return list;
 };
 
-/** O celular toca uma vez só de manhã: o primeiro aviso dá o título e os outros entram embaixo. */
-export const together = (list: Alert[]): Note | null => {
+/** O celular toca uma vez só por faixa do dia: o primeiro aviso dá o título e os outros entram embaixo. Cada faixa tem a sua etiqueta, para um aviso não apagar o anterior. */
+export const together = (list: Alert[], band = "dia"): Note | null => {
   if (!list.length) return null;
   const [first, ...rest] = list.map((a) => a.note);
-  if (!rest.length) return { ...first, tag: "casal-dia" };
+  if (!rest.length) return { ...first, tag: `casal-${band}` };
   const text = (l: "pt" | "en") => ({ title: first[l].title, body: [first[l].body, ...rest.map((n) => n[l].title)].join("\n") });
-  return { pt: text("pt"), en: text("en"), path: "/mais2", tag: "casal-dia" };
+  return { pt: text("pt"), en: text("en"), path: "/mais2", tag: `casal-${band}` };
 };
 
 export type News = { kind: string; data: Record<string, unknown> };

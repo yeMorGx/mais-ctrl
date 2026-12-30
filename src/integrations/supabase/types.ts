@@ -530,6 +530,7 @@ export type Database = {
           name: string
           target_amount: number
           updated_at: string
+          url: string | null
         }
         Insert: {
           achieved?: boolean
@@ -544,6 +545,7 @@ export type Database = {
           name: string
           target_amount?: number
           updated_at?: string
+          url?: string | null
         }
         Update: {
           achieved?: boolean
@@ -558,6 +560,7 @@ export type Database = {
           name?: string
           target_amount?: number
           updated_at?: string
+          url?: string | null
         }
         Relationships: [
           {

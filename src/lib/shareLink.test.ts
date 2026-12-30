@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { expandMapLink } from "../../supabase/functions/_shared/mapLink";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
-import { instagramHandle, instagramOf, mapLinkIn, readMapUrl, readShared } from "./shareLink";
+import { instagramHandle, instagramOf, mapLinkIn, readMapUrl, readProduct, readShared } from "./shareLink";
 
 const to = (map: Record<string, string>) => async (u: string) => ({ status: map[u] ? 302 : 200, location: map[u] ?? null });
 
@@ -18,6 +18,16 @@ describe("compartilhar para o +Ctrl", () => {
   it("não confunde outro site com o mapa", () => {
     for (const l of ["https://google.com.evil.com/maps/place/x", "https://evil.com/maps", "http://maps.app.goo.gl/x", "https://www.google.com/search?q=x", "https://goo.gl/abc"]) expect(mapLinkIn(l), l).toBeNull();
     expect(mapLinkIn("veja https://www.google.com.br/maps/place/X")).toBeTruthy();
+  });
+  it("lê o produto que a loja manda", () => {
+    expect(readProduct("Confira Fone Bluetooth XY por R$30,90. Compre na Shopee agora! https://s.shopee.com.br/AbC")).toEqual({ link: "https://s.shopee.com.br/AbC", name: "Fone Bluetooth XY", price: 30.9, store: "Shopee" });
+    expect(readProduct("Tênis Corrida Azul 42 - R$ 1.299,90\nhttps://mercadolivre.com/sec/1xYz")).toEqual({ link: "https://mercadolivre.com/sec/1xYz", name: "Tênis Corrida Azul 42", price: 1299.9, store: "Mercado Livre" });
+    expect(readProduct("Olha o que encontrei no Mercado Livre!\nhttps://produto.mercadolivre.com.br/MLB-123-cafeteira-italiana-_JM")).toMatchObject({ name: "", store: "Mercado Livre" });
+    expect(readProduct("Confira Mochila Escolar na Shopee! https://shope.ee/x").name).toBe("Mochila Escolar");
+    expect(readProduct("Cafeteira Italiana 6 xícaras https://amzn.to/x")).toMatchObject({ name: "Cafeteira Italiana 6 xícaras", price: null, store: "Amazon" });
+    expect(readProduct("Livro bom\nhttps://www.livraria.com.br/p/1")).toMatchObject({ name: "Livro bom", store: null });
+    expect(readProduct("https://shopee.com.br.golpe.com/x").store).toBeNull();
+    expect(readProduct("Bar do Zé")).toEqual({ link: null, name: "Bar do Zé", price: null, store: null });
   });
   it("limpa o Instagram", () => {
     for (const s of ["@Cantina.Nona", "cantina.nona", "https://www.instagram.com/cantina.nona?igsh=1", "instagram.com/cantina.nona/"]) expect(instagramOf(s), s).toBe("https://www.instagram.com/cantina.nona/");

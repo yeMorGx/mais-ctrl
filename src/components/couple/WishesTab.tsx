@@ -12,6 +12,7 @@ import { serif } from "@/components/story/chapters";
 import type { LifeStore } from "@/hooks/useCoupleLife";
 import type { CoupleStore, Person } from "@/hooks/useCoupleMoney";
 import { cleanUrl, FREE_WISHES, siteOf, type GiftPlan, type Wish, type WishKind } from "@/lib/coupleLife";
+import { readProduct, type Product } from "@/lib/shareLink";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { FormDialog } from "./CoupleDialogs";
@@ -26,7 +27,7 @@ export const WishesTab = ({ store, life, save }: { store: CoupleStore; life: Lif
   const me = store.me;
   const other = store.people.find((p) => p.id !== me?.id) ?? null;
   const [side, setSide] = useState<"other" | "mine">("other");
-  const [form, setForm] = useState<{ editing: Wish | null } | null>(null);
+  const [form, setForm] = useState<{ editing: Wish | null; from?: Product } | null>(null);
   const [seen, setSeen] = useState<string | null>(null);
   const [opening, setOpening] = useState<Wish | null>(null);
   const [ask, setAsk] = useState<string | null>(null);
@@ -38,8 +39,8 @@ export const WishesTab = ({ store, life, save }: { store: CoupleStore; life: Lif
   const got = all.filter((w) => w.given_at && (side === "other" || w.opened_at));
   const orphans = plans.filter((p) => !p.wish_id || !wishes.some((w) => w.id === p.wish_id));
   const mineOpen = wishes.filter((w) => w.member_id === me?.id && !w.given_at).length;
-  const add = () => (!life.premium && mineOpen >= FREE_WISHES ? setAsk(`No grátis cabem ${FREE_WISHES} desejos. No Premium, quantos vocês quiserem.`) : (setSide("mine"), setForm({ editing: null })));
-  useNovo({ desejo: add });
+  const add = (from?: Product) => (!life.premium && mineOpen >= FREE_WISHES ? setAsk(`No grátis cabem ${FREE_WISHES} desejos. No Premium, quantos vocês quiserem.`) : (setSide("mine"), setForm({ editing: null, from })));
+  useNovo({ desejo: (params) => { const text = params.get("compartilhado"); add(text ? readProduct(text) : undefined); } });
   const detail = wishes.find((w) => w.id === seen) ?? null;
   const planOf = (w: Wish) => plans.find((p) => p.wish_id === w.id) ?? null;
 
@@ -61,7 +62,7 @@ export const WishesTab = ({ store, life, save }: { store: CoupleStore; life: Lif
         <div className="w-full sm:w-[340px]"><Segment<"other" | "mine"> label="De quem são os desejos" value={side} onChange={setSide} options={[["other", `De ${other?.name ?? "seu par"}`], ["mine", "Meus"]]} /></div>
         {side === "other"
           ? <p className="flex items-center gap-2 text-[13.5px] text-muted-foreground"><EyeOff className="h-4 w-4" />{other?.name} não vê o que você embrulha aqui.</p>
-          : <Button onClick={add}><Plus className="mr-1.5 h-4 w-4" />Novo desejo</Button>}
+          : <Button onClick={() => add()}><Plus className="mr-1.5 h-4 w-4" />Novo desejo</Button>}
       </div>
 
       {open.length === 0 ? (
@@ -69,7 +70,7 @@ export const WishesTab = ({ store, life, save }: { store: CoupleStore; life: Lif
           <span className="relative h-24 w-24 rounded-2xl" style={wrapStyle("vazio")}><Bow className="absolute left-1/2 top-1/2 w-28 -translate-x-1/2 -translate-y-1/2" /></span>
           <p className="max-w-[34ch] text-[1.7rem] leading-tight" style={serif}>{side === "mine" ? "O que faria você sorrir ao abrir?" : `${other?.name} ainda não pediu nada`}</p>
           <p className="max-w-[44ch] text-[14.5px] text-muted-foreground">{side === "mine" ? `Coloque aqui. ${other?.name} vê sua lista e escolhe o que te dar, sem você saber qual.` : "Quando aparecer um desejo aqui, você embrulha em segredo e guarda dinheiro para ele."}</p>
-          {side === "mine" && <Button onClick={add}>Colocar o primeiro desejo</Button>}
+          {side === "mine" && <Button onClick={() => add()}>Colocar o primeiro desejo</Button>}
         </Panel>
       ) : (
         <motion.ul layout className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
@@ -115,7 +116,7 @@ export const WishesTab = ({ store, life, save }: { store: CoupleStore; life: Lif
 
       <WishSheet wish={detail} life={life} plan={detail ? planOf(detail) : null} mine={detail?.member_id === me?.id} me={me} other={other} save={save}
         onClose={() => setSeen(null)} onEdit={(w) => { setSeen(null); setForm({ editing: w }); }} onAsk={(t) => { setSeen(null); setAsk(t); }} />
-      <WishForm open={!!form} editing={form?.editing ?? null} life={life} me={me} save={save} onClose={() => setForm(null)} />
+      <WishForm open={!!form} editing={form?.editing ?? null} from={form?.from} life={life} me={me} save={save} onClose={() => setForm(null)} />
       <OpenGift wish={opening} from={opening ? store.person(opening.given_by)?.name ?? "Seu par" : ""} photo={opening ? life.photo(opening.image_path) : null}
         onClose={() => setOpening(null)} onKeep={() => { if (opening) save([{ op: "update", in: "wishes", id: opening.id, row: { opened_at: new Date().toISOString() } }], ""); }} />
       <PremiumAsk what={ask} onClose={() => setAsk(null)} />
@@ -232,7 +233,7 @@ const WishSheet = ({ wish, life, plan, mine, me, other, save, onClose, onEdit, o
 };
 
 const EMPTY_FORM = { title: "", kind: "style" as WishKind, url: "", price: "", details: "", loved: false };
-const WishForm = ({ open, editing, life, me, save, onClose }: { open: boolean; editing: Wish | null; life: LifeStore; me?: Person; save: SaveLife; onClose: () => void }) => {
+const WishForm = ({ open, editing, from, life, me, save, onClose }: { open: boolean; editing: Wish | null; from?: Product; life: LifeStore; me?: Person; save: SaveLife; onClose: () => void }) => {
   const [f, setF] = useState(EMPTY_FORM);
   const [photo, setPhoto] = useState<Picked | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -240,8 +241,8 @@ const WishForm = ({ open, editing, life, me, save, onClose }: { open: boolean; e
   useEffect(() => {
     if (!open) return;
     setError(null); setPhoto(null);
-    setF(editing ? { title: editing.title, kind: editing.kind, url: editing.url ?? "", price: editing.price === null ? "" : String(editing.price), details: editing.details ?? "", loved: editing.loved } : EMPTY_FORM);
-  }, [open, editing]);
+    setF(editing ? { title: editing.title, kind: editing.kind, url: editing.url ?? "", price: editing.price === null ? "" : String(editing.price), details: editing.details ?? "", loved: editing.loved } : { ...EMPTY_FORM, kind: from ? "other" : EMPTY_FORM.kind, title: from?.name ?? "", url: from?.link ?? "", price: from?.price ? String(from.price) : "" });
+  }, [open, editing, from]);
   const set = (p: Partial<typeof f>) => { setF((x) => ({ ...x, ...p })); setError(null); };
   const shown = photo?.url ?? life.photo(editing?.image_path ?? null);
   const submit = async () => {

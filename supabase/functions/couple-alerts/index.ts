@@ -1,9 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { dailyFor, joinNews, together, type CoupleDay } from "../_shared/coupleAlerts.ts";
+import { coupleBand, plan, type Queued } from "../_shared/spread.ts";
 import { pushAccess, sendPush, type Device, type Note } from "../_shared/push.ts";
 
 // Avisos do +Couple no celular. Só o agendador chama (header x-cron-secret):
-// a cada minuto, o que o par acabou de fazer; com ?daily=1, às 8h, as datas e as contas. ?dry=1 mostra sem enviar.
+// a cada minuto, o que o par acabou de fazer; com ?daily=1, às 8h, as datas e as contas vão para a fila push_queue,
+// cada uma com a sua hora, e a função app-alerts envia. ?dry=1 mostra sem enviar.
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -29,10 +31,18 @@ Deno.serve(async (req) => {
     if (!expected) expected = ((await db.rpc("get_cron_secret")).data as string | null) ?? undefined;
     if (!expected || req.headers.get("x-cron-secret") !== expected) return json({ error: "Forbidden" }, 403);
     const params = new URL(req.url).searchParams, dry = params.get("dry") === "1", daily = params.get("daily") === "1";
+    if (daily) {
+      const queue = await morning(db);
+      if (dry) return json({ dry, count: queue.length });
+      // Se o agendador repetir, a chave igual fica como está.
+      for (const part of chunks(queue, 500)) { const { error } = await db.from("push_queue").upsert(part as never, { onConflict: "user_id,key", ignoreDuplicates: true }); if (error) throw error; }
+      await db.from("couple_news").delete().lt("created_at", new Date(Date.now() - 30 * 864e5).toISOString());
+      return json({ success: true, queued: queue.length });
+    }
     // O acesso vem antes de pegar a fila: sem ele, os avisos continuam esperando.
     const access = await pushAccess(Deno.env.get("FIREBASE_SERVICE_ACCOUNT"));
     if (!access) return json({ error: "Falta o acesso do Firebase" }, 500);
-    const notes = daily ? await morning(db, dry) : dry ? [] : await justNow(db);
+    const notes = dry ? [] : await justNow(db);
     if (dry) return json({ dry, count: notes.length });
 
     const devices = group((await Promise.all(chunks([...new Set(notes.map((n) => n.user))], 100).map((ids) =>
@@ -44,7 +54,6 @@ Deno.serve(async (req) => {
       sent += r.sent; gone.push(...r.gone);
     }));
     if (gone.length) await db.from("push_devices").delete().in("token", gone);
-    if (daily) await db.from("couple_news").delete().lt("created_at", new Date(Date.now() - 30 * 864e5).toISOString());
     return json({ success: true, sent });
   } catch (e) {
     console.error("[COUPLE-ALERTS]", e instanceof Error ? e.message : JSON.stringify(e));
@@ -69,12 +78,12 @@ const justNow = async (db: Db): Promise<Out[]> => {
   });
 };
 
-const morning = async (db: Db, dry: boolean): Promise<Out[]> => {
+const morning = async (db: Db): Promise<Queued[]> => {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
   const holders = new Set((await all((a, b) => db.from("push_devices").select("user_id").order("token").range(a, b) as unknown as Page)).map((d) => d.user_id as string));
   const couples = (await all((a, b) => db.from("couples").select("id, owner_id, partner_id, started_at, created_at").eq("status", "active").not("partner_id", "is", null).order("id").range(a, b) as unknown as Page))
     .filter((c) => holders.has(c.owner_id) || holders.has(c.partner_id));
-  const out: Out[] = [];
+  const out: Queued[] = [];
   for (const part of chunks(couples, 50)) {
     const ids = part.map((c) => c.id), people = part.flatMap((c) => [c.owner_id, c.partner_id]);
     const read = async (table: string, cols: string) => group(await all((a, b) => db.from(table).select(cols).in("couple_id", ids).order(table === "couple_split" ? "couple_id" : "id").range(a, b) as unknown as Page), "couple_id");
@@ -103,11 +112,7 @@ const morning = async (db: Db, dry: boolean): Promise<Out[]> => {
       for (const user of [c.owner_id, c.partner_id] as string[]) {
         const p = choice.get(user);
         if (!holders.has(user) || p?.push_couple === false) continue;
-        const note = together(dailyFor(day, user, today, p?.push_off ?? []));
-        if (!note) continue;
-        // Marca antes de enviar: se o agendador repetir, a pessoa não recebe em dobro.
-        if (!dry) { const { error } = await db.from("push_sent").insert({ key: `couple-day:${user}:${today}`, user_id: user } as never); if (error) continue; }
-        out.push({ user, note });
+        out.push(...plan(dailyFor(day, user, today, p?.push_off ?? []), (a) => coupleBand(a.kind, a.note), together, user, "couple", today));
       }
     }
   }

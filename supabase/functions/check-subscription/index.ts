@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { stripePeriod } from "../_shared/stripePeriod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -165,8 +166,7 @@ serve(async (req) => {
     // Check for recently canceled subscriptions that might still have access
     const canceledSubscription = subscriptions.data.find(
       (sub: any) => sub.status === 'canceled' && 
-        sub.current_period_end && 
-        new Date(sub.current_period_end * 1000) > new Date()
+        (stripePeriod(sub).end ?? 0) * 1000 > Date.now()
     );
 
     // Prioritize active over canceled
@@ -217,8 +217,10 @@ serve(async (req) => {
       subscriptionEnd = new Date(subscription.trial_end * 1000).toISOString();
       periodStart = new Date(subscription.created * 1000).toISOString();
     } else {
-      subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-      periodStart = new Date(subscription.current_period_start * 1000).toISOString();
+      const period = stripePeriod(subscription);
+      if (!period.start || !period.end) throw new Error("Stripe subscription without billing period");
+      subscriptionEnd = new Date(period.end * 1000).toISOString();
+      periodStart = new Date(period.start * 1000).toISOString();
     }
     
     // Determine the status to save

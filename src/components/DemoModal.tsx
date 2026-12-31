@@ -119,7 +119,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
             </div>
           </div>
 
-          {/* Feature 5 - Premium */}
+          {/* Feature 5 - +Premium */}
           <div className="flex gap-4 items-start p-4 rounded-lg border border-primary/50 bg-gradient-primary/10">
             <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shrink-0">
               <Share2 className="w-6 h-6 text-primary-foreground" />
@@ -128,7 +128,7 @@ export const DemoModal = ({ open, onOpenChange }: DemoModalProps) => {
               <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
                 +Share: Divida assinaturas
                 <span className="text-xs bg-gradient-primary text-primary-foreground px-2 py-1 rounded-full">
-                  Premium
+                  +Premium
                 </span>
               </h3>
               <p className="text-muted-foreground">

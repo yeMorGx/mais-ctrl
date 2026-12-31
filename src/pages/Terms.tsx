@@ -51,13 +51,13 @@ const sections: LegalSection[] = [
       <>
         <UL>
           <li><B>Grátis:</B> {`até ${FREE_LIMIT} assinaturas cadastradas, sem cobrança e sem pedir cartão.`}</li>
-          <li><B>Básico:</B> {`${brl(PRICES.basic.monthly)} por mês ou ${brl(PRICES.basic.annualTotal)} por ano, com até ${BASIC_LIMIT} assinaturas cadastradas.`}</li>
-          <li><B>Premium mensal:</B> {`${brl(PRICES.premium.monthly)} por mês.`}</li>
-          <li><B>Premium anual:</B> {`${brl(PRICES.premium.annualTotal)} por ano, com ${TRIAL_DAYS} dias de teste grátis.`}</li>
+          <li><B>+Essential:</B> {`${brl(PRICES.basic.monthly)} por mês ou ${brl(PRICES.basic.annualTotal)} por ano, com até ${BASIC_LIMIT} assinaturas cadastradas.`}</li>
+          <li><B>+Premium mensal:</B> {`${brl(PRICES.premium.monthly)} por mês.`}</li>
+          <li><B>+Premium anual:</B> {`${brl(PRICES.premium.annualTotal)} por ano, com ${TRIAL_DAYS} dias de teste grátis.`}</li>
         </UL>
         <p>Os pagamentos são processados pela Stripe. Nós não vemos nem guardamos o número do seu cartão.</p>
         <p><B>Renovação.</B> O plano pago renova sozinho no fim de cada período (mês ou ano), no mesmo valor, até você cancelar. Se o preço mudar, avisamos por e-mail antes da renovação seguinte.</p>
-        <p><B>Teste grátis.</B> {`No Premium anual, a cobrança acontece no fim dos ${TRIAL_DAYS} dias. Se cancelar antes disso, não é cobrado nada.`}</p>
+        <p><B>Teste grátis.</B> {`No +Premium anual, a cobrança acontece no fim dos ${TRIAL_DAYS} dias. Se cancelar antes disso, não é cobrado nada.`}</p>
         <p><B>Cancelamento.</B> Você pode cancelar quando quiser, na área de assinatura do painel. O plano continua ativo até o fim do período já pago e depois a conta volta para o plano grátis, sem apagar seus dados.</p>
       </>
     ),
@@ -146,7 +146,7 @@ const Terms = () => (
     title="As regras de uso do +Ctrl"
     updated="31 de dezembro de 2026"
     summary={[
-      `O plano grátis cobre até ${FREE_LIMIT} assinaturas. O Premium custa ${brl(PRICES.premium.monthly)} por mês ou ${brl(PRICES.premium.annualTotal)} por ano.`,
+      `O plano grátis cobre até ${FREE_LIMIT} assinaturas. O +Premium custa ${brl(PRICES.premium.monthly)} por mês ou ${brl(PRICES.premium.annualTotal)} por ano.`,
       "O plano pago renova sozinho e você cancela quando quiser, no próprio painel.",
       "Desistiu em até 7 dias depois de pagar? Devolvemos o valor inteiro.",
       "O +Ctrl organiza informações. Ele não é banco e não paga contas por você.",

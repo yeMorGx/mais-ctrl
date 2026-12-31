@@ -9,8 +9,8 @@ const sub = (price: string, interval: "month" | "year", extra: Record<string, un
   ({ items: { data: [{ price: { id: price, recurring: { interval } }, current_period_end: 1800000000 }] }, ...extra });
 
 describe("planOf e planName", () => {
-  it("reconhece Básico e Premium, mensal e anual", () => {
-    expect(planName(planOf(sub(BASIC_M, "month"))!)).toBe("+Básico mensal");
+  it("reconhece +Essential e +Premium, mensal e anual", () => {
+    expect(planName(planOf(sub(BASIC_M, "month"))!)).toBe("+Essential mensal");
     expect(planName(planOf(sub(PREMIUM_Y, "year"))!)).toBe("+Premium anual");
   });
   it("sem item não inventa plano", () => {

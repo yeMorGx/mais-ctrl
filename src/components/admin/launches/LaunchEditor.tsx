@@ -21,7 +21,7 @@ import { ChapterEditor, swap } from "./ChapterEditor";
 import { Choice, ImageDrop, Panel, Scaled, TextField } from "./fields";
 
 const TONE_NAME: Record<Tone, string> = { mint: "Verde", salmon: "Salmão", cream: "Creme", wine: "Vinho" };
-const AUDIENCES: { value: Audience; label: string }[] = [{ value: "all", label: "Todos" }, { value: "couple", label: "Quem tem Couple" }, { value: "premium", label: "Premium" }, { value: "free", label: "Quem não é Premium" }];
+const AUDIENCES: { value: Audience; label: string }[] = [{ value: "all", label: "Todos" }, { value: "couple", label: "Quem tem Couple" }, { value: "premium", label: "+Premium" }, { value: "free", label: "Quem não é +Premium" }];
 const KINDS = (["new", "improvement", "fix"] as NoteKind[]).map((value) => ({ value, label: NOTE[value] }));
 type View = "modal" | "page" | "phone";
 const VIEWS: { value: View; label: string }[] = [{ value: "modal", label: "Modal" }, { value: "page", label: "Página" }, { value: "phone", label: "Celular" }];

@@ -6,7 +6,7 @@ const MAP: Record<string, SimpleIcon> = {
   Netflix: siNetflix,
   Spotify: siSpotify,
   "iCloud+": siIcloud,
-  "YouTube Premium": siYoutube,
+  "YouTube +Premium": siYoutube,
   Nubank: siNubank,
   Duolingo: siDuolingo,
   Chase: siChase,
@@ -34,7 +34,7 @@ const APP: Record<string, string> = {
   "ChatGPT Plus": "chatgpt", "Amazon Prime": "amazon-prime", "Paramount+": "paramount-plus", Crunchyroll: "crunchyroll",
   Deezer: "deezer", "Duolingo Super": "duolingo", Duolingo: "duolingo", "Clube iFood": "ifood", "Uber One": "uber",
   "PlayStation Plus": "playstation", "Apple TV+": "apple-tv", Netflix: "netflix", Spotify: "spotify",
-  "YouTube Premium": "youtube", "Xbox Game Pass": "xbox", "Apple Music": "apple-music",
+  "YouTube +Premium": "youtube", "Xbox Game Pass": "xbox", "Apple Music": "apple-music",
 };
 
 /** Logos oficiais que não estão no simple-icons (arquivos em public/brands, do pacote thesvg). */

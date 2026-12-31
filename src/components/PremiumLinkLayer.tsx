@@ -28,7 +28,7 @@ const Card = ({ title, text, onClose }: { title: string; text: string; onClose: 
 
 /**
  * Faz o link de +Premium andar sozinho: resgata assim que a pessoa entra na conta e mostra a faixa
- * antes (convite a criar a conta) e depois (Premium ativo e até quando).
+ * antes (convite a criar a conta) e depois (+Premium ativo e até quando).
  */
 export const PremiumLinkLayer = () => {
   const { pathname } = useLocation();
@@ -72,7 +72,7 @@ export const PremiumLinkLayer = () => {
     return () => { on = false; };
   }, [loading, user, pathname]);
 
-  // faixa de "Premium ativo", uma vez, no painel
+  // faixa de "+Premium ativo", uma vez, no painel
   useEffect(() => {
     const g = placeOf(pathname) ? takeGranted() : null;
     if (g) setGranted(g);

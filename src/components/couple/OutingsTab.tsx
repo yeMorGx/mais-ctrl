@@ -23,7 +23,7 @@ import { useNovo } from "./useNovo";
 import { VisitDialog } from "./VisitDialog";
 
 type Draft = { editing: Outing | null; title: string; place: Place | null };
-const PREMIUM = "Marcar encontros é do Premium.";
+const PREMIUM = "Marcar encontros é do +Premium.";
 
 /** Encontros: a raspadinha que escolhe por vocês, os ingressos dos próximos e quanto já foi no mês. */
 export const OutingsTab = ({ store, life, today, save, saveMoney }: { store: CoupleStore; life: LifeStore; today: string; save: SaveLife; saveMoney: Save }) => {

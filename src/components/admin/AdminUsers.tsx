@@ -128,11 +128,11 @@ export const AdminUsers = () => {
       return (
         <Badge className="bg-gradient-primary text-primary-foreground gap-1">
           <Crown className="h-3 w-3" />
-          Premium
+          +Premium
         </Badge>
       );
     }
-    if (plan === "basic") return <Badge variant="secondary">Básico</Badge>;
+    if (plan === "basic") return <Badge variant="secondary">+Essential</Badge>;
     return <Badge variant="outline">Free</Badge>;
   };
 
@@ -209,7 +209,7 @@ export const AdminUsers = () => {
         </Card>
         <Card>
           <CardHeader className="pb-3">
-            <CardDescription>Usuários Premium</CardDescription>
+            <CardDescription>Usuários +Premium</CardDescription>
             <CardTitle className="text-3xl">
               {users.filter(u => u.subscription?.plan === "premium").length}
             </CardTitle>
@@ -279,7 +279,7 @@ export const AdminUsers = () => {
               <SelectContent>
                 <SelectItem value="all">Todos os Planos</SelectItem>
                 <SelectItem value="free">Free</SelectItem>
-                <SelectItem value="premium">Premium</SelectItem>
+                <SelectItem value="premium">+Premium</SelectItem>
               </SelectContent>
             </Select>
             <Select value={filterStatus} onValueChange={setFilterStatus}>

@@ -1,5 +1,5 @@
 // +Invest: detalhe de um ativo (cotação, indicadores, proventos, sobre), histórico de preços e busca de ativos.
-// Só Premium. Dados da brapi.dev (segredo BRAPI_TOKEN), guardados em public.market_quotes.
+// Só +Premium. Dados da brapi.dev (segredo BRAPI_TOKEN), guardados em public.market_quotes.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
       (plan.plan === "lifetime" && plan.status === "active") ||
       (plan.plan === "premium" && (plan.status === "active" || (plan.status === "canceled" && notExpired)))
     );
-    if (!premium) return json({ error: "O +Invest faz parte do Premium." }, 403);
+    if (!premium) return json({ error: "O +Invest faz parte do +Premium." }, 403);
 
     const token = Deno.env.get("BRAPI_TOKEN");
     if (!token) return json({ error: "Cotações indisponíveis no momento." }, 503);

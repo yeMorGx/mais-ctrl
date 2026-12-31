@@ -116,16 +116,16 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
     },
     
     subscription_created: {
-      subject: '💎 Parabéns! Você agora é Premium no +Ctrl',
-      preheader: 'Aproveite todos os recursos exclusivos do plano Premium',
+      subject: '💎 Parabéns! Você agora é +Premium no +Ctrl',
+      preheader: 'Aproveite todos os recursos exclusivos do plano +Premium',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
           Você acaba de desbloquear o melhor do <strong style="color: #8B5CF6;">+Ctrl</strong>! 
-          Sua assinatura <strong style="color: #10B981;">Premium</strong> está ativa.
+          Sua assinatura <strong style="color: #10B981;">+Premium</strong> está ativa.
         </p>
         
-        ${createSuccessBox('💎', 'Premium Ativado!', 'Agora você tem acesso completo a todos os recursos exclusivos.')}
+        ${createSuccessBox('💎', '+Premium Ativado!', 'Agora você tem acesso completo a todos os recursos exclusivos.')}
         
         <p style="color: #E5E7EB; font-size: 15px; font-weight: 600; margin: 25px 0 15px;">Seus benefícios exclusivos:</p>
         ${createFeatureList([
@@ -135,11 +135,11 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           '+Share - Compartilhe assinaturas',
           'Debto - Controle de dívidas',
           'Suporte prioritário 24/7',
-          'Tema Premium exclusivo',
+          'Tema +Premium exclusivo',
           'Avatar animado (GIF)'
         ])}
         
-        ${createButton('Explorar Recursos Premium')}
+        ${createButton('Explorar Recursos +Premium')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
           Obrigado por confiar no +Ctrl! Estamos aqui para ajudar você.
@@ -148,16 +148,16 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
     },
     
     subscription_cancelled: {
-      subject: '😢 Sua assinatura Premium foi cancelada',
+      subject: '😢 Sua assinatura +Premium foi cancelada',
       preheader: 'Sentiremos sua falta! Você ainda pode aproveitar até o fim do período',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Recebemos o cancelamento da sua assinatura <strong style="color: #8B5CF6;">Premium</strong>.
+          Recebemos o cancelamento da sua assinatura <strong style="color: #8B5CF6;">+Premium</strong>.
           Sentiremos sua falta! 😢
         </p>
         
-        ${createWarningBox('📅', 'Acesso até o fim do período', 'Você ainda pode usar todos os recursos Premium até a data de expiração do seu plano atual.')}
+        ${createWarningBox('📅', 'Acesso até o fim do período', 'Você ainda pode usar todos os recursos +Premium até a data de expiração do seu plano atual.')}
         
         <p style="color: #E5E7EB; font-size: 15px; margin: 25px 0 15px;">
           Após o período, você voltará para o plano gratuito com:
@@ -168,23 +168,23 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           <li>Visão geral simplificada</li>
         </ul>
         
-        ${createInfoBox('💡', 'Mudou de ideia?', 'Você pode renovar sua assinatura a qualquer momento e recuperar todos os benefícios Premium instantaneamente!')}
+        ${createInfoBox('💡', 'Mudou de ideia?', 'Você pode renovar sua assinatura a qualquer momento e recuperar todos os benefícios +Premium instantaneamente!')}
         
         ${createButton('Renovar Assinatura')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Agradecemos por ter feito parte da nossa família Premium!
+          Agradecemos por ter feito parte da nossa família +Premium!
         </p>
       `,
     },
     
     subscription_expiring: {
       subject: `⚠️ Sua assinatura expira em ${data?.daysRemaining || 'poucos'} dias`,
-      preheader: `Renove agora para não perder seus benefícios Premium`,
+      preheader: `Renove agora para não perder seus benefícios +Premium`,
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Sua assinatura <strong style="color: #8B5CF6;">${data?.subscriptionName || 'Premium'}</strong> está chegando ao fim.
+          Sua assinatura <strong style="color: #8B5CF6;">${data?.subscriptionName || '+Premium'}</strong> está chegando ao fim.
         </p>
         
         ${createWarningBox('⏰', `Expira em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''}`, `Data de expiração: ${data?.expirationDate || 'Em breve'}`)}
@@ -288,15 +288,15 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
     },
     
     trial_started: {
-      subject: '🎁 Seu período de teste Premium começou!',
-      preheader: 'Aproveite 7 dias grátis de todos os recursos Premium',
+      subject: '🎁 Seu período de teste +Premium começou!',
+      preheader: 'Aproveite 7 dias grátis de todos os recursos +Premium',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Seu período de teste <strong style="color: #10B981;">Premium</strong> começou agora! 🎉
+          Seu período de teste <strong style="color: #10B981;">+Premium</strong> começou agora! 🎉
         </p>
         
-        ${createSuccessBox('🎁', 'Trial Premium Ativo!', `Você tem acesso completo a todos os recursos Premium até ${data?.trialEndDate || '7 dias'}. Aproveite!`)}
+        ${createSuccessBox('🎁', 'Trial +Premium Ativo!', `Você tem acesso completo a todos os recursos +Premium até ${data?.trialEndDate || '7 dias'}. Aproveite!`)}
         
         <p style="color: #E5E7EB; font-size: 15px; font-weight: 600; margin: 25px 0 15px;">Explore agora:</p>
         ${createFeatureList([
@@ -304,12 +304,12 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           'Use o Debto para controlar dívidas',
           'Compartilhe assinaturas com +Share',
           'Veja relatórios e análises detalhadas',
-          'Experimente o tema Premium exclusivo'
+          'Experimente o tema +Premium exclusivo'
         ])}
         
         ${createButton('Começar a Explorar')}
         
-        ${createInfoBox('💡', 'Dica', 'Ao final do período de teste, você pode continuar com o Premium ou voltar ao plano gratuito. Sem compromisso!')}
+        ${createInfoBox('💡', 'Dica', 'Ao final do período de teste, você pode continuar com o +Premium ou voltar ao plano gratuito. Sem compromisso!')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
           Aproveite ao máximo!
@@ -318,18 +318,18 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
     },
     
     trial_ending: {
-      subject: `⏰ Seu trial Premium termina em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''}`,
-      preheader: 'Não perca acesso aos recursos Premium',
+      subject: `⏰ Seu trial +Premium termina em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''}`,
+      preheader: 'Não perca acesso aos recursos +Premium',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Seu período de teste <strong style="color: #8B5CF6;">Premium</strong> está chegando ao fim.
+          Seu período de teste <strong style="color: #8B5CF6;">+Premium</strong> está chegando ao fim.
         </p>
         
         ${createWarningBox('⏰', `Termina em ${data?.daysRemaining} dia${(data?.daysRemaining || 0) > 1 ? 's' : ''}`, `Data: ${data?.trialEndDate || 'Em breve'}`)}
         
         <p style="color: #E5E7EB; font-size: 15px; margin: 25px 0 15px;">
-          Gostou do Premium? Continue aproveitando:
+          Gostou do +Premium? Continue aproveitando:
         </p>
         ${createFeatureList([
           'Assinaturas ilimitadas',
@@ -338,7 +338,7 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           'Suporte prioritário'
         ])}
         
-        ${createButton('Assinar Premium Agora')}
+        ${createButton('Assinar +Premium Agora')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
           Não perca seus recursos favoritos!
@@ -348,11 +348,11 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
     
     trial_ended: {
       subject: '📋 Seu período de teste terminou',
-      preheader: 'Obrigado por experimentar o Premium! Veja como continuar',
+      preheader: 'Obrigado por experimentar o +Premium! Veja como continuar',
       content: `
         ${greeting}
         <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
-          Seu período de teste <strong style="color: #8B5CF6;">Premium</strong> chegou ao fim.
+          Seu período de teste <strong style="color: #8B5CF6;">+Premium</strong> chegou ao fim.
         </p>
         
         ${createInfoBox('📋', 'Trial Finalizado', 'Sua conta agora está no plano gratuito. Você ainda pode usar o +Ctrl com recursos básicos.')}
@@ -366,12 +366,12 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
           <li>Visão geral simplificada</li>
         </ul>
         
-        ${createSuccessBox('💎', 'Quer voltar ao Premium?', 'Assine agora e recupere todos os recursos que você experimentou!')}
+        ${createSuccessBox('💎', 'Quer voltar ao +Premium?', 'Assine agora e recupere todos os recursos que você experimentou!')}
         
-        ${createButton('Assinar Premium')}
+        ${createButton('Assinar +Premium')}
         
         <p style="color: #9CA3AF; font-size: 14px; margin-top: 30px;">
-          Obrigado por experimentar o +Ctrl Premium!
+          Obrigado por experimentar o +Ctrl +Premium!
         </p>
       `,
     },

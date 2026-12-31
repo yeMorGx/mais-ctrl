@@ -4,7 +4,7 @@ export const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = 
   basic: { monthly: 12.9, annualTotal: 99.9 },
   premium: { monthly: 29.9, annualTotal: 179.9 },
 };
-/** Dias grátis do Premium anual. Quem aplica é o servidor (_shared/checkoutPlans.ts). */
+/** Dias grátis do +Premium anual. Quem aplica é o servidor (_shared/checkoutPlans.ts). */
 export const TRIAL_DAYS = 14;
 export const FREE_LIMIT = 2;
 export const BASIC_LIMIT = 10;

@@ -68,7 +68,7 @@ const FAQ = [
   { q: "Por que não está na Play Store?", a: "O app ainda está em teste e por enquanto é distribuído só por aqui. Quando entrar na Play Store, esta página vai levar pra lá." },
   { q: "Tem pra iPhone?", a: "Tem, sem App Store: abra o site no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”." },
   { q: "Como atualizo?", a: "No Android, baixe de novo por aqui e instale por cima. Se você instalou antes de 19/12/2026, desinstale o app antigo primeiro. No iPhone, ele já abre sempre na versão atual." },
-  { q: "Quanto custa?", a: "É grátis pra até 2 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano." },
+  { q: "Quanto custa?", a: "É grátis pra até 2 assinaturas. O +Premium custa R$ 29,90 por mês ou R$ 179,90 por ano." },
 ];
 
 const Accordion = ({ q, a }: { q: string; a: string }) => {

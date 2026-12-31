@@ -4,8 +4,8 @@ import { Resend } from "https://esm.sh/resend@4.0.0";
 import { esc, FROM, SITE } from "../_shared/emailKit.ts";
 import { freeYearEmail, subject, type EmailLang } from "./email.ts";
 
-// Aviso semanal: quem assinar o Premium antes do app chegar às lojas ganha 1 ano grátis no lançamento.
-// Só o agendador chama (header x-cron-secret). Pula quem já é Premium e quem desligou os e-mails.
+// Aviso semanal: quem assinar o +Premium antes do app chegar às lojas ganha 1 ano grátis no lançamento.
+// Só o agendador chama (header x-cron-secret). Pula quem já é +Premium e quem desligou os e-mails.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

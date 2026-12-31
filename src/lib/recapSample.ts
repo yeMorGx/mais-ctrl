@@ -18,7 +18,7 @@ export const sampleYear = (year = RECAP_YEAR): RecapSnapshot[] => Array.from({ l
     data: {
       salary: { work: "clt", pays: [{ amount: 7200, when: { on: "fifth" } }], varies: false, months: { [`${year}-12`]: 10800 } },
       subscriptions: [
-        sub("netflix", "Netflix", i < 4 ? 44.9 : 59.9, 8), sub("spotify", "Spotify", 23.9, 12), sub("icloud", "iCloud+", 14.9, 3), sub("youtube", "YouTube Premium", 26.9, 21),
+        sub("netflix", "Netflix", i < 4 ? 44.9 : 59.9, 8), sub("spotify", "Spotify", 23.9, 12), sub("icloud", "iCloud+", 14.9, 3), sub("youtube", "YouTube +Premium", 26.9, 21),
         ...(i >= 2 ? [sub("chatgpt", "ChatGPT", 104.9, 15)] : []), ...(i < 8 ? [sub("disney", "Disney+", 46.9, 19)] : []), ...(i < 5 ? [sub("canva", "Canva", 34.9, 25)] : []),
         sub("prime", "Prime Video", 19.9, 5),
       ],

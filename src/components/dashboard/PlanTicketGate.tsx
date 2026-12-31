@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 
    "Já viu" fica no banco (tabela plan_ticket_seen, uma linha por
    conta) com plano + assinatura do Stripe, então o ticket volta
-   se o plano mudar (ex.: Premium → vitalício) ou se a pessoa
+   se o plano mudar (ex.: +Premium → vitalício) ou se a pessoa
    assinar de novo depois de cancelar. O localStorage é só cópia
    de reserva, caso o banco não responda. */
 
@@ -23,9 +23,9 @@ const MINT = "#1FD18A";
 const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
 
 const PLAN_NAME: Record<string, string> = {
-  premium: "Premium",
-  lifetime: "Premium vitalício",
-  basic: "Básico",
+  premium: "+Premium",
+  lifetime: "+Premium vitalício",
+  basic: "+Essential",
 };
 
 type Props = {

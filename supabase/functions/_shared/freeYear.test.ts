@@ -32,10 +32,10 @@ describe("fatura do Stripe", () => {
   it("lê o formato antigo", () => {
     expect(readInvoice({ subscription: { id: "sub_2" }, lines: { data: [{ amount: 2990, price: { id: PREMIUM } }] } })).toEqual({ subscriptionId: "sub_2", premium: true });
   });
-  it("plano Básico não dá o ano grátis", () => {
+  it("plano +Essential não dá o ano grátis", () => {
     expect(readInvoice({ subscription: "sub_3", lines: { data: [{ amount: 1290, price: { id: BASIC } }] } }).premium).toBe(false);
   });
-  it("troca do Premium para o Básico (crédito negativo) também não", () => {
+  it("troca do +Premium para o +Essential (crédito negativo) também não", () => {
     expect(readInvoice({ subscription: "sub_4", lines: { data: [{ amount: -2990, price: { id: PREMIUM } }, { amount: 9990, price: { id: BASIC } }] } }).premium).toBe(false);
   });
   it("cobrança avulsa não tem assinatura", () => {

@@ -197,7 +197,7 @@ const Panel = ({ place }: { place: Place }) => {
       let perm = Notification.permission;
       if (perm === "default") perm = await Notification.requestPermission();
       if (perm !== "granted") return;
-      new Notification("+Ctrl Premium ativado 🎉", {
+      new Notification("+Ctrl +Premium ativado 🎉", {
         body: "Seu plano +Premium está ativo. Aproveite todos os recursos!",
         icon: "/favicon.ico",
         tag: "premium-activated",
@@ -212,7 +212,7 @@ const Panel = ({ place }: { place: Place }) => {
     for (let attempt = 0; attempt < 6; attempt++) {
       const result = await handleCheckSubscription(attempt > 0);
       if (result?.plan === 'basic') {
-        toast({ title: "🎉 Bem-vindo ao +Básico!", description: "Seu plano foi ativado. Enviamos um e-mail de confirmação." });
+        toast({ title: "🎉 Bem-vindo ao +Essential!", description: "Seu plano foi ativado. Enviamos um e-mail de confirmação." });
         break;
       }
       if (result?.plan === 'premium' || result?.plan === 'lifetime') {
@@ -306,7 +306,7 @@ const Panel = ({ place }: { place: Place }) => {
     : null;
   const isSubscriptionExpired = subscriptionEndDate ? subscriptionEndDate < new Date() : false;
   
-  // Premium if plan is premium AND (status is active OR status is canceled but not expired yet)
+  // +Premium if plan is premium AND (status is active OR status is canceled but not expired yet)
   // OR if plan is lifetime (vitalícia, granted by admin)
   const isLifetime = userSubscription?.plan === "lifetime" && userSubscription?.status === "active";
   const isPremium = isLifetime || (userSubscription?.plan === "premium" && 
@@ -314,7 +314,7 @@ const Panel = ({ place }: { place: Place }) => {
      (userSubscription?.status === "canceled" && !isSubscriptionExpired)));
   
   const isOwner = user?.id === OWNER_ID;
-  // +Básico: até 10 assinaturas, análise e 1 divisão no +Share. O resto do Premium usa isPremium.
+  // +Essential: até 10 assinaturas, análise e 1 divisão no +Share. O resto do +Premium usa isPremium.
   const isBasic = !isPremium && userSubscription?.plan === "basic" &&
     (userSubscription?.status === "active" || (userSubscription?.status === "canceled" && !isSubscriptionExpired));
   const isFreeUser = !isPremium;
@@ -458,7 +458,7 @@ const Panel = ({ place }: { place: Place }) => {
       variant={hasReachedLimit ? "outline" : "default"}
     >
       {hasReachedLimit ? <Lock className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
-      {hasReachedLimit ? `Limite de ${planLimit} no plano ${isBasic ? "Básico" : "Free"}` : "Nova assinatura"}
+      {hasReachedLimit ? `Limite de ${planLimit} no plano ${isBasic ? "+Essential" : "Free"}` : "Nova assinatura"}
     </Button>
   );
 
@@ -511,7 +511,7 @@ const Panel = ({ place }: { place: Place }) => {
             : isPremium && user ? (sub === "watchlist" ? <WatchlistTab onOpen={openAsset} />
               : <WalletPage userId={user.id} onOpenAsset={openAsset} />) : (
               <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
-                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> O +Invest faz parte do Premium</p>
+                <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> O +Invest faz parte do +Premium</p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Cadastre ações, FIIs, cripto, CDB e Tesouro e acompanhe as cotações na hora: cripto ao vivo, ações e dólar atualizados a cada poucos minutos.
                 </p>
@@ -550,7 +550,7 @@ const Panel = ({ place }: { place: Place }) => {
               <BudgetPlanner subscriptions={subscriptions} />
               {isPremium || isBasic ? <FinancialAnalysis subscriptions={subscriptions} /> : (
                 <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
-                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do Básico e do Premium</p>
+                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do +Essential e do +Premium</p>
                   <p className="mt-2 text-sm text-muted-foreground">
                     Mostra o total mensal das suas assinaturas e quanto cada uma representa nesse total.
                   </p>

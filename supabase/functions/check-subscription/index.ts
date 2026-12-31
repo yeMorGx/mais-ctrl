@@ -13,7 +13,7 @@ const logStep = (step: string, details?: any) => {
   console.log(`[CHECK-SUBSCRIPTION] ${step}${detailsStr}`);
 };
 
-// Preços do plano +Básico no Stripe (produto prod_VpeGRTuuh7m2r1). Qualquer outro preço pago é Premium.
+// Preços do plano +Essential no Stripe (produto prod_VpeGRTuuh7m2r1). Qualquer outro preço pago é +Premium.
 const BASIC_PRICE_IDS = new Set([
   "price_1UnyyQRx6z0kwL9SZJnC7Y6p", // mensal R$ 12,90
   "price_1UnyyRRx6z0kwL9SH1kmueK5", // anual R$ 99,90
@@ -83,7 +83,7 @@ serve(async (req) => {
       .eq('user_id', user.id)
       .maybeSingle();
 
-    // Premium granted manually by an admin (no Stripe subscription behind it) is also preserved.
+    // +Premium granted manually by an admin (no Stripe subscription behind it) is also preserved.
     // This covers both full premium grants and admin-configured trials (status = 'trialing').
     const adminGrantedPremium =
       (currentSub?.plan === 'premium' || currentSub?.plan === 'basic') &&
@@ -282,7 +282,7 @@ serve(async (req) => {
             email: user.email,
             data: {
               name: profile?.full_name || user.email?.split('@')[0] || 'Cliente',
-              plan: subPlan === 'basic' ? '+Básico' : '+Premium',
+              plan: subPlan === 'basic' ? '+Essential' : '+Premium',
               subscription_end: subscriptionEnd,
             },
           },

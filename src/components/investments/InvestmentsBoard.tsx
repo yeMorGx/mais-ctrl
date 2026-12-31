@@ -26,7 +26,7 @@ type Scope =
 
 type Props = {
   scope: Scope | null;
-  /** Cotações automáticas (Premium). Sem isso, vale o valor digitado. */
+  /** Cotações automáticas (+Premium). Sem isso, vale o valor digitado. */
   live: boolean;
   /** Avisado depois de criar/editar/excluir (o Couple registra na atividade do casal). */
   onChanged?: (action: "adicionou" | "editou" | "removeu", name: string) => void;
@@ -119,7 +119,7 @@ export const InvestmentsBoard = ({ scope, live, onChanged, demo, onOpenAsset }: 
 
   const lastQuote = valued.map((v) => v.quote?.updatedAt).filter(Boolean).sort().pop();
   const add = () => { setEditing(null); setOpen(true); };
-  const notice = !live ? "Cotações automáticas do +Invest fazem parte do Premium. Os valores abaixo são os que você digitou."
+  const notice = !live ? "Cotações automáticas do +Invest fazem parte do +Premium. Os valores abaixo são os que você digitou."
     : market.isError ? "Não deu para buscar as cotações agora. Mostrando os últimos valores digitados." : null;
 
   return (

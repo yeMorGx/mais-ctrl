@@ -248,7 +248,7 @@ export const TeamManagement = () => {
               <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
                 <SelectItem value="free">Grátis</SelectItem>
-                <SelectItem value="premium">Premium</SelectItem>
+                <SelectItem value="premium">+Premium</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -303,7 +303,7 @@ export const TeamManagement = () => {
                           <Badge variant="outline">Usuário</Badge>
                         )}
                         <Badge variant={user.subscription?.plan === 'premium' ? 'default' : 'secondary'}>
-                          {user.subscription?.plan === 'premium' ? '⭐ Premium' : 'Grátis'}
+                          {user.subscription?.plan === 'premium' ? '⭐ +Premium' : 'Grátis'}
                         </Badge>
                       </div>
                     </div>

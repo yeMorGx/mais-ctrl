@@ -146,8 +146,8 @@ export const CoupleOnboarding = ({ couple }: Props) => {
         {/* Sem saber o plano, mostra o formulário: quem decide é o servidor. */}
         {premium === false ? (
           <div className="space-y-4 text-center">
-            <p className="text-sm text-muted-foreground">Criar o espaço é do Premium. Um de vocês assina e os dois usam. Se o seu par já criou, é só entrar pelo convite.</p>
-            <Button asChild className="h-12 w-full text-base"><Link to={pathTo("account", "plan")}>Ver o Premium</Link></Button>
+            <p className="text-sm text-muted-foreground">Criar o espaço é do +Premium. Um de vocês assina e os dois usam. Se o seu par já criou, é só entrar pelo convite.</p>
+            <Button asChild className="h-12 w-full text-base"><Link to={pathTo("account", "plan")}>Ver o +Premium</Link></Button>
           </div>
         ) : <form
           className="space-y-3"

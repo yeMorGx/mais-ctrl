@@ -1,6 +1,6 @@
 /**
- * Ano grátis no lançamento do app: quem PAGA o Premium antes do corte ganha 1 ano (cupom de 100% por 12 meses,
- * aplicado no lançamento). Só pagamento real do Stripe conta; dar Premium pelo painel admin não gera pagamento.
+ * Ano grátis no lançamento do app: quem PAGA o +Premium antes do corte ganha 1 ano (cupom de 100% por 12 meses,
+ * aplicado no lançamento). Só pagamento real do Stripe conta; dar +Premium pelo painel admin não gera pagamento.
  */
 export type FreeYearInput = {
   /** Valor pago na fatura, em centavos. */
@@ -27,7 +27,7 @@ export const parseCutoff = (raw: unknown): number | null => {
   return Number.isFinite(t) ? t : null;
 };
 
-/** Preços do +Básico. Qualquer outro preço pago é Premium (mesma regra da check-subscription). */
+/** Preços do +Essential. Qualquer outro preço pago é +Premium (mesma regra da check-subscription). */
 export const BASIC_PRICE_IDS = new Set(["price_1UnyyQRx6z0kwL9SZJnC7Y6p", "price_1UnyyRRx6z0kwL9SH1kmueK5"]);
 
 const idOf = (x: unknown): string | null => (typeof x === "string" ? x : (x as { id?: string } | null | undefined)?.id ?? null);

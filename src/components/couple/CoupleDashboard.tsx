@@ -54,7 +54,7 @@ export const CoupleDashboard = ({ couple, section, demo }: { couple: Couple; sec
     try { await (typeof job === "function" ? job() : life.change(job)); if (done) toast({ title: done }); return true; }
     catch (e) {
       const limit = LIMIT.test((e as { message?: string })?.message ?? "");
-      toast(limit ? { title: "Isso é do Premium", description: "Um assina e os dois usam." } : { title: "Não deu para salvar", description: "Confira a internet e tente de novo.", variant: "destructive" });
+      toast(limit ? { title: "Isso é do +Premium", description: "Um assina e os dois usam." } : { title: "Não deu para salvar", description: "Confira a internet e tente de novo.", variant: "destructive" });
       return false;
     }
   };

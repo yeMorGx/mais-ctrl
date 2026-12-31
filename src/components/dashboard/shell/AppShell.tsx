@@ -465,7 +465,7 @@ const NavItem = ({ item, active, accent, collapsed, onClick, large }: {
       <Icon className={cn("h-[18px] w-[18px] shrink-0", active && "text-primary")} style={active ? { color: accent } : undefined} strokeWidth={active ? 2.1 : 1.8} />
       {!collapsed && <span className="flex-1 truncate">{label}</span>}
       {badge && (collapsed ? <span aria-hidden className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-primary" style={{ background: accent }} /> : <span className="rounded-full bg-primary px-2 py-0.5 text-[11.5px] font-semibold text-primary-foreground" style={accent ? { background: accent, color: "#2B0B08" } : undefined}>{badge}</span>)}
-      {!collapsed && locked && <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-label="Premium" />}
+      {!collapsed && locked && <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-label="+Premium" />}
       {!collapsed && !locked && !!count && (
         <span className="min-w-[22px] rounded-md bg-secondary px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums text-muted-foreground group-aria-[current=page]:bg-background">
           {count}
@@ -524,14 +524,14 @@ const PlanNote = ({ user, flush }: { user: ShellUser; flush?: boolean }) => {
   return (
     <div className={cn("rounded-2xl p-3.5 bg-secondary/60", !flush && "mx-3 mb-3")}>
       <div className="flex items-baseline justify-between text-[13px]">
-        <span className="font-medium">{user.isBasic ? "Plano Básico" : "Plano Free"}</span>
+        <span className="font-medium">{user.isBasic ? "Plano +Essential" : "Plano Free"}</span>
         <span className="tabular-nums text-muted-foreground">{used} de {user.freeLimit} assinaturas</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
         <div className={cn("h-full rounded-full", full ? "bg-warning" : "bg-primary")} style={{ width: `${(used / user.freeLimit) * 100}%` }} />
       </div>
       <Link to="/pricing" className="mt-3 inline-block text-[13px] font-medium text-primary hover:underline">
-        {full ? "Liberar mais assinaturas" : "Ver o Premium"}
+        {full ? "Liberar mais assinaturas" : "Ver o +Premium"}
       </Link>
     </div>
   );
@@ -557,7 +557,7 @@ const UserMenu = ({ user, access, business, collapsed, onAccount, onSignOut }: {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-medium">{business?.name ?? user.name}</span>
               <span className="block truncate text-[12px] text-muted-foreground">
-                {business ? business.about || user.name : user.isLifetime ? "Premium vitalício" : user.isPremium ? "Premium" : user.isBasic ? "Básico" : "Plano Free"}
+                {business ? business.about || user.name : user.isLifetime ? "+Premium vitalício" : user.isPremium ? "+Premium" : user.isBasic ? "+Essential" : "Plano Free"}
               </span>
             </span>
             <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />

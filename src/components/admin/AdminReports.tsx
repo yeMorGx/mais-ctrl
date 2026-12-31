@@ -54,7 +54,7 @@ export const AdminReports = () => {
       [""],
       ["Métrica", "Valor"],
       ["Total de Usuários", totalUsers],
-      ["Usuários Premium", premiumUsers],
+      ["Usuários +Premium", premiumUsers],
       ["Usuários Free", freeUsers],
       ["Taxa de Conversão", `${conversionRate}%`],
       ["Receita Mensal Estimada", brl(monthlyRevenue)],
@@ -118,7 +118,7 @@ export const AdminReports = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Usuários Premium
+              Usuários +Premium
             </CardTitle>
             <CreditCard className="h-4 w-4 text-primary" />
           </CardHeader>
@@ -157,7 +157,7 @@ export const AdminReports = () => {
           <CardContent>
             <div className="text-2xl font-bold">{conversionRate}%</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Free para Premium
+              Free para +Premium
             </p>
           </CardContent>
         </Card>
@@ -167,13 +167,13 @@ export const AdminReports = () => {
       <Card>
         <CardHeader>
           <CardTitle>Distribuição de Usuários</CardTitle>
-          <CardDescription>Free vs. Premium</CardDescription>
+          <CardDescription>Free vs. +Premium</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">Usuários Premium</span>
+                <span className="text-sm font-medium">Usuários +Premium</span>
                 <span className="text-sm text-muted-foreground">{premiumUsers} ({conversionRate}%)</span>
               </div>
               <div className="h-2 bg-muted rounded-full overflow-hidden">

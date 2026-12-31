@@ -5,11 +5,11 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Aviso do "1 ano de Premium grátis": quem assinar antes do app chegar às lojas
+ * Aviso do "1 ano de +Premium grátis": quem assinar antes do app chegar às lojas
  * ganha 1 ano grátis no lançamento. Abre em toda visita ao painel, até a pessoa
  * clicar em "Não exibir novamente" (guardado por usuário neste aparelho).
  */
-/** "admins": só admin/dono vê (fase de teste). "everyone": todos os não-Premium. */
+/** "admins": só admin/dono vê (fase de teste). "everyone": todos os não-+Premium. */
 export const FREE_YEAR_ROLLOUT = "everyone" as "admins" | "everyone";
 
 // Na fase de teste usa outra chave, para o teste não gastar o "não exibir" de verdade.
@@ -89,7 +89,7 @@ export function FreeYearModal({ userId, hidden, onOpen }: { userId?: string; hid
               </DialogPrimitive.Title>
               <p style={SERIF} className="mt-1 text-[22px] font-bold tracking-wide sm:text-[27px]">+PREMIUM | GRÁTIS</p>
               <DialogPrimitive.Description data-free-year-extra="" className="mt-5 text-[15px] leading-relaxed text-white/90">
-                Assine o Premium antes do app chegar ao Google Play e à App Store e ganhe 1 ano grátis no lançamento.
+                Assine o +Premium antes do app chegar ao Google Play e à App Store e ganhe 1 ano grátis no lançamento.
               </DialogPrimitive.Description>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
@@ -97,7 +97,7 @@ export function FreeYearModal({ userId, hidden, onOpen }: { userId?: string; hid
                   onClick={() => { setOpen(false); navigate("/pricing"); }}
                   className="rounded-full bg-[#1FD18A] px-6 py-3 text-sm font-bold text-[#0B100E] transition-opacity hover:opacity-90"
                 >
-                  Ver planos Premium
+                  Ver planos +Premium
                 </button>
                 <button
                   type="button"

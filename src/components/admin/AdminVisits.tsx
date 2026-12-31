@@ -14,7 +14,7 @@ export type SiteReport = {
 const db = supabase as any;
 
 const PAGE: Record<string, string> = {
-  "/": "Página inicial", "/auth": "Entrar", "/comecar": "Criar conta", "/pricing": "Planos", "/download": "Baixar para Android", "/convite": "Convite", "/premium": "Link de Premium",
+  "/": "Página inicial", "/auth": "Entrar", "/comecar": "Criar conta", "/pricing": "Planos", "/download": "Baixar para Android", "/convite": "Convite", "/premium": "Link de +Premium",
   "/dashboard": "Visão geral", "/changelog": "Novidades", "/affiliates": "Afiliados", "/support": "Suporte", "/privacy": "Privacidade", "/terms": "Termos", "/cookies": "Cookies",
 };
 const SOURCE: Record<string, string> = { direto: "Direto no endereço", afiliado: "Link de afiliado" };

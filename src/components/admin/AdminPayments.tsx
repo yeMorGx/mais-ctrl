@@ -162,7 +162,7 @@ export const AdminPayments = () => {
           <CardContent>
             <div className="text-2xl font-bold">{paidPremium.length}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Premium ativas no Stripe, ligadas a uma conta
+              +Premium ativas no Stripe, ligadas a uma conta
             </p>
           </CardContent>
         </Card>
@@ -207,7 +207,7 @@ export const AdminPayments = () => {
           <CardContent>
             <div className="text-2xl font-bold">{grantedPremium.length}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Premium dado pelo admin
+              +Premium dado pelo admin
             </p>
           </CardContent>
         </Card>
@@ -363,7 +363,7 @@ export const AdminPayments = () => {
                       </TableCell>
                       <TableCell>
                         <Badge variant={payment.plan === "premium" ? "default" : "outline"}>
-                          {payment.plan === "premium" ? "Premium" : "Free"}
+                          {payment.plan === "premium" ? "+Premium" : "Free"}
                         </Badge>
                       </TableCell>
                       <TableCell>{getStatusBadge(payment.status)}</TableCell>

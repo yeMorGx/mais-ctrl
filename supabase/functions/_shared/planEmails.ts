@@ -1,4 +1,4 @@
-// E-mails do plano (+Básico e +Premium): assinatura, troca de plano, cancelamento, cancelamento desfeito,
+// E-mails do plano (+Essential e +Premium): assinatura, troca de plano, cancelamento, cancelamento desfeito,
 // fim do plano e renovação. O webhook do Stripe decide qual mandar com classifyUpdate.
 import { box, button, facts, greeting, list, p, shell, SITE } from "./emailKit.ts";
 import { BASIC_PRICE_IDS } from "./freeYear.ts";
@@ -18,7 +18,7 @@ export const planOf = (sub: any): Plan | null => {
   return { tier: BASIC_PRICE_IDS.has(price) ? "basic" : "premium", interval: interval === "year" ? "year" : "month" };
 };
 
-export const planName = (pl: Plan) => `${pl.tier === "basic" ? "+Básico" : "+Premium"} ${pl.interval === "year" ? "anual" : "mensal"}`;
+export const planName = (pl: Plan) => `${pl.tier === "basic" ? "+Essential" : "+Premium"} ${pl.interval === "year" ? "anual" : "mensal"}`;
 
 /** Fim do período pago (no formato novo do Stripe ele fica no item). */
 // deno-lint-ignore no-explicit-any

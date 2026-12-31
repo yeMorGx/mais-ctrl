@@ -129,7 +129,7 @@ export const CreatePlanDialog = ({ open, onOpenChange, onSuccess }: CreatePlanDi
               <Label htmlFor="name">Nome do Plano *</Label>
               <Input
                 id="name"
-                placeholder="Ex: Premium"
+                placeholder="Ex: +Premium"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required

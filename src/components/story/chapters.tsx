@@ -45,7 +45,7 @@ export const SUBS = [
   { name: "Academia", day: "08", value: isEn ? 49.99 : 119.9 },
   { name: "iCloud+", day: "10", value: isEn ? 2.99 : 14.9 },
   { name: "App de meditação", day: "14", value: isEn ? 12.99 : 34.9 },
-  { name: "YouTube Premium", day: "17", value: isEn ? 13.99 : 24.9 },
+  { name: "YouTube +Premium", day: "17", value: isEn ? 13.99 : 24.9 },
   { name: "Clube de delivery", day: "21", value: isEn ? 9.99 : 19.9 },
   { name: "Curso que você abandonou", day: "26", value: isEn ? 29.99 : 89.9 },
 ];
@@ -525,7 +525,7 @@ export const Pricing = () => {
       hot: false,
     },
     {
-      name: "Premium anual",
+      name: "+Premium anual",
       price: price(annualTotal / 12),
       per: `por mês · ${price(annualTotal)} por ano`,
       items: [
@@ -540,10 +540,10 @@ export const Pricing = () => {
       tag: `${savePct}% mais barato que o mensal`,
     },
     {
-      name: "Premium mensal",
+      name: "+Premium mensal",
       price: price(monthly),
       per: "por mês",
-      items: ["Tudo do Premium", "Cancele quando quiser"],
+      items: ["Tudo do +Premium", "Cancele quando quiser"],
       cta: "Assinar mensal",
       hot: false,
     },
@@ -553,7 +553,7 @@ export const Pricing = () => {
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <h2 className="max-w-2xl text-[clamp(2.2rem,5vw,4.6rem)] leading-none tracking-[-0.02em]" style={serif}>
-            Grátis pra começar. Premium quando precisar de mais.
+            Grátis pra começar. +Premium quando precisar de mais.
           </h2>
         </Reveal>
         <div className="mt-14 grid gap-4 md:grid-cols-3">

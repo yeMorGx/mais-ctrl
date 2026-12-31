@@ -5,7 +5,7 @@ type Sub = { plan?: string | null; status?: string | null; stripe_subscription_i
 /** Assinatura paga: tem cobrança no Stripe ligada à conta. As liberadas pelo admin não têm. */
 export const isPaidSub = (s: Sub) => !!s.stripe_subscription_id;
 
-/** Premium ativo, dividido em pago (Stripe) e liberado sem cobrança. */
+/** +Premium ativo, dividido em pago (Stripe) e liberado sem cobrança. */
 export const splitPremium = <T extends Sub>(rows: T[]) => {
   const active = rows.filter((r) => r.plan === "premium" && r.status === "active");
   return { paid: active.filter(isPaidSub), granted: active.filter((r) => !isPaidSub(r)) };

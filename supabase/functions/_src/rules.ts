@@ -251,7 +251,7 @@ export const newsNote = (list: News[]): Note | null => {
         [hit ? "Daily goal reached!" : "Almost at your goal", hit ? `You made ${brl(v("total"), "en")} today.` : `Just ${brl(v("goal") - v("total"), "en")} to go.`], "/corridas", "meta-dia");
     }
     case "ac_login": return note(["Entraram na sua conta em outro celular", "Se não foi você, troque a senha agora."], ["New phone signed in to your account", "If it was not you, change your password now."], "/conta/aparelhos", "login");
-    case "ac_plan": return note(["O pagamento do plano não passou", "Atualize o cartão para não perder o Premium."], ["Your plan payment failed", "Update your card to keep Premium."], "/conta/plano", "plano");
+    case "ac_plan": return note(["O pagamento do plano não passou", "Atualize o cartão para não perder o +Premium."], ["Your plan payment failed", "Update your card to keep +Premium."], "/conta/plano", "plano");
     case "ac_news": return note(["Novidade no +Ctrl", name], ["New in +Ctrl", s("name_en") || name], "/changelog", "novidade");
     default: return null;
   }

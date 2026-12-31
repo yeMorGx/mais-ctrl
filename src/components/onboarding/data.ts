@@ -6,7 +6,7 @@ export type Catalog = { name: string; price: number };
 export const CATALOG: Catalog[] = [
   { name: "Netflix", price: 44.9 },
   { name: "Spotify", price: 21.9 },
-  { name: "YouTube Premium", price: 24.9 },
+  { name: "YouTube +Premium", price: 24.9 },
   { name: "Amazon Prime", price: 19.9 },
   { name: "Disney+", price: 46.9 },
   { name: "HBO Max", price: 29.9 },
@@ -86,6 +86,6 @@ export const NON_DIGITAL = new Set(["Academia"]);
 
 /** Serviços com plano família, duo ou perfis pra dividir. Fora daqui (ChatGPT, academia...) não sugerimos dividir. */
 export const SHAREABLE = new Set([
-  "Netflix", "Spotify", "YouTube Premium", "Amazon Prime", "Disney+", "HBO Max", "Globoplay", "Apple TV+", "Paramount+",
+  "Netflix", "Spotify", "YouTube +Premium", "Amazon Prime", "Disney+", "HBO Max", "Globoplay", "Apple TV+", "Paramount+",
   "Crunchyroll", "Apple Music", "Deezer", "iCloud+", "Google One", "Duolingo Super",
 ]);

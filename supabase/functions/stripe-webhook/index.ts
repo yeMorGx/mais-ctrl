@@ -51,7 +51,7 @@ serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    // Marca quem pagou o Premium antes do corte: ganha 1 ano grátis no lançamento (cupom, aplicado depois).
+    // Marca quem pagou o +Premium antes do corte: ganha 1 ano grátis no lançamento (cupom, aplicado depois).
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
     const recordFreeYearClaim = async (invoice: Stripe.Invoice) => {
       const { subscriptionId: subId, premium } = readInvoice(invoice);

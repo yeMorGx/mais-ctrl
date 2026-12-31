@@ -29,7 +29,7 @@ const sections: LegalSection[] = [
           <li>afiliados: dados para pagamento das comissões, como a chave Pix.</li>
         </UL>
         <p><B>Se você conectar um banco pelo Open Finance:</B> nome da instituição, contas, saldos e transações que o banco enviar. A conexão só acontece se você autorizar, e você pode desconectar quando quiser.</p>
-        <p><B>Pagamentos:</B> o Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
+        <p><B>Pagamentos:</B> o +Premium é pago pela Stripe. Recebemos só o status da assinatura (ativa, cancelada, em teste) e o plano. <B>Não recebemos o número do seu cartão.</B></p>
         <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho, a não ser que você ligue a localização para o seu par. Nesse caso, guardamos só a sua última posição, e o par só vê enquanto os dois estiverem ligados e por até 24 horas. Ao parar, ela é apagada na hora. Se você puser a casa no mapa, o endereço fica salvo no espaço do casal, o seu par também vê, e você tira quando quiser. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, ou de 1 km quando vocês escolhem uma distância de até 5 km, apagada depois de cerca de duas semanas. No +Driver, a localização mostra os postos mais perto e, no app Android, conta os km do dia quando você manda contar: os pontos ficam no seu aparelho, e só os km e as horas que você salvar vão para a sua conta. No app Android, você pode escolher que a localização continue com o app fechado, no mapa do Couple e no +Driver. Enquanto estiver ligada, um aviso fica na barra do celular, e dá para parar por ele.</p>
         <p>Se você ligar “Contar ao par quando eu chegar”, o seu par recebe um aviso quando você chega em casa ou no trabalho, sai do trabalho, está perto ou fica com pouca bateria. O lugar do trabalho só você vê. Guardamos esses avisos por até 30 dias.</p>
         <p>Para os avisos do celular, o servidor lê o que você registrou no app (contas, cartões, assinaturas, investimentos, corridas e compras) e manda só o resumo para os seus aparelhos. Metas que você digitar em Avisos ficam salvas na sua conta. Cada tipo de aviso pode ser desligado.</p>
@@ -45,7 +45,7 @@ const sections: LegalSection[] = [
         <li><B>Fazer o app funcionar:</B> mostrar seu painel, somar valores, gerar gráficos e mandar avisos de vencimento (execução do contrato com você).</li>
         <li><B>Ctrl AI:</B> quando você faz uma pergunta, enviamos ao provedor de IA o necessário para responder, como saldos, até 50 transações recentes, assinaturas e financiamentos (execução do contrato).</li>
         <li><B>Print dos ganhos:</B> quando você escolhe um print no +Driver, a leitura de ganhos, km e horas é feita no seu aparelho. A imagem não é enviada nem guardada pelo +Ctrl, só os valores que você salvar (execução do contrato).</li>
-        <li><B>Cobrança do Premium</B> e cumprimento de obrigações legais e fiscais.</li>
+        <li><B>Cobrança do +Premium</B> e cumprimento de obrigações legais e fiscais.</li>
         <li><B>Segurança:</B> evitar fraude e acesso indevido (legítimo interesse).</li>
         <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha, avisos de cobrança e lembretes do calendário do Couple. Também podemos mandar ofertas do próprio +Ctrl (legítimo interesse). Para parar, desligue os e-mails em Avisos, nas Configurações, ou peça pelo nosso contato.</li>
         <li><B>Medir o uso do site</B>, só com a sua permissão (consentimento). Veja a <Link to="/cookies" className="underline underline-offset-2">Política de Cookies</Link>.</li>
@@ -63,7 +63,7 @@ const sections: LegalSection[] = [
           <li><B>Supabase:</B> banco de dados, login e funções do servidor;</li>
           <li><B>Vercel:</B> hospedagem do site;</li>
           <li><B>Firebase (Google):</B> entrega os avisos do app Android. Recebe um código do seu aparelho e o texto do aviso, como o nome da conta, o valor e o dia;</li>
-          <li><B>Stripe:</B> pagamentos do Premium;</li>
+          <li><B>Stripe:</B> pagamentos do +Premium;</li>
           <li><B>Pluggy:</B> conexão com bancos pelo Open Finance, se você usar;</li>
           <li><B>Komoot (Photon) e OpenFreeMap:</B> busca de endereços, mapa dos Lugares do Couple e mapa de postos do +Driver, só quando você usa essa parte;</li>
           <li><B>Apify e Google Maps:</B> sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;</li>
@@ -167,7 +167,7 @@ const Privacy = () => (
     summary={[
       "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
       "Não vendemos seus dados e não usamos cookies de publicidade. Medir o uso do site, só com a sua permissão.",
-      "Não recebemos o número do seu cartão. O pagamento do Premium é feito pela Stripe.",
+      "Não recebemos o número do seu cartão. O pagamento do +Premium é feito pela Stripe.",
       "Só conectamos seu banco pelo Open Finance se você autorizar, e você pode desconectar quando quiser.",
       "Você pode pedir uma cópia dos seus dados ou a exclusão da conta a qualquer momento.",
     ]}

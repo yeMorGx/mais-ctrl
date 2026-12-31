@@ -304,7 +304,7 @@ const Support = () => {
                 <div>
                   <p className="font-medium mb-1">Exportar relatórios</p>
                   <p className="text-muted-foreground">
-                    Disponível no plano Premium
+                    Disponível no plano +Premium
                   </p>
                 </div>
               </CardContent>

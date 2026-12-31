@@ -122,7 +122,7 @@ const Photo = ({ url, name, isPremium }: { url: string | null; name: string; isP
   const upload = async (file?: File) => {
     if (!file || !user) return;
     const refuse = (title: string, description: string) => toast({ title, description, variant: "destructive" });
-    if (!types.includes(file.type)) return refuse("Este arquivo não serve", isPremium ? "Use JPG, PNG, WEBP ou GIF." : "Use JPG, PNG ou WEBP. GIF é do Premium.");
+    if (!types.includes(file.type)) return refuse("Este arquivo não serve", isPremium ? "Use JPG, PNG, WEBP ou GIF." : "Use JPG, PNG ou WEBP. GIF é do +Premium.");
     if (file.size > MAX) return refuse("Foto muito grande", "O limite é 5 MB.");
     setBusy(true);
     try {

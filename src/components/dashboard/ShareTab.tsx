@@ -22,7 +22,7 @@ import { InvitesListDialog } from "./InvitesListDialog";
 import { DateInput } from "@/components/hero/DateInput";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 
-/** tier: grátis só participa, Básico cria 1 divisão, Premium quantas quiser. O banco confere de novo. */
+/** tier: grátis só participa, +Essential cria 1 divisão, +Premium quantas quiser. O banco confere de novo. */
 export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" | "premium"; demo?: any[] }) => {
   const { toast } = useToast();
   const { user } = useAuth();
@@ -246,7 +246,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
             <div className="flex-1">
               <p className="font-semibold">Você está no +Share como convidado</p>
               <p className="text-sm text-muted-foreground">
-                Dá para ver e acompanhar o que dividem com você. Para criar as suas próprias divisões, assine o Básico ou o Premium.
+                Dá para ver e acompanhar o que dividem com você. Para criar as suas próprias divisões, assine o +Essential ou o +Premium.
               </p>
             </div>
             <Button onClick={() => navigate('/pricing')}>Ver planos</Button>
@@ -295,7 +295,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
                       <Label htmlFor="subscription-name">Nome da Assinatura</Label>
                       <Input
                         id="subscription-name"
-                        placeholder="Ex: Netflix Premium"
+                        placeholder="Ex: Netflix +Premium"
                         value={newSubscription.name}
                         onChange={(e) => setNewSubscription({ ...newSubscription, name: e.target.value })}
                       />
@@ -663,7 +663,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
           </span>
           <DialogTitle>{tier === "basic" ? "Você já usou a sua divisão" : "Quer fazer as suas divisões também?"}</DialogTitle>
           <DialogDescription>
-            {tier === "basic" ? "O Básico inclui 1 divisão criada por você. No Premium dá para criar quantas quiser." : "Para participar não precisa assinar. Para criar, o Básico inclui 1 divisão e o Premium, quantas você quiser."}
+            {tier === "basic" ? "O +Essential inclui 1 divisão criada por você. No +Premium dá para criar quantas quiser." : "Para participar não precisa assinar. Para criar, o +Essential inclui 1 divisão e o +Premium, quantas você quiser."}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2 pt-2 sm:flex-row">

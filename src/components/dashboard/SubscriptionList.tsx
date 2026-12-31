@@ -141,7 +141,7 @@ export const SubscriptionList = ({ subscriptions, onUpdate, showEdit = false, pr
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-semibold truncate">+Ctrl Premium</h4>
+              <h4 className="font-semibold truncate">+Ctrl +Premium</h4>
               <Badge className="bg-gradient-primary text-primary-foreground border-0 text-[10px] px-2 py-0.5">
                 {statusLabel}
               </Badge>

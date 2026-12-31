@@ -12,7 +12,7 @@ const rows = [
   p({ store: "Amazon", item: "Livro", amount: 200, purchased_on: "2026-11-15" }),
   p({ store: "Mercado Livre", item: "Fone", amount: 180 }),
   p({ store: "Mercado Livre", item: "Capa", amount: 30 }),
-  p({ store: "Spotify", item: "Premium", amount: 90, kind: "subscription", billing_cycle: "monthly", category: "Subscriptions" }),
+  p({ store: "Spotify", item: "+Premium", amount: 90, kind: "subscription", billing_cycle: "monthly", category: "Subscriptions" }),
 ];
 
 describe("monthInsights", () => {

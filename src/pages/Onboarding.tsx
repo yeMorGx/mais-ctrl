@@ -489,7 +489,7 @@ const SubsReply = ({ subs, limitHit }: { subs: PickedSub[]; limitHit: boolean })
   const you = digitalTotal(subs);
   const hasGym = subs.some((s) => NON_DIGITAL.has(s.name));
   if (limitHit) {
-    return <Coach autoScroll={false} id="limit" text={<>O plano grátis guarda até <b>{FREE_LIMIT} assinaturas</b>. Tire uma pra trocar, ou cadastre as outras depois no Premium.</>} />;
+    return <Coach autoScroll={false} id="limit" text={<>O plano grátis guarda até <b>{FREE_LIMIT} assinaturas</b>. Tire uma pra trocar, ou cadastre as outras depois no +Premium.</>} />;
   }
   if (!subs.length) return <Coach id="subs-0" text="Vai marcando o que você paga. Eu vou somando aqui e comparando com a média do brasileiro." />;
   const diff = you - AVG_MONTH;

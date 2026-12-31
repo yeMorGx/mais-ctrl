@@ -95,7 +95,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       trendUp: signupTrend.last >= signupTrend.prev,
     },
     {
-      title: "Usuários Premium",
+      title: "Usuários +Premium",
       value: premiumUsers,
       icon: CreditCard,
       description: "Assinaturas ativas",
@@ -114,7 +114,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
       title: "Taxa de Conversão",
       value: `${conversionRate}%`,
       icon: TrendingUp,
-      description: "Free → Premium",
+      description: "Free → +Premium",
       trend: null as string | null,
       trendUp: true,
     },
@@ -129,7 +129,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
 
   const planDistribution = [
     { name: "Free", value: totalUsers - premiumUsers, color: "#1FD18A" },
-    { name: "Premium", value: premiumUsers, color: "#E8C77A" },
+    { name: "+Premium", value: premiumUsers, color: "#E8C77A" },
   ];
 
   return (
@@ -166,8 +166,8 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         {/* Revenue Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Novos Premium por mês</CardTitle>
-            <CardDescription>Últimos 6 meses, entre os Premium ativos</CardDescription>
+            <CardTitle>Novos +Premium por mês</CardTitle>
+            <CardDescription>Últimos 6 meses, entre os +Premium ativos</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -179,7 +179,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
                 <Line 
                   type="monotone" 
                   dataKey="value" 
-                  name="Novos Premium" 
+                  name="Novos +Premium" 
                   stroke="hsl(var(--c-primary))" 
                   strokeWidth={2}
                   dot={{ fill: "hsl(var(--c-primary))" }}
@@ -215,7 +215,7 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
         <Card>
           <CardHeader>
             <CardTitle>Distribuição de Planos</CardTitle>
-            <CardDescription>Free vs Premium</CardDescription>
+            <CardDescription>Free vs +Premium</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
@@ -240,10 +240,10 @@ export const AdminDashboard = ({ isOwner }: AdminDashboardProps) => {
           </CardContent>
         </Card>
 
-        {/* Assinaturas Premium */}
+        {/* Assinaturas +Premium */}
         <Card>
           <CardHeader>
-            <CardTitle>Assinaturas Premium</CardTitle>
+            <CardTitle>Assinaturas +Premium</CardTitle>
             <CardDescription>Quem paga e quem foi liberado sem cobrança</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

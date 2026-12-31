@@ -220,7 +220,7 @@ serve(async (req) => {
       }
     };
 
-    // 1. Premium expirando
+    // 1. +Premium expirando
     logStep("Checking premium subscriptions expiring");
     const { data: premiumSubs } = await supabase
       .from('user_subscriptions').select('user_id, current_period_end, plan, status')
@@ -230,7 +230,7 @@ serve(async (req) => {
       const days = daysFromToday(sub.current_period_end);
       if (getUserPrefs(sub.user_id).reminder_days.includes(days)) {
         const name = userProfiles.get(sub.user_id)?.full_name || 'Cliente';
-        const planName = sub.plan === 'basic' ? '+Básico' : '+Premium';
+        const planName = sub.plan === 'basic' ? '+Essential' : '+Premium';
         totalNotifications += pushTo(sub.user_id, 'subscriptions', duePush({ id: `plano-${sub.user_id}`, label: planName, days, dateIso: BR_DAY.format(new Date(sub.current_period_end)), group: 'subscriptions', path: '/conta/plano' }), dueBand(days));
         const html = page(name, '#FEF3C7',
           `<p style="margin: 0; font-size: 18px;"><strong>⚠️ Atenção!</strong></p>

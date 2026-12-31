@@ -89,7 +89,7 @@ export const UserDetailsDialog = ({ user, open, onOpenChange, onRefetch, initial
               {user.subscription?.plan === "premium" && (
                 <Badge className="bg-gradient-primary text-primary-foreground gap-1">
                   <Crown className="h-3 w-3" />
-                  Premium
+                  +Premium
                 </Badge>
               )}
               {user.roles.includes("admin") && (

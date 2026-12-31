@@ -1,4 +1,4 @@
-// Cotações e rendimentos para a carteira de investimentos (só Premium).
+// Cotações e rendimentos para a carteira de investimentos (só +Premium).
 // Ações/FIIs/ETFs/BDRs: brapi.dev (segredo BRAPI_TOKEN). Cripto: CoinGecko. Renda fixa: séries do Banco Central (SGS).
 // Guarda tudo em public.market_quotes para não estourar o limite das APIs.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
@@ -46,14 +46,14 @@ Deno.serve(async (req) => {
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-    // Só Premium (ou vitalícia) consome as APIs.
+    // Só +Premium (ou vitalícia) consome as APIs.
     const { data: plan } = await admin.from("user_subscriptions").select("plan, status, current_period_end").eq("user_id", user.id).maybeSingle();
     const notExpired = !plan?.current_period_end || new Date(plan.current_period_end) > new Date();
     const premium = !!plan && (
       (plan.plan === "lifetime" && plan.status === "active") ||
       (plan.plan === "premium" && (plan.status === "active" || (plan.status === "canceled" && notExpired)))
     );
-    if (!premium) return json({ error: "O +Invest faz parte do Premium." }, 403);
+    if (!premium) return json({ error: "O +Invest faz parte do +Premium." }, 403);
 
     const body = await req.json().catch(() => ({}));
     const stocks = [...new Set((Array.isArray(body?.stocks) ? body.stocks : [])

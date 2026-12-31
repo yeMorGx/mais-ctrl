@@ -116,16 +116,16 @@ export const Moment = ({ open, onClose, title, children }: { open: boolean; onCl
   </DialogPrimitive.Root>
 );
 
-/** Limite do grátis: diz o que abre com o Premium e que um plano vale para os dois. */
+/** Limite do grátis: diz o que abre com o +Premium e que um plano vale para os dois. */
 export const PremiumAsk = ({ what, onClose }: { what: string | null; onClose: () => void }) => {
   const navigate = useNavigate();
   return (
     <Dialog open={!!what} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="sm:max-w-[420px]">
-        <DialogHeader><DialogTitle>{what}</DialogTitle><DialogDescription>Um assina o Premium e os dois usam.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{what}</DialogTitle><DialogDescription>Um assina o +Premium e os dois usam.</DialogDescription></DialogHeader>
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onClose}>Agora não</Button>
-          <Button onClick={() => navigate(pathTo("account", "plan"))}>Ver o Premium</Button>
+          <Button onClick={() => navigate(pathTo("account", "plan"))}>Ver o +Premium</Button>
         </div>
       </DialogContent>
     </Dialog>

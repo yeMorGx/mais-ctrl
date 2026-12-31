@@ -39,7 +39,7 @@ export const WishesTab = ({ store, life, save }: { store: CoupleStore; life: Lif
   const got = all.filter((w) => w.given_at && (side === "other" || w.opened_at));
   const orphans = plans.filter((p) => !p.wish_id || !wishes.some((w) => w.id === p.wish_id));
   const mineOpen = wishes.filter((w) => w.member_id === me?.id && !w.given_at).length;
-  const add = (from?: Product) => (!life.premium && mineOpen >= FREE_WISHES ? setAsk(`No grátis cabem ${FREE_WISHES} desejos. No Premium, quantos vocês quiserem.`) : (setSide("mine"), setForm({ editing: null, from })));
+  const add = (from?: Product) => (!life.premium && mineOpen >= FREE_WISHES ? setAsk(`No grátis cabem ${FREE_WISHES} desejos. No +Premium, quantos vocês quiserem.`) : (setSide("mine"), setForm({ editing: null, from })));
   useNovo({ desejo: (params) => { const text = params.get("compartilhado"); add(text ? readProduct(text) : undefined); } });
   const detail = wishes.find((w) => w.id === seen) ?? null;
   const planOf = (w: Wish) => plans.find((p) => p.wish_id === w.id) ?? null;
@@ -173,7 +173,7 @@ const WishSheet = ({ wish, life, plan, mine, me, other, save, onClose, onEdit, o
   const value = Number(amount.replace(",", "."));
   const put = async () => {
     if (!plan || !(value > 0)) return;
-    if (!life.premium) return onAsk("O cofre do presente é do Premium.");
+    if (!life.premium) return onAsk("O cofre do presente é do +Premium.");
     setBusy(true);
     if (await save([{ op: "update", in: "plans", id: plan.id, row: { saved: Math.round((saved + value) * 100) / 100 } }], "")) setAmount("");
     setBusy(false);

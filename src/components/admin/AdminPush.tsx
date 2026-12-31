@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 type Row = { id: string; title: string; body: string; audience: string; email: string | null; send_at: string; sent_at: string | null; sent_count: number | null };
-const AUDIENCE: [string, string][] = [["me", "Só para mim (teste)"], ["all", "Todos"], ["premium", "Premium"], ["free", "Grátis"], ["couple", "Quem usa o +Couple"], ["driver", "Quem usa o +Driver"], ["email", "Uma pessoa, pelo e-mail"]];
+const AUDIENCE: [string, string][] = [["me", "Só para mim (teste)"], ["all", "Todos"], ["premium", "+Premium"], ["free", "Grátis"], ["couple", "Quem usa o +Couple"], ["driver", "Quem usa o +Driver"], ["email", "Uma pessoa, pelo e-mail"]];
 const SCREENS: [string, string][] = [["/dashboard", "Início"], ["/assinaturas", "Assinaturas"], ["/vencimentos", "Vencimentos"], ["/cartoes", "Cartões"], ["/mais2", "+Couple"], ["/corridas", "+Driver"], ["/divididas", "+Share"], ["/investimentos", "+Invest"], ["/conta/plano", "Planos"], ["/changelog", "Novidades"]];
 const EMPTY = { title: "", body: "", title_en: "", body_en: "", path: "/dashboard", audience: "me", email: "", send_at: "" };
 const field = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";

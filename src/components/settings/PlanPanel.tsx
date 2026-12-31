@@ -11,7 +11,7 @@ const ChromeLogo = lazy(() => import("@/components/ChromeLogo"));
 
 export type PlanInfo = { tier: "free" | "basic" | "premium" | "lifetime"; endsAt: string | null; canceled: boolean; hasStripe: boolean };
 
-const NAME = { free: "Plano Free", basic: "+Básico", premium: "+Premium", lifetime: "+Premium vitalício" };
+const NAME = { free: "Plano Free", basic: "+Essential", premium: "+Premium", lifetime: "+Premium vitalício" };
 const BENEFITS = ["Assinaturas ilimitadas", "+Share: divida assinaturas", "+Invest: carteira e proventos", "200 perguntas à Ctrl AI por semana", "Couple: as contas do casal", "Relatórios"];
 
 export const PlanPanel = ({ plan, checking, onCheck }: { plan: PlanInfo; checking: boolean; onCheck: () => void }) => {

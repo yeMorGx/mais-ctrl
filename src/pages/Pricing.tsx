@@ -21,7 +21,7 @@ const sans = { fontFamily: "'Geist', 'Figtree', ui-sans-serif, system-ui, sans-s
 type Billing = "monthly" | "annual";
 
 /* o que entra em cada plano. true = incluso, false = não, texto = valor.
-   Limite de assinaturas: conta grátis 2, Básico 10, Premium ilimitadas. */
+   Limite de assinaturas: conta grátis 2, +Essential 10, +Premium ilimitadas. */
 const FEATURES: { label: string; free: boolean | string; basic: boolean | string; premium: boolean | string }[] = [
   { label: "Assinaturas", free: `Até ${FREE_LIMIT}`, basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
   { label: "Calendário de vencimentos", free: true, basic: true, premium: true },
@@ -93,7 +93,7 @@ const Pricing = () => {
       <div className="flex h-full flex-col" style={sans}>
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            {premium ? "Premium" : "Básico"}
+            {premium ? "+Premium" : "+Essential"}
           </p>
           {premium && (
             <span className="whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">
@@ -103,7 +103,7 @@ const Pricing = () => {
         </div>
         <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
           {premium
-            ? "Tudo do Básico, com assinaturas e divisões ilimitadas, +Couple e relatórios."
+            ? "Tudo do +Essential, com assinaturas e divisões ilimitadas, +Couple e relatórios."
             : `Até ${BASIC_LIMIT} assinaturas, análise com gráficos, 1 divisão no +Share e mais perguntas à Ctrl AI.`}
         </p>
         <div className="mt-auto">
@@ -127,7 +127,7 @@ const Pricing = () => {
 
   const planItems: CarouselItem[] = (["basic", "premium"] as PlanId[]).map((id) => ({
     id,
-    label: `${id === "premium" ? "Premium" : "Básico"}, ${brl(priceOf(id).perMonth)} por mês`,
+    label: `${id === "premium" ? "+Premium" : "+Essential"}, ${brl(priceOf(id).perMonth)} por mês`,
     content: face(id),
   }));
 
@@ -141,7 +141,7 @@ const Pricing = () => {
     );
 
   const sel = priceOf(plan);
-  const planName = isPremium ? "Premium" : "Básico";
+  const planName = isPremium ? "+Premium" : "+Essential";
 
   return (
     <div className="pricing-theme relative min-h-screen overflow-x-clip bg-background text-foreground">
@@ -257,7 +257,7 @@ const Pricing = () => {
                     plan === id ? "text-[hsl(var(--c-deep))]" : "text-muted-foreground"
                   }`}
                 >
-                  {id === "premium" ? "Premium" : id === "basic" ? "Básico" : "Grátis"}
+                  {id === "premium" ? "+Premium" : id === "basic" ? "+Essential" : "Grátis"}
                 </span>
               ))}
               {FEATURES.map((f) => (

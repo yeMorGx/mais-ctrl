@@ -5,7 +5,7 @@ import { MarketTicker, tickerItems } from "./MarketTicker";
 
 /**
  * Faixa de cotações no topo do painel (+Invest). Cripto ao vivo pela Binance para todos;
- * Ibovespa, dólar, euro, ações e índices vêm da função market-quotes, que é só do Premium.
+ * Ibovespa, dólar, euro, ações e índices vêm da função market-quotes, que é só do +Premium.
  */
 export const GlobalTicker = ({ premium, pill }: { premium: boolean; pill?: boolean }) => {
   const market = useMarketData([], premium, { stocks: ["^BVSP", ...WATCH_STOCKS], fx: true });

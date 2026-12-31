@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 
-/** Premium ativo (ou vitalícia), com a mesma regra do painel: cancelado vale até o fim do período. `null` enquanto não se sabe. */
+/** +Premium ativo (ou vitalícia), com a mesma regra do painel: cancelado vale até o fim do período. `null` enquanto não se sabe. */
 export const usePremiumCheck = (): boolean | null => {
   const { user } = useAuth();
   const { data, isSuccess } = useQuery({

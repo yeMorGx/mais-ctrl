@@ -136,7 +136,7 @@ export const EditPlanDialog = ({ plan, open, onOpenChange, onSuccess }: EditPlan
               <Label htmlFor="edit-name">Nome do Plano *</Label>
               <Input
                 id="edit-name"
-                placeholder="Ex: Premium"
+                placeholder="Ex: +Premium"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required

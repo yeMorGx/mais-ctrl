@@ -47,7 +47,7 @@ const getRenewalLabel = (frequency: string, date: string): string => {
 };
 
 const STEPS = [
-  { id: 1, title: "Básico", icon: Sparkles, desc: "Nome e valor" },
+  { id: 1, title: "+Essential", icon: Sparkles, desc: "Nome e valor" },
   { id: 2, title: "Cobrança", icon: CreditCard, desc: "Forma e ciclo" },
   { id: 3, title: "Uso", icon: FlaskConical, desc: "Teste e próximas cobranças" },
   { id: 4, title: "Revisão", icon: Check, desc: "Confirmar" },
@@ -133,7 +133,7 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess, initial }
     if (!user) return;
     const cap = userSubscription?.plan === 'free' ? 2 : userSubscription?.plan === 'basic' ? 10 : null;
     if (cap && (subscriptionCount || 0) >= cap) {
-      toast({ title: "Limite atingido", description: `O plano ${cap === 2 ? "gratuito" : "Básico"} permite até ${cap} assinaturas. Faça upgrade para o +Premium.`, variant: "destructive" });
+      toast({ title: "Limite atingido", description: `O plano ${cap === 2 ? "gratuito" : "+Essential"} permite até ${cap} assinaturas. Faça upgrade para o +Premium.`, variant: "destructive" });
       return;
     }
     setIsLoading(true);

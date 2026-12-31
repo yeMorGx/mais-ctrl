@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       .select("id, user_id, symbol, target_price, direction").eq("alert_enabled", true).is("triggered_at", null);
     if (!targets?.length) return json({ success: true, checked: 0 });
 
-    // Só Premium recebe.
+    // Só +Premium recebe.
     const userIds = [...new Set(targets.map((t) => t.user_id))];
     const { data: plans } = await supabase.from("user_subscriptions").select("user_id, plan, status, current_period_end").in("user_id", userIds);
     const premium = new Set((plans ?? []).filter((p) => {

@@ -70,7 +70,7 @@ export const PlacesTab = ({ store, life, today, save, saveMoney }: { store: Coup
     ...IDEAS.filter((i) => !passed.includes(i.key) && !places.some((p) => p.name === i.title)).map((i) => ({ id: i.key, title: i.title, kind: i.kind, place: null })),
   ];
   const full = !life.premium && open.length >= FREE_PLACES;
-  const limit = `No grátis cabem ${FREE_PLACES} lugares. No Premium, quantos vocês quiserem.`;
+  const limit = `No grátis cabem ${FREE_PLACES} lugares. No +Premium, quantos vocês quiserem.`;
   const add = (at?: Point, shared?: Shared) => (full ? setAsk(limit) : setForm({ editing: null, at, shared }));
   const pins = useMemo(() => places.flatMap((p): Pin[] => {
     if (p.lat === null || p.lng === null) return [];

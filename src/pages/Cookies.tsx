@@ -44,7 +44,7 @@ const sections: LegalSection[] = [
           <Item name="Login" what="Mantém você dentro da conta e guarda onde o cadastro parou." time="até você sair da conta ou terminar o cadastro" />
           <Item name="Preferências" what="Idioma, tema, valores escondidos, menu, último espaço aberto e avisos que você já fechou." time="até você limpar o navegador" />
           <Item name="Dados do painel" what="Um pouco do que você cadastrou, como o planejamento do mês e lugares recentes, para abrir mais rápido. Fica no seu navegador." time="até você limpar o navegador" />
-          <Item name="Convites e links de Premium" what="Lembra o link que você abriu até a conta ser criada." time="até o link ser usado" />
+          <Item name="Convites e links de +Premium" what="Lembra o link que você abriu até a conta ser criada." time="até o link ser usado" />
           <Item name="Sua escolha de cookies" what="Para não perguntar toda vez." time="6 meses" />
         </List>
       </>
@@ -87,7 +87,7 @@ const sections: LegalSection[] = [
           <li><B>OpenFreeMap e Komoot:</B> mapas e busca de endereços, só quando você usa;</li>
           <li><B>Binance, brapi e CoinGecko:</B> cotações e logos de investimentos.</li>
         </UL>
-        <p>Ao pagar o Premium ou entrar com o Google ou a Apple, você vai para a página da Stripe, do Google ou da Apple. Lá valem os cookies e as políticas delas.</p>
+        <p>Ao pagar o +Premium ou entrar com o Google ou a Apple, você vai para a página da Stripe, do Google ou da Apple. Lá valem os cookies e as políticas delas.</p>
       </>
     ),
   },

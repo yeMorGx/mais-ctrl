@@ -96,6 +96,7 @@ export const AffiliateJoin = ({ onJoin, busy }: { onJoin: (pix: string) => void;
           <Fact icon={Clock} value="14 dias" label="para liberar" />
           <Fact icon={Wallet} value="PIX" label={`saque a partir de ${money(MIN_PAYOUT_CENTS)}`} />
         </div>
+        <p className="px-1 text-xs text-muted-foreground">Nas assinaturas feitas pela App Store, os 20% contam depois da taxa da Apple.</p>
         <div className="rounded-[20px] bg-card p-6">
           <Label htmlFor="pix">Chave PIX <span className="font-normal text-muted-foreground">(opcional, dá para pôr depois)</span></Label>
           <Input id="pix" className="mt-2" placeholder="CPF, e-mail, telefone ou chave aleatória" value={pix} onChange={(e) => setPix(e.target.value)} />
@@ -174,6 +175,8 @@ export const AffiliatePanel = ({ affiliate, stats, commissions, referrals, payou
         <Stat label="Disponível" value={money(available)} highlight />
         <Stat label="Total ganho" value={money(stats?.total_earned_cents || 0)} sub={stats?.total_paid_cents ? `${money(stats.total_paid_cents)} já sacados` : undefined} />
       </div>
+
+      <p className="px-1 text-xs text-muted-foreground">Nas assinaturas feitas pela App Store, os 20% contam depois da taxa da Apple.</p>
 
       {/* Saque */}
       <div className="flex flex-col items-start justify-between gap-3 rounded-[20px] bg-card p-6 sm:flex-row sm:items-center">

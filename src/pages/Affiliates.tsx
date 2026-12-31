@@ -227,6 +227,7 @@ const Affiliates = () => {
           <p className="text-center mt-8 font-medium text-primary">
             👉 Comissão de 20% em ambos os planos
           </p>
+          <p className="mt-2 text-center text-sm text-muted-foreground">Nas assinaturas feitas pela App Store, os 20% contam depois da taxa da Apple.</p>
         </div>
       </section>
 

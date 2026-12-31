@@ -126,11 +126,12 @@ export const AccountStep = ({ photo, name, a, redirect, signUp, fromInvite, onCr
   );
 };
 
-/** Volta do Google com a conta nova: a pessoa escolhe a senha para também entrar por e-mail. */
-export const ChoosePassword = ({ user, name, onDone }: { user: User; name: string; onDone: () => void }) => {
+/** A conta já nasceu pelo Google ou pela Apple: a pessoa escolhe a senha para também entrar por e-mail. */
+export const ChoosePassword = ({ user, name, photo, onDone }: { user: User; name: string; photo?: string | null; onDone: () => void }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const google = (user.app_metadata.providers as string[] | undefined)?.includes("google");
   const who = name || (user.user_metadata.full_name as string | undefined) || "";
 
   const save = async (password: string) => {
@@ -153,8 +154,10 @@ export const ChoosePassword = ({ user, name, onDone }: { user: User; name: strin
 
   return (
     <div className="mx-auto w-full max-w-[420px]">
-      <span className="mb-6 grid h-14 w-14 place-items-center rounded-2xl" style={{ background: MINT, color: INK }}><Check className="h-7 w-7" strokeWidth={2.6} /></span>
-      <Head title={who ? `Deu certo, ${firstName(who)}. Agora crie sua senha.` : "Deu certo. Agora crie sua senha."} sub={`Com ela você também entra pelo e-mail ${user.email}, sem depender do Google.`} />
+      {photo
+        ? <img src={photo} alt="Sua foto" className="mb-6 h-16 w-16 rounded-full object-cover ring-2 ring-offset-4" style={{ "--tw-ring-color": MINT, "--tw-ring-offset-color": INK } as CSSProperties} />
+        : <span className="mb-6 grid h-14 w-14 place-items-center rounded-2xl" style={{ background: MINT, color: INK }}><Check className="h-7 w-7" strokeWidth={2.6} /></span>}
+      <Head title={who ? `Deu certo, ${firstName(who)}. Agora crie sua senha.` : "Deu certo. Agora crie sua senha."} sub={google ? `Com ela você também entra pelo e-mail ${user.email}, sem depender do Google.` : `Com ela você também entra pelo e-mail ${user.email}, sem depender da Apple.`} />
       <PasswordForm email={user.email ?? ""} button="Salvar e abrir meu painel" busy={busy} error={error} onSubmit={(p) => void save(p)} />
       {/* Erro do servidor não pode prender a pessoa aqui: a conta dela já existe. */}
       {failed && <TextButton onClick={onDone} className="mt-4 min-h-11 w-full">Criar a senha depois, nas Configurações</TextButton>}

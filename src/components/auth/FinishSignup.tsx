@@ -1,17 +1,18 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { placeOf } from "@/components/dashboard/shell/sections";
 import { useAuth } from "@/hooks/useAuth";
-import { clearPasswordStep, missingPassword, passwordStep } from "@/lib/signup";
+import { needsSignup, signupPath } from "@/lib/signup";
 
-/** Quem criou a conta pelo Google volta por endereços diferentes no site e no app: de qualquer um, vai escolher a senha. */
+/** Conta nova pelo Google ou pela Apple não abre o painel antes do cadastro, venha de "Entrar" ou de "Começar grátis". */
 export const FinishSignup = () => {
   const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
-    if (!user || pathname === "/comecar" || !passwordStep()) return;
-    if (missingPassword(user)) navigate("/comecar", { replace: true });
-    else clearPasswordStep();
-  }, [user, pathname, navigate]);
+    if (!user || !needsSignup(user)) return;
+    const to = signupPath(pathname, search, !pathname.startsWith("/demo") && !!placeOf(pathname));
+    if (to) navigate(to, { replace: true });
+  }, [user, pathname, search, navigate]);
   return null;
 };

@@ -8,11 +8,12 @@ import { BrandBadge } from "@/components/story/brands";
 import { CORAL, DEEP, INK, MINT, PAPER, brl, sans, serif } from "@/components/story/chapters";
 import { safeRedirect } from "@/components/auth/AuthShell";
 import { AmountInput } from "@/components/ui/amount-input";
-import { AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, UNUSED_PCT, nextDate, INCOME, incomeMid, type Focus, type Income, type Invest, type OnboardingAnswers, type Payment, type PickedSub, type Sharing } from "@/components/onboarding/data";
+import { AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, UNUSED_PCT, nextDate, INCOME, PENDING_KEY, incomeMid, type Focus, type Income, type Invest, type OnboardingAnswers, type Payment, type PickedSub, type Sharing } from "@/components/onboarding/data";
 import { AccountStep, ChoosePassword } from "@/components/onboarding/AccountStep";
 import { NameStep, Nice } from "@/components/onboarding/NameStep";
 import { PhotoStep } from "@/components/onboarding/PhotoStep";
-import { clearPasswordStep, firstName, missingPassword, passwordStep } from "@/lib/signup";
+import { supabase } from "@/integrations/supabase/client";
+import { clearPasswordStep, firstName, markSignupDone, needsSignup, passwordStep } from "@/lib/signup";
 import { readSignupPhoto } from "@/lib/signupPhoto";
 import { BudgetBars, Coach, Moment, MonthStrip, PaySplit, People, ReminderLine, SavingsGrow, SplitBars, VersusBars } from "@/components/onboarding/Coach";
 
@@ -45,14 +46,35 @@ const Onboarding = () => {
     if (!fromInvite) sessionStorage.setItem(STATE_KEY, JSON.stringify({ step, name, a }));
   }, [step, name, a, fromInvite]);
 
-  // Conta nova pelo Google: antes do painel, a pessoa escolhe a senha.
+  // Conta que já nasceu pelo Google ou pela Apple: responde às mesmas perguntas e, no fim, só escolhe a senha.
+  // `pending`: respondeu antes de ir ao Google, então falta só a senha.
   const [pending] = useState(passwordStep);
-  const choosing = !!user && !!pending && missingPassword(user);
+  const social = !!user && needsSignup(user);
+  const choosing = social && (!!pending || step === "account");
+  const target = pending ? safeRedirect(pending.redirect) : redirect;
   useEffect(() => {
-    if (!user || choosing) return;
+    if (!user || social) return;
     clearPasswordStep();
-    navigate(redirect, { replace: true });
-  }, [user, choosing, navigate, redirect]);
+    navigate(target, { replace: true });
+  }, [user, social, navigate, target]);
+  // Já se sabe o nome: a pessoa só confirma ou troca.
+  const known = social ? (user.user_metadata.full_name as string | undefined) ?? "" : "";
+  useEffect(() => { if (known) setName((n) => n || known); }, [known]);
+
+  const finish = async () => {
+    if (!user) return;
+    // O painel importa as respostas assim que abrir. Convite não tem respostas.
+    if (!pending && !fromInvite) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...a, email: user.email ?? "" }));
+    markSignupDone(user.id);
+    clearPasswordStep();
+    sessionStorage.removeItem(STATE_KEY);
+    // Na conta também, para não perguntar de novo em outro aparelho.
+    const { error } = await supabase.auth.updateUser({ data: { signup_done: true } });
+    if (error) console.warn("signup_done:", error.message);
+    navigate(target, { replace: true });
+  };
+  // Sair do cadastro sem terminar sai também da conta: senão não haveria como entrar com outra.
+  const leave = async () => { await supabase.auth.signOut({ scope: "local" }); navigate("/", { replace: true }); };
 
   const go = (d: number) => {
     setDir(d);
@@ -102,7 +124,7 @@ const Onboarding = () => {
   if (choosing) return (
     <div className="flex min-h-svh flex-col px-5 pb-16 pt-10 sm:pt-16" style={{ background: INK, color: PAPER, ...sans }}>
       <LogoMark className="mx-auto mb-12 h-8 w-8" />
-      <ChoosePassword user={user} name={pending.name} onDone={() => { clearPasswordStep(); sessionStorage.removeItem(STATE_KEY); navigate(safeRedirect(pending.redirect), { replace: true }); }} />
+      <ChoosePassword user={user} name={pending?.name ?? name.trim()} photo={fromInvite || pending ? null : photo} onDone={() => void finish()} />
     </div>
   );
 
@@ -119,7 +141,9 @@ const Onboarding = () => {
           <div className="h-2.5 flex-1 overflow-hidden rounded-full" style={{ background: "rgba(244,241,234,.08)" }}>
             <motion.div className="h-full rounded-full" style={{ background: MINT }} initial={false} animate={{ width: `${Math.max(4, progress * 100)}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
           </div>
-          <Link to="/" aria-label="Sair" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10" style={{ color: "rgba(244,241,234,.6)" }}><X className="h-5 w-5" /></Link>
+          {social
+            ? <button type="button" onClick={() => void leave()} aria-label="Sair" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10" style={{ color: "rgba(244,241,234,.6)" }}><X className="h-5 w-5" /></button>
+            : <Link to="/" aria-label="Sair" className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10" style={{ color: "rgba(244,241,234,.6)" }}><X className="h-5 w-5" /></Link>}
         </div>
       </header>
 

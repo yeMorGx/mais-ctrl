@@ -89,3 +89,6 @@ verify_jwt = false
 
 [functions.apple-subscription]
 verify_jwt = false
+
+[functions.join-emails]
+verify_jwt = false

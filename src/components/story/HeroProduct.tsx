@@ -58,7 +58,7 @@ export const HeroProduct = ({ mobile = false }: { mobile?: boolean }) => {
       <div className="relative mx-auto max-w-5xl text-center">
         <p className="hp-in mx-auto inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: "rgba(244,241,234,.16)", color: "rgba(244,241,234,.75)" }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: MINT }} />
-          <ShinyText text="Web e Android · grátis até 5 assinaturas" color="rgba(244,241,234,.7)" shineColor="#ffffff" speed={3} />
+          <ShinyText text="Web e Android · grátis até 2 assinaturas" color="rgba(244,241,234,.7)" shineColor="#ffffff" speed={3} />
         </p>
         <h1 className="hp-in mt-6 text-[clamp(2.8rem,7vw,6.6rem)] leading-[0.95] tracking-[-0.03em]" style={serif}>
           Assinaturas, cartões e parcelas

@@ -26,7 +26,7 @@ export const CATALOG: Catalog[] = [
   { name: "Academia", price: 119.9 },
 ];
 
-export const FREE_LIMIT = 5;
+export const FREE_LIMIT = 2;
 
 export type Focus = "assinaturas" | "fatura" | "parcelas" | "dividas" | "tudo";
 export type Payment = "credit" | "debit" | "pix" | "boleto";

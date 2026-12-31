@@ -6,6 +6,6 @@ export const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = 
 };
 /** Dias grátis do Premium anual. Quem aplica é o servidor (_shared/checkoutPlans.ts). */
 export const TRIAL_DAYS = 14;
-export const FREE_LIMIT = 5;
-export const BASIC_LIMIT = 15;
+export const FREE_LIMIT = 2;
+export const BASIC_LIMIT = 10;
 export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

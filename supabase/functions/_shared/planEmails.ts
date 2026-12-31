@@ -53,7 +53,7 @@ const date = (ms: number | null) =>
   ms == null ? "o fim do período atual" : new Date(ms).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" });
 
 const FEATURES: Record<Tier, string[]> = {
-  basic: ["Até 15 assinaturas", "Análise e gráficos", "+Share: crie 1 divisão", "40 perguntas à Ctrl AI por semana"],
+  basic: ["Até 10 assinaturas", "Análise e gráficos", "+Share: crie 1 divisão", "40 perguntas à Ctrl AI por semana"],
   premium: ["Assinaturas ilimitadas", "+Share: divida assinaturas", "+Invest: carteira e proventos", "200 perguntas à Ctrl AI por semana", "Couple: as contas do casal", "Relatórios"],
 };
 
@@ -119,7 +119,7 @@ export const endedEmail = (name: string, pl: Plan | null): Email => ({
     title: "Seu plano acabou", preheader: "A conta voltou para o plano grátis.",
     content: `${greeting(name)}
       ${box("warning", "Seu plano acabou", `${pl ? `O ${planName(pl)} foi encerrado` : "Sua assinatura foi encerrada"} e a conta voltou para o plano grátis.`)}
-      ${p("Seus dados continuam na conta. No plano grátis, o painel mostra até 5 assinaturas.")}
+      ${p("Seus dados continuam na conta. No plano grátis, o painel mostra até 2 assinaturas.")}
       ${p("Para voltar a ter tudo, é só assinar de novo:")}
       ${plans()}`,
   }),

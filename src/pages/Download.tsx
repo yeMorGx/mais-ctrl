@@ -68,7 +68,7 @@ const FAQ = [
   { q: "Por que não está na Play Store?", a: "O app ainda está em teste e por enquanto é distribuído só por aqui. Quando entrar na Play Store, esta página vai levar pra lá." },
   { q: "Tem pra iPhone?", a: "Tem, sem App Store: abra o site no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”." },
   { q: "Como atualizo?", a: "No Android, baixe de novo por aqui e instale por cima. Se você instalou antes de 19/12/2026, desinstale o app antigo primeiro. No iPhone, ele já abre sempre na versão atual." },
-  { q: "Quanto custa?", a: "É grátis pra até 5 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano." },
+  { q: "Quanto custa?", a: "É grátis pra até 2 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano." },
 ];
 
 const Accordion = ({ q, a }: { q: string; a: string }) => {
@@ -136,7 +136,7 @@ const Download = () => {
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }}
               className="mt-6 max-w-lg text-base leading-relaxed md:text-lg" style={{ color: "rgba(244,241,234,.7)" }}>
-              Assinaturas, cartões e parcelas no celular, com aviso antes de cada cobrança. É a mesma conta do site. Grátis pra até 5 assinaturas.
+              Assinaturas, cartões e parcelas no celular, com aviso antes de cada cobrança. É a mesma conta do site. Grátis pra até 2 assinaturas.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }} className="mt-9">

@@ -131,9 +131,9 @@ export const AddSubscriptionDialog = ({ open, onOpenChange, onSuccess, initial }
 
   const handleSubmit = async () => {
     if (!user) return;
-    const cap = userSubscription?.plan === 'free' ? 5 : userSubscription?.plan === 'basic' ? 15 : null;
+    const cap = userSubscription?.plan === 'free' ? 2 : userSubscription?.plan === 'basic' ? 10 : null;
     if (cap && (subscriptionCount || 0) >= cap) {
-      toast({ title: "Limite atingido", description: `O plano ${cap === 5 ? "gratuito" : "Básico"} permite até ${cap} assinaturas. Faça upgrade para o +Premium.`, variant: "destructive" });
+      toast({ title: "Limite atingido", description: `O plano ${cap === 2 ? "gratuito" : "Básico"} permite até ${cap} assinaturas. Faça upgrade para o +Premium.`, variant: "destructive" });
       return;
     }
     setIsLoading(true);

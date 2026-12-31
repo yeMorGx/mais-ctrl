@@ -79,8 +79,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAllSubscriptions } from "@/hooks/useAllSubscriptions";
 import { useSession } from "@/hooks/useSession";
 
-const FREE_LIMIT = 5;
-const BASIC_LIMIT = 15;
+const FREE_LIMIT = 2;
+const BASIC_LIMIT = 10;
 
 /** Lê a tela pelo endereço. Links antigos (/dashboard?tab=…) seguem para o endereço novo. */
 /** Quem ligou a localização para o par continua em dia em qualquer tela. */
@@ -314,7 +314,7 @@ const Panel = ({ place }: { place: Place }) => {
      (userSubscription?.status === "canceled" && !isSubscriptionExpired)));
   
   const isOwner = user?.id === OWNER_ID;
-  // +Básico: até 15 assinaturas, análise e 1 divisão no +Share. O resto do Premium usa isPremium.
+  // +Básico: até 10 assinaturas, análise e 1 divisão no +Share. O resto do Premium usa isPremium.
   const isBasic = !isPremium && userSubscription?.plan === "basic" &&
     (userSubscription?.status === "active" || (userSubscription?.status === "canceled" && !isSubscriptionExpired));
   const isFreeUser = !isPremium;

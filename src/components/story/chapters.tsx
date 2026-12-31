@@ -520,7 +520,7 @@ export const Pricing = () => {
       name: "Grátis",
       price: "R$ 0",
       per: "pra sempre",
-      items: ["Até 5 assinaturas", "Alertas de vencimento", "Painel do mês"],
+      items: ["Até 2 assinaturas", "Alertas de vencimento", "Painel do mês"],
       cta: "Criar conta grátis",
       hot: false,
     },

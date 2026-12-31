@@ -21,7 +21,7 @@ const sans = { fontFamily: "'Geist', 'Figtree', ui-sans-serif, system-ui, sans-s
 type Billing = "monthly" | "annual";
 
 /* o que entra em cada plano. true = incluso, false = não, texto = valor.
-   Limite de assinaturas: conta grátis 5, Básico 15, Premium ilimitadas. */
+   Limite de assinaturas: conta grátis 2, Básico 10, Premium ilimitadas. */
 const FEATURES: { label: string; free: boolean | string; basic: boolean | string; premium: boolean | string }[] = [
   { label: "Assinaturas", free: `Até ${FREE_LIMIT}`, basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
   { label: "Calendário de vencimentos", free: true, basic: true, premium: true },

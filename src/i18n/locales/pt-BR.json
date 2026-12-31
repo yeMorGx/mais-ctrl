@@ -53,7 +53,7 @@
     "description": "Organize, gerencie e economize com suas assinaturas mensais. Nunca mais perca o controle dos seus gastos.",
     "cta": "Começar agora",
     "demo": "Ver demonstração",
-    "free5": "Gratuito para 5 assinaturas",
+    "free5": "Gratuito para 2 assinaturas",
     "trial3Days": "14 dias grátis no Premium",
     "noCard": "Sem cartão de crédito",
     "downloadAndroid": "Baixar para Android"
@@ -114,7 +114,7 @@
         "name": "Gratuito",
         "price": "R$ 0",
         "period": "/mês",
-        "feature1": "Até 5 assinaturas",
+        "feature1": "Até 2 assinaturas",
         "feature2": "Dashboard básico",
         "feature3": "Notificações por email",
         "feature4": "Suporte por email",

@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarGroup, Button as HButton, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { equalSplitCents, brl } from "@/lib/shareSplit";
+import { coversText, equalSplitCents, splitPeople, brl } from "@/lib/shareSplit";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { publicOrigin } from "@/lib/native";
@@ -90,7 +90,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
     if (!link) return;
     
     const total = Number(subscription.total_value || 0);
-    const people = (subscription.shared_subscription_partners?.length || 1) + 1;
+    const people = Math.max(1, splitPeople(subscription.shared_subscription_partners || [])) + 1;
     const per = subscription.frequency === 'yearly' || subscription.frequency === 'annual' ? 'por ano' : 'por mês';
     const part = subscription.split_mode === 'custom'
       ? `O total é ${brl(total)} ${per} e eu defino a parte de cada um.`
@@ -457,7 +457,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
                 <p className="truncate font-semibold">{subscription.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {isMine ? "Você é o dono" : `Dividida com ${owner?.name?.split(" ")[0] || "o dono"}`}
-                  {" · "}{partners.length} {partners.length === 1 ? "pessoa" : "pessoas"}
+                  {" · "}{splitPeople(partners)} {splitPeople(partners) === 1 ? "pessoa" : "pessoas"}
                 </p>
               </div>
               <div className="text-right">
@@ -512,6 +512,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
                         {partner.name}{partner.user_id === myId && <span className="ml-1 text-xs font-normal text-muted-foreground">(você)</span>}
                       </p>
                       {status ?? <p className="text-[11px] text-muted-foreground">{isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}</p>}
+                      {!!partner.covers?.length && <p className="text-[11px] text-muted-foreground">{coversText(partner.covers)}</p>}
                     </div>
                     <span className="text-sm font-semibold tabular-nums">{brl(Number(partner.value || 0))}</span>
                   </>

@@ -1032,6 +1032,8 @@ export type Database = {
       invites: {
         Row: {
           accepted_at: string | null
+          covered_by: string | null
+          covered_name: string | null
           created_at: string | null
           from_user_id: string
           id: string
@@ -1044,6 +1046,8 @@ export type Database = {
         }
         Insert: {
           accepted_at?: string | null
+          covered_by?: string | null
+          covered_name?: string | null
           created_at?: string | null
           from_user_id: string
           id?: string
@@ -1056,6 +1060,8 @@ export type Database = {
         }
         Update: {
           accepted_at?: string | null
+          covered_by?: string | null
+          covered_name?: string | null
           created_at?: string | null
           from_user_id?: string
           id?: string
@@ -1484,6 +1490,7 @@ export type Database = {
       }
       shared_subscription_partners: {
         Row: {
+          covers: string[]
           created_at: string | null
           email: string
           id: string
@@ -1495,6 +1502,7 @@ export type Database = {
           value: number
         }
         Insert: {
+          covers?: string[]
           created_at?: string | null
           email: string
           id?: string
@@ -1506,6 +1514,7 @@ export type Database = {
           value: number
         }
         Update: {
+          covers?: string[]
           created_at?: string | null
           email?: string
           id?: string

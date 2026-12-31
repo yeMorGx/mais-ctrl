@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Trash2, Equal } from "lucide-react";
-import { equalSplitCents } from "@/lib/shareSplit";
+import { coversText, equalSplitCents } from "@/lib/shareSplit";
 import { Card } from "@/components/ui/card";
 import { DateInput } from "@/components/hero/DateInput";
 
@@ -17,6 +17,7 @@ interface Partner {
   email: string;
   value: number;
   user_id?: string;
+  covers?: string[];
 }
 
 interface EditSharedSubscriptionDialogProps {
@@ -253,7 +254,7 @@ export const EditSharedSubscriptionDialog = ({
                 <Label>Quanto cada um paga</Label>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {mode === "equal"
-                    ? "Dividido igualmente. Quem entrar depois redivide sozinho."
+                    ? "Dividido igualmente por pessoa. Quem entrar depois redivide sozinho."
                     : "Valores definidos por você. Quem entrar depois começa com R$ 0,00."}
                 </p>
               </div>
@@ -269,6 +270,7 @@ export const EditSharedSubscriptionDialog = ({
                     <div className="flex-1">
                       <p className="font-medium">{partner.name}</p>
                       <p className="text-xs text-muted-foreground">{partner.email}</p>
+                      {!!partner.covers?.length && <p className="text-xs text-muted-foreground">{coversText(partner.covers)}</p>}
                     </div>
                     <div className="w-32">
                       <Input

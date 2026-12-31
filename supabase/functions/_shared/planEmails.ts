@@ -53,8 +53,8 @@ const date = (ms: number | null) =>
   ms == null ? "o fim do período atual" : new Date(ms).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" });
 
 const FEATURES: Record<Tier, string[]> = {
-  basic: ["Até 15 assinaturas", "Calendário de vencimentos e alertas", "Cartões e parcelas", "Dívidas e empréstimos"],
-  premium: ["Assinaturas ilimitadas", "+Share: divida assinaturas", "+Invest: carteira e proventos", "Ctrl AI", "Couple: as contas do casal", "Relatórios"],
+  basic: ["Até 15 assinaturas", "Análise e gráficos", "+Share: crie 1 divisão", "40 perguntas à Ctrl AI por semana"],
+  premium: ["Assinaturas ilimitadas", "+Share: divida assinaturas", "+Invest: carteira e proventos", "200 perguntas à Ctrl AI por semana", "Couple: as contas do casal", "Relatórios"],
 };
 
 export type Email = { subject: string; html: string };

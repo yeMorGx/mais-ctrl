@@ -39,6 +39,7 @@ export type ShellUser = {
   isPremium: boolean;
   isLifetime: boolean;
   isBasic?: boolean;
+  hasAnalysis?: boolean;
   subscriptionCount: number;
   freeLimit: number;
 };
@@ -96,14 +97,14 @@ type Props = {
 
 const MOBILE_TABS: SectionKey[] = ["overview", "subscriptions", "cards", "bills"];
 
-const soloGroups = (access: ShellAccess, isPremium: boolean, counts: Props["counts"] = {}): Group[] => {
+const soloGroups = (access: ShellAccess, hasAnalysis: boolean, counts: Props["counts"] = {}): Group[] => {
   const admin: SectionKey[] = [
     ...(access.isOwner ? (["team", "site-management"] as SectionKey[]) : []),
     ...(access.isLiveChatAgent ? (["live-chat"] as SectionKey[]) : []),
     ...(access.isAdmin ? (["support-admin"] as SectionKey[]) : []),
   ];
   const item = (key: SectionKey): Item => ({
-    ...SECTIONS[key], to: pathTo(key), count: counts[key], locked: key === "analysis" && !isPremium, short: key === "overview" ? "Início" : undefined,
+    ...SECTIONS[key], to: pathTo(key), count: counts[key], locked: key === "analysis" && !hasAnalysis, short: key === "overview" ? "Início" : undefined,
   });
   const groups: { id: string; title: string; items: SectionKey[] }[] = [
     { id: "money", title: "Dinheiro", items: ["overview", "subscriptions", "fixed", "cards", "bills", "statement", "purchases", "debts", ...(access.canRuns ? (["runs"] as SectionKey[]) : []), "tasks"] },
@@ -161,7 +162,7 @@ export const AppShell = (p: Props) => {
   const pref = prefs[space];
   const homeKey = love ? "month" : biz ? "home" : "overview";
   /** Menu padrão, com tudo que a pessoa pode abrir. */
-  const all = love ? coupleGroups(p.coupleReady) : biz ? businessGroups(p.business) : soloGroups(access, user.isPremium, p.counts);
+  const all = love ? coupleGroups(p.coupleReady) : biz ? businessGroups(p.business) : soloGroups(access, user.isPremium || !!user.hasAnalysis, p.counts);
   const everything = all.flatMap((g) => g.items);
   const groups = arrange(all, pref, homeKey);
   const news: Item = { key: "changelog", label: "Novidades", icon: Megaphone, to: "/changelog", badge: p.unread ? "Novo" : undefined };

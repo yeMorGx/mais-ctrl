@@ -1,17 +1,20 @@
 import { useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { PENDING_KEY, incomeMid, nextDate, type OnboardingAnswers } from "@/components/onboarding/data";
+import { importSignupPhoto } from "@/lib/signupPhoto";
 
 /**
  * Depois do cadastro, leva pro banco o que a pessoa respondeu no onboarding:
  * as assinaturas marcadas, com quantos dias de antecedência quer o aviso e as respostas
- * (renda, guardar, dividir) em user_dashboard_prefs, pra personalizar o painel.
+ * (renda, guardar, dividir) em user_dashboard_prefs, pra personalizar o painel. A foto vai pro perfil.
  * Só importa se a conta ainda não tem assinaturas, pra nunca duplicar.
  */
 export const useOnboardingImport = (userId: string | undefined, onDone?: () => void) => {
   const running = useRef(false);
+  const qc = useQueryClient();
 
   useEffect(() => {
     if (!userId || running.current) return;
@@ -23,8 +26,10 @@ export const useOnboardingImport = (userId: string | undefined, onDone?: () => v
       try {
         const a = JSON.parse(raw) as OnboardingAnswers & { email?: string };
         const { data: auth } = await supabase.auth.getUser();
+        // sem conseguir confirmar a conta agora, fica guardado e tenta na próxima vez que o painel abrir
+        if (!auth.user) return;
         // só importa na conta criada com este onboarding
-        if (a.email && auth.user?.email && a.email.toLowerCase() !== auth.user.email.toLowerCase()) return;
+        if (a.email && auth.user.email && a.email.toLowerCase() !== auth.user.email.toLowerCase()) return;
 
         // respostas vão pra user_dashboard_prefs (RLS: só a própria pessoa lê) e ficam neste aparelho como cópia
         const { email: _email, ...answers } = a;
@@ -67,11 +72,17 @@ export const useOnboardingImport = (userId: string | undefined, onDone?: () => v
           }
         }
         localStorage.removeItem(PENDING_KEY);
+
+        // Por último: sem a foto, o resto do cadastro continua valendo.
+        const photo = await importSignupPhoto(auth.user).catch((e) => { console.error("Signup photo failed:", e); return "failed" as const; });
+        if (photo === true) await qc.invalidateQueries({ queryKey: ["profile"] });
+        else if (photo === false) toast.error("A foto do cadastro não foi aceita. Você pode escolher outra no perfil.");
+        else if (photo === "failed") toast.error("Não deu para salvar a foto do cadastro. Escolha de novo no perfil.");
       } catch (e) {
         console.error("Onboarding import failed:", e);
       } finally {
         running.current = false;
       }
     })();
-  }, [userId, onDone]);
+  }, [userId, onDone, qc]);
 };

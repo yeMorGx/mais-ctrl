@@ -31,6 +31,7 @@ import { lazy, Suspense } from "react";
 const UiPreview = import.meta.env.DEV ? lazy(() => import("./pages/UiPreview")) : null;
 // Tela cheia e pesada, aberta uma vez por ano: fica fora do pacote principal.
 const Recap = lazy(() => import("./pages/Recap"));
+import { FinishSignup } from "./components/auth/FinishSignup";
 import { NativeBridge } from "./components/NativeBridge";
 import { UpdateBar } from "./components/phone/UpdateBar";
 import { AppThemeScope } from "./components/AppThemeScope";
@@ -50,6 +51,7 @@ const App = () => (
         <ConfirmProvider>
         <BrowserRouter>
           <NativeBridge />
+          <FinishSignup />
           <AppThemeScope />
           <AppContextMenu />
           <PointerEventsGuard />

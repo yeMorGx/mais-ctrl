@@ -70,7 +70,11 @@ serve(async (req) => {
     step = "files";
     const { data: couples, error: couplesError } = await db.from("couples").select("id").eq("owner_id", user.id);
     if (couplesError) throw couplesError;
-    const folders: [string, string][] = [["avatars", user.id], ["business-files", user.id], ...(couples ?? []).map((c): [string, string] => ["couple-covers", c.id])];
+    // Comprovantes do +Share: os que a pessoa enviou e os das divisões dela.
+    const [mine, owned] = await Promise.all([db.from("shared_subscription_partners").select("id, shared_subscription_id").eq("user_id", user.id), db.from("shared_subscriptions").select("shared_subscription_partners(id, shared_subscription_id)").eq("user_id", user.id)]);
+    if (mine.error || owned.error) throw mine.error ?? owned.error;
+    const parts = new Set([...(mine.data ?? []), ...(owned.data ?? []).flatMap((s) => s.shared_subscription_partners)].map((x) => `${x.shared_subscription_id}/${x.id}`));
+    const folders: [string, string][] = [["avatars", user.id], ["business-files", user.id], ...(couples ?? []).map((c): [string, string] => ["couple-covers", c.id]), ...[...parts].map((f): [string, string] => ["share-receipts", f])];
     for (const [bucket, folder] of folders) {
       // De mil em mil: quem guarda comprovantes pode ter mais que isso.
       for (;;) {

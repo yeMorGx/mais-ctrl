@@ -314,7 +314,7 @@ const Panel = ({ place }: { place: Place }) => {
      (userSubscription?.status === "canceled" && !isSubscriptionExpired)));
   
   const isOwner = user?.id === OWNER_ID;
-  // +Básico: até 15 assinaturas; recursos só do Premium continuam travados (usam isPremium)
+  // +Básico: até 15 assinaturas, análise e 1 divisão no +Share. O resto do Premium usa isPremium.
   const isBasic = !isPremium && userSubscription?.plan === "basic" &&
     (userSubscription?.status === "active" || (userSubscription?.status === "canceled" && !isSubscriptionExpired));
   const isFreeUser = !isPremium;
@@ -406,10 +406,11 @@ const Panel = ({ place }: { place: Place }) => {
     isLifetime,
     subscriptionCount: subscriptions.length,
     isBasic,
+    hasAnalysis: isPremium || isBasic,
     freeLimit: planLimit,
   };
   const access = {
-    canShare: (isPremium && (isAdmin || isOwner)) || isSharePartner,
+    canShare: isPremium || isBasic || isSharePartner,
     isOwner,
     isAdmin,
     isLiveChatAgent,
@@ -547,9 +548,9 @@ const Panel = ({ place }: { place: Place }) => {
             <div className="space-y-8">
               <FinancialOverview subscriptions={subscriptions} />
               <BudgetPlanner subscriptions={subscriptions} />
-              {isPremium ? <FinancialAnalysis subscriptions={subscriptions} /> : (
+              {isPremium || isBasic ? <FinancialAnalysis subscriptions={subscriptions} /> : (
                 <div className="max-w-xl rounded-2xl p-6 bg-secondary/60">
-                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do Premium</p>
+                  <p className="flex items-center gap-2 font-medium"><Lock className="h-4 w-4" /> Divisão por assinatura faz parte do Básico e do Premium</p>
                   <p className="mt-2 text-sm text-muted-foreground">
                     Mostra o total mensal das suas assinaturas e quanto cada uma representa nesse total.
                   </p>
@@ -560,7 +561,7 @@ const Panel = ({ place }: { place: Place }) => {
           </>
         );
       case "share":
-        return <>{header()}<ShareTab canCreate={isPremium && (isAdmin || isOwner)} isPremium={isPremium} /></>;
+        return <>{header()}<ShareTab tier={isPremium ? "premium" : isBasic ? "basic" : "free"} /></>;
       case "account":
         return (
           <>

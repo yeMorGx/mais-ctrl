@@ -486,7 +486,11 @@ var newsNote = (list) => {
     case "sh_left":
       return note([`${who} saiu de ${name}`, data.owner ? "H\xE1 uma vaga no grupo e a divis\xE3o mudou." : "Sua parte pode ter mudado."], [`${who} left ${name}`, data.owner ? "There is a spot open and the split changed." : "Your share may have changed."], "/divididas", `saiu-${name.slice(0, 40)}`);
     case "sh_paid":
-      return note([n > 1 ? `${n} pagamentos marcados` : `${who} pagou a parte`, name], [n > 1 ? `${n} payments marked` : `${who} paid their share`, name], "/divididas", "pagou");
+      return n === 1 && data.check ? note([`${who} disse que pagou`, `${name}. Confira e confirme.`], [`${who} says it's paid`, `${name}. Check and confirm.`], "/divididas", "pagou") : note([n > 1 ? `${n} pagamentos marcados` : `${who} pagou a parte`, name], [n > 1 ? `${n} payments marked` : `${who} paid their share`, name], "/divididas", "pagou");
+    case "sh_ok":
+      return note(["Pagamento confirmado", `Sua parte de ${name} est\xE1 acertada.`], ["Payment confirmed", `Your ${name} share is settled.`], "/divididas", `parte-${name.slice(0, 40)}`);
+    case "sh_no":
+      return note(["Seu pagamento n\xE3o foi confirmado", `${name}: quem \xE9 dono ainda n\xE3o recebeu. Confira e marque de novo.`], ["Your payment was not confirmed", `${name}: the owner has not received it yet. Check and mark it again.`], "/divididas", `parte-${name.slice(0, 40)}`);
     case "sh_all":
       return note([`${name}: todo mundo pagou`, "O m\xEAs est\xE1 acertado."], [`${name}: everyone paid`, "This month is settled."], "/divididas", "pagou");
     case "in_target":
@@ -673,7 +677,7 @@ var justNow = async (db, devices) => {
     return m.set(k, [...m.get(k) ?? [], r]);
   }, /* @__PURE__ */ new Map()).values()) {
     const { user_id: user, kind } = list[0], p = off.get(user)?.[0];
-    if (!pushWanted(kind === "sh_joined" ? "sh_invite" : kind, p?.push_off ?? [], kind === "dr_goal" || !!p?.push_driver)) continue;
+    if (!pushWanted(kind === "sh_joined" ? "sh_invite" : kind === "sh_ok" || kind === "sh_no" ? "sh_paid" : kind, p?.push_off ?? [], kind === "dr_goal" || !!p?.push_driver)) continue;
     const note2 = newsNote(list);
     if (note2) out.push({ user, note: note2, skip: kind === "ac_login" ? list[list.length - 1].data.token : void 0 });
   }

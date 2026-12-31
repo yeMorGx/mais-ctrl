@@ -37,11 +37,12 @@ const FEATURES: { label: string; free: boolean | string; basic: boolean | string
   { label: "Assinaturas", free: `Até ${FREE_LIMIT}`, basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
   { label: "Calendário de vencimentos", free: true, basic: true, premium: true },
   { label: "Alertas antes de vencer", free: true, basic: true, premium: true },
-  { label: "Cartões e parcelas", free: false, basic: true, premium: true },
-  { label: "Dívidas e empréstimos", free: false, basic: true, premium: true },
-  { label: "Ctrl AI", free: false, basic: false, premium: true },
-  { label: "+Share e +Couple", free: false, basic: false, premium: true },
-  { label: "Análise e gráficos", free: false, basic: false, premium: true },
+  { label: "Cartões e parcelas", free: true, basic: true, premium: true },
+  { label: "Dívidas e empréstimos", free: true, basic: true, premium: true },
+  { label: "Perguntas à Ctrl AI, por semana", free: "5", basic: "40", premium: "200" },
+  { label: "Análise e gráficos", free: false, basic: true, premium: true },
+  { label: "Criar divisões no +Share", free: false, basic: "1", premium: "Ilimitadas" },
+  { label: "Criar o +Couple", free: false, basic: false, premium: true },
   { label: "Relatórios em PDF e Excel", free: false, basic: false, premium: true },
   { label: "Backup automático", free: false, basic: false, premium: true },
   { label: "Suporte prioritário", free: false, basic: false, premium: true },
@@ -113,8 +114,8 @@ const Pricing = () => {
         </div>
         <p className="mt-3 text-[15px] leading-snug text-muted-foreground">
           {premium
-            ? "Assinaturas ilimitadas, Ctrl AI, +Share, +Couple e relatórios."
-            : `Até ${BASIC_LIMIT} assinaturas e o essencial para não perder vencimento.`}
+            ? "Tudo do Básico, com assinaturas e divisões ilimitadas, +Couple e relatórios."
+            : `Até ${BASIC_LIMIT} assinaturas, análise com gráficos, 1 divisão no +Share e mais perguntas à Ctrl AI.`}
         </p>
         <div className="mt-auto">
           <p className="text-[3.4rem] leading-none tabular-nums tracking-tight" style={serif}>

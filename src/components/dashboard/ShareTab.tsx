@@ -1,4 +1,4 @@
-import { PaidToggle } from "./PaidToggle";
+import { SharePeople } from "./SharePaid";
 import { coupleCtx, fromSubscription } from "@/lib/coupleOffer";
 import { useState, useEffect, useCallback } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
@@ -22,17 +22,18 @@ import { InvitesListDialog } from "./InvitesListDialog";
 import { DateInput } from "@/components/hero/DateInput";
 import { HeroSelect } from "@/components/hero/HeroSelect";
 
-/** canCreate: pode criar divisões. isPremium: falso mostra o aviso de assinar (convidado sem plano). */
-export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCreate?: boolean; isPremium?: boolean; demo?: any[] }) => {
+/** tier: grátis só participa, Básico cria 1 divisão, Premium quantas quiser. O banco confere de novo. */
+export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" | "premium"; demo?: any[] }) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const myId = demo ? "demo-owner" : user?.id;
   const navigate = useNavigate();
-  const [nagOpen, setNagOpen] = useState(!isPremium);
+  const [nagOpen, setNagOpen] = useState(tier === "free");
   const [sharedSubscriptions, setSharedSubscriptions] = useState<any[]>(demo ?? []);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingSubscription, setEditingSubscription] = useState<any>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const canCreate = tier === "premium" || (tier === "basic" && !sharedSubscriptions.some((s) => s.user_id === myId));
   const [invitesSubscription, setInvitesSubscription] = useState<any>(null);
   const [isInvitesDialogOpen, setIsInvitesDialogOpen] = useState(false);
   const [newSubscription, setNewSubscription] = useState({
@@ -180,7 +181,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
     if (subError) {
       toast({
         title: "Erro ao criar assinatura",
-        description: subError.message,
+        description: /share_(plan|basic)/.test(subError.message) ? "O seu plano não permite criar outra divisão." : subError.message,
         variant: "destructive"
       });
       return;
@@ -236,7 +237,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
   return (
     <>
     <div className="space-y-6">
-      {!isPremium && (
+      {tier === "free" && (
         <Card className="bg-warning/10">
           <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-warning/20 text-warning">
@@ -245,10 +246,10 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
             <div className="flex-1">
               <p className="font-semibold">Você está no +Share como convidado</p>
               <p className="text-sm text-muted-foreground">
-                Dá para ver e acompanhar o que dividem com você. Para criar as suas próprias divisões, assine o +Premium.
+                Dá para ver e acompanhar o que dividem com você. Para criar as suas próprias divisões, assine o Básico ou o Premium.
               </p>
             </div>
-            <Button onClick={() => navigate('/pricing')}>Assinar o +Premium</Button>
+            <Button onClick={() => navigate('/pricing')}>Ver planos</Button>
           </CardContent>
         </Card>
       )}
@@ -266,7 +267,7 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
                 Compartilhe assinaturas e divida custos
               </CardDescription>
             </div>
-            {!canCreate && !isPremium && (
+            {!canCreate && (
               <Button variant="outline" onClick={() => setNagOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" />
                 Nova Conta Compartilhada
@@ -497,28 +498,26 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
             </div>
 
             {/* quanto cada um paga */}
-            <div className="grid gap-2 sm:grid-cols-2">
-              {partners.map((partner: any) => {
+            <SharePeople sub={subscription} partners={partners} myId={myId}>
+              {(partner: any, status) => {
                 const isOwnerRow = partner.user_id === subscription.user_id;
-                const isMe = partner.user_id === myId;
                 return (
-                  <div key={partner.id} className="flex h-12 items-center gap-2.5 rounded-xl bg-secondary/60 px-3">
+                  <>
                     <Avatar size="sm" color="accent" variant="soft">
                       {partner.avatar_url && <Avatar.Image alt={partner.name} src={partner.avatar_url} />}
                       <Avatar.Fallback>{(partner.name || "?")[0].toUpperCase()}</Avatar.Fallback>
                     </Avatar>
                     <div className="min-w-0 flex-1 leading-tight">
                       <p className="truncate text-sm font-medium">
-                        {partner.name}{isMe && <span className="ml-1 text-xs font-normal text-muted-foreground">(você)</span>}
+                        {partner.name}{partner.user_id === myId && <span className="ml-1 text-xs font-normal text-muted-foreground">(você)</span>}
                       </p>
-                      <p className="text-[11px] text-muted-foreground">{isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}</p>
+                      {status ?? <p className="text-[11px] text-muted-foreground">{isOwnerRow ? "Dono" : statusLabel[partner.status] || partner.status}</p>}
                     </div>
-                    {!isOwnerRow && partner.status === "active" && <PaidToggle subscription={subscription.id} partner={partner.id} canMark={isMine || isMe} />}
                     <span className="text-sm font-semibold tabular-nums">{brl(Number(partner.value || 0))}</span>
-                  </div>
+                  </>
                 );
-              })}
-            </div>
+              }}
+            </SharePeople>
 
             {isMine && off !== 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning/10 px-3 py-2 text-xs">
@@ -661,9 +660,9 @@ export const ShareTab = ({ canCreate = true, isPremium = true, demo }: { canCrea
           <span className="mb-2 grid h-12 w-12 place-items-center rounded-2xl bg-warning/15 text-warning">
             <Crown className="h-6 w-6" />
           </span>
-          <DialogTitle>Quer fazer as suas divisões também?</DialogTitle>
+          <DialogTitle>{tier === "basic" ? "Você já usou a sua divisão" : "Quer fazer as suas divisões também?"}</DialogTitle>
           <DialogDescription>
-            Você entrou no +Share por convite. Para criar as suas próprias assinaturas divididas e convidar outras pessoas, é preciso ter o +Premium.
+            {tier === "basic" ? "O Básico inclui 1 divisão criada por você. No Premium dá para criar quantas quiser." : "Para participar não precisa assinar. Para criar, o Básico inclui 1 divisão e o Premium, quantas você quiser."}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2 pt-2 sm:flex-row">

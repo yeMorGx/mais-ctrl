@@ -29,6 +29,14 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- Volta do login com Google: com.maisctrl.app://auth?code=… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.maisctrl.app" android:host="auth" />
+            </intent-filter>
+
         </activity>
 
         <!-- Localização com o app fechado: mapa do casal e +Driver. Só roda com um dos dois ligado, e sempre com um aviso na barra. -->

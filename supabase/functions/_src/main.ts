@@ -150,8 +150,8 @@ const justNow = async (db: Db, devices: Map<string, Row[]>): Promise<Out[]> => {
   const off = group(await read(db, "user_notification_preferences", "user_id", [...new Set(rows.map((r) => r.user_id))] as string[], "user_id, push_off, push_driver", "user_id"), "user_id");
   for (const list of rows.reduce((m, r) => { const k = `${r.user_id}:${r.kind}`; return m.set(k, [...(m.get(k) ?? []), r]); }, new Map<string, Row[]>()).values()) {
     const { user_id: user, kind } = list[0], p = off.get(user)?.[0];
-    // Convite aceito usa o mesmo botão de convite recebido. A meta só entra na fila de quem ligou o +Driver.
-    if (!pushWanted(kind === "sh_joined" ? "sh_invite" : kind, p?.push_off ?? [], kind === "dr_goal" || !!p?.push_driver)) continue;
+    // Convite aceito usa o mesmo botão de convite recebido; pagamento confirmado, o de alguém pagou. A meta só entra na fila de quem ligou o +Driver.
+    if (!pushWanted(kind === "sh_joined" ? "sh_invite" : kind === "sh_ok" || kind === "sh_no" ? "sh_paid" : kind, p?.push_off ?? [], kind === "dr_goal" || !!p?.push_driver)) continue;
     const note = newsNote(list as unknown as News[]);
     if (note) out.push({ user, note, skip: kind === "ac_login" ? list[list.length - 1].data.token : undefined });
   }

@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { startAppLogin } from "@/lib/appLogin";
 import { getAuthRedirectUrl } from "@/lib/authRedirect";
 import { isNativeApp } from "@/lib/native";
-import { enabledProviders, type Provider } from "@/lib/socialLogin";
+import { enabledProviders, googleReturn, googleUrl, sha256Hex, type GooglePending, type Provider } from "@/lib/socialLogin";
+
+const PENDING = "maisctrl_google";
+const readPending = () => { try { return JSON.parse(sessionStorage.getItem(PENDING) || "null") as GooglePending | null; } catch { return null; } };
 
 const loadProviders = async () => {
   const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings?apikey=${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`);
@@ -10,33 +16,55 @@ const loadProviders = async () => {
 };
 
 /**
- * "Continuar com Google / Apple". No app Android fica escondido: o Google recusa login dentro do
- * navegador embutido, e a volta para o app ainda não está montada.
+ * "Continuar com Google / Apple". No site a pessoa vai direto ao Google; no app Android abre o navegador
+ * do celular, porque o Google recusa login dentro do navegador embutido.
  */
-export const SocialButtons = ({ redirect, onStart }: { redirect: string; onStart?: () => void }) => {
-  const [providers, setProviders] = useState<Provider[]>([]);
+export const SocialButtons = ({ redirect, onStart, signup }: { redirect: string; onStart?: () => void; /** No cadastro os dois botões sempre aparecem; o que ainda não funciona avisa. */ signup?: boolean }) => {
+  const [providers, setProviders] = useState<Provider[]>(signup ? ["google"] : []);
+  const [soon, setSoon] = useState(false);
   const [failed, setFailed] = useState(false);
+  const navigate = useNavigate();
+
+  // Volta do Google: entra com a identidade que veio no endereço.
+  useEffect(() => {
+    const pending = readPending();
+    const token = googleReturn(window.location.hash, pending);
+    if (!token || !pending) return;
+    sessionStorage.removeItem(PENDING);
+    // Tira o código do endereço e devolve o destino que a pessoa tinha (ex.: um convite).
+    navigate(`/auth?redirect=${encodeURIComponent(pending.redirect)}`, { replace: true });
+    void supabase.auth.signInWithIdToken({ provider: "google", token, nonce: pending.nonce }).then(({ error }) => { if (error) setFailed(true); });
+  }, [navigate]);
 
   useEffect(() => {
-    if (isNativeApp()) return;
     let alive = true;
     loadProviders().then((p) => { if (alive) setProviders(p); }).catch(() => {});
     return () => { alive = false; };
   }, []);
 
-  if (!providers.length) return null;
+  if (!signup && !providers.length) return null;
 
   const enter = async (provider: Provider) => {
     setFailed(false);
     onStart?.();
+    if (isNativeApp()) {
+      if (!(await startAppLogin(provider))) setFailed(true);
+      return;
+    }
+    if (provider === "google") {
+      const pending: GooglePending = { state: crypto.randomUUID(), nonce: crypto.randomUUID(), redirect };
+      sessionStorage.setItem(PENDING, JSON.stringify(pending));
+      window.location.assign(googleUrl({ redirectUri: getAuthRedirectUrl("/auth"), state: pending.state, hashedNonce: await sha256Hex(pending.nonce) }));
+      return;
+    }
     const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: getAuthRedirectUrl(redirect) } });
     if (error) setFailed(true);
   };
 
   return (
     <div className="space-y-3">
-      {providers.includes("apple") && (
-        <button type="button" onClick={() => void enter("apple")} className="flex w-full items-center justify-center gap-2.5 rounded-full bg-white px-6 py-3.5 font-semibold text-black transition-opacity hover:opacity-90">
+      {(signup || providers.includes("apple")) && (
+        <button type="button" onClick={() => (providers.includes("apple") ? void enter("apple") : setSoon(true))} className="flex w-full items-center justify-center gap-2.5 rounded-full bg-white px-6 py-3.5 font-semibold text-black transition-opacity hover:opacity-90">
           <AppleMark /> Continuar com Apple
         </button>
       )}
@@ -45,6 +73,13 @@ export const SocialButtons = ({ redirect, onStart }: { redirect: string; onStart
           <GoogleMark /> Continuar com Google
         </button>
       )}
+      <Dialog open={soon} onOpenChange={setSoon}>
+        <DialogContent className="max-w-sm rounded-3xl border-white/10 bg-[#151B18] text-center text-[#F4F1EA]">
+          <DialogTitle className="text-center text-xl">Apple chega em breve</DialogTitle>
+          <DialogDescription className="text-center text-[15px] text-white/65">Ainda não dá para entrar com a Apple. Por enquanto, continue com o Google ou com o seu e-mail.</DialogDescription>
+          <button type="button" onClick={() => setSoon(false)} className="mt-2 h-12 w-full rounded-full bg-[#1FD18A] font-semibold text-[#0B100E] transition hover:brightness-110">Entendi</button>
+        </DialogContent>
+      </Dialog>
       {failed && <p role="alert" className="text-sm text-[#FFB4A3]">Não deu para entrar agora. Tente de novo ou use e-mail e senha.</p>}
       <div className="flex items-center gap-3 py-1 text-xs" style={{ color: "rgba(244,241,234,.4)" }}>
         <span className="h-px flex-1" style={{ background: "rgba(244,241,234,.14)" }} />

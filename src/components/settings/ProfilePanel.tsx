@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { usualTotal, WORK_LABEL } from "@/lib/income";
 import { phoneOk } from "@/lib/phone";
+import { uploadPhoto } from "@/lib/signupPhoto";
 import { Box, Panel, SettingRow } from "./parts";
 
 const MAX = 5 * 1024 * 1024;
@@ -124,19 +125,8 @@ const Photo = ({ url, name, isPremium }: { url: string | null; name: string; isP
     if (!types.includes(file.type)) return refuse("Este arquivo não serve", isPremium ? "Use JPG, PNG, WEBP ou GIF." : "Use JPG, PNG ou WEBP. GIF é do Premium.");
     if (file.size > MAX) return refuse("Foto muito grande", "O limite é 5 MB.");
     setBusy(true);
-    const avatars = supabase.storage.from("avatars");
-    const path = `${user.id}/${user.id}-${Date.now()}.${file.type.split("/")[1]}`;
     try {
-      const sent = await avatars.upload(path, file, { upsert: true });
-      if (sent.error) throw sent.error;
-      const { data: { publicUrl } } = avatars.getPublicUrl(path);
-      const { data: check } = await supabase.functions.invoke("validate-image", { body: { imageUrl: publicUrl } });
-      if (check && check.isAppropriate === false) {
-        await avatars.remove([path]);
-        return refuse("Foto não aceita", "Escolha outra foto.");
-      }
-      const { error } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);
-      if (error) throw error;
+      if (!(await uploadPhoto(user.id, file))) return refuse("Foto não aceita", "Escolha outra foto.");
       await qc.invalidateQueries({ queryKey: ["profile"] });
       toast({ title: "Foto salva" });
     } catch {

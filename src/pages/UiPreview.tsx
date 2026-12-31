@@ -299,7 +299,7 @@ export default function UiPreview() {
             <p className="text-xs text-muted-foreground">resposta: {answer}</p>
           </div>
         </div>
-        <ShareTab demo={DEMO} canCreate isPremium={false} />
+        <ShareTab demo={DEMO} tier="basic" />
         <UpcomingPayments subscriptions={[
           { id: "a", name: "Netflix", value: 55.9, renewal_date: ds(0), payment_method: "Crédito" },
           { id: "b", name: "Spotify", value: 34.9, renewal_date: ds(3), payment_method: "Pix" },

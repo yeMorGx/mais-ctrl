@@ -8,6 +8,7 @@ import { Sparkles, Send, Plug, Loader2, Building2, RefreshCw, Trash2, AlertTrian
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { aiLimitText, aiLimitView, type AiLimit } from "@/lib/aiLimit";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -87,6 +88,11 @@ export const CtrlAIChat = () => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
+  const { data: limit } = useQuery<AiLimit | null>({
+    queryKey: ["ai-limit"],
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    queryFn: async () => { const { data, error } = await (supabase as any).rpc("my_ai_limit"); if (error) throw error; return data; },
+  });
   const { data: items = [] } = useQuery({
     queryKey: ["pluggy-items"],
     queryFn: async () => {
@@ -277,7 +283,7 @@ export const CtrlAIChat = () => {
   const send = async (preset?: string) => {
     const text = (preset ?? input).trim();
     if (!text || loading) return;
-    const newMessages: Msg[] = [...messages, { role: "user", content: text }];
+    const newMessages: Msg[] = [...messages.filter((m) => !m.limitReached), { role: "user", content: text }];
     setMessages(newMessages);
     setInput("");
     setLoading(true);
@@ -285,18 +291,14 @@ export const CtrlAIChat = () => {
       const { data, error } = await supabase.functions.invoke("ctrl-ai-chat", {
         body: { messages: newMessages.map((m) => ({ role: m.role, content: m.content })) },
       });
+      void qc.invalidateQueries({ queryKey: ["ai-limit"] });
       if (error) {
-        let errMsg = error.message;
-        try { errMsg = JSON.parse((error as any)?.context?.body || "{}")?.error || errMsg; } catch {}
-        if (errMsg === "limit_reached" || /402/.test(error.message || "")) {
-          setMessages((p) => [...p, {
-            role: "assistant",
-            limitReached: true,
-            content: "🚫 Você atingiu o limite de **5 perguntas/mês** do plano Free.\n\nFaça upgrade para **Premium** e tenha:\n\n- 💬 Conversas **ilimitadas** com a Ctrl AI\n- 📊 Análises detalhadas de gastos\n- 🔔 Alertas inteligentes em tempo real",
-          }]);
+        const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+        if (body?.error === "limit_reached") {
+          setMessages((p) => [...p, { role: "assistant", limitReached: true, content: body.state ? aiLimitText(body.state, new Date()) : "Você chegou ao limite de perguntas do seu plano." }]);
           return;
         }
-        throw new Error(errMsg);
+        throw new Error(body?.error ?? "Não consegui responder agora. Tente de novo em instantes.");
       }
       setMessages((p) => [...p, { role: "assistant", content: data.content }]);
     } catch (e: any) {
@@ -345,7 +347,7 @@ export const CtrlAIChat = () => {
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm">{r.title}</p>
                     <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:my-0 text-muted-foreground">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{r.description}</ReactMarkdown>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={["img", "a"]} unwrapDisallowed>{r.description}</ReactMarkdown>
                     </div>
                   </div>
                   <div className="flex gap-1 shrink-0">
@@ -513,15 +515,12 @@ export const CtrlAIChat = () => {
                     [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground
                     ${m.role === "user" ? "**:text-primary-foreground" : ""}
                   `}>
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={["img", "a"]} unwrapDisallowed>{m.content}</ReactMarkdown>
                   </div>
-                  {m.limitReached && (
+                  {m.limitReached && limit?.plan !== "premium" && (
                     <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-2">
                       <Button onClick={() => navigate("/pricing")} className="bg-linear-to-r from-warning to-warning hover:opacity-90 text-warning-foreground shadow-glow">
-                        <Crown className="h-4 w-4 mr-2" /> Fazer upgrade para Premium
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate("/pricing")}>
-                        Ver planos
+                        <Crown className="h-4 w-4 mr-2" /> Ter mais perguntas
                       </Button>
                     </div>
                   )}
@@ -548,7 +547,16 @@ export const CtrlAIChat = () => {
           </div>
         )}
 
-        <div className="border-t p-4 flex gap-2">
+        {limit && (() => {
+          const v = aiLimitView(limit, new Date());
+          return (
+            <div className="border-t px-4 pt-3">
+              <div className="flex flex-wrap justify-between gap-x-3 text-xs"><span className="font-medium">{v.label}</span><span className="text-muted-foreground">{v.hint}</span></div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"><div className={`h-full rounded-full transition-[width] duration-500 ${v.part >= 0.8 ? "bg-warning" : "bg-primary"}`} style={{ width: `${v.part * 100}%` }} /></div>
+            </div>
+          );
+        })()}
+        <div className="p-4 flex gap-2">
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}

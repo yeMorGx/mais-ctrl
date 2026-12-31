@@ -88,3 +88,15 @@ describe("eventos", () => {
     expect(new Set(APP_KINDS).size).toBe(APP_KINDS.length);
   });
 });
+
+describe("+Share: pagamento que o dono confirma", () => {
+  const say = (kind: string, data: Record<string, unknown>) => newsNote([{ kind, data: { name: "Spotify", ...data } }])!.pt;
+  it("chama o dono para conferir só quando falta confirmar", () => {
+    expect(say("sh_paid", { who: "Ana", check: true })).toEqual({ title: "Ana disse que pagou", body: "Spotify. Confira e confirme." });
+    expect(say("sh_paid", { who: "Ana" })).toEqual({ title: "Ana pagou a parte", body: "Spotify" });
+  });
+  it("conta a resposta do dono para quem pagou", () => {
+    expect(say("sh_ok", {}).title).toBe("Pagamento confirmado");
+    expect(say("sh_no", {}).title).toBe("Seu pagamento não foi confirmado");
+  });
+});

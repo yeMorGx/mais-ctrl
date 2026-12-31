@@ -54,6 +54,9 @@ verify_jwt = false
 [functions.market-quotes]
 verify_jwt = true
 
+[functions.share-nudge]
+verify_jwt = true
+
 [functions.couple-push]
 verify_jwt = true
 

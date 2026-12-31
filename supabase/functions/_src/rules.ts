@@ -239,7 +239,10 @@ export const newsNote = (list: News[]): Note | null => {
     case "sh_joined": return note([`${who} aceitou o convite`, `Agora divide ${name} com você.`], [`${who} accepted the invite`, `Now splitting ${name} with you.`], "/divididas", "convite");
     case "sh_price": return note([`${name} mudou de valor`, `De ${brl(v("from"))} para ${brl(v("to"))} no total.`], [`${name} changed price`, `From ${brl(v("from"), "en")} to ${brl(v("to"), "en")} in total.`], "/divididas", `valor-${name.slice(0, 40)}`);
     case "sh_left": return note([`${who} saiu de ${name}`, data.owner ? "Há uma vaga no grupo e a divisão mudou." : "Sua parte pode ter mudado."], [`${who} left ${name}`, data.owner ? "There is a spot open and the split changed." : "Your share may have changed."], "/divididas", `saiu-${name.slice(0, 40)}`);
-    case "sh_paid": return note([n > 1 ? `${n} pagamentos marcados` : `${who} pagou a parte`, name], [n > 1 ? `${n} payments marked` : `${who} paid their share`, name], "/divididas", "pagou");
+    case "sh_paid": return n === 1 && data.check ? note([`${who} disse que pagou`, `${name}. Confira e confirme.`], [`${who} says it's paid`, `${name}. Check and confirm.`], "/divididas", "pagou")
+      : note([n > 1 ? `${n} pagamentos marcados` : `${who} pagou a parte`, name], [n > 1 ? `${n} payments marked` : `${who} paid their share`, name], "/divididas", "pagou");
+    case "sh_ok": return note(["Pagamento confirmado", `Sua parte de ${name} está acertada.`], ["Payment confirmed", `Your ${name} share is settled.`], "/divididas", `parte-${name.slice(0, 40)}`);
+    case "sh_no": return note(["Seu pagamento não foi confirmado", `${name}: quem é dono ainda não recebeu. Confira e marque de novo.`], ["Your payment was not confirmed", `${name}: the owner has not received it yet. Check and mark it again.`], "/divididas", `parte-${name.slice(0, 40)}`);
     case "sh_all": return note([`${name}: todo mundo pagou`, "O mês está acertado."], [`${name}: everyone paid`, "This month is settled."], "/divididas", "pagou");
     case "in_target": return note([`${name} chegou no seu preço`, `Agora em ${brl(v("price"))}.`], [`${name} hit your target`, `Now at ${brl(v("price"), "en")}.`], "/investimentos", `alvo-${name}`);
     case "dr_goal": {

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { App as CapApp } from "@capacitor/app";
 import { isNativeApp } from "@/lib/native";
 import { isEn } from "@/i18n/lang";
+import { finishAppLogin } from "@/lib/appLogin";
 import { Phone, pathIn, pushOff, savePush } from "@/lib/deviceApp";
 import { supabase } from "@/integrations/supabase/client";
 import { homeOf, lastSpace } from "@/components/dashboard/shell/sections";
@@ -29,6 +30,8 @@ export const NativeBridge = () => {
   useEffect(() => {
     if (!isNativeApp()) return;
     const sub = CapApp.addListener("appUrlOpen", ({ url }) => {
+      // Volta do Google: a tela de entrar percebe a sessão e segue para o painel.
+      void finishAppLogin(url);
       const query = url.match(/^com\.maisctrl\.app:\/\/compartilhar\/?(\?.*)$/)?.[1];
       if (query) navigate(`/compartilhar${query}`);
       // Toque num aviso da barra: com.maisctrl.app://abrir/corridas

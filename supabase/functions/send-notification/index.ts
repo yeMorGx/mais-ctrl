@@ -47,7 +47,8 @@ type NotificationType =
   | 'debt_reminder'
   | 'affiliate_commission'
   | 'affiliate_payout_approved'
-  | 'affiliate_payout_rejected';
+  | 'affiliate_payout_rejected'
+  | 'share_settled';
 
 interface NotificationRequest {
   type: NotificationType;
@@ -466,6 +467,18 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
       `,
     },
     
+    share_settled: {
+      subject: `✅ ${data?.subscriptionName || 'Assinatura'} está paga`,
+      preheader: 'Todo mundo da divisão já pagou a sua parte',
+      content: `
+        ${greeting}
+        <p style="color: #D1D5DB; font-size: 16px; margin-bottom: 20px;">
+          Todo mundo da divisão de <strong style="color: #8B5CF6;">${data?.subscriptionName || 'uma assinatura'}</strong> já pagou a sua parte deste mês.
+        </p>
+        ${createSuccessBox('✅', 'Assinatura paga', 'O mês está acertado. Você não precisa fazer mais nada.')}
+        ${createButton('Ver a divisão', `${SITE}/divididas`)}
+      `,
+    },
     affiliate_payout_rejected: {
       subject: `❌ Saque não aprovado - Programa CTRL 20`,
       preheader: 'Seu pedido de saque não foi aprovado. Veja os detalhes.',

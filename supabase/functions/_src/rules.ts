@@ -243,7 +243,7 @@ export const newsNote = (list: News[]): Note | null => {
       : note([n > 1 ? `${n} pagamentos marcados` : `${who} pagou a parte`, name], [n > 1 ? `${n} payments marked` : `${who} paid their share`, name], "/divididas", "pagou");
     case "sh_ok": return note(["Pagamento confirmado", `Sua parte de ${name} está acertada.`], ["Payment confirmed", `Your ${name} share is settled.`], "/divididas", `parte-${name.slice(0, 40)}`);
     case "sh_no": return note(["Seu pagamento não foi confirmado", `${name}: quem é dono ainda não recebeu. Confira e marque de novo.`], ["Your payment was not confirmed", `${name}: the owner has not received it yet. Check and mark it again.`], "/divididas", `parte-${name.slice(0, 40)}`);
-    case "sh_all": return note([`${name}: todo mundo pagou`, "O mês está acertado."], [`${name}: everyone paid`, "This month is settled."], "/divididas", "pagou");
+    case "sh_all": return note([`${name} está paga`, "Todo mundo pagou a sua parte. Aproveite!"], [`${name} is paid`, "Everyone paid their share. Enjoy!"], "/divididas", "pagou");
     case "in_target": return note([`${name} chegou no seu preço`, `Agora em ${brl(v("price"))}.`], [`${name} hit your target`, `Now at ${brl(v("price"), "en")}.`], "/investimentos", `alvo-${name}`);
     case "dr_goal": {
       const hit = v("total") >= v("goal");

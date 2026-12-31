@@ -492,7 +492,7 @@ var newsNote = (list) => {
     case "sh_no":
       return note(["Seu pagamento n\xE3o foi confirmado", `${name}: quem \xE9 dono ainda n\xE3o recebeu. Confira e marque de novo.`], ["Your payment was not confirmed", `${name}: the owner has not received it yet. Check and mark it again.`], "/divididas", `parte-${name.slice(0, 40)}`);
     case "sh_all":
-      return note([`${name}: todo mundo pagou`, "O m\xEAs est\xE1 acertado."], [`${name}: everyone paid`, "This month is settled."], "/divididas", "pagou");
+      return note([`${name} est\xE1 paga`, "Todo mundo pagou a sua parte. Aproveite!"], [`${name} is paid`, "Everyone paid their share. Enjoy!"], "/divididas", "pagou");
     case "in_target":
       return note([`${name} chegou no seu pre\xE7o`, `Agora em ${brl(v("price"))}.`], [`${name} hit your target`, `Now at ${brl(v("price"), "en")}.`], "/investimentos", `alvo-${name}`);
     case "dr_goal": {
@@ -507,7 +507,7 @@ var newsNote = (list) => {
     case "ac_login":
       return note(["Entraram na sua conta em outro celular", "Se n\xE3o foi voc\xEA, troque a senha agora."], ["New phone signed in to your account", "If it was not you, change your password now."], "/conta/aparelhos", "login");
     case "ac_plan":
-      return note(["O pagamento do plano n\xE3o passou", "Atualize o cart\xE3o para n\xE3o perder o Premium."], ["Your plan payment failed", "Update your card to keep Premium."], "/conta/plano", "plano");
+      return note(["O pagamento do plano n\xE3o passou", "Atualize o cart\xE3o para n\xE3o perder o +Premium."], ["Your plan payment failed", "Update your card to keep +Premium."], "/conta/plano", "plano");
     case "ac_news":
       return note(["Novidade no +Ctrl", name], ["New in +Ctrl", s("name_en") || name], "/changelog", "novidade");
     default:

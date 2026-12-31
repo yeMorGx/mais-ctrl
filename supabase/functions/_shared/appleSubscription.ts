@@ -53,6 +53,7 @@ export const verifyAppleJws = async (jws: string, x509: X509, root = APPLE_ROOT)
 export type AppleTx = {
   original: string; product: string; plan: "basic" | "premium"; /** Conta que comprou, como o app mandou. */ token: string | null; trial: boolean; environment: string;
   /** null: a compra sozinha não diz; só o aviso da Apple. */ autoRenew: boolean | null;
+  /** Esta cobrança: número, preço em milésimos e moeda. null se a Apple não mandou. */ paid: { id: string; milli: number; currency: string } | null;
   startedAt: string; expiresAt: string; revokedAt: string | null; signedAt: string;
 };
 const iso = (v: unknown) => { if (typeof v !== "number" || !Number.isFinite(v)) throw new Error("Data inválida"); return new Date(v).toISOString(); };
@@ -70,6 +71,7 @@ export const readTransaction = (t: Json, renewal?: Json | null): AppleTx => {
   return {
     original: t.originalTransactionId, product, plan: PLAN_OF_PRODUCT[product], token: typeof t.appAccountToken === "string" && UUID.test(t.appAccountToken) ? t.appAccountToken.toLowerCase() : null,
     trial: t.offerType === 1 && t.offerDiscountType === "FREE_TRIAL", environment: t.environment, autoRenew: renewal ? renewal.autoRenewStatus === 1 : null,
+    paid: typeof t.transactionId === "string" && t.transactionId && Number.isSafeInteger(t.price) && typeof t.currency === "string" ? { id: t.transactionId, milli: t.price as number, currency: t.currency } : null,
     startedAt: iso(t.purchaseDate), expiresAt: grace > ends ? grace : ends, revokedAt: t.revocationDate ? iso(t.revocationDate) : null, signedAt: signed[signed.length - 1],
   };
 };

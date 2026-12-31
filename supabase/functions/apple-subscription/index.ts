@@ -29,7 +29,27 @@ Deno.serve(async (req) => {
       _auto_renew: tx.autoRenew, _started_at: tx.startedAt, _expires_at: tx.expiresAt, _revoked_at: tx.revokedAt, _signed_at: tx.signedAt,
     });
     if (error) throw new Error(error.message);
+    if (data === "ok" || data === "stale") await commission(tx).catch((e) => console.log("[APPLE] comissão falhou", e instanceof Error ? e.message : String(e)));
     return data as string;
+  };
+  // Comissão de quem indicou. Cada cobrança conta uma vez só, e uma falha aqui não atrapalha a compra.
+  const commission = async (tx: AppleTx) => {
+    if (!tx.paid) return;
+    const { data: made, error } = await db.rpc("apple_commission", {
+      _original: tx.original, _transaction: tx.paid.id, _price_milli: tx.paid.milli, _currency: tx.paid.currency, _environment: tx.environment, _trial: tx.trial,
+      _started_at: tx.startedAt, _expires_at: tx.expiresAt, _revoked_at: tx.revokedAt,
+    });
+    if (error) throw new Error(error.message);
+    if (!made) return;
+    const { data: who } = await db.from("profiles").select("email, full_name").eq("id", made.user).maybeSingle();
+    if (!who?.email) return;
+    await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-notification`, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
+      body: JSON.stringify({ type: "affiliate_commission", email: who.email, name: who.full_name || "Afiliado", data: {
+        commissionAmount: new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(made.cents / 100),
+        availableDate: new Date(made.available_at).toLocaleDateString("pt-BR"), affiliateCode: made.code,
+      } }),
+    });
   };
 
   try {

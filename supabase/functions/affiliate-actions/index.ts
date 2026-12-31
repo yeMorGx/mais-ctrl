@@ -165,67 +165,13 @@ serve(async (req) => {
           throw new Error("PIX key is required");
         }
 
-        const { data: affiliate } = await supabaseAdmin
-          .from("affiliates")
-          .select("id")
-          .eq("user_id", user.id)
-          .single();
-
-        if (!affiliate) {
-          throw new Error("Not an affiliate");
-        }
-
-        // Calculate available balance
-        const { data: availableCommissions } = await supabaseAdmin
-          .from("commissions")
-          .select("id, amount_cents")
-          .eq("affiliate_id", affiliate.id)
-          .eq("status", "available");
-
-        const availableBalance = (availableCommissions || []).reduce(
-          (sum, c) => sum + c.amount_cents,
-          0
-        );
-
-        // Minimum R$ 50 (5000 cents)
-        if (availableBalance < 5000) {
-          throw new Error("Saldo mínimo de R$ 50 para saque");
-        }
-
-        // Update affiliate PIX key
-        await supabaseAdmin
-          .from("affiliates")
-          .update({ pix_key })
-          .eq("id", affiliate.id);
-
-        // Create payout request
-        const { data: payout, error: payoutError } = await supabaseAdmin
-          .from("payout_requests")
-          .insert({
-            affiliate_id: affiliate.id,
-            amount_cents: availableBalance,
-            pix_key: pix_key,
-            status: "requested",
-          })
-          .select()
-          .single();
-
-        if (payoutError) {
-          throw new Error(`Failed to create payout request: ${payoutError.message}`);
-        }
-
-        // Mark commissions as paid (will be confirmed after actual payment)
-        const commissionIds = (availableCommissions || []).map((c) => c.id);
-        if (commissionIds.length > 0) {
-          await supabaseAdmin
-            .from("commissions")
-            .update({ status: "paid" })
-            .in("id", commissionIds);
-        }
+        // O banco confere o saldo, cria o pedido e prende as comissões a ele de uma vez só.
+        const { data: payout, error: payoutError } = await supabaseAdmin.rpc("request_affiliate_payout", { _user: user.id, _pix: String(pix_key) });
+        if (payoutError) throw new Error(payoutError.message);
 
         logStep("Payout requested", {
           payoutId: payout.id,
-          amount: availableBalance,
+          amount: payout.amount_cents,
         });
 
         return new Response(JSON.stringify({ success: true, payout }), {

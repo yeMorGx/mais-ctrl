@@ -259,17 +259,7 @@ export const AdminAffiliates = () => {
 
       if (error) throw error;
 
-      // If paid, update related commissions to 'paid' status
-      if (status === "paid") {
-        const payout = payoutRequests.find(p => p.id === id);
-        if (payout) {
-          await supabase
-            .from("commissions")
-            .update({ status: "paid", updated_at: new Date().toISOString() })
-            .eq("affiliate_id", payout.affiliate_id)
-            .eq("status", "available");
-        }
-      }
+      // As comissões ficam presas ao pedido: o banco devolve o saldo se ele for recusado.
 
       // Send notification email
       if (affiliateEmail && payoutAmount) {

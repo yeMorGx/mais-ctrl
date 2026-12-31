@@ -60,7 +60,7 @@ describe("assinatura da Apple", () => {
 
   it("lê plano, teste e datas", () => {
     expect(readTransaction(tx())).toEqual({
-      original: "100", product: "com.maisctrl.app.premium.anual", plan: "premium", token: USER, trial: true, environment: "Production", autoRenew: null, revokedAt: null,
+      original: "100", product: "com.maisctrl.app.premium.anual", plan: "premium", token: USER, trial: true, environment: "Production", autoRenew: null, revokedAt: null, paid: null,
       startedAt: new Date(NOW).toISOString(), expiresAt: new Date(NOW + 30 * 864e5).toISOString(), signedAt: new Date(NOW).toISOString(),
     });
     expect(readTransaction(tx({ productId: "com.maisctrl.app.basico.mensal", offerType: undefined, offerDiscountType: undefined }))).toMatchObject({ plan: "basic", trial: false });
@@ -68,6 +68,10 @@ describe("assinatura da Apple", () => {
   });
   it("recusa outro app, outro produto, compra sem validade e compra testada no computador", () => {
     for (const p of [{ bundleId: "com.fora" }, { productId: "x" }, { productId: "toString" }, { expiresDate: undefined }, { environment: "Xcode" }]) expect(() => readTransaction(tx(p))).toThrow();
+  });
+  it("traz o que foi pago, para a comissão de quem indicou", () => {
+    expect(readTransaction(tx({ transactionId: "101", price: 29900, currency: "BRL" })).paid).toEqual({ id: "101", milli: 29900, currency: "BRL" });
+    for (const p of [{ price: undefined }, { price: "29900" }, { price: 1.5 }, { currency: 7 }]) expect(readTransaction(tx({ transactionId: "101", price: 29900, currency: "BRL", ...p })).paid).toBeNull();
   });
   it("código de pessoa torto não vira dono", () => { expect(readTransaction(tx({ appAccountToken: "' or 1=1" })).token).toBeNull(); });
   it("reembolso acaba na hora", () => { expect(readTransaction(tx({ revocationDate: NOW + 1000 })).revokedAt).toBe(new Date(NOW + 1000).toISOString()); });

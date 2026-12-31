@@ -13,6 +13,7 @@ import { Field, PasswordInput, PrimaryButton, TextInput, safeRedirect } from "@/
 import { AmountInput } from "@/components/ui/amount-input";
 import { StrengthHint } from "@/components/auth/ResetPasswordDialog";
 import { passwordStrength } from "@/components/auth/password";
+import { SocialButtons } from "@/components/auth/SocialButtons";
 import {
   AVG_MONTH, AVG_SOURCE, CATALOG, SHAREABLE, FREE_LIMIT, NON_DIGITAL, PAY_SOURCE, PAY_SPLIT, PENDING_KEY, UNUSED_PCT, nextDate,
   INCOME, incomeMid,
@@ -457,6 +458,10 @@ const Account = ({ a, redirect, signUp, fromInvite }: {
   return (
     <div className="mx-auto w-full max-w-[420px]">
       <Q kicker={fromInvite ? "Convite" : "Último passo"} title="Crie sua conta" sub={fromInvite ? "Crie a conta pra aceitar o convite." : "Pra salvar o seu painel. Grátis, sem cartão de crédito."} />
+      <div className="mb-5">
+        {/* Sem e-mail ainda: o painel importa as respostas na conta que voltar do Google ou da Apple. */}
+        <SocialButtons redirect={redirect} onStart={() => { if (!fromInvite) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...a, email: "" })); }} />
+      </div>
       <form onSubmit={onSubmit} className="space-y-5">
         <Field label="Nome" htmlFor="name"><TextInput id="name" name="name" autoComplete="name" placeholder="Como você se chama" required autoFocus /></Field>
         <Field label="E-mail" htmlFor="email"><TextInput id="email" name="email" type="email" autoComplete="email" placeholder="voce@email.com" required /></Field>

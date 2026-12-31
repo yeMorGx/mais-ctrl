@@ -4,10 +4,11 @@ import { ArrowRight, Loader2, MailCheck } from "lucide-react";
 import { isUnconfirmed, resendConfirmation } from "@/components/auth/resendConfirmation";
 import { useAuth } from "@/hooks/useAuth";
 import { AuthShell, Field, PasswordInput, PrimaryButton, TextButton, TextInput, safeRedirect } from "@/components/auth/AuthShell";
+import { SocialButtons } from "@/components/auth/SocialButtons";
 import { ResetPasswordDialog } from "@/components/auth/ResetPasswordDialog";
 import { MINT } from "@/components/story/chapters";
 
-/** Entrar. Só login por e-mail e senha; criar conta fica em /comecar. */
+/** Entrar. E-mail e senha, ou Google e Apple; criar conta fica em /comecar. */
 const Auth = () => {
   const { signIn, user } = useAuth();
   const navigate = useNavigate();
@@ -48,6 +49,7 @@ const Auth = () => {
         </>
       }
     >
+      <div className="mb-5"><SocialButtons redirect={redirect} /></div>
       <form onSubmit={onSubmit} className="space-y-5" noValidate={false}>
         <Field label="E-mail" htmlFor="email">
           <TextInput id="email" name="email" type="email" autoComplete="email" placeholder="voce@email.com" required autoFocus

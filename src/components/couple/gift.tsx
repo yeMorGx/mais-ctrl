@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { BookOpen, Dumbbell, Gift, Headphones, Heart, Lamp, Shirt, Sparkles, Ticket, X, type LucideIcon } from "lucide-react";
+import { Heart, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { pathTo } from "@/components/dashboard/shell/sections";
 import { Button } from "@/components/ui/button";
@@ -39,10 +39,10 @@ export const wrapStyle = (id: string): CSSProperties => {
   return { backgroundColor: paper, backgroundImage: prints[(hash(id) >>> 4) % prints.length] };
 };
 
-export const KIND: Record<WishKind, { label: string; icon: LucideIcon }> = {
-  style: { label: "Roupa ou acessório", icon: Shirt }, beauty: { label: "Beleza", icon: Sparkles }, tech: { label: "Eletrônico", icon: Headphones },
-  home: { label: "Para a casa", icon: Lamp }, book: { label: "Livro ou hobby", icon: BookOpen }, sport: { label: "Esporte", icon: Dumbbell },
-  outing: { label: "Experiência", icon: Ticket }, other: { label: "Outro", icon: Gift },
+export const KIND: Record<WishKind, string> = {
+  style: "Roupa ou acessório", beauty: "Beleza", tech: "Eletrônico",
+  home: "Para a casa", book: "Livro ou hobby", sport: "Esporte",
+  outing: "Experiência", other: "Outro",
 };
 
 /** Laço de fita, desenhado. */

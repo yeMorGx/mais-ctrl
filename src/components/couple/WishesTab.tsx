@@ -16,7 +16,8 @@ import { readProduct, type Product } from "@/lib/shareLink";
 import { cn } from "@/lib/utils";
 import { CORAL } from "./CoupleLove";
 import { FormDialog } from "./CoupleDialogs";
-import { Bow, HeartsBurst, KIND, Moment, paperOf, PremiumAsk, Wrapping, wrapStyle } from "./gift";
+import { wishPhoto } from "./art";
+import { Bow, HeartsBurst, KIND, Moment, PremiumAsk, Wrapping, wrapStyle } from "./gift";
 import type { SaveLife } from "./life";
 import { PhotoField, type Picked } from "./PhotoField";
 import { brl, day, Panel } from "./parts";
@@ -124,28 +125,25 @@ export const WishesTab = ({ store, life, save }: { store: CoupleStore; life: Lif
   );
 };
 
-/** Foto do desejo ou, sem foto, o símbolo dele num papel colorido. */
+/** Foto do desejo ou, sem foto, a do tipo dele. */
 const Picture = ({ wish, photo, className, children }: { wish: Wish; photo: string | null; className?: string; children?: ReactNode }) => {
-  const { icon: Icon } = KIND[wish.kind] ?? KIND.other;
-  const c = paperOf(wish.id);
   return (
-    <span className={cn("relative block overflow-hidden", className)} style={{ background: c.paper }}>
-      {photo ? <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Icon aria-hidden className="absolute right-[8%] top-[8%] h-[46%] w-[46%]" strokeWidth={1.1} style={{ color: c.ink }} />}
+    <span className={cn("relative block overflow-hidden bg-secondary", className)}>
+      <img src={photo ?? wishPhoto(KIND[wish.kind] ? wish.kind : "other")} alt="" className="absolute inset-0 h-full w-full object-cover" />
       {children}
     </span>
   );
 };
 
 const WishTile = ({ wish, photo, plan, big, onOpen }: { wish: Wish; photo: string | null; plan: GiftPlan | null; big: boolean; onOpen: () => void }) => {
-  const c = paperOf(wish.id);
   const target = Number(plan?.target ?? 0), pct = target > 0 ? Math.min(100, (Number(plan!.saved) / target) * 100) : 0;
   return (
     <motion.button type="button" onClick={onOpen} whileTap={{ scale: 0.97 }} aria-label={plan ? `${wish.title}, embrulhado por você` : wish.title}
       className="block h-full w-full rounded-[22px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
       <Picture wish={wish} photo={photo} className={cn("rounded-[22px]", big ? "aspect-[1.35] md:aspect-auto md:h-full md:min-h-[300px]" : "aspect-[.86]")}>
-        {photo && <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />}
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
         {wish.loved && <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[#2B0B08] px-2.5 py-1 text-[12px] font-semibold text-[#FFE9E2]"><Heart className="h-3 w-3" fill={CORAL} strokeWidth={0} />Quer muito</span>}
-        <span className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4" style={{ color: photo ? "#fff" : c.text }}>
+        <span className="absolute inset-x-0 bottom-0 p-3.5 text-white sm:p-4">
           <span className={cn("line-clamp-3 block leading-[1.05]", big ? "text-[2rem] sm:text-[2.5rem]" : "text-[1.45rem]")} style={serif}>{wish.title}</span>
           {wish.price !== null && <span className="mt-1 block text-[14px] font-semibold tabular-nums">{brl(Number(wish.price))}</span>}
         </span>
@@ -187,11 +185,11 @@ const WishSheet = ({ wish, life, plan, mine, me, other, save, onClose, onEdit, o
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-[440px]">
-        <DialogHeader className="sr-only"><DialogTitle>{wish.title}</DialogTitle><DialogDescription>{KIND[wish.kind]?.label}</DialogDescription></DialogHeader>
+        <DialogHeader className="sr-only"><DialogTitle>{wish.title}</DialogTitle><DialogDescription>{KIND[wish.kind]}</DialogDescription></DialogHeader>
         <Picture wish={wish} photo={life.photo(wish.image_path)} className="mt-5 aspect-[1.25] w-full rounded-[20px]"><Wrapping id={wish.id} wrapped={!!plan} /></Picture>
         <div>
           <p className="text-[1.9rem] leading-tight" style={serif}>{wish.title}</p>
-          <p className="mt-1 text-[14.5px] text-muted-foreground">{[wish.price !== null ? brl(Number(wish.price)) : null, wish.details].filter(Boolean).join(", ") || KIND[wish.kind]?.label}</p>
+          <p className="mt-1 text-[14.5px] text-muted-foreground">{[wish.price !== null ? brl(Number(wish.price)) : null, wish.details].filter(Boolean).join(", ") || KIND[wish.kind]}</p>
           {wish.url && <a href={wish.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-medium text-primary hover:underline">Ver em {siteOf(wish.url)}<ExternalLink className="h-3.5 w-3.5" /></a>}
         </div>
 
@@ -264,7 +262,7 @@ const WishForm = ({ open, editing, from, life, me, save, onClose }: { open: bool
       <PhotoField shown={shown} alt="Foto do desejo" onPick={(p) => { setPhoto(p); setError(null); }} onError={setError} />
       <Field label="O que é" htmlFor="cw-title"><Input id="cw-title" maxLength={80} placeholder="Ex.: Perfume, tênis, um curso" value={f.title} onChange={(e) => set({ title: e.target.value })} /></Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Tipo"><HeroSelect aria-label="Tipo" value={f.kind} onChange={(v) => set({ kind: v as WishKind })} options={Object.entries(KIND).map(([value, k]) => ({ value, label: k.label }))} /></Field>
+        <Field label="Tipo"><HeroSelect aria-label="Tipo" value={f.kind} onChange={(v) => set({ kind: v as WishKind })} options={Object.entries(KIND).map(([value, label]) => ({ value, label }))} /></Field>
         <Field label="Preço (R$)" htmlFor="cw-price"><Input id="cw-price" type="number" step="0.01" min={0} placeholder="0,00" value={f.price} onChange={(e) => set({ price: e.target.value })} /></Field>
       </div>
       <Field label="Link da loja" htmlFor="cw-url"><Input id="cw-url" inputMode="url" maxLength={2000} placeholder="loja.com.br/produto" value={f.url} onChange={(e) => set({ url: e.target.value })} /></Field>

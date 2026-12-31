@@ -1,12 +1,12 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { IDEAS } from "@/lib/coupleLife";
-import { ART_KEYS, artOf, drawArt } from "./art";
+import { IDEAS, type WishKind } from "@/lib/coupleLife";
+import { ART_KEYS, artOf, datePhoto, photoOf, wishPhoto } from "./art";
 import { dateArt } from "./DatesTab";
+import { KIND } from "./gift";
 
-describe("ilustrações do Couple", () => {
-  it("dá a cada ideia a sua cena, também quando só sobra o título", () => {
+describe("fotos prontas do Couple", () => {
+  it("dá a cada ideia a sua foto, também quando só sobra o título", () => {
     expect(new Set(IDEAS.map((i) => artOf(i.kind, i.key))).size).toBe(IDEAS.length);
     for (const i of IDEAS) expect(artOf("visit", "um-id-qualquer", i.title)).toBe(artOf(i.kind, i.key));
   });
@@ -20,8 +20,9 @@ describe("ilustrações do Couple", () => {
     expect(artOf("trip", "x", "Praia do Rosa")).toBe("beach");
     expect(artOf("trip", "x", "Paraty")).toBe("mountain");
   });
-  it("desenha todas sem número quebrado", () => {
-    for (const k of ART_KEYS) expect(renderToStaticMarkup(createElement("svg", null, drawArt(k, "a").art))).not.toMatch(/NaN|undefined/);
+  it("tem o arquivo de cada foto", () => {
+    const all = [...ART_KEYS.map(photoOf), ...(Object.keys(KIND) as WishKind[]).map(wishPhoto), ...(["xmas", "lovers", "together", "birthday", "own"] as const).map(datePhoto)];
+    expect(all.filter((f) => !existsSync(`public${f}`))).toEqual([]);
   });
   it("põe a árvore no Natal", () => {
     expect(dateArt({ id: "xmas", kind: "holiday" })).toBe("xmas");

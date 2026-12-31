@@ -34,7 +34,7 @@ export const LifeStrip = ({ couple, store, life, today }: { couple: Couple; stor
       <span className="min-w-0 py-3"><span className="line-clamp-2 block text-[1.35rem] leading-[1.05]" style={serif}>{title}</span><span className="mt-1.5 block text-[13.5px] text-muted-foreground">{line}</span></span>
     </button>
   );
-  // No dia, o desenho da data. Antes dele, a contagem com o símbolo embaixo.
+  // No dia, a foto da data. Antes dele, a contagem com o símbolo embaixo.
   const DateIcon = date && dateIcon(date);
   const count = date && DateIcon && (date.days === 0 ? <DateArt art={dateArt(date)} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-110" />
     : <span className="absolute inset-0 flex flex-col items-center justify-center" style={{ background: CORAL, color: "#2B0B08" }}><span className="text-[2.7rem] font-semibold leading-none tracking-tight tabular-nums">{date.days}</span><DateIcon className="mt-1.5 h-5 w-5" strokeWidth={2.2} /></span>);

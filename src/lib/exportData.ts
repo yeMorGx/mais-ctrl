@@ -55,6 +55,8 @@ export const BLOCKS: Block[] = [
   { table: "couple_wishes", owner: "member_id", title: "Seus desejos no Couple", cols: [["title", "Nome"], ["price", "Preço"], ["details", "Observações"], ["url", "Site"], ["given_at", "Ganhou em"]] },
   { table: "couple_places", owner: "", title: "Lugares do Couple", cols: [NAME, ["address", "Endereço"], ["url", "Link"], ["instagram", "Instagram"], ["price", "Preço"], ["note", "Observações"], ["visited_on", "Visitado em"], ["rating", "Nota"]] },
   { table: "couple_homes", owner: "", title: "Casa no mapa do Couple", cols: [["address", "Endereço"]] },
+  { table: "couple_list_items", owner: "", title: "Compras da casa no Couple", cols: [NAME, ["qty", "Quantidade"], ["bought_on", "Comprado em"]] },
+  { table: "couple_chores", owner: "", title: "Tarefas da casa no Couple", cols: [NAME, ["room", "Cômodo"], ["start_on", "Começou em"]] },
   { table: "user_work", title: "Seu trabalho no mapa", cols: [["lat", "Latitude"], ["lng", "Longitude"]] },
   { table: "couple_outings", owner: "", title: "Encontros do Couple", cols: [["title", "Nome"], ["scheduled_on", "Data"], ["amount", "Valor"]] },
   { table: "couple_events", owner: "", title: "Compromissos do Couple", cols: [["title", "Nome"], ["starts_on", "Data"], ["at_time", "Hora"], ["place", "Endereço"], ["note", "Observações"]] },

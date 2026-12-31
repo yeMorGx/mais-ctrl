@@ -1,3 +1,4 @@
+import { TRIAL_DAYS } from "@/lib/planPrices";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -213,7 +214,7 @@ const Affiliates = () => {
                 <p className="text-sm text-muted-foreground mb-4">Equivale a R$ 14,99 / mês</p>
                 <div className="flex items-center gap-2 mb-4">
                   <CheckCircle2 className="w-4 h-4 text-primary" />
-                  <span className="text-sm">3 dias de teste grátis</span>
+                  <span className="text-sm">{`${TRIAL_DAYS} dias de teste grátis`}</span>
                 </div>
                 <Badge variant="default" className="text-sm">
                   <Wallet className="w-4 h-4 mr-1" />

@@ -54,7 +54,7 @@
     "cta": "Get started",
     "demo": "View demo",
     "free5": "Free for 5 subscriptions",
-    "trial3Days": "3 days free on Premium",
+    "trial3Days": "14 days free on Premium",
     "noCard": "No credit card required",
     "downloadAndroid": "Download for Android"
   },
@@ -132,7 +132,7 @@
       "price": "$5.00",
       "period": "/month",
       "annual": "Billed annually: $59.99/year",
-      "trial": "3 days free",
+      "trial": "14 days free",
       "feature1": "Unlimited subscriptions",
       "feature2": "Advanced dashboard with charts",
       "feature3": "Smart notifications",

@@ -54,7 +54,7 @@
     "cta": "Começar agora",
     "demo": "Ver demonstração",
     "free5": "Gratuito para 5 assinaturas",
-    "trial3Days": "3 dias grátis no Premium",
+    "trial3Days": "14 dias grátis no Premium",
     "noCard": "Sem cartão de crédito",
     "downloadAndroid": "Baixar para Android"
   },
@@ -132,7 +132,7 @@
         "price": "R$ 14,99",
         "period": "/mês",
         "annual": "Cobrado anualmente: R$ 179,90/ano",
-        "trial": "3 dias grátis",
+        "trial": "14 dias grátis",
 
       "feature1": "Assinaturas ilimitadas",
       "feature2": "Dashboard avançado com gráficos",

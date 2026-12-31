@@ -1,3 +1,4 @@
+import { TRIAL_DAYS } from "@/lib/planPrices";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { isEn } from "@/i18n/lang";
 import { useEffect, useRef, useState } from "react";
@@ -532,9 +533,9 @@ export const Pricing = () => {
         "+Share e +Couple",
         "Ctrl AI",
         "Relatórios em PDF e Excel",
-        "3 dias grátis pra testar",
+        `${TRIAL_DAYS} dias grátis pra testar`,
       ],
-      cta: "Testar 3 dias grátis",
+      cta: `Testar ${TRIAL_DAYS} dias grátis`,
       hot: true,
       tag: `${savePct}% mais barato que o mensal`,
     },

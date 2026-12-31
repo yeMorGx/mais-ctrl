@@ -55,11 +55,51 @@ $$;
 revoke all on function public.claim_join_emails() from public, anon, authenticated;
 grant execute on function public.claim_join_emails() to service_role;
 
-select cron.schedule('join-emails', '* * * * *', $$
+create function private.call_alerts(_name text) returns void language sql security definer set search_path = public as $$
   select net.http_post(
-    url := 'https://odiyieecbvospaqmbyjf.supabase.co/functions/v1/join-emails',
+    url := 'https://odiyieecbvospaqmbyjf.supabase.co/functions/v1/' || _name,
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select value from private.app_secrets where key = 'cron_secret')),
-    body := '{}'::jsonb, timeout_milliseconds := 30000
-  ) where exists (select 1 from private.join_emails_ready());
+    body := '{}'::jsonb, timeout_milliseconds := 30000)
+$$;
+revoke all on function private.call_alerts(text) from public, anon, authenticated;
+-- O próprio aceite dispara o envio (o pedido sai quando a gravação termina). O agendador, a cada minuto, só pega o que sobrar.
+create function private.join_now() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform private.call_alerts(tg_argv[0]);
+  return null;
+exception when others then
+  raise warning 'join_now: %', sqlerrm;
+  return null;
+end $$;
+revoke all on function private.join_now() from public, anon, authenticated;
+create trigger join_emails_now after insert on public.join_emails for each row execute function private.join_now('join-emails');
+create trigger user_news_now after insert on public.user_news for each row when (new.kind = 'sh_joined') execute function private.join_now('app-alerts');
+create trigger couple_news_now after insert on public.couple_news for each row when (new.kind = 'joined') execute function private.join_now('couple-alerts');
+select cron.schedule('join-emails', '* * * * *', $$select private.call_alerts('join-emails') where exists (select 1 from private.join_emails_ready())$$);
+
+-- Entrou no +Share ou no +Couple: o push sai a qualquer hora. Os outros continuam esperando das 22h às 7h.
+create or replace function private.user_news_ready() returns setof bigint language sql stable security definer set search_path = public as $$
+  select id from user_news where sent_at is null and (kind in ('ac_login', 'sh_joined') or extract(hour from now() at time zone 'America/Sao_Paulo') between 7 and 21)
+$$;
+revoke all on function private.user_news_ready() from public, anon, authenticated;
+create or replace function public.claim_user_news() returns setof public.user_news language sql security definer set search_path = public as $$
+  update public.user_news set sent_at = now()
+  where id in (select id from public.user_news where sent_at is null and id in (select private.user_news_ready()) for update skip locked) returning *
+$$;
+revoke all on function public.claim_user_news() from public, anon, authenticated;
+grant execute on function public.claim_user_news() to service_role;
+select cron.schedule('app-alerts', '* * * * *', $$
+  select private.run_app_alerts('') where exists (select 1 from public.push_campaigns where sent_at is null and send_at <= now())
+    or exists (select 1 from private.user_news_ready())
+    or exists (select 1 from private.push_queue_ready());
 $$);
+create or replace function private.couple_news_ready() returns setof public.couple_news language sql stable security definer set search_path = public as $$
+  select n.* from public.couple_news n where n.sent_at is null and (
+    n.kind in ('arrive', 'left', 'battery', 'near', 'joined')
+    or (extract(hour from now() at time zone 'America/Sao_Paulo') between 7 and 21 and (
+      n.kind in ('hug', 'gift', 'step')
+      or not exists (select 1 from public.couple_news m where m.user_id = n.user_id and m.kind = n.kind and m.sent_at is null and m.created_at > now() - interval '3 minutes')
+    ))
+  )
+$$;
 notify pgrst, 'reload schema';

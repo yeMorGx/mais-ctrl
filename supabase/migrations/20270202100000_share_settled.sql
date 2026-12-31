@@ -14,7 +14,7 @@ begin
     if _u.email is not null then
       perform net.http_post(
         url := 'https://odiyieecbvospaqmbyjf.supabase.co/functions/v1/send-notification',
-        headers := '{"Content-Type": "application/json"}'::jsonb,
+        headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select value from private.app_secrets where key = 'cron_secret')),
         body := jsonb_build_object(
           'type', 'share_settled',
           'email', _u.email,

@@ -515,6 +515,16 @@ const getEmailTemplate = (type: NotificationType, name: string, data?: Notificat
   };
 };
 
+// Chamada do banco (pg_net, +Share): o mesmo segredo do agendador, no header x-cron-secret.
+const cronCall = async (req: Request) => {
+  const got = req.headers.get('x-cron-secret');
+  if (!got) return false;
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  let expected = Deno.env.get('CRON_SECRET');
+  if (!expected) expected = ((await admin.rpc('get_cron_secret')).data as string | null) ?? undefined;
+  return !!expected && got === expected;
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -526,21 +536,22 @@ serve(async (req) => {
     // Require authentication to prevent abuse/phishing.
     // Accept either a valid user JWT or the service-role key (for internal callers
     // like Stripe/affiliate webhooks).
+    const fromCron = await cronCall(req);
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
+    if (!fromCron && !authHeader?.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-    const token = authHeader.replace('Bearer ', '');
+    const token = (authHeader ?? '').replace('Bearer ', '');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const isServiceRole = !!serviceRoleKey && token === serviceRoleKey;
 
-    let trusted = isServiceRole;
+    let trusted = isServiceRole || fromCron;
     let caller: string | undefined;
 
-    if (!isServiceRole) {
+    if (!isServiceRole && !fromCron) {
       const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
       const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
       const supabaseClient = createClient(supabaseUrl, anonKey, {

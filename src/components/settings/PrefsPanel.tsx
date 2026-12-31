@@ -1,7 +1,9 @@
-import { EyeOff, Globe, SlidersHorizontal } from "lucide-react";
+import { Cookie, EyeOff, Globe, SlidersHorizontal } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { editMenu } from "@/hooks/useMenuPrefs";
 import { usePrivacy } from "@/hooks/usePrivacy";
+import { openCookies } from "@/lib/cookies";
+import { isNativeApp } from "@/lib/native";
 import { LANGS, lang, setLang } from "@/i18n/lang";
 import { Box, Panel, SettingRow } from "./parts";
 
@@ -26,6 +28,11 @@ export const PrefsPanel = () => {
         <SettingRow icon={SlidersHorizontal} label="Menu" hint="Ordem das telas no menu e na barra do celular.">
           <button type="button" onClick={editMenu} className="h-9 rounded-full bg-secondary px-4 text-sm font-medium transition-colors hover:bg-secondary/70">Personalizar</button>
         </SettingRow>
+        {!isNativeApp() && (
+          <SettingRow icon={Cookie} label="Cookies" hint="O que o site pode guardar neste navegador.">
+            <button type="button" onClick={openCookies} className="h-9 rounded-full bg-secondary px-4 text-sm font-medium transition-colors hover:bg-secondary/70">Escolher</button>
+          </SettingRow>
+        )}
       </Box>
     </Panel>
   );

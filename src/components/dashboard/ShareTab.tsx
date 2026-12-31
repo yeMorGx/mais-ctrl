@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarGroup, Button as HButton, ToggleButton, ToggleButtonGroup } from "@heroui/react";
-import { coversText, equalSplitCents, splitPeople, brl } from "@/lib/shareSplit";
+import { coversText, equalShareCents, equalSplitCents, splitGap, splitPeople, brl } from "@/lib/shareSplit";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { publicOrigin } from "@/lib/native";
@@ -94,7 +94,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
     const per = subscription.frequency === 'yearly' || subscription.frequency === 'annual' ? 'por ano' : 'por mês';
     const part = subscription.split_mode === 'custom'
       ? `O total é ${brl(total)} ${per} e eu defino a parte de cada um.`
-      : `Sua parte fica ${brl(Math.floor((total * 100) / people) / 100)} ${per}.`;
+      : `Sua parte fica ${brl(equalShareCents(Math.round(total * 100), people) / 100)} ${per}.`;
     const message = encodeURIComponent(
       `Bora dividir o *${subscription.name}* comigo no +Ctrl? ${part}\n\nAceita por aqui: ${link}`
     );
@@ -137,7 +137,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
 
   const applyEqualSplit = async (subscription: any) => {
     const partners = subscription.shared_subscription_partners || [];
-    const cents = equalSplitCents(Math.round(Number(subscription.total_value) * 100), partners, subscription.user_id);
+    const cents = equalSplitCents(Math.round(Number(subscription.total_value) * 100), partners);
     for (const p of partners) {
       const { error } = await supabase.from('shared_subscription_partners').update({ value: (cents[p.id] ?? 0) / 100 }).eq('id', p.id);
       if (error) {
@@ -444,7 +444,7 @@ export const ShareTab = ({ tier = "premium", demo }: { tier?: "free" | "basic" |
         const me = partners.find((p: any) => p.user_id === myId);
         const owner = partners.find((p: any) => p.user_id === subscription.user_id);
         const sumCents = partners.reduce((t: number, p: any) => t + Math.round(Number(p.value || 0) * 100), 0);
-        const off = Math.round(totalValue * 100) - sumCents;
+        const off = splitGap(Math.round(totalValue * 100), sumCents, subscription.split_mode !== "custom", splitPeople(partners));
         const openEdit = () => { setEditingSubscription(subscription); setIsEditDialogOpen(true); };
 
         return (

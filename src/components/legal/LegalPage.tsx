@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
-import { CORAL, DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
+import { DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
@@ -95,8 +95,3 @@ export const LegalPage = ({ kicker, title, updated, summary, sections, other }: 
 /* peças de texto */
 export const UL = ({ children }: { children: ReactNode }) => <ul className="list-disc space-y-2 pl-5 marker:text-[#0C3B2C]">{children}</ul>;
 export const B = ({ children }: { children: ReactNode }) => <strong className="font-semibold" style={{ color: INK }}>{children}</strong>;
-
-/** Informação que o Gabriel ainda precisa passar. Aparece destacada pra não ir pro ar sem querer. */
-export const Pending = ({ children }: { children: ReactNode }) => (
-  <mark className="rounded px-1.5 py-0.5 text-[0.9em] font-medium" style={{ background: "rgba(255,91,58,.15)", color: CORAL }}>[A definir: {children}]</mark>
-);

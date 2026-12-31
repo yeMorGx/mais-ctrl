@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LegalInfoCard } from "./LegalInfoCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,8 @@ import {
   AlertTriangle,
   Users,
   CreditCard,
-  MessageSquare
+  MessageSquare,
+  Scale
 } from "lucide-react";
 
 interface SiteSetting {
@@ -187,10 +189,14 @@ export const AdminSiteSettings = () => {
       </div>
 
       <Tabs defaultValue="general" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="general" className="gap-2">
             <Globe className="h-4 w-4" />
             Geral
+          </TabsTrigger>
+          <TabsTrigger value="legal" className="gap-2">
+            <Scale className="h-4 w-4" />
+            Dados legais
           </TabsTrigger>
           <TabsTrigger value="appearance" className="gap-2">
             <Palette className="h-4 w-4" />
@@ -261,6 +267,8 @@ export const AdminSiteSettings = () => {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="legal"><LegalInfoCard /></TabsContent>
 
         {/* Appearance Settings */}
         <TabsContent value="appearance">

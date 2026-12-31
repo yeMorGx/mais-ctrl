@@ -406,6 +406,7 @@ const Affiliates = () => {
             <div className="flex gap-4 text-sm text-muted-foreground">
               <Link to="/terms" className="hover:text-foreground transition-colors">Termos</Link>
               <Link to="/privacy" className="hover:text-foreground transition-colors">Privacidade</Link>
+              <Link to="/cookies" className="hover:text-foreground transition-colors">Cookies</Link>
             </div>
           </div>
         </div>

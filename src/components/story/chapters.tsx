@@ -649,6 +649,7 @@ export const Finale = () => (
           <Link to="/support">Suporte</Link>
           <Link to="/terms">Termos</Link>
           <Link to="/privacy">Privacidade</Link>
+          <Link to="/cookies">Cookies</Link>
         </nav>
       </footer>
     </div>

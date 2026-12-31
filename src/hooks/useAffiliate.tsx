@@ -1,10 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
+import { clearRef, readRef } from "@/lib/refCode";
 
-const REF_COOKIE_NAME = "maisctrl_ref";
-const REF_STORAGE_KEY = "maisctrl_ref";
-const REF_EXPIRY_DAYS = 30;
 
 export interface Affiliate {
   id: string;
@@ -62,62 +60,6 @@ export const useAffiliate = () => {
   const [payouts, setPayouts] = useState<PayoutRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Save ref code from URL
-  const saveRefCode = useCallback((code: string) => {
-    // Check if ref already exists (first-touch)
-    const existingRef = localStorage.getItem(REF_STORAGE_KEY);
-    if (existingRef) {
-      return false;
-    }
-
-    // Save to localStorage
-    const expiryDate = new Date();
-    expiryDate.setDate(expiryDate.getDate() + REF_EXPIRY_DAYS);
-    
-    const refData = {
-      code: code.toUpperCase(),
-      expiry: expiryDate.toISOString(),
-    };
-    
-    localStorage.setItem(REF_STORAGE_KEY, JSON.stringify(refData));
-
-    // Also set cookie
-    document.cookie = `${REF_COOKIE_NAME}=${code.toUpperCase()}; expires=${expiryDate.toUTCString()}; path=/`;
-    
-    return true;
-  }, []);
-
-  // Get saved ref code
-  const getRefCode = useCallback((): string | null => {
-    try {
-      const stored = localStorage.getItem(REF_STORAGE_KEY);
-      if (stored) {
-        const refData = JSON.parse(stored);
-        if (new Date(refData.expiry) > new Date()) {
-          return refData.code;
-        }
-        // Expired, clean up
-        localStorage.removeItem(REF_STORAGE_KEY);
-      }
-    } catch {
-      // Fallback to cookie
-      const cookies = document.cookie.split(";");
-      for (const cookie of cookies) {
-        const [name, value] = cookie.trim().split("=");
-        if (name === REF_COOKIE_NAME) {
-          return value;
-        }
-      }
-    }
-    return null;
-  }, []);
-
-  // Clear ref code after successful tracking
-  const clearRefCode = useCallback(() => {
-    localStorage.removeItem(REF_STORAGE_KEY);
-    document.cookie = `${REF_COOKIE_NAME}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
-  }, []);
 
   // Fetch affiliate data
   const fetchAffiliateData = useCallback(async () => {
@@ -220,7 +162,7 @@ export const useAffiliate = () => {
   const trackReferral = useCallback(async () => {
     if (!user) return false;
 
-    const refCode = getRefCode();
+    const refCode = readRef();
     if (!refCode) return false;
 
     try {
@@ -231,7 +173,7 @@ export const useAffiliate = () => {
       if (trackError) throw trackError;
 
       if (data.success) {
-        clearRefCode();
+        clearRef();
         return true;
       }
       
@@ -240,7 +182,7 @@ export const useAffiliate = () => {
       console.error("Error tracking referral:", err);
       return false;
     }
-  }, [user, getRefCode, clearRefCode]);
+  }, [user]);
 
   // Request payout
   const requestPayout = useCallback(async (pixKey: string) => {
@@ -287,19 +229,6 @@ export const useAffiliate = () => {
     }
   }, [affiliate, fetchCommissions, fetchReferrals, fetchPayouts]);
 
-  // Check for ref code in URL on mount
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const refCode = urlParams.get("ref");
-    
-    if (refCode) {
-      saveRefCode(refCode);
-      // Clean URL
-      const newUrl = window.location.pathname + window.location.hash;
-      window.history.replaceState({}, "", newUrl);
-    }
-  }, [saveRefCode]);
-
   // Track referral when user signs up
   useEffect(() => {
     if (user) {
@@ -318,8 +247,6 @@ export const useAffiliate = () => {
     becomeAffiliate,
     requestPayout,
     updatePixKey,
-    getRefCode,
-    saveRefCode,
     fetchAffiliateData,
     fetchCommissions,
     fetchReferrals,

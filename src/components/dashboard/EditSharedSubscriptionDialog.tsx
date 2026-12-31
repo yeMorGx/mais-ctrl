@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Trash2, Equal } from "lucide-react";
-import { coversText, equalSplitCents } from "@/lib/shareSplit";
+import { coversText, equalSplitCents, splitGap, splitPeople } from "@/lib/shareSplit";
 import { Card } from "@/components/ui/card";
 import { DateInput } from "@/components/hero/DateInput";
 
@@ -60,13 +60,13 @@ export const EditSharedSubscriptionDialog = ({
   // Soma das partes em centavos x total: só salva quando bate.
   const totalCents = Math.round((parseFloat(String(totalValue)) || 0) * 100);
   const sumCents = partners.reduce((s, p) => s + Math.round((Number(p.value) || 0) * 100), 0);
-  const diffCents = totalCents - sumCents;
+  const diffCents = splitGap(totalCents, sumCents, mode === "equal", splitPeople(partners));
   const fmt = (c: number) => (Math.abs(c) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const hasNegative = partners.some(p => (Number(p.value) || 0) < 0);
   const canSave = totalCents > 0 && diffCents === 0 && !hasNegative;
 
   const splitEqually = (list: Partner[] = partners, total = totalCents) => {
-    const cents = equalSplitCents(total, list, subscription?.user_id);
+    const cents = equalSplitCents(total, list);
     setPartners(list.map(p => ({ ...p, value: (cents[p.id] ?? 0) / 100 })));
     setMode("equal");
   };

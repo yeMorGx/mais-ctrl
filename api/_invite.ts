@@ -32,9 +32,9 @@ export async function loadInvite(token: string | null): Promise<InviteInfo | nul
 export const brl = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/** Parte de quem entra: total ÷ (participantes + 1), arredondado para baixo como no banco. */
+/** Parte de quem entra: total ÷ (participantes + 1), o mesmo valor para todos, arredondado para cima como no banco. */
 export const shareOf = (i: InviteInfo) =>
-  Math.floor((Number(i.total_value) * 100) / (Number(i.partners_count) + 1)) / 100;
+  Math.ceil(Math.round(Number(i.total_value) * 100) / (Number(i.partners_count) + 1)) / 100;
 
 export const perLabel = (f: string) => (f === "yearly" || f === "annual" ? "por ano" : "por mês");
 

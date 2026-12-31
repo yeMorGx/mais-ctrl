@@ -6,33 +6,22 @@ import { Carousel, type CarouselItem } from "@/components/reactbits/Carousel";
 import LightRays from "@/components/reactbits/LightRays";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { BASIC_LIMIT, brl, FREE_LIMIT, PRICES, TRIAL_DAYS, type PlanId } from "@/lib/planPrices";
+import { measure } from "@/lib/measure";
 
 const MONTHLY_PRICE_ID = "price_1SEa8gRx6z0kwL9Sc54pVBXG";
 const ANNUAL_PRICE_ID = "price_1UpD4HRx6z0kwL9SeqXFYPeK";
 const BASIC_MONTHLY_PRICE_ID = "price_1UnyyQRx6z0kwL9SZJnC7Y6p";
 const BASIC_ANNUAL_PRICE_ID = "price_1UnyyRRx6z0kwL9SH1kmueK5";
 
-/* dias de teste grátis no Premium anual. Só o texto: quem aplica é o servidor (_shared/checkoutPlans.ts) */
-const TRIAL_DAYS = 14;
-
 /* mesma tipografia da landing: serifa nos títulos e preços, Geist no texto */
 const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;
 const sans = { fontFamily: "'Geist', 'Figtree', ui-sans-serif, system-ui, sans-serif" } as const;
 
-type PlanId = "basic" | "premium";
 type Billing = "monthly" | "annual";
-
-/* Básico: PROPOSTA, ainda sem preço no Stripe. Sem priceId, o
-   botão dele fica desligado até o preço existir. */
-const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = {
-  basic: { monthly: 12.9, annualTotal: 99.9 },
-  premium: { monthly: 29.9, annualTotal: 179.9 },
-};
 
 /* o que entra em cada plano. true = incluso, false = não, texto = valor.
    Limite de assinaturas: conta grátis 5, Básico 15, Premium ilimitadas. */
-const FREE_LIMIT = 5;
-const BASIC_LIMIT = 15;
 const FEATURES: { label: string; free: boolean | string; basic: boolean | string; premium: boolean | string }[] = [
   { label: "Assinaturas", free: `Até ${FREE_LIMIT}`, basic: `Até ${BASIC_LIMIT}`, premium: "Ilimitadas" },
   { label: "Calendário de vencimentos", free: true, basic: true, premium: true },
@@ -48,7 +37,6 @@ const FEATURES: { label: string; free: boolean | string; basic: boolean | string
   { label: "Suporte prioritário", free: false, basic: false, premium: true },
 ];
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const Pricing = () => {
   const [loading, setLoading] = useState(false);
@@ -61,6 +49,7 @@ const Pricing = () => {
   const handleSubscribe = async () => {
     try {
       setLoading(true);
+      measure("checkout");
       const priceId = isPremium
         ? (isAnnual ? ANNUAL_PRICE_ID : MONTHLY_PRICE_ID)
         : (isAnnual ? BASIC_ANNUAL_PRICE_ID : BASIC_MONTHLY_PRICE_ID);

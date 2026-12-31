@@ -7,18 +7,22 @@ export const coversText = (covers?: string[] | null) =>
     : covers.every((c) => c.trim()) ? `Paga também por ${covers.length > 1 ? `${covers.slice(0, -1).join(", ")} e ${covers[covers.length - 1]}` : covers[0]}`
     : `Paga por ${covers.length + 1} pessoas`;
 
-/** Divide o total igualmente por pessoa coberta. Os centavos que sobram ficam com o dono (igual ao banco). */
-export function equalSplitCents<T extends Covering & { id: string; user_id?: string | null }>(
-  totalCents: number,
-  partners: T[],
-  ownerId?: string | null,
-): Record<string, number> {
-  const n = splitPeople(partners);
-  if (n === 0) return {};
-  const base = Math.floor(totalCents / n);
-  const rest = totalCents - base * n;
-  const ownerIdx = Math.max(0, partners.findIndex((p) => !!ownerId && p.user_id === ownerId));
-  return Object.fromEntries(partners.map((p, i) => [p.id, base * units(p) + (i === ownerIdx ? rest : 0)]));
-}
+/**
+ * Parte igual, em centavos: o mesmo valor para todos. Quando a conta não é exata, arredonda para cima
+ * (a soma pode passar alguns centavos do total). O banco faz a mesma conta ao aceitar um convite.
+ */
+export const equalShareCents = (totalCents: number, people: number) => (people > 0 ? Math.ceil(totalCents / people) : 0);
+
+/** Divide igualmente por pessoa: quem paga por duas paga duas partes. */
+export const equalSplitCents = <T extends Covering & { id: string }>(totalCents: number, partners: T[]): Record<string, number> => {
+  const base = equalShareCents(totalCents, splitPeople(partners));
+  return Object.fromEntries(partners.map((p) => [p.id, base * units(p)]));
+};
+
+/** Quanto falta (positivo) ou passa (negativo) do total. Na divisão igual, os centavos do arredondamento não contam. */
+export const splitGap = (totalCents: number, sumCents: number, equal: boolean, people: number) => {
+  const gap = totalCents - sumCents;
+  return equal && gap < 0 && -gap < people ? 0 : gap;
+};
 
 export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

@@ -132,7 +132,8 @@ begin
   select sum(1 + cardinality(covers)) + 1 into n from public.shared_subscription_partners
     where shared_subscription_id = sub.id;
   if sub.split_mode <> 'custom' then
-    share := trunc(sub.total_value / coalesce(n, 1), 2);
+    -- O mesmo valor para todos: quando a conta não é exata, arredonda para cima.
+    share := ceil(sub.total_value * 100 / coalesce(n, 1)) / 100;
   end if;
 
   insert into public.shared_subscription_partners
@@ -140,10 +141,8 @@ begin
   values (sub.id, uid, my_name, coalesce(my_email, ''), share, 'active');
 
   if sub.split_mode <> 'custom' then
-    -- a mesma parte por pessoa coberta; os centavos que sobram ficam com o dono, para a soma fechar
     update public.shared_subscription_partners
-      set value = share * (1 + cardinality(covers)) + case when user_id = sub.user_id then sub.total_value - share * n else 0 end,
-          updated_at = now()
+      set value = share * (1 + cardinality(covers)), updated_at = now()
       where shared_subscription_id = sub.id;
   end if;
 

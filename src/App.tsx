@@ -17,6 +17,8 @@ import Support from "./pages/Support";
 import AdminPanel from "./pages/AdminPanel";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
+import Cookies from "./pages/Cookies";
+import { CookieBanner } from "@/components/legal/CookieBanner";
 import ShareInvite from "./pages/ShareInvite";
 import Invite from "./pages/Invite";
 import Changelog from "./pages/Changelog";
@@ -62,6 +64,7 @@ const App = () => (
           <Sonner />
           <FeedbackWidget />
           <UpdateBar />
+          <CookieBanner />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -73,6 +76,7 @@ const App = () => (
             <Route path="/admin" element={<AdminPanel />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/cookies" element={<Cookies />} />
             <Route path="/share/invite/:subscriptionId" element={<ShareInvite />} />
             <Route path="/invite" element={<Invite />} />
             <Route path="/convite/:token" element={<Invite />} />

@@ -9,6 +9,7 @@ import { resendConfirmation } from "@/components/auth/resendConfirmation";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { INK, MINT, serif } from "@/components/story/chapters";
 import { supabase } from "@/integrations/supabase/client";
+import { measure } from "@/lib/measure";
 import { firstName, startPasswordStep } from "@/lib/signup";
 import { PENDING_KEY, type OnboardingAnswers } from "./data";
 
@@ -72,6 +73,7 @@ export const AccountStep = ({ photo, name, a, redirect, signUp, fromInvite, onCr
     const res = (await signUp(email, password, name.trim(), redirect, fromInvite ? {} : { onboarding: { ...answers, subs: a.subs.map((x) => x.name), at: new Date().toISOString() } })) as { error?: unknown; needsConfirmation?: boolean } | undefined;
     setBusy(false);
     if (res?.error) return;
+    measure("signup");
     onCreated();
     if (res?.needsConfirmation) setStage("sent");
   };
@@ -120,7 +122,7 @@ export const AccountStep = ({ photo, name, a, redirect, signUp, fromInvite, onCr
       <button type="button" onClick={() => setStage("email")} className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-full px-6 py-3.5 font-semibold transition hover:brightness-110" style={{ background: MINT, color: INK }}><Mail className="h-4 w-4" /> Continuar com e-mail</button>
       <p className="mt-6 text-sm" style={soft}>Já tem conta? <Link to={login} className="font-medium hover:underline" style={{ color: MINT }}>Entrar</Link></p>
       <p className="mt-8 text-xs" style={{ color: "rgba(244,241,234,.5)" }}>
-        Ao criar a conta, você concorda com os <Link to="/terms" className="underline underline-offset-2">Termos de Serviço</Link> e a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>.
+        Ao criar a conta, você confirma que tem 18 anos ou mais e concorda com os <Link to="/terms" className="underline underline-offset-2">Termos de Serviço</Link> e a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>.
       </p>
     </div>
   );

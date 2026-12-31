@@ -17,6 +17,7 @@ import { AdminFeedbacks } from "@/components/admin/AdminFeedbacks";
 import { AdminLaunches } from "@/components/admin/launches/AdminLaunches";
 import { AdminSiteSettings } from "@/components/admin/AdminSiteSettings";
 import { AdminAffiliates } from "@/components/admin/AdminAffiliates";
+import { AdminVisits } from "@/components/admin/AdminVisits";
 import { AdminPush } from "@/components/admin/AdminPush";
 import { AdminLinks } from "@/components/admin/AdminLinks";
 import { Logo } from "@/components/Logo";
@@ -68,6 +69,8 @@ const AdminPanel = () => {
     switch (activeSection) {
       case "dashboard":
         return <AdminDashboard isOwner={isOwner} />;
+      case "visits":
+        return <AdminVisits />;
       case "users":
         return <AdminUsers />;
       case "roles":

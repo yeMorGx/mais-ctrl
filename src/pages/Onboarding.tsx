@@ -13,6 +13,7 @@ import { AccountStep, ChoosePassword } from "@/components/onboarding/AccountStep
 import { NameStep, Nice } from "@/components/onboarding/NameStep";
 import { PhotoStep } from "@/components/onboarding/PhotoStep";
 import { supabase } from "@/integrations/supabase/client";
+import { measure } from "@/lib/measure";
 import { clearPasswordStep, firstName, markSignupDone, needsSignup, passwordStep } from "@/lib/signup";
 import { readSignupPhoto } from "@/lib/signupPhoto";
 import { BudgetBars, Coach, Moment, MonthStrip, PaySplit, People, ReminderLine, SavingsGrow, SplitBars, VersusBars } from "@/components/onboarding/Coach";
@@ -66,6 +67,7 @@ const Onboarding = () => {
     // O painel importa as respostas assim que abrir. Convite não tem respostas.
     if (!pending && !fromInvite) localStorage.setItem(PENDING_KEY, JSON.stringify({ ...a, email: user.email ?? "" }));
     markSignupDone(user.id);
+    measure("signup");
     clearPasswordStep();
     sessionStorage.removeItem(STATE_KEY);
     // Na conta também, para não perguntar de novo em outro aparelho.

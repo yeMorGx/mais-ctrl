@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { B, LegalPage, Pending, UL, type LegalSection } from "@/components/legal/LegalPage";
+import { B, LegalPage, UL, type LegalSection } from "@/components/legal/LegalPage";
+import { AiCompany, Contact, Who } from "@/components/legal/Who";
 
 const sections: LegalSection[] = [
   {
@@ -7,8 +8,8 @@ const sections: LegalSection[] = [
     title: "Quem cuida dos seus dados",
     body: (
       <>
-        <p>O responsável pelos dados tratados no +Ctrl (o "controlador", na LGPD) é <Pending>nome completo ou razão social e CPF/CNPJ</Pending>.</p>
-        <p>Para qualquer assunto de privacidade, fale com <Pending>e-mail de privacidade que alguém lê</Pending> ou use a <Link to="/support" className="underline underline-offset-2">página de suporte</Link>.</p>
+        <p>O responsável pelos dados tratados no +Ctrl (o "controlador", na LGPD) é <Who />.</p>
+        <p>Para qualquer assunto de privacidade, fale com <Contact />.</p>
       </>
     ),
   },
@@ -19,10 +20,10 @@ const sections: LegalSection[] = [
       <>
         <p><B>Que você informa:</B></p>
         <UL>
-          <li>cadastro: nome, e-mail e senha (guardada de forma criptografada);</li>
+          <li>cadastro: nome, foto (se você quiser), e-mail e senha (guardada de forma criptografada). Se você entrar com o Google ou a Apple, recebemos deles o seu nome, o e-mail e a foto;</li>
           <li>perguntas do cadastro: o que você quer organizar, as assinaturas que marcou, a forma de pagamento, se divide contas e quando quer ser avisado. Se você responder, também guardamos a <B>faixa de renda</B> e se você costuma guardar ou investir (você pode escolher "Prefiro não dizer"). Essas respostas ficam na sua conta, protegidas para que só você acesse pelo app, e servem só para montar e personalizar o seu painel;</li>
           <li>o que você cadastra no painel: assinaturas, cartões e faturas, parcelas, financiamentos, empréstimos, dívidas, categorias e datas de vencimento;</li>
-          <li>+Share e +Couple: e-mail das pessoas que você convida e os dados que vocês compartilham;</li>
+          <li>+Share e +Couple: e-mail das pessoas que você convida, o nome de quem tem a parte paga por outra pessoa, comprovantes de pagamento que você enviar e os dados que vocês compartilham;</li>
           <li>+Driver, se você usar: com o que você trabalha, veículo, combustível, cidade, ganhos, km, horas e gastos do trabalho;</li>
           <li>conversas com a Ctrl AI, mensagens ao suporte e respostas da pesquisa de feedback;</li>
           <li>afiliados: dados para pagamento das comissões, como a chave Pix.</li>
@@ -32,7 +33,7 @@ const sections: LegalSection[] = [
         <p><B>Localização:</B> só se você permitir, para mostrar onde você está no mapa dos Lugares do Couple. O ponto exato fica no seu aparelho, a não ser que você ligue a localização para o seu par. Nesse caso, guardamos só a sua última posição, e o par só vê enquanto os dois estiverem ligados e por até 24 horas. Ao parar, ela é apagada na hora. Se você puser a casa no mapa, o endereço fica salvo no espaço do casal, o seu par também vê, e você tira quando quiser. Para as sugestões, usamos só a região aproximada, com cerca de 11 km, ou de 1 km quando vocês escolhem uma distância de até 5 km, apagada depois de cerca de duas semanas. No +Driver, a localização mostra os postos mais perto e, no app Android, conta os km do dia quando você manda contar: os pontos ficam no seu aparelho, e só os km e as horas que você salvar vão para a sua conta. No app Android, você pode escolher que a localização continue com o app fechado, no mapa do Couple e no +Driver. Enquanto estiver ligada, um aviso fica na barra do celular, e dá para parar por ele.</p>
         <p>Se você ligar “Contar ao par quando eu chegar”, o seu par recebe um aviso quando você chega em casa ou no trabalho, sai do trabalho, está perto ou fica com pouca bateria. O lugar do trabalho só você vê. Guardamos esses avisos por até 30 dias.</p>
         <p>Para os avisos do celular, o servidor lê o que você registrou no app (contas, cartões, assinaturas, investimentos, corridas e compras) e manda só o resumo para os seus aparelhos. Metas que você digitar em Avisos ficam salvas na sua conta. Cada tipo de aviso pode ser desligado.</p>
-        <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura, e a página em que você estava ao enviar um feedback.</p>
+        <p><B>Coletados automaticamente:</B> dados técnicos de acesso (como endereço IP, navegador e horário), necessários para manter a conta segura. Também guardamos a página em que você estava ao enviar um feedback.</p>
       </>
     ),
   },
@@ -46,7 +47,8 @@ const sections: LegalSection[] = [
         <li><B>Print dos ganhos:</B> quando você escolhe um print no +Driver, a leitura de ganhos, km e horas é feita no seu aparelho. A imagem não é enviada nem guardada pelo +Ctrl, só os valores que você salvar (execução do contrato).</li>
         <li><B>Cobrança do Premium</B> e cumprimento de obrigações legais e fiscais.</li>
         <li><B>Segurança:</B> evitar fraude e acesso indevido (legítimo interesse).</li>
-        <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha, avisos de cobrança e lembretes do calendário do Couple. E-mails de novidades só com a sua permissão, e você pode sair quando quiser.</li>
+        <li><B>Comunicação:</B> e-mails sobre a sua conta, como confirmação, recuperação de senha, avisos de cobrança e lembretes do calendário do Couple. Também podemos mandar ofertas do próprio +Ctrl (legítimo interesse). Para parar, desligue os e-mails em Avisos, nas Configurações, ou peça pelo nosso contato.</li>
+        <li><B>Medir o uso do site</B>, só com a sua permissão (consentimento). Veja a <Link to="/cookies" className="underline underline-offset-2">Política de Cookies</Link>.</li>
         <li><B>Melhorar o produto</B> com base em feedback e em erros reportados (legítimo interesse).</li>
       </UL>
     ),
@@ -67,8 +69,10 @@ const sections: LegalSection[] = [
           <li><B>Apify e Google Maps:</B> sugestões de lugares do Couple. Enviamos só a região aproximada, com cerca de 11 km, sem dizer quem pediu. As fotos vêm dos servidores do Google;</li>
           <li><B>Resend:</B> envio de e-mails;</li>
           <li><B>Twilio:</B> envio de notificações por mensagem;</li>
-          <li><B>Provedor de IA da Ctrl AI:</B> <Pending>nome da empresa de IA</Pending>;</li>
-          <li><B>Google Fonts e Simple Icons:</B> carregam fontes e logos de marcas no seu navegador. Eles recebem dados técnicos de acesso, como o IP, mas não os seus dados financeiros.</li>
+          <li><B>Provedor de IA da Ctrl AI:</B><AiCompany /> recebe a sua pergunta e os dados necessários para responder;</li>
+          <li><B>Google e Apple:</B> login, se você escolher entrar com eles;</li>
+          <li><B>Google e Simple Icons:</B> fontes e ícones de marcas. Recebem dados técnicos de acesso, como o IP, e qual ícone foi pedido, mas não os seus valores;</li>
+          <li><B>Binance, brapi e CoinGecko:</B> cotações e logos de investimentos. Recebem o código do ativo consultado, sem dizer quanto você tem.</li>
         </UL>
         <p>Com as pessoas que você convida para o +Share ou o +Couple, compartilhamos apenas o que você escolher dividir. Também podemos entregar dados a autoridades quando a lei exigir.</p>
       </>
@@ -89,9 +93,9 @@ const sections: LegalSection[] = [
         <UL>
           <li><B>Sessão:</B> guardamos no seu navegador o acesso à conta, para você não precisar entrar toda vez.</li>
           <li><B>Preferências:</B> coisas como tema e avisos que você já fechou.</li>
-          <li><B>Indicação de afiliado:</B> se você chegou pelo link de um afiliado, guardamos o código <code>maisctrl_ref</code> por 30 dias, para creditar a indicação.</li>
+          <li><B>Medição de uso e indicação de afiliado:</B> só se você permitir.</li>
         </UL>
-        <p>Hoje não usamos cookies de publicidade nem de rastreamento de terceiros.</p>
+        <p>Não usamos cookies de publicidade nem de rastreamento de terceiros. A lista completa, os prazos e o botão para mudar a sua escolha estão na <Link to="/cookies" className="underline underline-offset-2">Política de Cookies</Link>.</p>
       </>
     ),
   },
@@ -106,7 +110,7 @@ const sections: LegalSection[] = [
     id: "retencao",
     title: "Por quanto tempo guardamos",
     body: (
-      <p>Guardamos seus dados enquanto a conta existir. Quando você pede a exclusão, apagamos os dados da conta, exceto o que a lei nos obriga a manter por mais tempo, como registros de pagamento para fins fiscais e registros de acesso por 6 meses (Marco Civil da Internet).</p>
+      <p>Guardamos seus dados enquanto a conta existir. Quando você exclui a conta, apagamos os dados da conta, exceto o que a lei nos obriga a manter por mais tempo, como registros de pagamento para fins fiscais e registros de acesso por 6 meses (Marco Civil da Internet).</p>
     ),
   },
   {
@@ -139,7 +143,7 @@ const sections: LegalSection[] = [
           <li>saber com quem compartilhamos seus dados;</li>
           <li>reclamar na ANPD (Autoridade Nacional de Proteção de Dados).</li>
         </UL>
-        <p>Para isso, fale com a gente pela <Link to="/support" className="underline underline-offset-2">página de suporte</Link>. Respondemos em até 15 dias.</p>
+        <p>Baixar os seus dados e excluir a conta você faz sozinho, em Configurações, Seus dados. Para o resto, fale com <Contact />. Respondemos em até 15 dias.</p>
       </>
     ),
   },
@@ -159,10 +163,10 @@ const Privacy = () => (
   <LegalPage
     kicker="Política de Privacidade"
     title="O que fazemos com os seus dados"
-    updated="29 de dezembro de 2026"
+    updated="31 de dezembro de 2026"
     summary={[
       "Usamos seus dados para o app funcionar: painel, avisos de vencimento e a Ctrl AI.",
-      "Não vendemos seus dados e não usamos cookies de publicidade.",
+      "Não vendemos seus dados e não usamos cookies de publicidade. Medir o uso do site, só com a sua permissão.",
       "Não recebemos o número do seu cartão. O pagamento do Premium é feito pela Stripe.",
       "Só conectamos seu banco pelo Open Finance se você autorizar, e você pode desconectar quando quiser.",
       "Você pode pedir uma cópia dos seus dados ou a exclusão da conta a qualquer momento.",

@@ -14,6 +14,7 @@ import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
 import Silk from "@/components/reactbits/Silk";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import ShinyText from "@/components/reactbits/ShinyText";
+import { equalShareCents } from "@/lib/shareSplit";
 import CountUp from "@/components/reactbits/CountUp";
 import { DEEP, INK, MINT, PAPER, sans, serif } from "@/components/story/chapters";
 
@@ -93,7 +94,7 @@ export default function Invite() {
 
   const people = info ? info.partners_count + (info.is_partner || accepted ? 0 : 1) : 0;
   const custom = info?.split_mode === "custom";
-  const share = info && people > 0 ? Math.floor((Number(info.total_value) * 100) / people) / 100 : 0;
+  const share = info && people > 0 ? equalShareCents(Math.round(Number(info.total_value) * 100), people) / 100 : 0;
   const freq = info ? FREQ[info.frequency] ?? { label: info.frequency, per: "" } : null;
   const renewal = info?.renewal_date ? toLocalDate(info.renewal_date) : null;
 

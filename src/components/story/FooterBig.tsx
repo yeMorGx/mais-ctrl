@@ -1,12 +1,13 @@
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Link } from "react-router-dom";
 import { LogoMark } from "@/components/Logo";
+import { openCookies } from "@/lib/cookies";
 import { INK, PAPER, sans, serif } from "./chapters";
 
 const COLS = [
   { t: "Produto", l: [["Planos", "/pricing"], ["Baixar para Android", "/download"], ["Ver demonstração", "/demo"], ["Novidades", "/changelog"], ["Entrar", "/auth"]] },
   { t: "Ajuda", l: [["Suporte", "/support"], ["Programa de afiliados", "/affiliates"]] },
-  { t: "Legal", l: [["Termos de uso", "/terms"], ["Privacidade", "/privacy"]] },
+  { t: "Legal", l: [["Termos de uso", "/terms"], ["Privacidade", "/privacy"], ["Cookies", "/cookies"]] },
 ];
 
 /** Rodapé com CTA, colunas de links e o nome gigante no fim (estilo footer.design). */
@@ -31,7 +32,7 @@ export const FooterBig = () => (
       </div>
 
       <div className="mt-16 flex flex-col justify-between gap-2 border-t pt-6 text-xs md:flex-row" style={{ borderColor: "rgba(244,241,234,.1)", color: "rgba(244,241,234,.4)" }}>
-        <span className="flex items-center gap-3">© {new Date().getFullYear()} +Ctrl <LanguageSwitcher className="text-xs" /></span>
+        <span className="flex items-center gap-3">© {new Date().getFullYear()} +Ctrl <LanguageSwitcher className="text-xs" /><button type="button" onClick={openCookies} className="underline-offset-2 hover:text-white hover:underline">Preferências de cookies</button></span>
         <span>Marcas citadas pertencem aos seus donos e não têm parceria com o +Ctrl.</span>
       </div>
     </div>

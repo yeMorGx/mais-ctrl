@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import { B, LegalPage, Pending, UL, type LegalSection } from "@/components/legal/LegalPage";
+import { B, LegalPage, UL, type LegalSection } from "@/components/legal/LegalPage";
+import { Contact, Who } from "@/components/legal/Who";
+import { BASIC_LIMIT, brl, FREE_LIMIT, PRICES, TRIAL_DAYS } from "@/lib/planPrices";
 
 const sections: LegalSection[] = [
   {
@@ -7,7 +9,7 @@ const sections: LegalSection[] = [
     title: "Quem oferece o serviço",
     body: (
       <>
-        <p>O +Ctrl (também escrito MaisCtrl) é oferecido por <Pending>nome completo ou razão social e CPF/CNPJ do responsável</Pending>, aqui chamado de "nós".</p>
+        <p>O +Ctrl é oferecido por <Who />, aqui chamado de "nós".</p>
         <p>Ao criar uma conta ou usar o +Ctrl pelo site ou pelo app Android, você concorda com estes termos e com a <Link to="/privacy" className="underline underline-offset-2">Política de Privacidade</Link>. Se não concordar, não use o serviço.</p>
       </>
     ),
@@ -48,14 +50,15 @@ const sections: LegalSection[] = [
     body: (
       <>
         <UL>
-          <li><B>Grátis:</B> até 5 assinaturas cadastradas, sem cobrança e sem pedir cartão.</li>
-          <li><B>Premium mensal:</B> R$ 29,90 por mês.</li>
-          <li><B>Premium anual:</B> R$ 179,90 por ano, com 3 dias de teste grátis.</li>
+          <li><B>Grátis:</B> {`até ${FREE_LIMIT} assinaturas cadastradas, sem cobrança e sem pedir cartão.`}</li>
+          <li><B>Básico:</B> {`${brl(PRICES.basic.monthly)} por mês ou ${brl(PRICES.basic.annualTotal)} por ano, com até ${BASIC_LIMIT} assinaturas cadastradas.`}</li>
+          <li><B>Premium mensal:</B> {`${brl(PRICES.premium.monthly)} por mês.`}</li>
+          <li><B>Premium anual:</B> {`${brl(PRICES.premium.annualTotal)} por ano, com ${TRIAL_DAYS} dias de teste grátis.`}</li>
         </UL>
         <p>Os pagamentos são processados pela Stripe. Nós não vemos nem guardamos o número do seu cartão.</p>
-        <p><B>Renovação.</B> O Premium renova sozinho no fim de cada período (mês ou ano), no mesmo valor, até você cancelar. Se o preço mudar, avisamos por e-mail antes da renovação seguinte.</p>
-        <p><B>Teste grátis.</B> No plano anual, a cobrança acontece no fim dos 3 dias. Se cancelar antes disso, não é cobrado nada.</p>
-        <p><B>Cancelamento.</B> Você pode cancelar quando quiser, na área de assinatura do painel. O Premium continua ativo até o fim do período já pago e depois a conta volta para o plano grátis, sem apagar seus dados.</p>
+        <p><B>Renovação.</B> O plano pago renova sozinho no fim de cada período (mês ou ano), no mesmo valor, até você cancelar. Se o preço mudar, avisamos por e-mail antes da renovação seguinte.</p>
+        <p><B>Teste grátis.</B> {`No Premium anual, a cobrança acontece no fim dos ${TRIAL_DAYS} dias. Se cancelar antes disso, não é cobrado nada.`}</p>
+        <p><B>Cancelamento.</B> Você pode cancelar quando quiser, na área de assinatura do painel. O plano continua ativo até o fim do período já pago e depois a conta volta para o plano grátis, sem apagar seus dados.</p>
       </>
     ),
   },
@@ -65,7 +68,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>Como a compra é feita pela internet, você pode desistir em até <B>7 dias</B> depois do pagamento e receber o valor de volta por inteiro, sem precisar explicar o motivo (art. 49 do Código de Defesa do Consumidor).</p>
-        <p>Para isso, fale com a gente pela <Link to="/support" className="underline underline-offset-2">página de suporte</Link>. O estorno é feito no mesmo meio de pagamento usado na compra. O prazo para aparecer na fatura depende do banco ou da operadora do cartão.</p>
+        <p>Para isso, fale com <Contact />. O estorno é feito no mesmo meio de pagamento usado na compra. O prazo para aparecer na fatura depende do banco ou da operadora do cartão.</p>
         <p>Depois dos 7 dias, o cancelamento vale para as próximas cobranças, sem devolução do período em andamento.</p>
       </>
     ),
@@ -131,7 +134,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>Estes termos seguem as leis do Brasil. Qualquer disputa pode ser levada ao foro da cidade onde você mora.</p>
-        <p>Dúvidas: <Link to="/support" className="underline underline-offset-2">página de suporte</Link> ou <Pending>e-mail de contato</Pending>.</p>
+        <p>Dúvidas: <Contact />.</p>
       </>
     ),
   },
@@ -141,10 +144,10 @@ const Terms = () => (
   <LegalPage
     kicker="Termos de Serviço"
     title="As regras de uso do +Ctrl"
-    updated="16 de dezembro de 2026"
+    updated="31 de dezembro de 2026"
     summary={[
-      "O plano grátis cobre até 5 assinaturas. O Premium custa R$ 29,90 por mês ou R$ 179,90 por ano.",
-      "O Premium renova sozinho e você cancela quando quiser, no próprio painel.",
+      `O plano grátis cobre até ${FREE_LIMIT} assinaturas. O Premium custa ${brl(PRICES.premium.monthly)} por mês ou ${brl(PRICES.premium.annualTotal)} por ano.`,
+      "O plano pago renova sozinho e você cancela quando quiser, no próprio painel.",
       "Desistiu em até 7 dias depois de pagar? Devolvemos o valor inteiro.",
       "O +Ctrl organiza informações. Ele não é banco e não paga contas por você.",
       "A Ctrl AI pode errar e não dá recomendação de investimento.",

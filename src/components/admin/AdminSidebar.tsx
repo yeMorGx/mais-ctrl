@@ -9,7 +9,7 @@ import {
   FileText,
   MessageSquare,
   UserPlus,
-  Gift, Bell } from "lucide-react";
+  Gift, Bell, Eye } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -37,6 +37,11 @@ export const AdminSidebar = ({ activeSection, onSectionChange, isOwner }: AdminS
       title: "Dashboard",
       icon: LayoutDashboard,
       id: "dashboard",
+    },
+    {
+      title: "Visitas",
+      icon: Eye,
+      id: "visits",
     },
     {
       title: "Usuários",

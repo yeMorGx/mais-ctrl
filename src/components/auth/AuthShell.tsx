@@ -29,7 +29,7 @@ export const AuthShell = ({ title, subtitle, children, footer }: { title: string
       </main>
 
       <p className="text-center text-xs lg:text-left" style={{ color: "rgba(244,241,234,.4)" }}>
-        Ao continuar, você concorda com os{" "}
+        Ao continuar, você confirma que tem 18 anos ou mais e concorda com os{" "}
         <Link to="/terms" className="underline underline-offset-2 hover:text-white">Termos de Serviço</Link> e a{" "}
         <Link to="/privacy" className="underline underline-offset-2 hover:text-white">Política de Privacidade</Link>.
       </p>

@@ -11,7 +11,7 @@ import Silk from "@/components/reactbits/Silk";
 import { publicOrigin } from "@/lib/native";
 
 const APK_URL = "/downloads/maisctrl.apk";
-const APK_SIZE = "19,6 MB";
+const APK_SIZE = "21,9 MB";
 
 type Platform = "android" | "ios" | "desktop";
 const detect = (): Platform => {

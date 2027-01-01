@@ -512,8 +512,8 @@ export const After = () => (
 /*  Preços (valores reais do checkout)                                 */
 /* ------------------------------------------------------------------ */
 export const Pricing = () => {
-  const monthly = 29.9;
-  const annualTotal = 179.9;
+  const monthly = 39.9;
+  const annualTotal = 239.9;
   const savePct = Math.round((1 - annualTotal / (monthly * 12)) * 100);
   const plans = [
     {

@@ -1,8 +1,8 @@
 /** Preços e limites dos planos. A página de planos e os Termos leem daqui, para nunca dizerem coisas diferentes. */
 export type PlanId = "basic" | "premium";
 export const PRICES: Record<PlanId, { monthly: number; annualTotal: number }> = {
-  basic: { monthly: 12.9, annualTotal: 99.9 },
-  premium: { monthly: 29.9, annualTotal: 179.9 },
+  basic: { monthly: 16.9, annualTotal: 149.9 },
+  premium: { monthly: 39.9, annualTotal: 239.9 },
 };
 /** Dias grátis do +Premium anual. Quem aplica é o servidor (_shared/checkoutPlans.ts). */
 export const TRIAL_DAYS = 14;

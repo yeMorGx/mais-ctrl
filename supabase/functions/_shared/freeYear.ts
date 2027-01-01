@@ -28,7 +28,10 @@ export const parseCutoff = (raw: unknown): number | null => {
 };
 
 /** Preços do +Essential. Qualquer outro preço pago é +Premium (mesma regra da check-subscription). */
-export const BASIC_PRICE_IDS = new Set(["price_1UnyyQRx6z0kwL9SZJnC7Y6p", "price_1UnyyRRx6z0kwL9SH1kmueK5"]);
+export const BASIC_PRICE_IDS = new Set([
+  "price_1UtEFJRx6z0kwL9SlfXK8dyX", "price_1UtEFJRx6z0kwL9SGBzRI0v7", // +Essential novos
+  "price_1UnyyQRx6z0kwL9SZJnC7Y6p", "price_1UnyyRRx6z0kwL9SH1kmueK5", // +Essential antigos
+]);
 
 const idOf = (x: unknown): string | null => (typeof x === "string" ? x : (x as { id?: string } | null | undefined)?.id ?? null);
 

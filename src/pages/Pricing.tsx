@@ -9,10 +9,10 @@ import { useToast } from "@/hooks/use-toast";
 import { BASIC_LIMIT, brl, FREE_LIMIT, PRICES, TRIAL_DAYS, type PlanId } from "@/lib/planPrices";
 import { measure } from "@/lib/measure";
 
-const MONTHLY_PRICE_ID = "price_1SEa8gRx6z0kwL9Sc54pVBXG";
-const ANNUAL_PRICE_ID = "price_1UpD4HRx6z0kwL9SeqXFYPeK";
-const BASIC_MONTHLY_PRICE_ID = "price_1UnyyQRx6z0kwL9SZJnC7Y6p";
-const BASIC_ANNUAL_PRICE_ID = "price_1UnyyRRx6z0kwL9SH1kmueK5";
+const MONTHLY_PRICE_ID = "price_1UtEFKRx6z0kwL9SELjImxhq"; // +Premium mensal R$ 39,90
+const ANNUAL_PRICE_ID = "price_1UtEFMRx6z0kwL9S6jEHPNTV"; // +Premium anual R$ 239,90
+const BASIC_MONTHLY_PRICE_ID = "price_1UtEFJRx6z0kwL9SlfXK8dyX"; // +Essential mensal R$ 16,90
+const BASIC_ANNUAL_PRICE_ID = "price_1UtEFJRx6z0kwL9SGBzRI0v7"; // +Essential anual R$ 149,90
 
 /* mesma tipografia da landing: serifa nos títulos e preços, Geist no texto */
 const serif = { fontFamily: "'Instrument Serif', Georgia, serif" } as const;

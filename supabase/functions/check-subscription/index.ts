@@ -15,8 +15,10 @@ const logStep = (step: string, details?: any) => {
 
 // Preços do plano +Essential no Stripe (produto prod_VpeGRTuuh7m2r1). Qualquer outro preço pago é +Premium.
 const BASIC_PRICE_IDS = new Set([
-  "price_1UnyyQRx6z0kwL9SZJnC7Y6p", // mensal R$ 12,90
-  "price_1UnyyRRx6z0kwL9SH1kmueK5", // anual R$ 99,90
+  "price_1UtEFJRx6z0kwL9SlfXK8dyX", // mensal R$ 16,90
+  "price_1UtEFJRx6z0kwL9SGBzRI0v7", // anual R$ 149,90
+  "price_1UnyyQRx6z0kwL9SZJnC7Y6p", // mensal antigo R$ 12,90
+  "price_1UnyyRRx6z0kwL9SH1kmueK5", // anual antigo R$ 99,90
 ]);
 const planOfSubscription = (sub: any): 'basic' | 'premium' =>
   (sub?.items?.data ?? []).some((i: any) => BASIC_PRICE_IDS.has(i?.price?.id)) ? 'basic' : 'premium';

@@ -122,16 +122,16 @@
       },
       "monthly": {
         "name": "+Premium Mensal",
-        "price": "R$ 29,90",
+        "price": "R$ 39,90",
         "period": "/mês",
         "subtitle": "Flexibilidade total, cancele quando quiser",
         "cta": "Assinar mensal"
       },
       "premium": {
         "name": "+Premium Anual",
-        "price": "R$ 14,99",
+        "price": "R$ 19,99",
         "period": "/mês",
-        "annual": "Cobrado anualmente: R$ 179,90/ano",
+        "annual": "Cobrado anualmente: R$ 239,90/ano",
         "trial": "14 dias grátis",
 
       "feature1": "Assinaturas ilimitadas",

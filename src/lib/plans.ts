@@ -1,7 +1,7 @@
-// Preços reais do +Premium (iguais a src/pages/Pricing.tsx e aos price IDs do Stripe).
-export const PREMIUM_MONTHLY = 29.9;
-export const PREMIUM_ANNUAL = 179.9;
-export const PREMIUM_ANNUAL_PER_MONTH = PREMIUM_ANNUAL / 12; // R$ 14,99
+// Preços atuais do +Premium (iguais a src/lib/planPrices.ts e aos price IDs novos do Stripe).
+export const PREMIUM_MONTHLY = 39.9;
+export const PREMIUM_ANNUAL = 239.9;
+export const PREMIUM_ANNUAL_PER_MONTH = PREMIUM_ANNUAL / 12; // R$ 19,99
 
 type Period = { current_period_start?: string | null; current_period_end?: string | null };
 

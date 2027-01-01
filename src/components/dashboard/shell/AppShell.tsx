@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import { serif, sans } from "@/components/story/chapters";
 import { SubscriptionLogo } from "@/components/dashboard/SubscriptionLogo";
+import { NewYearPill } from "@/components/news/NewYearModal";
 import { GlobalTicker } from "@/components/investments/GlobalTicker";
 import { useTickerHidden } from "@/lib/tickerPref";
 import type { Novo } from "@/components/couple/useNovo";
@@ -273,6 +274,7 @@ export const AppShell = (p: Props) => {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
+          <NewYearPill />
           {/* ---------- topo (computador e celular) ---------- */}
           <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
             {space === "solo" && !tickerHidden && <GlobalTicker premium={user.isPremium} />}

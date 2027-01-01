@@ -95,3 +95,6 @@ verify_jwt = false
 
 [functions.join-emails]
 verify_jwt = false
+
+[functions.new-year-email]
+verify_jwt = false

@@ -3,6 +3,7 @@ import { isDemo } from "@/demo/install";
 import { PrivacyNews, PRIVACY_NEWS_ROLLOUT } from "@/components/privacy/PrivacyNews";
 import { FreeYearModal, FREE_YEAR_ROLLOUT } from "@/components/dashboard/FreeYearModal";
 import { LaunchGate, type NewsState } from "@/components/news/LaunchModal";
+import { NewYearGate } from "@/components/news/NewYearModal";
 import { useState, useEffect, useCallback, useRef, startTransition } from "react";
 import { useOnboardingImport } from "@/hooks/useOnboardingImport";
 import { Button } from "@/components/ui/button";
@@ -99,6 +100,7 @@ const Panel = ({ place }: { place: Place }) => {
   // Um aviso por visita: primeiro o ticket do plano, depois o lançamento novo, depois os outros.
   const [ticketBusy, setTicketBusy] = useState(true);
   const [news, setNews] = useState<NewsState>(isDemo ? "none" : "wait");
+  const [newYear, setNewYear] = useState<NewsState>("wait");
   const demoNotice = useDemoNotice();
   const [phoneReady, setPhoneReady] = useState(phoneAsked);
   const { space } = place;
@@ -648,7 +650,8 @@ const Panel = ({ place }: { place: Place }) => {
       <SpaceTransition to={moving?.to ?? null} from={space} onCover={applySpace} onOpen={() => setCovered(false)} onDone={() => setMoving(null)} />
       <DemoNotice open={demoNotice.open} onClose={demoNotice.close} />
       {isDemo && <DemoInvite waiting={demoNotice.open} />}
-      {!isDemo && <LaunchGate userId={user?.id} since={user?.created_at} premium={isPremium} hidden={authLoading || subLoading || ticketBusy || showSuccessAnimation || !phoneReady} onState={setNews} />}
+      <NewYearGate userId={user?.id} hidden={isDemo || authLoading || subLoading || ticketBusy || showSuccessAnimation || !phoneReady} onState={setNewYear} />
+      {!isDemo && <LaunchGate userId={user?.id} since={user?.created_at} premium={isPremium} hidden={newYear !== "none" || authLoading || subLoading || ticketBusy || showSuccessAnimation || !phoneReady} onState={setNews} />}
       <FreeYearModal userId={user?.id} hidden={authLoading || subLoading || news !== "none" || (FREE_YEAR_ROLLOUT === "admins" ? !isAdmin : isPremium)} onOpen={setFreeYearOpen} />
       <PrivacyNews userId={user?.id} hidden={authLoading || subLoading || freeYearOpen || news !== "none" || (PRIVACY_NEWS_ROLLOUT === "admins" && !isAdmin)} />
       <AddSubscriptionDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} onSuccess={refetch} />

@@ -42,6 +42,21 @@
 }
 @keyframes nw-rise { from { opacity: 0; transform: translate(-50%, 40px); } }
 
+/* feliz ano novo: a foto ocupa o modal todo e o toque no céu solta fogos */
+.ny-dialog { --a: #1FD18A; --ai: #0B100E; position: fixed; z-index: 60; left: 50%; top: 50%; width: min(440px, calc(100vw - 32px)); height: min(660px, calc(100dvh - 32px)); transform: translate(-50%, -50%); overflow: hidden; border-radius: 32px; background: #0A0A0A; box-shadow: 0 40px 120px #000; outline: none; animation: nw-pop .45s var(--nw-ease); }
+.ny-photo, .ny-sky, .ny-touch, .ny-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ny-photo { object-fit: cover; object-position: 50% 0; animation: ny-near 14s ease-out both; }
+.ny-shade { background: linear-gradient(to top, #0A0A0A 14%, #0A0A0Acc 38%, transparent 66%); pointer-events: none; }
+.ny-sky { pointer-events: none; } .ny-touch { cursor: pointer; touch-action: manipulation; }
+.ny-say { position: absolute; inset: auto 0 0; padding: 0 28px 28px; pointer-events: none; }
+.ny-say h2 { font-size: 84px; } .ny-say p { margin: 14px 0 24px; font-size: 17px; line-height: 1.45; color: var(--nw-soft); }
+.ny-row { display: flex; gap: 10px; pointer-events: auto; } .ny-row .nw-btn { flex: 1; padding-inline: 14px; } .ny-row .q { background: #ffffff1f; color: var(--nw-ink); }
+@keyframes ny-near { from { transform: scale(1.12); } }
+@media (max-width: 400px) { .ny-say { padding: 0 20px 20px; } .ny-say h2 { font-size: 70px; } }
+@media (prefers-reduced-motion: reduce) { .ny-dialog, .ny-photo { animation: none; } }
+.ny-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; padding: 3px 16px; border-radius: 99px; background: linear-gradient(#0a0a0a8c, #0a0a0a8c), url(/news/ano-novo.webp) 50% 12% / cover; color: #F4F1EA; font: 500 13px/1.3 Geist, Figtree, system-ui, sans-serif; box-shadow: inset 0 0 0 1px #ffd9a040; transition: box-shadow .2s, transform .15s; }
+.ny-pill .nw-serif { font-size: 19px; color: #FFD9A0; } .ny-pill:hover { box-shadow: inset 0 0 0 1px #ffd9a099; } .ny-pill:active { transform: scale(.97); } .ny-pill:focus-visible { outline: 2px solid #FFD9A0; outline-offset: 2px; }
+
 /* página */
 .nw-page { --nw-top: var(--development-banner-height, 0px); min-height: 100vh; overflow-x: clip; background: #0A0A0A; color-scheme: dark; }
 .nw-wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px 120px; }

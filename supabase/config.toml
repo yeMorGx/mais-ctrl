@@ -72,6 +72,9 @@ verify_jwt = true
 [functions.place-suggestions]
 verify_jwt = true
 
+[functions.place-lookup]
+verify_jwt = true
+
 [functions.couple-alerts]
 verify_jwt = false
 

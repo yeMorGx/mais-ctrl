@@ -1,5 +1,5 @@
 // Endereço e foto de um lugar pelo nome, com dados do Google Maps pelo Apify (segredo APIFY_TOKEN).
-// O app pergunta de novo até ficar pronto. A resposta fica guardada em public.place_lookups. PLACE_LOOKUPS_PER_DAY limita o gasto do app inteiro (padrão 10), e cada casal faz até 5 por dia.
+// O app pergunta de novo até ficar pronto. A resposta fica guardada em public.place_lookups. PLACE_LOOKUPS_PER_DAY limita quantos lugares o app inteiro paga por dia (padrão 30); cada casal, até 15.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { around, keyOf, lookupInput, type Scope, toPlaces } from "../_shared/lookup.ts";
 
@@ -10,7 +10,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const API = "https://api.apify.com/v2";
-const EACH = 5;
+const EACH = 15;
 const FIELDS = "placeId,title,url,location,permanentlyClosed,isAdvertisement,categoryName,address,imageUrl";
 
 const apify = async (token: string, path: string, init?: RequestInit) => {
@@ -43,8 +43,8 @@ Deno.serve(async (req) => {
     const { data: couple } = await admin.from("couples").select("id").or(`owner_id.eq.${user.id},partner_id.eq.${user.id}`).limit(1).maybeSingle();
     if (!couple) return json({ error: "Essa busca é do espaço do casal." }, 403);
 
-    const limit = Number(Deno.env.get("PLACE_LOOKUPS_PER_DAY") ?? 10);
-    const cap = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 10;
+    const limit = Number(Deno.env.get("PLACE_LOOKUPS_PER_DAY") ?? 30);
+    const cap = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 30;
     const { data: got, error } = await admin.rpc("claim_place_lookup", { _couple_id: couple.id, _key: key, _scope: scope, _lat: lat, _lng: lng, _cap: cap, _each: EACH });
     if (error) throw error;
     if (!got.id) return json({ state: "limited", items: [] });
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
 
     if (got.created) {
       try {
-        // US$ 0,50 é o menor teto que este buscador aceita; quem limita o gasto de fato são os 3 lugares.
+        // US$ 0,50 é o menor teto que este buscador aceita; quem limita o gasto de fato é o número de lugares.
         const run = await apify(token, "/acts/compass~crawler-google-places/runs?timeout=90&maxTotalChargeUsd=0.50", { method: "POST", body: JSON.stringify(lookupInput(q, lat, lng, scope)) });
         await mark({ run_id: run.data.id });
         return json({ state: "searching", items: [] });

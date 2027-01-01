@@ -10,5 +10,8 @@ describe("procurar um lugar pelo nome", () => {
   it("resposta estranha não derruba", () => { expect(toPlaces(null)).toEqual([]); expect(toPlaces([null, 1, {}])).toEqual([]); });
   it("o mesmo nome escrito de outro jeito usa a mesma busca", () => { expect(keyOf(" TURKÊ  restaurante!")).toBe(keyOf("turke Restaurante")); expect(keyOf("🍕")).toBe(""); });
   it("a região do casal vai sem precisão", () => { expect(around(-24.0312, "region")).toBe(-24); expect(around(-24.0312, "point")).toBe(-24.031); });
-  it("pede no máximo três lugares", () => expect(lookupInput("x", -24, -46, "point")).toMatchObject({ maxCrawledPlacesPerSearch: 3, customGeolocation: { coordinates: [-46, -24], radiusKm: 1 } }));
+  it("paga um lugar no ponto tocado e até três na região", () => {
+    expect(lookupInput("x", -24, -46, "point")).toMatchObject({ maxCrawledPlacesPerSearch: 1, customGeolocation: { coordinates: [-46, -24], radiusKm: 1 } });
+    expect(lookupInput("x", -24, -46, "region").maxCrawledPlacesPerSearch).toBe(3);
+  });
 });
